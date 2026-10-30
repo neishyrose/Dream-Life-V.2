@@ -1,0 +1,6272 @@
+/* ============================================================
+   game.js — state, auth, isometric room, needs and interactions
+   ============================================================ */
+'use strict';
+
+const $ = (s) => document.querySelector(s);
+
+const GRID = 8;
+const FLOOR_EDGE_MARGIN = 0;
+const PET_EDGE_MARGIN = 2;
+const ENERGY_MAX = 20;
+const PLAYER_XP_FIRST_LEVEL_REQUIREMENT = 100;
+const PLAYER_XP_LEVEL_INCREMENT = 50;
+const PLAYER_XP_PROGRESSION_VERSION = 2;
+function playerXPRequirement(level) {
+  return PLAYER_XP_FIRST_LEVEL_REQUIREMENT + (Math.max(1, Math.floor(Number(level) || 1)) - 1) * PLAYER_XP_LEVEL_INCREMENT;
+}
+const NEED_RATE = 50 / (12 * 60 * 60); // 50 mood points drain over 12 hours
+const LOW_DRAIN = 0.03;            // energy lost per second per low need
+const SKIP_LOGIN_FOR_NOW = true;
+const PREVIEW_STORAGE_KEY = 'pastel_preview_v1';
+
+const NEEDS = [
+  ['hunger', 'Hunger'],
+  ['fun', 'Fun'],
+  ['comfort', 'Comfort'],
+  ['social', 'Social'],
+  ['hygiene', 'Hygiene'],
+];
+const NEED_COLORS = {
+  hunger: '#E2A3B3',
+  fun: '#B98B68',
+  comfort: '#B49CCA',
+  social: '#88BED9',
+  hygiene: '#589E75',
+};
+
+const SHOP_ROTATION_MS = 8 * 60 * 60 * 1000;
+const SHOP_WISHLIST_MS = 7 * 24 * 60 * 60 * 1000;
+const BASIC_FURNITURE_ITEMS = [
+  ['angle-sofa', 'Peony Two-Seat Sofa', 195, '▰'],
+  ['angle-armchair', 'Blush Armchair', 115, '▰'],
+  ['angle-bed', 'Sky and Lavender Bed', 155, '▰'],
+  ['angle-dining-chair', 'Oak Dining Chair', 65, '▰'],
+  ['angle-table-mint', 'Mint Square Table', 95, '▤'],
+  ['angle-table-peach', 'Peach Square Table', 95, '▤'],
+  ['angle-bookcase', 'Oak Bookcase', 150, '▤'],
+  ['angle-bed-patchwork', 'Oak Patchwork Bed', 225, '▰'],
+  ['angle-bed-lavender-canopy', 'Lavender Canopy Bed', 240, '▰'],
+  ['angle-bed-garden', 'Ivy Garden Bed', 250, '▰'],
+  ['angle-sofa-peony', 'Peony Ruffle Sofa', 225, '▰'],
+  ['angle-sofa-lavender', 'Royal Lavender Sofa', 250, '▰'],
+  ['angle-counter-blush', 'Blush Kitchen Counter', 180, '▤'],
+  ['angle-counter-lavender', 'Lavender Marble Counter', 210, '▤'],
+  ['angle-counter-ivy', 'Ivy Kitchen Counter', 235, '▤'],
+  ['angle-fridge-peony', 'Peony Memo Fridge', 175, '▤'],
+  ['angle-fridge-lavender', 'Lavender Double-Door Fridge', 210, '▤'],
+  ['angle-fridge-ivy', 'Ivy Cottage Fridge', 230, '▤'],
+  ['angle-sink-blush', 'Blush Vanity Sink', 165, '▤'],
+  ['angle-sink-lavender', 'Lavender Vanity Sink', 185, '▤'],
+  ['angle-sink-mint', 'Mint Garden Sink', 195, '▤'],
+  ['angle-sink-rustic', 'Woodland Basin', 220, '▤'],
+].map(([id, name, price, icon]) => ({
+  id, name, category: 'furniture', price, rarity: 'Basic', icon,
+  desc: 'A lovely everyday piece for your home.',
+}));
+const SHOP_HOBBY_ITEMS = [
+  { id: 'hobby-sewing', name: 'Sewing Machine Desk', category: 'hobby', price: 220, rarity: 'Basic', icon: '✂', desc: 'Stitch something lovely at your own sewing station.', skillId: 'sewing', skillName: 'Sewing', energyCost: 12, xp: 15 },
+  { id: 'hobby-sewing-pink', name: 'Blush Sewing Machine Desk', category: 'hobby', price: 240, rarity: 'Basic', icon: '✂', desc: 'Stitch something lovely at a rosy sewing station.', skillId: 'sewing', skillName: 'Sewing', energyCost: 12, xp: 15 },
+  { id: 'hobby-sewing-lavender', name: 'Lavender Sewing Machine Desk', category: 'hobby', price: 250, rarity: 'Basic', icon: '✂', desc: 'Practice your craft at an elegant lavender sewing station.', skillId: 'sewing', skillName: 'Sewing', energyCost: 12, xp: 15 },
+  { id: 'hobby-sewing-green', name: 'Garden Sewing Machine Desk', category: 'hobby', price: 245, rarity: 'Basic', icon: '✂', desc: 'Sew something lovely at this leafy green station.', skillId: 'sewing', skillName: 'Sewing', energyCost: 12, xp: 15 },
+  { id: 'hobby-sketching', name: 'Sketching Desk', category: 'hobby', price: 210, rarity: 'Basic', icon: '✎', desc: 'Settle in and sketch a little inspiration.', skillId: 'sketching', skillName: 'Drawing', energyCost: 12, xp: 15 },
+  { id: 'hobby-bookcase', name: 'Hobby Bookcase', category: 'hobby', price: 160, rarity: 'Basic', icon: '▤', desc: 'A shelf of stories and ideas for your next project.', skillId: 'writing', skillName: 'Writing', energyCost: 12, xp: 15 },
+  { id: 'hobby-dumbbells', name: 'Dumbbell Tower', category: 'hobby', price: 120, rarity: 'Basic', icon: '◆', desc: 'Build strength with a quick home workout.', skillId: 'fitness', skillName: 'Fitness', energyCost: 12, xp: 15 },
+  { id: 'hobby-yoga-mat', name: 'Yoga Mat', category: 'hobby', price: 95, rarity: 'Basic', icon: '▬', desc: 'Find your balance with a calming stretch.', skillId: 'fitness', skillName: 'Fitness', energyCost: 12, xp: 15 },
+  { id: 'hobby-microphone', name: 'Standing Microphone', category: 'hobby', price: 180, rarity: 'Basic', icon: '♪', desc: 'Warm up your voice and sing your heart out.', skillId: 'singing', skillName: 'Singing', energyCost: 12, xp: 15 },
+  { id: 'hobby-guitar', name: 'Acoustic Guitar', category: 'hobby', price: 220, rarity: 'Basic', icon: '♫', desc: 'Practice a favorite tune on this sunny guitar.', skillId: 'musicality', skillName: 'Musicality', energyCost: 12, xp: 15 },
+  { id: 'hobby-drum-kit', name: 'Little Drum Kit', category: 'hobby', price: 360, rarity: 'Basic', icon: '♫', desc: 'Find the beat and build your rhythm.', skillId: 'musicality', skillName: 'Musicality', energyCost: 12, xp: 15 },
+  { id: 'hobby-ballet-barre', name: 'Ballet Barre', category: 'hobby', price: 220, rarity: 'Basic', icon: '✦', desc: 'Practice graceful steps and build dancing skill.', skillId: 'dancing', skillName: 'Dancing', energyCost: 12, xp: 15 },
+  { id: 'hobby-upright-piano', name: 'Upright Piano', category: 'hobby', price: 400, rarity: 'Basic', icon: '♫', desc: 'Learn a new melody on a cozy upright piano.', skillId: 'musicality', skillName: 'Musicality', energyCost: 12, xp: 15 },
+  { id: 'hobby-grand-piano', name: 'Grand Piano', category: 'hobby', price: 650, rarity: 'Basic', icon: '♫', desc: 'Make music at a beautiful grand piano.', skillId: 'musicality', skillName: 'Musicality', energyCost: 12, xp: 15 },
+];
+const SHOP_CLOTHING_ITEMS = [
+  { id: 'cloth-purple-beret', name: 'Purple Beret', category: 'clothing', clothingSubcategory: 'accessories', price: 95, rarity: 'Basic', icon: '♧', desc: 'A soft lavender beret for a sweet finishing touch.' },
+  { id: 'cloth-purple-choker-set', name: 'Purple Choker Necklace Set', category: 'clothing', clothingSubcategory: 'accessories', price: 115, rarity: 'Basic', icon: '♡', desc: 'A matching purple choker and layered necklace set.' },
+  { id: 'cloth-purple-tiara', name: 'Purple Tiara', category: 'clothing', clothingSubcategory: 'accessories', price: 175, rarity: 'Basic', icon: '♕', desc: 'A sparkling purple tiara for a royal look.' },
+  { id: 'cloth-sunshine-handbag', name: 'Orange Handbag', category: 'clothing', clothingSubcategory: 'accessories', price: 145, rarity: 'Basic', icon: '✿', desc: 'A sunny orange handbag with a flower clasp.' },
+  { id: 'cloth-damsel-dress', name: 'Damsel Dress', category: 'clothing', clothingSubcategory: 'dresses', price: 250, rarity: 'Basic', icon: '♕', desc: 'A lilac ball gown with puff sleeves and a layered skirt.' },
+  { id: 'cloth-chef-outfit', name: 'Dress Chef Outfit', category: 'clothing', clothingSubcategory: 'dresses', price: 250, rarity: 'Basic', icon: '♨', desc: 'A complete chef look with a crisp jacket and apron.', careerUnlock: { careerId: 'chef', level: 3 }, careerReward: true, shopHidden: true },
+];
+const SHOP_ADDITIONAL_FURNITURE_ITEMS = [
+  { id: 'angle-oven-peony', name: 'Peony Oven', category: 'furniture', price: 220, rarity: 'Basic', icon: '▤', desc: 'A rosy oven for cooking up something lovely.' },
+  { id: 'angle-oven-lavender', name: 'Lavender Oven', category: 'furniture', price: 245, rarity: 'Basic', icon: '▤', desc: 'A regal lavender oven with polished gold details.' },
+  { id: 'angle-oven-ivy', name: 'Ivy Cottage Oven', category: 'furniture', price: 255, rarity: 'Basic', icon: '▤', desc: 'A leafy green oven for a cozy cottage kitchen.' },
+  { id: 'angle-lamp-peony', name: 'Peony Floor Lamp', category: 'furniture', price: 125, rarity: 'Basic', icon: '✦', desc: 'A frilled pink lamp to brighten a cozy corner.' },
+  { id: 'angle-lamp-lavender', name: 'Lavender Floor Lamp', category: 'furniture', price: 145, rarity: 'Basic', icon: '✦', desc: 'A jeweled lavender lamp with a soft glow.' },
+  { id: 'angle-lamp-ivy', name: 'Ivy Bellflower Lamp', category: 'furniture', price: 155, rarity: 'Basic', icon: '✦', desc: 'A woodland lamp wrapped in leafy vines.' },
+  { id: 'angle-arcade-machine', name: 'Arcade Machine', category: 'furniture', price: 350, rarity: 'Basic', icon: '▣', desc: 'A starry arcade cabinet for a game-room break.' },
+];
+const SHOP_ADDITIONAL_HOBBY_ITEMS = [
+  { id: 'hobby-treadmill-pink', name: 'Heartbeat Treadmill', category: 'hobby', price: 320, rarity: 'Basic', icon: '♡', desc: 'Get moving and build your fitness skill.', skillId: 'fitness', skillName: 'Fitness', energyCost: 12, xp: 15 },
+  { id: 'hobby-treadmill-lavender', name: 'Lavender Treadmill', category: 'hobby', price: 340, rarity: 'Basic', icon: '◆', desc: 'A pretty treadmill for an energizing workout.', skillId: 'fitness', skillName: 'Fitness', energyCost: 12, xp: 15 },
+  { id: 'hobby-treadmill-woodland', name: 'Woodland Treadmill', category: 'hobby', price: 330, rarity: 'Basic', icon: '◆', desc: 'A sturdy wooden treadmill for daily training.', skillId: 'fitness', skillName: 'Fitness', energyCost: 12, xp: 15 },
+  { id: 'hobby-easel-pink', name: 'Heart Canvas Easel', category: 'hobby', price: 250, rarity: 'Basic', icon: '✎', desc: 'Paint a little happiness on a heart-decorated easel.', skillId: 'painting', skillName: 'Painting', energyCost: 12, xp: 15 },
+  { id: 'hobby-easel-lavender', name: 'Moonlight Easel', category: 'hobby', price: 270, rarity: 'Basic', icon: '✎', desc: 'Create something dreamy at a lavender canvas easel.', skillId: 'painting', skillName: 'Painting', energyCost: 12, xp: 15 },
+  { id: 'hobby-easel-woodland', name: 'Woodland Easel', category: 'hobby', price: 260, rarity: 'Basic', icon: '✎', desc: 'Paint a peaceful landscape at a forest-green easel.', skillId: 'painting', skillName: 'Painting', energyCost: 12, xp: 15 },
+  { id: 'hobby-tv-pink', name: 'Peony Television', category: 'hobby', price: 190, rarity: 'Basic', icon: '▣', desc: 'A rosy television and matching media stand.', skillId: 'cooking', skillName: 'Cooking', energyCost: 12, xp: 15 },
+  { id: 'hobby-tv-lavender', name: 'Lavender Television', category: 'hobby', price: 195, rarity: 'Basic', icon: '▣', desc: 'A lavender television for cozy evenings.', skillId: 'cooking', skillName: 'Cooking', energyCost: 12, xp: 15 },
+  { id: 'hobby-tv-blue', name: 'Sky Blue Television', category: 'hobby', price: 185, rarity: 'Basic', icon: '▣', desc: 'A cool blue television and matching stand.', skillId: 'cooking', skillName: 'Cooking', energyCost: 12, xp: 15 },
+  { id: 'hobby-computer-beige', name: 'Classic Computer Desk', category: 'hobby', price: 280, rarity: 'Basic', icon: '▤', desc: 'A classic desktop computer for study and research.', skillId: 'writing', skillName: 'Writing', energyCost: 12, xp: 15 },
+  { id: 'hobby-computer-black', name: 'Studio Computer Workstation', category: 'hobby', price: 330, rarity: 'Basic', icon: '▤', desc: 'A powerful workstation for creative projects.', skillId: 'writing', skillName: 'Writing', energyCost: 12, xp: 15 },
+  { id: 'hobby-computer-pink', name: 'Rose Computer Desk', category: 'hobby', price: 300, rarity: 'Basic', icon: '▤', desc: 'A pink desktop computer with a tidy work desk.', skillId: 'writing', skillName: 'Writing', energyCost: 12, xp: 15 },
+  { id: 'hobby-computer-blue', name: 'Blue Computer Desk', category: 'hobby', price: 300, rarity: 'Basic', icon: '▤', desc: 'A blue desktop computer for focused work.', skillId: 'writing', skillName: 'Writing', energyCost: 12, xp: 15 },
+  { id: 'hobby-drafting-table-pink', name: 'Rose Drafting Table', category: 'hobby', price: 270, rarity: 'Basic', icon: '✎', desc: 'A slanted drafting table for sketches and designs.', skillId: 'sketching', skillName: 'Drawing', energyCost: 12, xp: 15 },
+  { id: 'hobby-drafting-table-blue', name: 'Sky Drafting Table', category: 'hobby', price: 270, rarity: 'Basic', icon: '✎', desc: 'A blue drafting table for detailed drawings.', skillId: 'sketching', skillName: 'Drawing', energyCost: 12, xp: 15 },
+  { id: 'hobby-full-length-mirror', name: 'Full-Length Mirror', category: 'hobby', price: 180, rarity: 'Basic', icon: '▯', desc: 'A tall mirror for checking your form and rehearsing.', skillId: 'fitness', skillName: 'Fitness', energyCost: 12, xp: 15 },
+  { id: 'hobby-tv-console', name: 'Television Console', category: 'hobby', price: 250, rarity: 'Basic', icon: '▣', desc: 'A flat-screen television with a roomy media console.', skillId: 'cooking', skillName: 'Cooking', energyCost: 12, xp: 15 },
+  { id: 'hobby-guitar-electric', name: 'Purple Electric Guitar', category: 'hobby', price: 250, rarity: 'Basic', icon: '♫', desc: 'A bright electric guitar for practicing your sound.', skillId: 'musicality', skillName: 'Musicality', energyCost: 12, xp: 15 },
+  { id: 'hobby-boombox', name: 'Pastel Boombox', category: 'hobby', price: 150, rarity: 'Basic', icon: '♫', desc: 'Turn on a favorite song and get moving.', skillId: 'dancing', skillName: 'Dancing', energyCost: 12, xp: 15 },
+  { id: 'hobby-sheet-music-stand', name: 'Sheet Music Stand', category: 'hobby', price: 110, rarity: 'Basic', icon: '♫', desc: 'Keep sheet music in view while you practice.', skillId: 'musicality', skillName: 'Musicality', energyCost: 12, xp: 15 },
+  { id: 'hobby-green-screen', name: 'Green Screen Studio', category: 'hobby', price: 350, rarity: 'Basic', icon: '▧', desc: 'A portable green screen for filming performances.', skillId: 'singing', skillName: 'Singing', energyCost: 12, xp: 15 },
+  { id: 'hobby-video-camera', name: 'Video Camera', category: 'hobby', price: 300, rarity: 'Basic', icon: '◉', desc: 'A tripod-mounted camera for recording auditions and videos.', skillId: 'charisma', skillName: 'Charisma', energyCost: 12, xp: 15 },
+  { id: 'hobby-mannequin-classic', name: 'Classic Mannequin', category: 'hobby', price: 190, rarity: 'Basic', icon: '♙', desc: 'A classic mannequin for fitting and adjusting new designs.', skillId: 'sewing', skillName: 'Sewing', energyCost: 12, xp: 15 },
+  { id: 'hobby-mannequin-wire', name: 'Wire Mannequin', category: 'hobby', price: 210, rarity: 'Basic', icon: '♙', desc: 'A wire mannequin for shaping and pinning garments.', skillId: 'sewing', skillName: 'Sewing', energyCost: 12, xp: 15 },
+  { id: 'hobby-mannequin-pink', name: 'Rose Mannequin', category: 'hobby', price: 220, rarity: 'Basic', icon: '♙', desc: 'A rose-pink mannequin for showcasing a new outfit.', skillId: 'sewing', skillName: 'Sewing', energyCost: 12, xp: 15 },
+];
+const SHOP_BACKGROUND_ITEMS = [
+  { id: 'background-beach', name: 'Beach', category: 'backgrounds', price: 250, rarity: 'Basic', icon: '☼', desc: 'A pastel beach at sunset.', assetKey: 'furnitureBgBeach' },
+  { id: 'background-castle', name: 'Castle', category: 'backgrounds', price: 250, rarity: 'Basic', icon: '⌂', desc: 'A storybook castle beyond the hills.', assetKey: 'furnitureBgCastle' },
+  { id: 'background-outside-cafe', name: 'Outside Cafe', category: 'backgrounds', price: 250, rarity: 'Basic', icon: '☕', desc: 'A charming cafe on a quiet street.', assetKey: 'furnitureBgOutsideCafe' },
+  { id: 'background-overgrown-garden', name: 'Overgrown Garden', category: 'backgrounds', price: 250, rarity: 'Basic', icon: '✿', desc: 'A winding path through a lush garden.', assetKey: 'furnitureBgOvergrownGarden' },
+  { id: 'background-sunflower-garden', name: 'Sunflower Garden', category: 'backgrounds', price: 250, rarity: 'Basic', icon: '✿', desc: 'A bright garden filled with sunflowers.', assetKey: 'furnitureBgSunflowerGarden' },
+  { id: 'background-wedding', name: 'Wedding', category: 'backgrounds', price: 250, rarity: 'Basic', icon: '♡', desc: 'A flower-lined wedding aisle.', assetKey: 'furnitureBgWedding' },
+  { id: 'background-inside-cafe', name: 'Inside Cafe', category: 'backgrounds', price: 250, rarity: 'Basic', icon: '☕', desc: 'A cozy cafe interior.', assetKey: 'furnitureBgInsideCafe' },
+  { id: 'background-art-class', name: 'Art Class', category: 'backgrounds', price: 250, rarity: 'Basic', icon: '✎', desc: 'A bright classroom for creative practice.', assetKey: 'furnitureBgArtClass', careerUnlock: { careerId: 'artist', level: 2 } },
+  { id: 'background-art-gallery', name: 'Art Gallery', category: 'backgrounds', price: 250, rarity: 'Basic', icon: '✦', desc: 'A gallery filled with inspiring works.', assetKey: 'furnitureBgArtGallery', careerUnlock: { careerId: 'artist', level: 4 } },
+  { id: 'background-audition-room', name: 'Audition Room', category: 'backgrounds', price: 250, rarity: 'Basic', icon: '♪', desc: 'A stage where every big dream begins.', assetKey: 'furnitureBgAudition', careerUnlock: { careerId: 'popstar', level: 2 } },
+  { id: 'background-book-signing', name: 'Book Shop Signing', category: 'backgrounds', price: 250, rarity: 'Basic', icon: '✎', desc: 'Meet readers at your own book signing.', assetKey: 'furnitureBgBookSigning', careerUnlock: { careerId: 'author', level: 4 } },
+  { id: 'background-cafe-kitchen', name: 'Cafe Kitchen', category: 'backgrounds', price: 250, rarity: 'Basic', icon: '☕', desc: 'A busy kitchen behind a cozy cafe.', assetKey: 'furnitureBgCafeKitchen', careerUnlock: { careerId: 'chef', level: 4 } },
+  { id: 'background-commercial-kitchen', name: 'Commercial Kitchen', category: 'backgrounds', price: 250, rarity: 'Basic', icon: '▤', desc: 'A professional kitchen for a rising chef.', assetKey: 'furnitureBgCommercialKitchen', careerUnlock: { careerId: 'chef', level: 2 } },
+  { id: 'background-costume-room', name: 'Costume Room', category: 'backgrounds', price: 250, rarity: 'Basic', icon: '♧', desc: 'A wardrobe room full of stage-ready outfits.', assetKey: 'furnitureBgCostumeRoom', careerUnlock: { careerId: 'fashion', level: 4 } },
+  { id: 'background-gym', name: 'Gym', category: 'backgrounds', price: 250, rarity: 'Basic', icon: '◆', desc: 'A place to train and build your strength.', assetKey: 'furnitureBgGym', careerUnlock: { careerId: 'fitness', level: 2 } },
+  { id: 'background-production-room', name: 'Production Room', category: 'backgrounds', price: 250, rarity: 'Basic', icon: '♫', desc: 'A studio space for making your next hit.', assetKey: 'furnitureBgProductionRoom', careerUnlock: { careerId: 'popstar', level: 4 } },
+  { id: 'background-runway', name: 'Runway', category: 'backgrounds', price: 250, rarity: 'Basic', icon: '✦', desc: 'A fashion runway lit for your big debut.', assetKey: 'furnitureBgRunway', careerUnlock: { careerId: 'fashion', level: 6 } },
+  { id: 'background-sewing-shop', name: 'Sewing Shop', category: 'backgrounds', price: 250, rarity: 'Basic', icon: '✂', desc: 'A stylish sewing shop to bring designs to life.', assetKey: 'furnitureBgSewingShop', careerUnlock: { careerId: 'fashion', level: 2 } },
+  { id: 'background-vet', name: 'Vet Background', category: 'backgrounds', price: 250, rarity: 'Basic', icon: '♡', desc: 'A welcoming room for caring for animals.', assetKey: 'furnitureBgVet', careerUnlock: { careerId: 'vet', level: 2 } },
+  { id: 'background-vlogging', name: 'Vlogging', category: 'backgrounds', price: 250, rarity: 'Basic', icon: '◉', desc: 'A bright setup for sharing your life online.', assetKey: 'furnitureBgVlogging', careerUnlock: { careerId: 'fitness', level: 4 } },
+  { id: 'background-writers-room', name: 'Writing Room', category: 'backgrounds', price: 250, rarity: 'Basic', icon: '✎', desc: 'A quiet room for plotting your next story.', assetKey: 'furnitureBgWritersRoom', careerUnlock: { careerId: 'author', level: 2 } },
+];
+const CLOTHING_FULL_FRAME_IDS = [
+  'cloth-sunshine-handbag', 'cloth-purple-beret', 'cloth-purple-choker-set',
+  'cloth-purple-tiara', 'cloth-chef-outfit', 'cloth-damsel-dress',
+];
+// Layer masks use avatar-frame coordinates; each outfit can define its own rectangles or polygons.
+// Hand regions render above the garment, then sleeveForeground regions redraw over them; handOverApron names apron-specific regions.
+const CLOTHING_HAND_LAYER_MASKS = {
+  'cloth-sweater': {
+    handForeground: [{ x: 0.49, y: 0.42, w: 0.22, h: 0.09 }],
+    sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }],
+  },
+  'rare-coat': {
+    handForeground: [{ x: 0.49, y: 0.42, w: 0.22, h: 0.09 }],
+    sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }],
+  },
+  'rare-robe': {
+    handForeground: [{ x: 0.49, y: 0.42, w: 0.22, h: 0.09 }],
+    sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }],
+  },
+  'rare-dress': {
+    handForeground: [{ x: 0.49, y: 0.42, w: 0.22, h: 0.09 }],
+    sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }],
+  },
+  'cloth-peach-gingham-dress': {
+    handForeground: [{ x: 0.49, y: 0.42, w: 0.22, h: 0.09 }],
+    sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }],
+  },
+  'cloth-chef-outfit': {
+    handOverApron: [{ x: 0.49, y: 0.42, w: 0.22, h: 0.09 }],
+    sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }],
+  },
+};
+const SHOP_BASE_ITEMS = BASIC_FURNITURE_ITEMS.concat(SHOP_ADDITIONAL_FURNITURE_ITEMS, [
+  { id: 'hair-black-bob', name: 'Black Bob', category: 'hair', price: 80, rarity: 'Basic', icon: '♧', desc: 'A sleek dark bob with soft, layered bangs.' },
+  { id: 'hair-black-pixie', name: 'Black Pixie Cut', category: 'hair', price: 85, rarity: 'Basic', icon: '✦', desc: 'A short, tousled dark pixie cut.' },
+  { id: 'hair-brown-curls', name: 'Brown Curls', category: 'hair', price: 95, rarity: 'Basic', icon: '〰', desc: 'Long, bouncy curls in warm brown.' },
+  { id: 'hair-natural-red', name: 'Natural Red Waves', category: 'hair', price: 100, rarity: 'Basic', icon: '〰', desc: 'Soft, flowing waves in a natural red shade.' },
+  { id: 'hair-side-fringe-ponytail', name: 'Side Fringe Ponytail', category: 'hair', price: 90, rarity: 'Basic', icon: '♧', desc: 'A warm ponytail with a sweeping side fringe.' },
+  { id: 'hair-braided-updo', name: 'Braided Updo', category: 'hair', price: 110, rarity: 'Basic', icon: '✦', desc: 'A graceful braided updo with loose tendrils.' },
+  { id: 'hair-long', name: 'Messy Brown Bun', category: 'hair', price: 80, rarity: 'Basic', icon: '〰', desc: 'A relaxed brown bun with face-framing pieces.' },
+  { id: 'hair-blue-bun-pink-bow', name: 'Blue Bun with Pink Bow', category: 'hair', price: 105, rarity: 'Basic', icon: '♡', desc: 'A playful blue bun finished with a pink bow.' },
+  { id: 'hair-side-braid', name: 'Side Braid', category: 'hair', price: 90, rarity: 'Basic', icon: '〰', desc: 'A pretty side braid in warm brown hair.' },
+  { id: 'hair-space-buns', name: 'Space Buns', category: 'hair', price: 110, rarity: 'Basic', icon: '✦', desc: 'A playful pair of soft space buns.' },
+  { id: 'hair-half-updo', name: 'Half Updo 1', category: 'hair', price: 100, rarity: 'Basic', icon: '✦', desc: 'A soft half-up style with loose face-framing waves.' },
+  { id: 'makeup-blush', name: 'Rosy Cheek Blush', category: 'makeup', price: 30, rarity: 'Basic', icon: '♡', desc: 'A soft, natural rosy glow.' },
+
+  { id: 'makeup-freckles', name: 'Starry Freckles', category: 'makeup', price: 45, rarity: 'Basic', icon: '✦', desc: 'Tiny stars scattered across your cheeks.' },
+  { id: 'makeup-gloss', name: 'Peach Lip Gloss', category: 'makeup', price: 50, rarity: 'Basic', icon: '✧', desc: 'A sweet peachy finishing touch.' },
+  { id: 'pet-cat', name: 'Black Cat', category: 'pets', price: 500, rarity: 'Basic', icon: '♡', desc: 'A curious new friend to curl up beside you.' },
+  { id: 'pet-cat-brown', name: 'Brown Tabby Cat', category: 'pets', price: 500, rarity: 'Basic', icon: '♡', desc: 'A curious new friend to curl up beside you.' },
+  { id: 'pet-cat-white', name: 'White Cat', category: 'pets', price: 500, rarity: 'Basic', icon: '♡', desc: 'A curious new friend to curl up beside you.' },
+  { id: 'pet-dog', name: 'Golden Retriever', category: 'pets', price: 500, rarity: 'Basic', icon: '♡', desc: 'A loyal companion who loves every day.' },
+  { id: 'pet-dog-sausage', name: 'Black Sausage Dog', category: 'pets', price: 500, rarity: 'Basic', icon: '♡', desc: 'A loyal companion who loves every day.' },
+  { id: 'pet-dog-maltese', name: 'White Maltese Dog', category: 'pets', price: 500, rarity: 'Basic', icon: '♡', desc: 'A loyal companion who loves every day.' },
+  { id: 'pet-decor-tree-classic', name: 'Classic Cat Tree', category: 'pets', price: 300, rarity: 'Basic', icon: '♧', desc: 'A multi-level climbing tree with cozy perches and dangling toys.' },
+  { id: 'pet-decor-bed-classic', name: 'Mauve Pet Bed', category: 'pets', price: 125, rarity: 'Basic', icon: '▱', desc: 'A soft round bed for a well-rested pet.', shopHidden: true },
+  { id: 'pet-decor-feeder-classic', name: 'Wooden Pet Feeding Station', category: 'pets', price: 95, rarity: 'Basic', icon: '▤', desc: 'A sturdy stand with food and water bowls.' },
+  { id: 'pet-decor-tree-pink', name: 'Pink Cat Tree', category: 'pets', price: 300, rarity: 'Basic', icon: '♧', desc: 'A rosy multi-level climbing tree with cozy perches.' },
+  { id: 'pet-decor-bed-pink', name: 'Pink Pet Bed', category: 'pets', price: 125, rarity: 'Basic', icon: '▱', desc: 'A soft pink round bed for a well-rested pet.' },
+  { id: 'pet-decor-feeder-pink', name: 'Pink Pet Feeding Station', category: 'pets', price: 95, rarity: 'Basic', icon: '▤', desc: 'A rosy stand with food and water bowls.' },
+  { id: 'pet-decor-tree-blue', name: 'Blue Cat Tree', category: 'pets', price: 300, rarity: 'Basic', icon: '♧', desc: 'A cool blue multi-level climbing tree with cozy perches.' },
+  { id: 'pet-decor-bed-blue', name: 'Blue Pet Bed', category: 'pets', price: 125, rarity: 'Basic', icon: '▱', desc: 'A soft blue round bed for a well-rested pet.' },
+  { id: 'pet-decor-feeder-blue', name: 'Blue Pet Feeding Station', category: 'pets', price: 95, rarity: 'Basic', icon: '▤', desc: 'A blue stand with food and water bowls.' },
+  { id: 'pet-decor-tower-blue', name: 'Blue Cat Tower', category: 'pets', price: 275, rarity: 'Basic', icon: '♧', desc: 'A tall tower with a hideaway, perches, and a dangling toy.' },
+  { id: 'pet-decor-tower-green', name: 'Green Cat Tower', category: 'pets', price: 275, rarity: 'Basic', icon: '♧', desc: 'A leafy tower with a hideaway, perches, and a dangling toy.' },
+]).concat(SHOP_HOBBY_ITEMS, SHOP_ADDITIONAL_HOBBY_ITEMS, SHOP_CLOTHING_ITEMS, SHOP_BACKGROUND_ITEMS);
+const SHOP_RARE_ITEMS = [
+  { id: 'rare-makeup', name: 'Celestial Makeup Set', category: 'makeup', price: 220, rarity: 'Unique', icon: '✧', desc: 'A glimmering eye and cheek palette.' },
+  { id: 'rare-lip', name: 'Berry Glow Lip Tint', category: 'makeup', price: 165, rarity: 'Rare', icon: '♡', desc: 'A deeper rosy tint for special occasions.' },
+  { id: 'rare-earrings', name: 'Moonstone Earrings', category: 'makeup', price: 180, rarity: 'Rare', icon: '✦', desc: 'Tiny moonstones that catch the light.' },
+  { id: 'rare-headband', name: 'Crystal Blossom Headband', category: 'hair', price: 175, rarity: 'Rare', icon: '❀', desc: 'A delicate floral accessory for your hair.' },
+  { id: 'rarefind-clock-bear', name: 'Bear Clock', category: 'furniture', price: 200, rarity: 'Rare', icon: '◷', desc: 'A sweet bear-themed clock for the wall.' },
+  { id: 'rarefind-clock-celestial', name: 'Celestial Clock', category: 'furniture', price: 225, rarity: 'Rare', icon: '◷', desc: 'Keep time beneath a starry night sky.' },
+  { id: 'rarefind-clock-strawberry', name: 'Strawberry Cream Clock', category: 'furniture', price: 210, rarity: 'Rare', icon: '◷', desc: 'A berry-sweet clock with cream accents.' },
+  { id: 'rarefind-bed-celestial', name: 'Celestial Bed', category: 'furniture', price: 700, rarity: 'Rare', icon: '▱', desc: 'Drift off beneath moons and shimmering stars.' },
+  { id: 'rarefind-bed-strawberry', name: 'Strawberry Bed', category: 'furniture', price: 650, rarity: 'Rare', icon: '▱', desc: 'A rosy bed decorated with sweet strawberries.' },
+  { id: 'rarefind-bed-teddy', name: 'Teddy Bear Bed', category: 'furniture', price: 650, rarity: 'Rare', icon: '▱', desc: 'A cuddly bed with teddy-bear details.' },
+  { id: 'rarefind-bed-vintage-strawberry', name: 'Vintage Strawberry Bed', category: 'furniture', price: 700, rarity: 'Rare', icon: '▱', desc: 'A vintage wooden bed with berry-red trim.' },
+  { id: 'rarefind-wardrobe-magical-mermaid', name: 'Magical Mermaid Closet', category: 'furniture', price: 700, rarity: 'Rare', icon: '▤', desc: 'A shimmering closet filled with mermaid magic.' },
+  { id: 'rarefind-wardrobe-mermaid', name: 'Mermaid Cupboard', category: 'furniture', price: 650, rarity: 'Rare', icon: '▤', desc: 'A sea-green cupboard decorated with coral.' },
+  { id: 'rarefind-sofa-strawberry', name: 'Strawberry Sofa', category: 'furniture', price: 550, rarity: 'Rare', icon: '▰', desc: 'A rosy sofa topped with strawberry cushions.' },
+  { id: 'rarefind-sofa-bear', name: 'Teddy Bear Sofa', category: 'furniture', price: 550, rarity: 'Rare', icon: '▰', desc: 'A cozy sofa with soft teddy-bear details.' },
+  { id: 'rarefind-sofa-mermaid', name: 'Mermaid Sofa', category: 'furniture', price: 550, rarity: 'Rare', icon: '▰', desc: 'A shell-shaped seat from a magical lagoon.' },
+  { id: 'rarefind-armchair-mermaid', name: 'Mermaid Shell Chair', category: 'furniture', price: 400, rarity: 'Rare', icon: '▣', desc: 'A shell-backed chair with a dreamy finish.' },
+  { id: 'rarefind-dresser-mermaid', name: 'Mermaid Dresser', category: 'furniture', price: 450, rarity: 'Rare', icon: '▤', desc: 'A sea-inspired dresser with coral and shells.' },
+];
+const ROOM_DEFAULT_WALL_ID = 'wall-default';
+const ROOM_DEFAULT_FLOOR_ID = 'floor-default';
+const ROOM_WALL_ITEMS = [
+  { id: 'wall-brick-pink', name: 'Pink Brick Walls', category: 'wall', price: 150, rarity: 'Basic', icon: '▦', desc: 'Warm pink brickwork for a cozy room.' },
+  { id: 'wall-brick-blue', name: 'Blue Brick Walls', category: 'wall', price: 150, rarity: 'Basic', icon: '▦', desc: 'Cool blue brickwork with a soft pixel finish.' },
+  { id: 'wall-paint-blue', name: 'Sky Blue Paint', category: 'wall', price: 150, rarity: 'Basic', icon: '▤', desc: 'A fresh coat of soft blue paint.' },
+  { id: 'wall-stripes-pink', name: 'Pink Striped Wallpaper', category: 'wall', price: 150, rarity: 'Basic', icon: '▤', desc: 'Sweet pink stripes brighten the walls.' },
+  { id: 'wall-deep-blue', name: 'Deep Blue Walls', category: 'wall', price: 150, rarity: 'Basic', icon: '▤', desc: 'A calm, rich blue for a dreamy room.' },
+  { id: 'wall-granny-floral', name: 'Granny Floral Wallpaper', category: 'wall', price: 150, rarity: 'Basic', icon: '✿', desc: 'A cheerful vintage floral pattern.' },
+  { id: 'wall-stars-clouds', name: 'Stars and Clouds Wallpaper', category: 'wall', price: 150, rarity: 'Basic', icon: '✦', desc: 'Sleepy stars and clouds for a dreamy space.' },
+  { id: 'wall-vintage', name: 'Vintage Wallpaper', category: 'wall', price: 150, rarity: 'Basic', icon: '▤', desc: 'A charming old-fashioned pattern for your walls.' },
+  { id: 'wall-stripes-purple', name: 'Purple Striped Wallpaper', category: 'wall', price: 150, rarity: 'Basic', icon: '▤', desc: 'Gentle purple stripes for a calm, colorful room.' },
+  { id: 'wall-vintage-2', name: 'Vintage Wallpaper 2', category: 'wall', price: 150, rarity: 'Basic', icon: '▤', desc: 'Another lovely vintage wallpaper design.' }
+];
+const ROOM_FLOOR_ITEMS = [
+  { id: 'floor-carpet', name: 'Carpeted Flooring', category: 'floor', price: 120, rarity: 'Basic', icon: '▦', desc: 'A soft decorative carpet for your room.' },
+];
+const ROOM_SURFACE_ITEMS = ROOM_WALL_ITEMS.concat(ROOM_FLOOR_ITEMS);
+const ROOM_WALL_IDS = ROOM_WALL_ITEMS.map((item) => item.id);
+const ROOM_FLOOR_IDS = ROOM_FLOOR_ITEMS.map((item) => item.id);
+const SKIN_TONE_OPTIONS = [
+  { id: 'lightest', name: 'Lightest', swatch: '#f2c6b9', skinC: '#f2c6b9', skinShadeC: '#d99f8e', assetKey: 'avatar-skin-lightest' },
+  { id: 'tan', name: 'Tan', swatch: '#d99b78', skinC: '#d99b78', skinShadeC: '#b97559', assetKey: 'avatar-skin-tan' },
+  { id: 'black', name: 'Black', swatch: '#925a46', skinC: '#925a46', skinShadeC: '#6c3f35', assetKey: 'avatar-skin-black' },
+  { id: 'darkest', name: 'Darkest', swatch: '#543745', skinC: '#543745', skinShadeC: '#382531', assetKey: 'avatar-skin-darkest' },
+];
+const SKIN_MOOD_FACE_IDS = {
+  lightest: {
+    moodFaceHappy: 'avatar-face-lightest-happy',
+    moodFaceBored: 'avatar-face-lightest-bored',
+    moodFaceSad: 'avatar-face-lightest-sad',
+  },
+  tan: {
+    moodFaceHappy: 'avatar-face-tan-happy',
+    moodFaceBored: 'avatar-face-tan-bored',
+    moodFaceSad: 'avatar-face-tan-sad',
+  },
+  black: {
+    moodFaceHappy: 'avatar-face-black-happy',
+    moodFaceBored: 'avatar-face-black-bored',
+    moodFaceSad: 'avatar-face-black-sad',
+  },
+  darkest: {
+    moodFaceHappy: 'avatar-face-darkest-happy',
+    moodFaceBored: 'avatar-face-darkest-bored',
+    moodFaceSad: 'avatar-face-darkest-sad',
+  },
+};
+const FURNITURE_ANGLE_ART = {
+  'hobby-bookcase': { front: 'multi-bookcase-front', back: 'multi-bookcase-back' },
+  'angle-sofa': { front: 'multi-sofa-front', back: 'multi-sofa-back' },
+  'angle-armchair': { front: 'multi-armchair-front', back: 'multi-armchair-back' },
+  'angle-bed': { front: 'multi-bed-blue', back: 'multi-bed-lavender' },
+  'angle-dining-chair': { front: 'multi-chair-front', back: 'multi-chair-back' },
+  'angle-table-mint': { front: 'multi-table-mint', back: 'multi-table-mint' },
+  'angle-table-peach': { front: 'multi-table-peach', back: 'multi-table-peach' },
+  'angle-bookcase': { front: 'multi-bookcase-front', back: 'multi-bookcase-back' },
+  'angle-arcade-machine': { front: 'angle-arcade-machine-front', back: 'angle-arcade-machine-back' },
+  'angle-bed-patchwork': { front: 'angle-bed-patchwork-front', back: 'angle-bed-patchwork-back' },
+  'angle-bed-lavender-canopy': { front: 'angle-bed-lavender-canopy-front', back: 'angle-bed-lavender-canopy-back' },
+  'angle-bed-garden': { front: 'angle-bed-garden-front', back: 'angle-bed-garden-back' },
+  'angle-sofa-peony': { front: 'angle-sofa-peony-front', back: 'angle-sofa-peony-back' },
+  'angle-sofa-lavender': { front: 'angle-sofa-lavender-front', back: 'angle-sofa-lavender-back' },
+  'angle-sofa-garden': { front: 'angle-sofa-garden-front', back: 'angle-sofa-garden-back' },
+  'angle-counter-blush': { front: 'angle-counter-blush-front', back: 'angle-counter-blush-back' },
+  'angle-counter-lavender': { front: 'angle-counter-lavender-front', back: 'angle-counter-lavender-back' },
+  'angle-counter-ivy': { front: 'angle-counter-ivy-front', back: 'angle-counter-ivy-back' },
+  'angle-fridge-peony': { front: 'angle-fridge-peony-front', back: 'angle-fridge-peony-back' },
+  'angle-fridge-lavender': { front: 'angle-fridge-lavender-front', back: 'angle-fridge-lavender-back' },
+  'angle-fridge-ivy': { front: 'angle-fridge-ivy-front', back: 'angle-fridge-ivy-back' },
+  'angle-sink-blush': { front: 'angle-sink-blush-front', back: 'angle-sink-blush-back' },
+  'angle-sink-lavender': { front: 'angle-sink-lavender-front', back: 'angle-sink-lavender-back' },
+  'angle-sink-mint': { front: 'angle-sink-mint-front', back: 'angle-sink-mint-back' },
+  'angle-sink-rustic': { front: 'angle-sink-rustic-front', back: 'angle-sink-rustic-back' },
+  'hobby-sewing-pink': { front: 'hobby-sewing-pink-front', back: 'hobby-sewing-pink-back' },
+  'hobby-sewing-lavender': { front: 'hobby-sewing-lavender-front', back: 'hobby-sewing-lavender-back' },
+  'hobby-sewing-green': { front: 'hobby-sewing-green-front', back: 'hobby-sewing-green-back' },
+  'angle-oven-peony': { front: 'angle-oven-peony-front', back: 'angle-oven-peony-back' },
+  'angle-oven-lavender': { front: 'angle-oven-lavender-front', back: 'angle-oven-lavender-back' },
+  'angle-oven-ivy': { front: 'angle-oven-ivy-front', back: 'angle-oven-ivy-back' },
+  'angle-lamp-peony': { front: 'angle-lamp-peony', back: 'angle-lamp-peony' },
+  'angle-lamp-lavender': { front: 'angle-lamp-lavender', back: 'angle-lamp-lavender' },
+  'angle-lamp-ivy': { front: 'angle-lamp-ivy', back: 'angle-lamp-ivy' },
+  'hobby-treadmill-pink': { front: 'hobby-treadmill-pink-front', back: 'hobby-treadmill-pink-back' },
+  'hobby-treadmill-lavender': { front: 'hobby-treadmill-lavender-front', back: 'hobby-treadmill-lavender-back' },
+  'hobby-treadmill-woodland': { front: 'hobby-treadmill-woodland-front', back: 'hobby-treadmill-woodland-back' },
+  'hobby-easel-pink': { front: 'hobby-easel-pink-front', back: 'hobby-easel-pink-back' },
+  'hobby-easel-lavender': { front: 'hobby-easel-lavender-front', back: 'hobby-easel-lavender-back' },
+  'hobby-easel-woodland': { front: 'hobby-easel-woodland-front', back: 'hobby-easel-woodland-back' },
+  'rarefind-bed-celestial': { front: 'rarefind-bed-celestial-front', back: 'rarefind-bed-celestial-back' },
+  'rarefind-bed-strawberry': { front: 'rarefind-bed-strawberry-front', back: 'rarefind-bed-strawberry-back' },
+  'rarefind-bed-teddy': { front: 'rarefind-bed-teddy-front', back: 'rarefind-bed-teddy-back' },
+  'rarefind-bed-vintage-strawberry': { front: 'rarefind-bed-vintage-strawberry-front', back: 'rarefind-bed-vintage-strawberry-back' },
+  'rarefind-wardrobe-magical-mermaid': { front: 'rarefind-wardrobe-magical-mermaid-front', back: 'rarefind-wardrobe-magical-mermaid-back' },
+  'rarefind-wardrobe-mermaid': { front: 'rarefind-wardrobe-mermaid-front', back: 'rarefind-wardrobe-mermaid-back' },
+  'rarefind-sofa-strawberry': { front: 'rarefind-sofa-strawberry-front', back: 'rarefind-sofa-strawberry-back' },
+  'rarefind-sofa-bear': { front: 'rarefind-sofa-bear-front', back: 'rarefind-sofa-bear-back' },
+  'rarefind-sofa-mermaid': { front: 'rarefind-sofa-mermaid-front', back: 'rarefind-sofa-mermaid-back' },
+  'rarefind-armchair-mermaid': { front: 'rarefind-armchair-mermaid-front', back: 'rarefind-armchair-mermaid-back' },
+  'rarefind-dresser-mermaid': { front: 'rarefind-dresser-mermaid-front', back: 'rarefind-dresser-mermaid-back' },
+  'pet-decor-tree-classic': { front: 'pet-decor-tree-classic-front', back: 'pet-decor-tree-classic-back' },
+  'pet-decor-tree-pink': { front: 'pet-decor-tree-pink-front', back: 'pet-decor-tree-pink-back' },
+  'pet-decor-tree-blue': { front: 'pet-decor-tree-blue-front', back: 'pet-decor-tree-blue-back' },
+  'hobby-tv-pink': { front: 'hobby-tv-pink-front', back: 'hobby-tv-pink-back' },
+  'hobby-tv-lavender': { front: 'hobby-tv-lavender-front', back: 'hobby-tv-lavender-back' },
+  'hobby-tv-blue': { front: 'hobby-tv-blue-front', back: 'hobby-tv-blue-back' },
+  'hobby-computer-beige': { front: 'hobby-computer-beige-front', back: 'hobby-computer-beige-back' },
+  'hobby-computer-black': { front: 'hobby-computer-black-front', back: 'hobby-computer-black-back' },
+  'hobby-computer-blue': { front: 'hobby-computer-beige-front', back: 'hobby-computer-blue' },
+  'hobby-drafting-table-pink': { front: 'hobby-drafting-table-pink-front', back: 'hobby-drafting-table-pink-back' },
+  'hobby-drafting-table-blue': { front: 'hobby-drafting-table-blue-front', back: 'hobby-drafting-table-blue-back' },
+  'hobby-guitar': { front: 'hobby-guitar-acoustic-front', back: 'hobby-guitar-acoustic-back' },
+  'hobby-guitar-electric': { front: 'hobby-guitar-electric-front', back: 'hobby-guitar-electric-back' },
+  'hobby-drum-kit': { front: 'hobby-drum-kit-front', back: 'hobby-drum-kit-back' },
+  'hobby-upright-piano': { front: 'hobby-upright-piano-front', back: 'hobby-upright-piano-back' },
+  'hobby-grand-piano': { front: 'hobby-grand-piano-front', back: 'hobby-grand-piano-back' },
+  'hobby-boombox': { front: 'hobby-boombox-front', back: 'hobby-boombox-back' },
+  'hobby-sheet-music-stand': { front: 'hobby-sheet-music-stand-front', back: 'hobby-sheet-music-stand-back' },
+  'hobby-yoga-mat': { front: 'hobby-yoga-mat-front', back: 'hobby-yoga-mat-back' },
+  'hobby-dumbbells': { front: 'hobby-dumbbell-rack-front', back: 'hobby-dumbbell-rack-back' },
+  'hobby-green-screen': { front: 'hobby-green-screen-front', back: 'hobby-green-screen-back' },
+  'hobby-video-camera': { front: 'hobby-video-camera-front', back: 'hobby-video-camera-back' },
+  'hobby-microphone': { front: 'hobby-standing-microphone-front', back: 'hobby-standing-microphone-back' },
+  'hobby-mannequin-classic': { front: 'hobby-mannequin-classic-front', back: 'hobby-mannequin-classic-back' },
+  'hobby-mannequin-wire': { front: 'hobby-mannequin-wire-front', back: 'hobby-mannequin-wire-back' },
+  'hobby-mannequin-pink': { front: 'hobby-mannequin-pink-front', back: 'hobby-mannequin-pink-back' },
+};
+const RETIRED_CLOTHING_IDS = [
+  'cloth-peach-gingham-dress', 'cloth-tee', 'cloth-skirt', 'cloth-jeans', 'cloth-sweater', 'cloth-sneakers',
+  'cloth-shorts', 'cloth-mint-shoes', 'cloth-sunny-tee', 'cloth-high-tops', 'cloth-mary-jane-shoes',
+  'rare-dress', 'rare-coat', 'rare-boots', 'rare-robe',
+  'cloth-purple-blouse-1', 'cloth-purple-blouse-2', 'cloth-cinder-gown', 'cloth-damsel-gown',
+  'cloth-formal-gown', 'cloth-mermaid-dress', 'cloth-purple-royal', 'cloth-denim-shorts',
+  'cloth-basic-denim-shorts', 'cloth-light-denim-shorts', 'cloth-blue-star-tshirt', 'cloth-pink-sneakers',
+  'cloth-lavender-off-shoulder-top', 'cloth-lavender-collared-sweater',
+  'cloth-lavender-bow-skirt', 'cloth-pleated-pink-skirt',
+  'cloth-pink-mary-jane-shoes', 'cloth-purple-mary-janes',
+];
+const RETIRED_HAIR_IDS = [
+  'hair-brown-ponytail', 'hair-pony', 'hair-bob', 'hair-blue-bun-bow', 'hair-blue-bob-star', 'hair-bow-pigtails', 'hair-pixie',
+  'hair-pink-ponytails', 'hair-ash-blonde', 'hair-bow-buns',
+  'rare-hair-aurora', 'rare-hair-curls', 'rare-hair-bows',
+];
+const RETIRED_FLOOR_IDS = ['floor-blush-plank', 'floor-lavender', 'floor-mint-checker', 'floor-honey-herringbone', 'floor-rose-brick', 'floor-plank', 'floor-stone'];
+const RETIRED_WALL_IDS = ['wall-pink-stripe', 'wall-blue-floral', 'wall-wood-panel', 'wall-rose-brick', 'wall-yellow-gingham'];
+const RETIRED_BACKGROUND_IDS = ['background-sakura', 'background-city', 'background-sewing-shop-2'];
+const RETIRED_PLACEHOLDER_FURNITURE_IDS = ['furn-chair', 'furn-rug', 'furn-lamp', 'furn-plant', 'furn-table'];
+const RETIRED_FURNITURE_PREFIXES = [
+  'basic-bed-', 'basic-wardrobe-', 'basic-fridge-', 'basic-oven-', 'basic-stove-',
+  'basic-sofa-', 'basic-chair-', 'basic-rug-', 'basic-clock-', 'basic-dresser-', 'basic-desk-', 'basic-table-',
+  'rare-bed-', 'rare-sofa-', 'rare-armchair-', 'rare-fridge-', 'rare-oven-', 'rare-rug-', 'rarefind-rug-', 'rare-standing-clock-',
+  'pet-bed', 'pet-bowl', 'pet-scratcher', 'pet-cat-tree', 'pet-toy', 'pet-fish-toy', 'pet-bone-toy',
+  'rare-pet-bed', 'rare-pet-toy',
+];
+const RETIRED_FURNITURE_IDS = [
+  'bed', 'fridge', 'stove', 'basic-window-pink', 'rare-sofa', 'rare-loveseat', 'rare-vanity', 'rare-swing',
+  'pet-fish', 'rare-fish-tank', 'rarefind-bed-mermaid', 'rarefind-bookcase-mermaid',
+  'angle-sofa-garden',
+];
+function isRetiredFurnitureId(id) {
+  return typeof id === 'string' && (RETIRED_FURNITURE_IDS.includes(id) ||
+    RETIRED_FURNITURE_PREFIXES.some((prefix) => id.startsWith(prefix)));
+}
+
+const DEFAULT_ROOM_ITEMS = [];
+const WALL_GRID_ROWS = 6;
+const SINGLE_BED_IDS = ['basic-bed-pink', 'basic-bed-blue', 'angle-bed'];
+const DOUBLE_BED_IDS = ['bed', 'basic-bed-lavender', 'basic-bed-patchwork', 'basic-bed-rose', 'basic-bed-cream', 'rare-bed-mermaid', 'rare-bed-royal', 'rare-bed-teddy', 'rare-bed-garden', 'rare-bed-moonlight', 'angle-bed-patchwork', 'angle-bed-lavender-canopy', 'angle-bed-garden', 'rarefind-bed-celestial', 'rarefind-bed-strawberry', 'rarefind-bed-teddy', 'rarefind-bed-vintage-strawberry'];
+const FURNITURE_SIZES = {
+  'bed': [2, 3],
+  'basic-bed-pink': [2, 3], 'basic-bed-blue': [2, 3], 'basic-bed-lavender': [2, 3],
+  'rare-bed-mermaid': [2, 3], 'rare-bed-royal': [2, 3], 'rare-bed-teddy': [3, 2], 'rare-bed-garden': [2, 3], 'rare-bed-moonlight': [2, 3],
+  'rarefind-bed-celestial': [2, 3], 'rarefind-bed-strawberry': [2, 3], 'rarefind-bed-teddy': [2, 3], 'rarefind-bed-vintage-strawberry': [2, 3],
+  'furn-rug': [2, 2], 'rare-sofa': [2, 1], 'rare-vanity': [2, 1],
+  'rarefind-rug-large-strawberry': [3, 2], 'rarefind-rug-bear': [2, 2], 'rarefind-rug-strawberry': [2, 2],
+  'rarefind-sofa-strawberry': [2, 1], 'rarefind-sofa-bear': [2, 1], 'rarefind-sofa-mermaid': [2, 1],
+  'rarefind-armchair-mermaid': [1, 1], 'rarefind-dresser-mermaid': [2, 1],
+  'rarefind-wardrobe-magical-mermaid': [2, 2], 'rarefind-wardrobe-mermaid': [2, 2],
+  'rare-swing': [1, 1], 'rare-loveseat': [2, 1],
+  'basic-bed-patchwork': [2, 3], 'basic-bed-rose': [2, 3], 'basic-bed-cream': [2, 3],
+  'hobby-sewing': [2, 2], 'hobby-sketching': [2, 2], 'hobby-bookcase': [1, 2],
+  'hobby-dumbbells': [1, 1], 'hobby-yoga-mat': [2, 1], 'hobby-microphone': [1, 1],
+  'hobby-guitar': [1, 2], 'hobby-drum-kit': [2, 2], 'hobby-ballet-barre': [2, 1],
+  'hobby-upright-piano': [2, 2], 'hobby-grand-piano': [2, 2],
+  'hobby-tv-pink': [2, 1], 'hobby-tv-lavender': [2, 1], 'hobby-tv-blue': [2, 1], 'hobby-tv-console': [2, 1],
+  'hobby-computer-beige': [2, 2], 'hobby-computer-black': [2, 2], 'hobby-computer-pink': [2, 2], 'hobby-computer-blue': [2, 2],
+  'hobby-drafting-table-pink': [2, 2], 'hobby-drafting-table-blue': [2, 2], 'hobby-full-length-mirror': [1, 2],
+  'hobby-guitar-electric': [1, 2], 'hobby-boombox': [1, 1], 'hobby-sheet-music-stand': [1, 2],
+  'hobby-green-screen': [2, 2], 'hobby-video-camera': [1, 1],
+  'hobby-mannequin-classic': [1, 2], 'hobby-mannequin-wire': [1, 2], 'hobby-mannequin-pink': [1, 2],
+  'angle-sofa': [2, 1], 'angle-armchair': [1, 1], 'angle-bed': [2, 3],
+  'angle-dining-chair': [1, 1], 'angle-table-mint': [2, 2], 'angle-table-peach': [2, 2],
+  'angle-bookcase': [1, 2],
+  'angle-bed-patchwork': [2, 3], 'angle-bed-lavender-canopy': [2, 3], 'angle-bed-garden': [2, 3],
+  'angle-sofa-peony': [2, 1], 'angle-sofa-lavender': [2, 1], 'angle-sofa-garden': [2, 1],
+  'angle-counter-blush': [2, 1], 'angle-counter-lavender': [2, 1], 'angle-counter-ivy': [2, 1],
+  'angle-fridge-peony': [1, 1], 'angle-fridge-lavender': [1, 1], 'angle-fridge-ivy': [1, 1],
+  'angle-sink-blush': [1, 1], 'angle-sink-lavender': [1, 1], 'angle-sink-mint': [1, 1], 'angle-sink-rustic': [1, 1],
+  'hobby-sewing-pink': [2, 2], 'hobby-sewing-lavender': [2, 2], 'hobby-sewing-green': [2, 2],
+  'angle-oven-peony': [1, 1], 'angle-oven-lavender': [1, 1], 'angle-oven-ivy': [1, 1],
+  'angle-lamp-peony': [1, 1], 'angle-lamp-lavender': [1, 1], 'angle-lamp-ivy': [1, 1],
+  'hobby-treadmill-pink': [2, 2], 'hobby-treadmill-lavender': [2, 2], 'hobby-treadmill-woodland': [2, 2],
+  'hobby-easel-pink': [1, 2], 'hobby-easel-lavender': [1, 2], 'hobby-easel-woodland': [1, 2],
+  'pet-decor-tree-classic': [2, 2], 'pet-decor-tree-pink': [2, 2], 'pet-decor-tree-blue': [2, 2],
+  'pet-decor-bed-classic': [2, 2], 'pet-decor-bed-pink': [2, 2], 'pet-decor-bed-blue': [2, 2],
+  'pet-decor-feeder-classic': [2, 1], 'pet-decor-feeder-pink': [2, 1], 'pet-decor-feeder-blue': [2, 1],
+  'pet-decor-tower-blue': [1, 1], 'pet-decor-tower-green': [1, 1],
+};
+function rotatedFootprint(size, rotation) {
+  return rotation % 2 ? { w: size.h, h: size.w } : { w: size.w, h: size.h };
+}
+function bedGridSize(item) {
+  const catalogId = typeof item === 'string' ? item : item && (item.catalogId || item.id);
+  const size = catalogId === 'rare-bed-teddy' ? { w: 3, h: 2 } :
+    DOUBLE_BED_IDS.includes(catalogId) || SINGLE_BED_IDS.includes(catalogId) ? { w: 2, h: 3 } : null;
+  if (!size) return null;
+  const rotation = item && typeof item === 'object' && Number.isFinite(item.rotation) ? item.rotation : 0;
+  return rotatedFootprint(size, rotation);
+}
+function wallItemFootprint(item) {
+  if (isWallClockItem(item)) return { w: 2, h: 2 };
+  if (item && typeof item === 'object' && Number.isInteger(item.wallW) && Number.isInteger(item.wallH)) {
+    return { w: item.wallW, h: item.wallH };
+  }
+  return { w: 1, h: 1 };
+}
+function wallSpaceCount(item) {
+  const size = wallItemFootprint(item);
+  return size.w * size.h;
+}
+function isWallMountedItem(item) {
+  const catalogId = typeof item === 'string' ? item : item && (item.catalogId || item.id);
+  return !!catalogId && (catalogId.startsWith('basic-clock-') || catalogId.startsWith('rarefind-clock-') || catalogId === 'basic-window-pink');
+}
+function isWallClockItem(item) {
+  const catalogId = typeof item === 'string' ? item : item && (item.catalogId || item.id);
+  return !!catalogId && (catalogId.startsWith('basic-clock-') || catalogId.startsWith('rarefind-clock-') || catalogId === 'basic-window-pink');
+}
+const PROFILE_SKILLS = [
+  ['cooking', 'Cooking'], ['sketching', 'Drawing'], ['dancing', 'Dancing'],
+  ['fitness', 'Fitness'], ['painting', 'Painting'], ['singing', 'Singing'],
+  ['sewing', 'Sewing'], ['writing', 'Writing'], ['musicality', 'Musicality'],
+  ['charisma', 'Charisma'], ['knowledge', 'Knowledge'],
+];
+const CAREER_LADDERS = {
+  artist: ['Art Student', 'Studio Assistant', 'Working Artist', 'Gallery Artist', 'Art Director'],
+  fitness: ['Trainee Coach', 'Fitness Coach', 'Senior Instructor', 'Head Trainer', 'Studio Director'],
+  'personal-trainer': ['Trainee Trainer', 'Personal Trainer', 'Senior Trainer', 'Head Trainer', 'Fitness Director'],
+  gymnast: ['Gymnastics Trainee', 'Junior Gymnast', 'Competitive Gymnast', 'Elite Gymnast', 'Olympic Gymnast'],
+  dancer: ['Dance Student', 'Ensemble Dancer', 'Featured Dancer', 'Principal Dancer', 'Artistic Director'],
+  musician: ['Music Student', 'Session Musician', 'Recording Artist', 'Music Director', 'Legendary Musician'],
+  author: ['Junior Writer', 'Contributor', 'Published Author', 'Bestselling Author', 'Lead Author'],
+  actress: ['Background Performer', 'Supporting Actress', 'Rising Star', 'Leading Actress', 'Award Winner'],
+  fashion: ['Design Assistant', 'Junior Designer', 'Fashion Designer', 'Lead Designer', 'Creative Director'],
+  chef: ['Prep Cook', 'Line Cook', 'Sous Chef', 'Head Chef', 'Executive Chef'],
+  popstar: ['Street Performer', 'Backup Vocalist', 'Rising Star', 'Headliner', 'Pop Icon'],
+  vet: ['Vet Assistant', 'Junior Veterinarian', 'Veterinarian', 'Senior Veterinarian', 'Clinic Director'],
+};
+const CAREER_SKILLS = {
+  artist: ['painting', 'sketching'], fitness: ['fitness'],
+  'personal-trainer': ['fitness'], gymnast: ['fitness'], dancer: ['dancing'],
+  musician: ['musicality'], author: ['writing'], actress: ['charisma'],
+  fashion: ['sewing', 'sketching'], chef: ['cooking'],
+  popstar: ['singing', 'dancing'], vet: ['knowledge'],
+};
+function defaultRoomItems() { return DEFAULT_ROOM_ITEMS.map((item) => ({ ...item })); }
+function getRoomItems() { return S && Array.isArray(S.roomItems) ? S.roomItems : DEFAULT_ROOM_ITEMS; }
+const MAX_ROOMS = 10;
+const ROOM_COST_STEP = 500;
+function roomUnlockCost(roomIndex) { return roomIndex * ROOM_COST_STEP; }
+function unlockedRoomCount() {
+  if (!S) return 1;
+  const savedCount = Number(S.unlockedRoomCount);
+  if (Number.isInteger(savedCount)) return Math.max(1, Math.min(MAX_ROOMS, savedCount));
+  return S.secondRoomUnlocked ? 2 : 1;
+}
+function activeRoomIndex() {
+  const index = S ? Number(S.activeRoomIndex) : 0;
+  return Number.isInteger(index) && index >= 0 && index < unlockedRoomCount() ? index : 0;
+}
+function emptyRoomSnapshot() {
+  return { roomItems: [], roomWallId: ROOM_DEFAULT_WALL_ID, roomFloorId: ROOM_DEFAULT_FLOOR_ID };
+}
+function roomSnapshotFromState() {
+  return {
+    roomItems: Array.isArray(S.roomItems) ? S.roomItems.map((item) => ({ ...item })) : [],
+    roomWallId: S.roomWallId || ROOM_DEFAULT_WALL_ID,
+    roomFloorId: S.roomFloorId || ROOM_DEFAULT_FLOOR_ID,
+  };
+}
+function normalizeRoomSnapshot(room) {
+  const source = room && typeof room === 'object' ? room : {};
+  const roomItems = Array.isArray(source.roomItems) ? source.roomItems.filter((item) => {
+    if (!item || typeof item !== 'object') return false;
+    const id = item.catalogId || item.id;
+    return !RETIRED_CLOTHING_IDS.includes(id) && !RETIRED_PLACEHOLDER_FURNITURE_IDS.includes(id) && !isRetiredFurnitureId(id);
+  }).map((item) => ({ ...item })) : [];
+  return {
+    roomItems,
+    roomWallId: ROOM_WALL_IDS.includes(source.roomWallId) ? source.roomWallId : ROOM_DEFAULT_WALL_ID,
+    roomFloorId: ROOM_FLOOR_IDS.includes(source.roomFloorId) ? source.roomFloorId : ROOM_DEFAULT_FLOOR_ID,
+  };
+}
+function saveCurrentRoomState() {
+  if (!S) return;
+  S.unlockedRoomCount = unlockedRoomCount();
+  S.secondRoomUnlocked = S.unlockedRoomCount > 1;
+  S.activeRoomIndex = activeRoomIndex();
+  if (!Array.isArray(S.rooms)) S.rooms = [];
+  while (S.rooms.length < MAX_ROOMS) S.rooms.push(null);
+  S.rooms[S.activeRoomIndex] = roomSnapshotFromState();
+}
+const DOOR_GY = 5.5; // door sits on the left-back wall between tiles 5 and 6
+
+// where the imported room picture's floor grid sits inside the picture
+// (fractions of the image): the inner corner of the floor and the
+// half-tile step along each diagonal, plus the door's clickable area
+const ROOM_CAL = {
+  tx: 0.500, ty: 0.362, htw: 0.0392, hth: 0.0390,
+  door: { x: 0.345, y: 0.185, w: 0.105, h: 0.315 },
+};
+const OBJ = {
+  bed: {
+    name: 'Cozy Bed',
+    desc: 'A soft bed with a lavender quilt — perfect for napping the day away.',
+    actions: [{ label: 'Take a nap', cost: 3, need: 'comfort', amt: 30 }],
+  },
+  fridge: {
+    name: 'Fridge',
+    desc: 'Stocked with pastel snacks and little heart magnets.',
+    actions: [{ label: 'Grab a snack', cost: 3, need: 'hunger', amt: 25 }],
+  },
+  stove: {
+    name: 'Stove',
+    desc: 'A mint-green stove with something warm in the oven.',
+    actions: [{ label: 'Cook a meal', cost: 3, need: 'hunger', amt: 40, skillId: 'cooking', skillName: 'Cooking', xp: 5 }],
+  },
+  door: {
+    name: 'Front Door',
+    desc: 'Choose a shift length and head out to work.',
+    actions: [],
+  },
+};
+
+/* ---------------- storage ---------------- */
+
+function loadUsers() {
+  try { return JSON.parse(localStorage.getItem('pastel_users_v1')) || {}; }
+  catch (e) { return {}; }
+}
+let USERS = loadUsers();
+let S = null;
+let isPreviewSession = false;
+let profileDressCategory = 'hair';
+let profileDressMode = false;
+let dressPreviewLook = null;
+let dressPreviewBackgroundId = null;
+let activeTaskCategory = 'personal';
+
+function saveUsers() { localStorage.setItem('pastel_users_v1', JSON.stringify(USERS)); }
+function careerUnlockableItems() {
+  return SHOP_BASE_ITEMS.concat(SHOP_RARE_ITEMS, ROOM_SURFACE_ITEMS).filter((item) => item.careerUnlock);
+}
+function grantCareerLevelRewards() {
+  if (!S || !Array.isArray(S.inventory)) return [];
+  return SHOP_BASE_ITEMS.concat(SHOP_RARE_ITEMS).filter((item) => {
+    const unlock = item.careerUnlock;
+    return item.careerReward && unlock && S.career === unlock.careerId && S.careerLevel >= unlock.level;
+  }).filter((item) => {
+    if (S.inventory.includes(item.id)) return false;
+    S.inventory.push(item.id);
+    return true;
+  });
+}
+function grantRareFurnitureForUnlockAll() {
+  if (!S || !Array.isArray(S.inventory)) return;
+  const grantedItems = new Set(Array.isArray(S.unlockAllGrantedItems) ? S.unlockAllGrantedItems : []);
+  const items = SHOP_RARE_ITEMS.filter((item) => item.category === 'furniture').concat(careerUnlockableItems());
+  items.forEach((item) => {
+    if (S.inventory.includes(item.id)) return;
+    S.inventory.push(item.id);
+    grantedItems.add(item.id);
+  });
+  S.unlockAllGrantedItems = Array.from(grantedItems);
+}
+function normalizeState() {
+  S.coins = Number.isFinite(S.coins) ? S.coins : 0;
+  S.multiplierCoins = Math.max(0, Math.floor(Number(S.multiplierCoins) || 0));
+  S.earningsMultiplierDay = typeof S.earningsMultiplierDay === 'string' ? S.earningsMultiplierDay : '';
+  S.workAlarmEnabled = !!S.workAlarmEnabled;
+  S.workAlarmSound = ['gentle', 'bright', 'melody'].includes(S.workAlarmSound) ? S.workAlarmSound : 'gentle';
+  S.energy = Number.isFinite(S.energy) ? Math.max(0, Math.min(ENERGY_MAX, S.energy)) : ENERGY_MAX;
+  Object.keys(S.skills || {}).forEach((skillId) => {
+    S.skills[skillId] = Math.max(0, Number(S.skills[skillId]) || 0);
+  });
+  S.careerLevel = Number.isFinite(S.careerLevel) ? Math.max(1, S.careerLevel) : 1;
+  S.careerXP = Number.isFinite(S.careerXP) ? Math.max(0, S.careerXP) : 0;
+  S.unlimitedMoney = !!S.unlimitedMoney;
+  S.unlimitedEnergy = !!S.unlimitedEnergy;
+  S.unlockAllItems = !!S.unlockAllItems;
+  const rareFurnitureWasUnlocked = !!S.rareFurnitureShopUnlocked;
+  S.rareFindsGiftActive = !!S.rareFindsGiftActive;
+  S.openShopGiftActive = S.openShopGiftActive === undefined
+    ? rareFurnitureWasUnlocked && !S.rareFindsGiftActive : !!S.openShopGiftActive;
+  S.rareFurnitureShopUnlocked = rareFurnitureWasUnlocked || S.rareFindsGiftActive || S.openShopGiftActive;
+  S.skills = S.skills && typeof S.skills === 'object' && !Array.isArray(S.skills) ? S.skills : {};
+  S.skills.musicality = Math.max(Number(S.skills.musicality) || 0, Number(S.skills.piano) || 0,
+    Number(S.skills.guitar) || 0, Number(S.skills.drumming) || 0);
+  Object.keys(S.skills).forEach((skillId) => {
+    S.skills[skillId] = Math.max(0, Number(S.skills[skillId]) || 0);
+  });
+  delete S.skills.piano;
+  delete S.skills.guitar;
+  delete S.skills.drumming;
+  S.playerLevel = Number.isFinite(S.playerLevel) ? Math.max(1, Math.floor(S.playerLevel)) : 1;
+  const hasStoredPlayerXP = Number.isFinite(S.playerXP);
+  if (hasStoredPlayerXP) {
+    S.playerXP = Math.max(0, S.playerXP);
+  } else {
+    const earnedSkillXP = Object.values(S.skills).reduce((total, points) => total + Math.max(0, Number(points) || 0), 0);
+    S.playerXP = earnedSkillXP + Math.max(0, S.careerLevel - 1) * 50;
+  }
+  if (S.playerXPProgressionVersion !== PLAYER_XP_PROGRESSION_VERSION) {
+    const totalPlayerXP = hasStoredPlayerXP
+      ? (S.playerLevel - 1) * PLAYER_XP_FIRST_LEVEL_REQUIREMENT + S.playerXP
+      : S.playerXP;
+    S.playerLevel = 1;
+    S.playerXP = totalPlayerXP;
+    S.playerXPProgressionVersion = PLAYER_XP_PROGRESSION_VERSION;
+  }
+  while (S.playerXP >= playerXPRequirement(S.playerLevel)) {
+    S.playerXP -= playerXPRequirement(S.playerLevel);
+    S.playerLevel++;
+  }
+  S.look = S.look && typeof S.look === 'object' ? S.look : {};
+  ['hair', 'top', 'bottom', 'shoes', 'makeup'].forEach((slot) => { if (!S.look[slot]) S.look[slot] = ''; });
+  const savedAccessories = Array.isArray(S.look.accessories) ? S.look.accessories.slice() : [];
+  if (typeof S.look.accessory === 'string' && S.look.accessory) savedAccessories.push(S.look.accessory);
+  S.look.accessories = Array.from(new Set(savedAccessories.filter((id) => typeof id === 'string' && id)));
+  delete S.look.accessory;
+  if (typeof S.look.topTucked !== 'boolean') S.look.topTucked = true;
+  if (!SKIN_TONE_OPTIONS.some((option) => option.id === S.look.skinTone)) S.look.skinTone = 'lightest';
+  if (RETIRED_HAIR_IDS.includes(S.look.hair)) S.look.hair = '';
+  S.taskStreak = S.taskStreak && typeof S.taskStreak === 'object' ? S.taskStreak : {};
+  S.taskStreak.count = Number.isFinite(S.taskStreak.count) ? Math.max(0, S.taskStreak.count) : 0;
+  S.taskStreak.lastDay = S.taskStreak.lastDay || '';
+  S.taskStreak.startDay = S.taskStreak.startDay || '';
+  S.taskStreak.claimed = Array.isArray(S.taskStreak.claimed) ? S.taskStreak.claimed : [];
+  S.taskFolders = Array.isArray(S.taskFolders) && S.taskFolders.length ? S.taskFolders : ['General'];
+  S.tasks = Array.isArray(S.tasks) ? S.tasks : [];
+  S.tasks.forEach((task) => {
+    if (!task || typeof task !== 'object') return;
+    const savedLevel = Number.isFinite(task.energyLevel) ? task.energyLevel : task.difficulty;
+    task.energyLevel = Math.max(1, Math.min(3, Math.floor(Number(savedLevel) || 1)));
+    const subtasks = Array.isArray(task.subtasks) ? task.subtasks : [];
+    subtasks.forEach((step) => {
+      if (!step || typeof step !== 'object') return;
+      step.completed = !!step.completed;
+      step.rewarded = typeof step.rewarded === 'boolean' ? step.rewarded : step.completed;
+      step.rewardSnapshot = step.rewardSnapshot && typeof step.rewardSnapshot === 'object'
+        ? step.rewardSnapshot : null;
+    });
+    const savedProgress = Number.isFinite(task.progressPercent)
+      ? Math.max(0, Math.min(100, Math.round(task.progressPercent))) : (task.completed ? 100 : 0);
+    if (task.completed && task.repeatMs && task.nextAt > Date.now()) {
+      subtasks.forEach((step) => { step.completed = true; step.rewarded = true; });
+    }
+    if (subtasks.length) {
+      let completedCount = subtasks.filter((step) => step.completed).length;
+      const targetCount = Math.max(completedCount, taskStepCountForProgress(savedProgress, subtasks.length));
+      for (let index = 0; index < subtasks.length && completedCount < targetCount; index++) {
+        if (subtasks[index].completed) continue;
+        subtasks[index].completed = true;
+        subtasks[index].rewarded = false;
+        subtasks[index].rewardSnapshot = null;
+        completedCount++;
+      }
+      task.progressPercent = Math.round(completedCount / subtasks.length * 100);
+    } else {
+      task.progressPercent = savedProgress;
+    }
+    task.completionRewarded = typeof task.completionRewarded === 'boolean'
+      ? task.completionRewarded : !!task.completed;
+    task.completionRewardSnapshot = task.completionRewardSnapshot && typeof task.completionRewardSnapshot === 'object'
+      ? task.completionRewardSnapshot : null;
+    delete task.difficulty;
+  });
+  S.cleaningSetup = S.cleaningSetup && typeof S.cleaningSetup === 'object' ? S.cleaningSetup : {};
+  S.cleaningSetup.complete = !!S.cleaningSetup.complete;
+  const cleaningRooms = new Set(window.cleaningTasks.roomOptions.map((room) => room.id));
+  const cleaningTemplates = new Map(window.cleaningTasks.taskTemplates.map((task) => [task.id, task]));
+  S.cleaningSetup.rooms = Array.isArray(S.cleaningSetup.rooms)
+    ? Array.from(new Set(S.cleaningSetup.rooms.filter((id) => cleaningRooms.has(id)))) : [];
+  S.cleaningSetup.taskIds = Array.isArray(S.cleaningSetup.taskIds)
+    ? Array.from(new Set(S.cleaningSetup.taskIds.filter((id) => cleaningTemplates.has(id) &&
+      S.cleaningSetup.rooms.includes(cleaningTemplates.get(id).roomId)))) : [];
+  const cleaningNextDue = S.cleaningSetup.nextDue && typeof S.cleaningSetup.nextDue === 'object'
+    ? S.cleaningSetup.nextDue : {};
+  S.cleaningSetup.nextDue = Object.fromEntries(Object.entries(cleaningNextDue).filter(([id, timestamp]) =>
+    S.cleaningSetup.taskIds.includes(id) && Number.isFinite(timestamp) && timestamp > 0));
+  S.inventory = Array.isArray(S.inventory) ? S.inventory.filter((id) =>
+    !RETIRED_CLOTHING_IDS.includes(id) && !RETIRED_HAIR_IDS.includes(id) && !RETIRED_FLOOR_IDS.includes(id) &&
+    !RETIRED_WALL_IDS.includes(id) && !RETIRED_BACKGROUND_IDS.includes(id) &&
+    !RETIRED_PLACEHOLDER_FURNITURE_IDS.includes(id) && !isRetiredFurnitureId(id)) : [];
+  S.unlockAllGrantedItems = S.unlockAllItems && Array.isArray(S.unlockAllGrantedItems)
+    ? Array.from(new Set(S.unlockAllGrantedItems.filter((id) => typeof id === 'string' && S.inventory.includes(id)))) : [];
+  if (S.unlockAllItems) grantRareFurnitureForUnlockAll();
+  grantCareerLevelRewards();
+  S.roomWallId = ROOM_WALL_IDS.includes(S.roomWallId) && S.inventory.includes(S.roomWallId)
+    ? S.roomWallId : ROOM_DEFAULT_WALL_ID;
+  S.roomFloorId = ROOM_FLOOR_IDS.includes(S.roomFloorId) && S.inventory.includes(S.roomFloorId)
+    ? S.roomFloorId : ROOM_DEFAULT_FLOOR_ID;
+  const savedAvatarBackgroundId = S.avatarBackgroundId || S.roomBackgroundId || '';
+  S.avatarBackgroundId = SHOP_BACKGROUND_ITEMS.some((item) => item.id === savedAvatarBackgroundId && S.inventory.includes(item.id))
+    ? savedAvatarBackgroundId : '';
+  delete S.roomBackgroundId;
+  S.wishlist = Array.isArray(S.wishlist) ? S.wishlist.filter((entry) =>
+    !RETIRED_CLOTHING_IDS.includes(entry.id) && !RETIRED_HAIR_IDS.includes(entry.id) &&
+    !RETIRED_FLOOR_IDS.includes(entry.id) && !RETIRED_WALL_IDS.includes(entry.id) &&
+    !RETIRED_BACKGROUND_IDS.includes(entry.id) && !RETIRED_PLACEHOLDER_FURNITURE_IDS.includes(entry.id) &&
+    !isRetiredFurnitureId(entry.id)) : [];
+  S.storage = Array.isArray(S.storage) ? S.storage.filter((item) =>
+    !RETIRED_CLOTHING_IDS.includes(item.catalogId || item.id) && !RETIRED_HAIR_IDS.includes(item.catalogId || item.id) &&
+    !RETIRED_PLACEHOLDER_FURNITURE_IDS.includes(item.catalogId || item.id) && !isRetiredFurnitureId(item.catalogId || item.id)) : [];
+  ['top', 'bottom', 'shoes'].forEach((slot) => {
+    if (RETIRED_CLOTHING_IDS.includes(S.look[slot])) S.look[slot] = '';
+  });
+  S.roomItems = Array.isArray(S.roomItems) ? S.roomItems.filter((item) =>
+    !RETIRED_CLOTHING_IDS.includes(item.catalogId || item.id) &&
+    !RETIRED_PLACEHOLDER_FURNITURE_IDS.includes(item.catalogId || item.id) &&
+    !isRetiredFurnitureId(item.catalogId || item.id)) : defaultRoomItems();
+  const legacyRoomLayout = S.roomLayoutVersion !== 3;
+  const occupiedWallCells = new Set();
+  const wallCellsAreFree = (side, col, row, size) => {
+    if (col < 0 || row < 0 || col + size.w > GRID || row + size.h > WALL_GRID_ROWS) return false;
+    for (let x = col; x < col + size.w; x++) {
+      for (let y = row; y < row + size.h; y++) {
+        if (occupiedWallCells.has(side + ':' + x + ':' + y)) return false;
+      }
+    }
+    return true;
+  };
+  const reserveWallCells = (side, col, row, size) => {
+    for (let x = col; x < col + size.w; x++) {
+      for (let y = row; y < row + size.h; y++) occupiedWallCells.add(side + ':' + x + ':' + y);
+    }
+  };
+  let wallCellCursor = 0;
+  S.roomItems.forEach((item) => {
+    const previousRotation = Number.isFinite(item.rotation) ? Math.trunc(item.rotation) : 0;
+    item.rotation = legacyRoomLayout
+      ? (previousRotation % 2 ? 1 : 0)
+      : ((previousRotation % 4) + 4) % 4;
+    if (!item.catalogId) item.catalogId = item.id;
+    if (isWallMountedItem(item)) {
+      item.wallMounted = true;
+      item.w = 1;
+      item.h = 1;
+      const size = wallItemFootprint(item);
+      const validWallCell = ['left', 'right'].includes(item.wallSide) &&
+        Number.isInteger(item.wallCol) && Number.isInteger(item.wallRow) &&
+        wallCellsAreFree(item.wallSide, item.wallCol, item.wallRow, size);
+      if (!validWallCell) {
+        let cell = null;
+        while (wallCellCursor < GRID * WALL_GRID_ROWS * 2 && !cell) {
+          const index = wallCellCursor++;
+          const side = index < GRID * WALL_GRID_ROWS ? 'right' : 'left';
+          const offset = index % (GRID * WALL_GRID_ROWS);
+          const candidate = { side, col: offset % GRID, row: Math.floor(offset / GRID) };
+          if (wallCellsAreFree(candidate.side, candidate.col, candidate.row, size)) cell = candidate;
+        }
+        if (cell) {
+          item.wallSide = cell.side;
+          item.wallCol = cell.col;
+          item.wallRow = cell.row;
+        }
+      }
+      if (['left', 'right'].includes(item.wallSide) && Number.isInteger(item.wallCol) && Number.isInteger(item.wallRow) &&
+          wallCellsAreFree(item.wallSide, item.wallCol, item.wallRow, size)) {
+        reserveWallCells(item.wallSide, item.wallCol, item.wallRow, size);
+      }
+      item.wallW = size.w;
+      item.wallH = size.h;
+      item.gx = 0;
+      item.gy = 0;
+      item.rotation = isWallClockItem(item) && previousRotation % 2 ? 1 : 0;
+      return;
+    }
+    const bedSize = bedGridSize(item);
+    if (bedSize) {
+      item.w = bedSize.w;
+      item.h = bedSize.h;
+      item.gx = Math.max(0, Math.min(Number(item.gx) || 0, GRID - item.w));
+      item.gy = Math.max(0, Math.min(Number(item.gy) || 0, GRID - item.h));
+      if (!canPlaceFurniture(item, item.gx, item.gy, item.id)) {
+        let replacement = null;
+        for (let gy = 0; gy <= GRID - item.h && !replacement; gy++) {
+          for (let gx = 0; gx <= GRID - item.w; gx++) {
+            if (canPlaceFurniture(item, gx, gy, item.id)) { replacement = { gx, gy }; break; }
+          }
+        }
+        if (replacement) { item.gx = replacement.gx; item.gy = replacement.gy; }
+      }
+    }
+  });
+  S.roomItems.filter((item) => bedGridSize(item)).forEach((item) => {
+    if (canPlaceFurniture(item, item.gx, item.gy, item.id)) return;
+    for (let gy = 0; gy <= GRID - FLOOR_EDGE_MARGIN - item.h; gy++) {
+      let found = false;
+      for (let gx = 0; gx <= GRID - FLOOR_EDGE_MARGIN - item.w; gx++) {
+        if (!canPlaceFurniture(item, gx, gy, item.id)) continue;
+        item.gx = gx;
+        item.gy = gy;
+        found = true;
+        break;
+      }
+      if (found) break;
+    }
+  });
+  const floorItems = S.roomItems.filter((item) => !isWallMountedItem(item));
+  S.roomItems = S.roomItems.filter((item) => isWallMountedItem(item));
+  floorItems.forEach((item) => {
+    const bedSize = bedGridSize(item);
+    const catalogId = item.catalogId || item.id;
+    const isDumbbells = catalogId === 'hobby-dumbbells';
+    const size = bedSize || furnitureFootprint(catalogId, item.rotation);
+    item.w = isDumbbells ? 1 : size.w;
+    item.h = isDumbbells ? 1 : size.h;
+    const preferredGX = Number.isInteger(item.gx) ? item.gx : 0;
+    const preferredGY = Number.isInteger(item.gy) ? item.gy : 0;
+    let placement = null;
+    if (canPlaceFurniture(item, preferredGX, preferredGY)) placement = { gx: preferredGX, gy: preferredGY };
+    if (!placement) {
+      let bestDistance = Infinity;
+      for (let gy = 0; gy <= GRID - FLOOR_EDGE_MARGIN - item.h; gy++) {
+        for (let gx = 0; gx <= GRID - FLOOR_EDGE_MARGIN - item.w; gx++) {
+          const distance = Math.abs(gx - preferredGX) + Math.abs(gy - preferredGY);
+          if (distance >= bestDistance || !canPlaceFurniture(item, gx, gy)) continue;
+          placement = { gx, gy };
+          bestDistance = distance;
+        }
+      }
+    }
+    if (placement) {
+      item.gx = placement.gx;
+      item.gy = placement.gy;
+      S.roomItems.push(item);
+    } else {
+      S.storage.push({ ...item });
+    }
+  });
+  S.storage.forEach((item) => {
+    const catalogId = item.catalogId || item.id;
+    const previousRotation = Number.isFinite(item.rotation) ? Math.trunc(item.rotation) : 0;
+    item.rotation = legacyRoomLayout
+      ? (previousRotation % 2 ? 1 : 0)
+      : ((previousRotation % 4) + 4) % 4;
+    if (isWallMountedItem(item)) {
+      const size = wallItemFootprint(item);
+      item.wallMounted = true;
+      item.w = 1;
+      item.h = 1;
+      item.wallW = size.w;
+      item.wallH = size.h;
+      item.rotation = isWallClockItem(item) && previousRotation % 2 ? 1 : 0;
+    } else {
+      const bedSize = bedGridSize(item);
+      const size = bedSize || furnitureFootprint(catalogId, item.rotation);
+      if (catalogId === 'hobby-dumbbells') {
+        item.w = 1;
+        item.h = 1;
+      } else {
+        item.w = size.w;
+        item.h = size.h;
+      }
+    }
+  });
+  S.roomLayoutVersion = 3;
+  const savedRoomCount = Number(S.unlockedRoomCount);
+  S.unlockedRoomCount = Number.isInteger(savedRoomCount)
+    ? Math.max(1, Math.min(MAX_ROOMS, savedRoomCount)) : (S.secondRoomUnlocked ? 2 : 1);
+  S.secondRoomUnlocked = S.unlockedRoomCount > 1;
+  const savedActiveRoomIndex = Number(S.activeRoomIndex);
+  S.activeRoomIndex = Number.isInteger(savedActiveRoomIndex) && savedActiveRoomIndex >= 0 &&
+    savedActiveRoomIndex < S.unlockedRoomCount ? savedActiveRoomIndex : 0;
+  const savedRooms = Array.isArray(S.rooms) ? S.rooms : [];
+  const rooms = Array(MAX_ROOMS).fill(null);
+  for (let index = 0; index < S.unlockedRoomCount; index++) {
+    if (savedRooms[index]) rooms[index] = normalizeRoomSnapshot(savedRooms[index]);
+  }
+  rooms[S.activeRoomIndex] = roomSnapshotFromState();
+  if (!rooms[0]) rooms[0] = { roomItems: defaultRoomItems(), roomWallId: ROOM_DEFAULT_WALL_ID, roomFloorId: ROOM_DEFAULT_FLOOR_ID };
+  for (let index = 1; index < S.unlockedRoomCount; index++) {
+    if (!rooms[index]) rooms[index] = emptyRoomSnapshot();
+  }
+  S.rooms = rooms;
+  if (!S.work || !Number.isFinite(S.work.endsAt) || !Number.isFinite(S.work.startedAt)) S.work = null;
+}
+function save() {
+  if (!S) return;
+  saveCurrentRoomState();
+  S.lastSeen = Date.now();
+  if (isPreviewSession) {
+    localStorage.setItem(PREVIEW_STORAGE_KEY, JSON.stringify(S));
+    return;
+  }
+  USERS[S.name] = { pass: S._pass, data: S };
+  saveUsers();
+}
+
+/* ---------------- auth ---------------- */
+
+let pickedCareer = null;
+
+function initAuth() {
+  const list = $('#careers');
+  CAREERS.forEach((c) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = c.name;
+    b.onclick = () => {
+      pickedCareer = c.id;
+      list.querySelectorAll('button').forEach((x) => x.classList.remove('sel'));
+      b.classList.add('sel');
+    };
+    list.appendChild(b);
+  });
+
+  $('#tab-login').onclick = () => switchTab(true);
+  $('#tab-signup').onclick = () => switchTab(false);
+
+  $('#form-login').onsubmit = (e) => {
+    e.preventDefault();
+    const name = $('#li-user').value.trim();
+    const pass = $('#li-pass').value;
+    const rec = USERS[name];
+    if (!rec || rec.pass !== pass) { toast('Wrong username or password'); return; }
+    isPreviewSession = false;
+    S = rec.data;
+    S._pass = pass;
+    normalizeState();
+    enterApp();
+  };
+
+  $('#form-signup').onsubmit = (e) => {
+    e.preventDefault();
+    const name = $('#su-user').value.trim();
+    const pass = $('#su-pass').value;
+    if (!name || !pass) { toast('Please fill in your username and password'); return; }
+    if (USERS[name]) { toast('That username is taken'); return; }
+    if (!pickedCareer) { toast('Pick a career to start your life'); return; }
+    isPreviewSession = false;
+    S = {
+      name,
+      career: pickedCareer,
+      needs: { hunger: 70, fun: 70, comfort: 70, social: 70, hygiene: 70 },
+      energy: ENERGY_MAX,
+      unlimitedEnergy: false,
+      coins: 0,
+      careerLevel: 1,
+      careerXP: 0,
+      playerLevel: 1,
+      playerXP: 0,
+      unlimitedMoney: false,
+      rareFurnitureShopUnlocked: false,
+      skills: {},
+      look: { hair: '', top: '', bottom: '', shoes: '', makeup: '', accessories: [], topTucked: true, skinTone: 'lightest' },
+      taskStreak: { count: 0, lastDay: '', startDay: '', claimed: [] },
+      work: null,
+      taskFolders: ['General'],
+      tasks: [],
+      cleaningSetup: { complete: false, rooms: [], taskIds: [], nextDue: {} },
+      inventory: [],
+      wishlist: [],
+      storage: [],
+      roomItems: defaultRoomItems(),
+      roomLayoutVersion: 3,
+      lastSeen: Date.now(),
+    };
+    S._pass = pass;
+    save();
+    enterApp();
+  };
+}
+
+function startPreviewSession() {
+  let preview = null;
+  try { preview = JSON.parse(localStorage.getItem(PREVIEW_STORAGE_KEY)); }
+  catch (e) {}
+  S = preview && typeof preview === 'object' && !Array.isArray(preview) ? preview : {
+    name: 'Guest',
+    career: 'artist',
+    needs: { hunger: 70, fun: 70, comfort: 70, social: 70, hygiene: 70 },
+    energy: ENERGY_MAX,
+    unlimitedEnergy: false,
+    coins: 0,
+    careerLevel: 1,
+    careerXP: 0,
+    playerLevel: 1,
+    playerXP: 0,
+    unlimitedMoney: false,
+    skills: {},
+    look: { hair: '', top: '', bottom: '', shoes: '', makeup: '', accessories: [], topTucked: true, skinTone: 'lightest' },
+    taskStreak: { count: 0, lastDay: '', startDay: '', claimed: [] },
+    work: null,
+    taskFolders: ['General'],
+    tasks: [],
+    cleaningSetup: { complete: false, rooms: [], taskIds: [], nextDue: {} },
+    inventory: [],
+    wishlist: [],
+    storage: [],
+    roomItems: defaultRoomItems(),
+    roomLayoutVersion: 3,
+    lastSeen: Date.now(),
+  };
+  S.name = 'Guest';
+  S._pass = '';
+  isPreviewSession = true;
+  normalizeState();
+  enterApp();
+}
+
+function switchTab(showLogin) {
+  $('#tab-login').classList.toggle('on', showLogin);
+  $('#tab-signup').classList.toggle('on', !showLogin);
+  $('#form-login').classList.toggle('hidden', !showLogin);
+  $('#form-signup').classList.toggle('hidden', showLogin);
+}
+
+/* ---------------- app entry ---------------- */
+
+function enterApp() {
+  $('#auth').classList.add('hidden');
+  $('#app').classList.remove('hidden');
+  $('#uname').textContent = S.name;
+  $('#ujob').textContent = careerName();
+  currentScreen = S.work ? 'tasks' : 'room';
+  buildNeeds();
+  fillFolderSelects();
+  renderTasks();
+  applyOffline();
+  resizeRoom();
+  processWork();
+  updateUI();
+  if (!raf) { lastFrame = performance.now(); raf = requestAnimationFrame(loop); }
+}
+
+function careerName() {
+  const c = CAREERS.find((c) => c.id === S.career);
+  return c ? c.name : 'Citizen';
+}
+
+function buildNeeds() {
+  const box = $('#needs');
+  box.innerHTML = '';
+  NEEDS.forEach(([key, label]) => {
+    const row = document.createElement('div');
+    row.className = 'need';
+    row.dataset.need = key;
+    row.innerHTML =
+      '<span class="nlabel">' + label + '</span>' +
+      '<div class="nbar"><div class="nfill" style="background:' + NEED_COLORS[key] + '"></div></div>' +
+      '<span class="nval">0</span>';
+    box.appendChild(row);
+  });
+}
+
+function renderRoomControls() {
+  const up = $('#roomup');
+  const down = $('#roomdown');
+  if (!up || !down || !S) return;
+  const current = activeRoomIndex();
+  const nextRoom = current + 1;
+  const unlocked = unlockedRoomCount();
+  const canGoUp = nextRoom < MAX_ROOMS;
+  const nextRoomUnlocked = nextRoom < unlocked;
+  up.classList.toggle('hidden', !canGoUp);
+  up.textContent = nextRoomUnlocked ? '↑' : '↑ ' + roomUnlockCost(nextRoom);
+  up.setAttribute('aria-label', nextRoomUnlocked
+    ? 'Go to room ' + (nextRoom + 1)
+    : 'Unlock room ' + (nextRoom + 1) + ' for ' + roomUnlockCost(nextRoom) + ' coins');
+  up.title = up.getAttribute('aria-label');
+  down.classList.toggle('hidden', current === 0);
+  down.setAttribute('aria-label', 'Go to room ' + current);
+  down.title = down.getAttribute('aria-label');
+}
+
+function applyRoomSwitch(index) {
+  const destination = normalizeRoomSnapshot(S.rooms[index] || emptyRoomSnapshot());
+  S.activeRoomIndex = index;
+  S.roomItems = destination.roomItems;
+  S.roomWallId = destination.roomWallId;
+  S.roomFloorId = destination.roomFloorId;
+  selectedDecorId = null;
+  roomPetAnimations.clear();
+  pendingRoomPopupId = null;
+  if (currentScreen === 'decorate') renderDecorPanel();
+  updateUI();
+  save();
+}
+
+function switchRoom(index) {
+  if (!S || roomTransition || !Number.isInteger(index) || index < 0 ||
+      index >= unlockedRoomCount() || index === activeRoomIndex()) return;
+  saveCurrentRoomState();
+  closePopup();
+  const direction = index > activeRoomIndex() ? 1 : -1;
+  roomTransition = { index, direction, phase: 'out', startedAt: performance.now(), duration: 280 };
+}
+
+function openRoomPurchaseConfirmation(roomIndex, cost) {
+  const popup = $('#popup');
+  const backdrop = $('#popupback');
+  popup.classList.add('floor-purchase-confirm');
+  backdrop.classList.add('floor-purchase-back');
+  popup.innerHTML = '<h3>New Floor</h3>' +
+    '<p class="pdesc">Are you sure you want to purchase another floor?</p>' +
+    '<p class="floor-purchase-cost">Room ' + (roomIndex + 1) + ' · ' + cost + ' coins</p>';
+  const actions = document.createElement('div');
+  actions.className = 'floor-purchase-actions';
+  const cancel = document.createElement('button');
+  cancel.type = 'button';
+  cancel.className = 'floor-purchase-cancel';
+  cancel.textContent = 'Cancel';
+  cancel.onclick = closePopup;
+  const confirm = document.createElement('button');
+  confirm.type = 'button';
+  confirm.className = 'primary';
+  confirm.textContent = 'Purchase';
+  confirm.onclick = () => {
+    if (!S || roomTransition || activeRoomIndex() + 1 !== roomIndex || unlockedRoomCount() > roomIndex) {
+      closePopup();
+      return;
+    }
+    if (!S.unlimitedMoney && S.coins < cost) {
+      closePopup();
+      toast('You need ' + (cost - S.coins) + ' more coins to unlock room ' + (roomIndex + 1));
+      return;
+    }
+    if (!S.unlimitedMoney) S.coins -= cost;
+    S.unlockedRoomCount = roomIndex + 1;
+    S.secondRoomUnlocked = true;
+    if (!Array.isArray(S.rooms)) S.rooms = [];
+    S.rooms[roomIndex] = emptyRoomSnapshot();
+    closePopup();
+    save();
+    toast('Room ' + (roomIndex + 1) + ' unlocked!');
+    switchRoom(roomIndex);
+  };
+  actions.append(cancel, confirm);
+  popup.appendChild(actions);
+  backdrop.classList.remove('hidden');
+}
+
+function goUpstairs() {
+  if (!S || roomTransition) return;
+  const nextRoom = activeRoomIndex() + 1;
+  if (nextRoom >= MAX_ROOMS) return;
+  if (nextRoom >= unlockedRoomCount()) {
+    const cost = roomUnlockCost(nextRoom);
+    if (!S.unlimitedMoney && S.coins < cost) {
+      toast('You need ' + (cost - S.coins) + ' more coins to unlock room ' + (nextRoom + 1));
+      return;
+    }
+    openRoomPurchaseConfirmation(nextRoom, cost);
+    return;
+  }
+  switchRoom(nextRoom);
+}
+
+function showScreen(screen) {
+  if (S && S.work) screen = 'tasks';
+  if (profileDressMode && screen !== 'dressup') {
+    profileDressMode = false;
+    dressPreviewLook = null;
+    dressPreviewBackgroundId = null;
+    renderAvatarBackground();
+    drawProfileAvatar();
+  }
+  currentScreen = ['tasks', 'shop', 'decorate', 'profile', 'dressup'].includes(screen) ? screen : 'room';
+  const onRoom = currentScreen === 'room' || currentScreen === 'decorate';
+  $('#topbar').classList.toggle('hidden', currentScreen === 'dressup');
+  $('#roomscreen').classList.toggle('hidden', !onRoom);
+  $('#tasksscreen').classList.toggle('hidden', currentScreen !== 'tasks');
+  $('#shopscreen').classList.toggle('hidden', currentScreen !== 'shop');
+  $('#profilescreen').classList.toggle('hidden', currentScreen !== 'profile');
+  $('#dressupscreen').classList.toggle('hidden', currentScreen !== 'dressup');
+  $('#needs').classList.toggle('hidden', currentScreen === 'decorate');
+  $('#decoratepanel').classList.toggle('hidden', currentScreen !== 'decorate');
+  $('#roomtab').classList.toggle('on', currentScreen === 'room');
+  $('#tasktab').classList.toggle('on', currentScreen === 'tasks');
+  $('#shoptab').classList.toggle('on', currentScreen === 'shop');
+  $('#decortab').classList.toggle('on', currentScreen === 'decorate');
+  $('#profiletab').classList.toggle('on', currentScreen === 'profile' || currentScreen === 'dressup');
+  $('#roomtab').disabled = !!(S && S.work);
+  renderRoomControls();
+}
+
+function initDecorate() {
+  $('#decortab').onclick = () => {
+    showScreen('decorate');
+    renderDecorPanel();
+  };
+  $('#roomup').onclick = goUpstairs;
+  $('#roomdown').onclick = () => switchRoom(activeRoomIndex() - 1);
+  $('#finishDecorating').onclick = () => showScreen('room');
+  $('#rotateFurniture').onclick = rotateSelectedFurniture;
+  $('#storeFurniture').onclick = storeSelectedFurniture;
+}
+
+function initProfile() {
+  $('#profiletab').onclick = () => {
+    if (profileDressMode) { cancelDressUp(); return; }
+    showScreen('profile');
+    renderProfile();
+  };
+  $('#dressupbutton').onclick = () => {
+    profileDressMode = true;
+    dressPreviewLook = { ...S.look };
+    dressPreviewBackgroundId = S.avatarBackgroundId || '';
+    showScreen('dressup');
+    renderAvatarBackground();
+    drawProfileAvatar();
+    renderDressItems();
+  };
+  $('#dresscancel').onclick = cancelDressUp;
+  $('#dresssave').onclick = saveDressUp;
+  $('#top-tuck-toggle').onclick = toggleTopTuck;
+  $('#creationhome').onclick = closeCreationShowcase;
+  $('#creationshare').onclick = shareCreation;
+  document.querySelectorAll('.dress-category').forEach((button) => {
+    button.onclick = () => {
+      profileDressCategory = button.dataset.dressCategory;
+      renderDressItems();
+    };
+  });
+  $('#dressreset').onclick = resetDressCategory;
+  $('#redeemgift').onclick = () => {
+    $('#giftform').classList.toggle('hidden');
+    if (!$('#giftform').classList.contains('hidden')) $('#giftcode').focus();
+  };
+  $('#giftcancel').onclick = () => $('#giftform').classList.add('hidden');
+  $('#giftform').onsubmit = (e) => {
+    e.preventDefault();
+    const code = $('#giftcode').value.trim();
+    if (code.toLowerCase() === 'unlimitedcoins') {
+      S.unlimitedMoney = true;
+      S.unlimitedEnergy = true;
+      S.energy = ENERGY_MAX;
+      $('#giftmessage').textContent = 'Unlimited coins and energy are active.';
+      $('#giftform').classList.add('hidden');
+      $('#giftcode').value = '';
+      save();
+      updateUI();
+      renderProfile();
+      toast('Unlimited coins and energy activated');
+    } else if (code.toLowerCase() === 'unlockall') {
+      S.unlockAllItems = true;
+      grantRareFurnitureForUnlockAll();
+      $('#giftmessage').textContent = 'All locked items are unlocked, and career unlockables are now owned in Dress Up.';
+      $('#giftform').classList.add('hidden');
+      $('#giftcode').value = '';
+      save();
+      renderProfile();
+      toast('Unlockall activated: career items added to Dress Up');
+    } else if (code.toLowerCase() === 'rarefinds') {
+      S.rareFindsGiftActive = true;
+      S.rareFurnitureShopUnlocked = true;
+      $('#giftmessage').textContent = 'All rare furniture is now available in the Furniture shop.';
+      $('#giftform').classList.add('hidden');
+      $('#giftcode').value = '';
+      save();
+      renderProfile();
+      toast('Rare furniture unlocked in the Furniture shop');
+    } else if (code.toLowerCase() === 'open shop') {
+      S.openShopGiftActive = true;
+      S.rareFurnitureShopUnlocked = true;
+      $('#giftmessage').textContent = 'All rare furniture is now available in the Furniture shop.';
+      $('#giftform').classList.add('hidden');
+      $('#giftcode').value = '';
+      save();
+      renderProfile();
+      toast('Rare furniture unlocked in the Furniture shop');
+    } else {
+      $('#giftmessage').textContent = 'That code was not recognized.';
+    }
+  };
+}
+
+function renderActiveGiftCodes() {
+  const list = $('#active-gift-codes');
+  if (!list) return;
+  list.textContent = '';
+  const activeCodes = [];
+  if (S && (S.unlimitedMoney || S.unlimitedEnergy)) {
+    activeCodes.push({
+      label: 'Unlimitedcoins · Unlimited coins & energy',
+      ariaLabel: 'Deactivate Unlimitedcoins code',
+      remove: removeUnlimitedCoinsGift,
+    });
+  }
+  if (S && S.rareFindsGiftActive) {
+    activeCodes.push({
+      label: 'RareFinds · Rare furniture in the Furniture shop',
+      ariaLabel: 'Deactivate RareFinds code',
+      remove: removeRareFindsGift,
+    });
+  }
+  if (S && S.unlockAllItems) {
+    activeCodes.push({
+      label: 'Unlockall · Career unlockables in Dress Up',
+      ariaLabel: 'Deactivate Unlockall code',
+      remove: removeUnlockAllGift,
+    });
+  }
+  list.classList.toggle('hidden', !activeCodes.length);
+  activeCodes.forEach((activeCode) => {
+    const chip = document.createElement('div');
+    chip.className = 'active-gift-code';
+    const label = document.createElement('span');
+    label.textContent = activeCode.label;
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.textContent = '×';
+    remove.setAttribute('aria-label', activeCode.ariaLabel);
+    remove.title = 'Deactivate code';
+    remove.onclick = activeCode.remove;
+    chip.append(label, remove);
+    list.appendChild(chip);
+  });
+}
+
+function removeUnlimitedCoinsGift() {
+  if (!S) return;
+  S.unlimitedMoney = false;
+  S.unlimitedEnergy = false;
+  save();
+  updateUI();
+  renderProfile();
+  $('#giftmessage').textContent = 'Unlimited coins and energy turned off.';
+  toast('Unlimited coins and energy deactivated');
+}
+
+function removeRareFindsGift() {
+  if (!S) return;
+  S.rareFindsGiftActive = false;
+  S.rareFurnitureShopUnlocked = !!S.openShopGiftActive;
+  save();
+  renderProfile();
+  $('#giftmessage').textContent = 'RareFinds code deactivated.';
+  toast('Rare furniture access removed');
+}
+
+function removeUnlockAllGift() {
+  if (!S) return;
+  S.unlockAllItems = false;
+  const grantedItems = new Set(Array.isArray(S.unlockAllGrantedItems) ? S.unlockAllGrantedItems : []);
+  const earnedRewards = new Set(SHOP_BASE_ITEMS.concat(SHOP_RARE_ITEMS).filter((item) => {
+    const unlock = item.careerUnlock;
+    return item.careerReward && unlock && S.career === unlock.careerId && S.careerLevel >= unlock.level;
+  }).map((item) => item.id));
+  const usedItems = new Set();
+  (Array.isArray(S.storage) ? S.storage : []).concat(Array.isArray(S.roomItems) ? S.roomItems : [])
+    .forEach((item) => usedItems.add(item.catalogId || item.id));
+  const removedItems = new Set();
+  S.inventory = S.inventory.filter((id) => {
+    if (!grantedItems.has(id) || earnedRewards.has(id) || usedItems.has(id)) return true;
+    removedItems.add(id);
+    return false;
+  });
+  S.unlockAllGrantedItems = [];
+  if (S.look) {
+    ['hair', 'top', 'bottom', 'shoes', 'makeup'].forEach((slot) => {
+      if (removedItems.has(S.look[slot])) S.look[slot] = '';
+    });
+    S.look.accessories = (Array.isArray(S.look.accessories) ? S.look.accessories : [])
+      .filter((id) => !removedItems.has(id));
+  }
+  if (removedItems.has(S.avatarBackgroundId)) S.avatarBackgroundId = '';
+  save();
+  updateUI();
+  renderAvatarBackground();
+  renderProfile();
+  if (currentScreen === 'shop') renderShop();
+  $('#giftmessage').textContent = 'Unlockall code deactivated; code-granted items were removed.';
+  toast('Unlockall code deactivated');
+}
+
+function renderProfile() {
+  if (!S) return;
+  $('#profile-name').textContent = S.name;
+  $('#profile-career').textContent = careerName();
+  $('#unlimitedbadge').classList.toggle('hidden', !S.unlimitedMoney);
+  $('#dressupbutton').textContent = 'Dress Up';
+  renderActiveGiftCodes();
+  drawProfileAvatar();
+  renderDressItems();
+  renderSkillBars();
+  renderCareerProfile();
+  renderStreakProfile();
+}
+
+function currentAvatarLook() { return dressPreviewLook || (S && S.look) || {}; }
+
+function skinToneOption(lookOverride) {
+  const look = lookOverride || currentAvatarLook();
+  return SKIN_TONE_OPTIONS.find((option) => option.id === look.skinTone) || SKIN_TONE_OPTIONS[0];
+}
+
+function avatarCharacterArt(lookOverride) {
+  const option = skinToneOption(lookOverride);
+  return ASSETS[option.assetKey] || null;
+}
+
+function hasEquippedLook() {
+  const look = currentAvatarLook();
+  return ['hair', 'top', 'bottom', 'shoes', 'makeup'].some((slot) => !!look[slot]) ||
+    (Array.isArray(look.accessories) && look.accessories.length > 0);
+}
+
+function profileAvatarLook(lookOverride) {
+  const look = lookOverride || currentAvatarLook();
+  const skinTone = skinToneOption(look);
+  const hairStyles = {
+    'hair-long': 'long',
+    'hair-blue-bun-pink-bow': 'buns', 'hair-side-braid': 'ponytail',
+    'hair-space-buns': 'buns', 'hair-half-updo': 'long', 'rare-headband': 'bob',
+  };
+  const topStyles = {
+    'cloth-tee': ['tee', '#f7a8c4'], 'cloth-sunny-tee': ['tee', '#f9e08c'],
+    'cloth-sweater': ['sweater', '#c3aee8'], 'cloth-jeans': ['tee', '#a3c8ee'],
+    'rare-coat': ['sweater', '#f3b3c9'], 'rare-robe': ['sweater', '#c3aee8'],
+    'rare-dress': ['sweater', '#d8b7e8'],
+  };
+  const hairId = look.hair || '';
+  const top = topStyles[look.top] || null;
+  const bottomId = look.bottom || (look.top === 'rare-dress' || look.top === 'cloth-jeans' ? look.top : '');
+  const shoeColors = {
+    'cloth-sneakers': '#f7a8c4', 'cloth-mint-shoes': '#9edec0',
+    'cloth-high-tops': '#f9e08c', 'rare-boots': '#c3aee8',
+  };
+  return {
+    skinC: skinTone.skinC,
+    skinShadeC: skinTone.skinShadeC,
+    hair: hairStyles[hairId] || 'none',
+    hairC: '#b98a5e',
+    top: top ? top[0] : 'tank',
+    topC: top ? top[1] : '#ffffff',
+    bottom: bottomId === 'cloth-skirt' ? 'skirt' :
+      bottomId === 'cloth-shorts' ? 'shorts' :
+      bottomId === 'cloth-jeans' ? 'jeans' :
+      bottomId === 'rare-dress' ? 'skirt' : 'panties',
+    botC: bottomId === 'cloth-jeans' ? '#a3c8ee' :
+      bottomId === 'cloth-shorts' ? '#9edec0' :
+      bottomId === 'rare-dress' ? '#d8b7e8' : '#f9c9a8',
+    shoes: look.shoes === 'rare-boots' || look.shoes === 'cloth-high-tops' ? 'boots' :
+      ['cloth-sneakers', 'cloth-mint-shoes'].includes(look.shoes) ? 'sneakers' : 'none',
+    shoeC: shoeColors[look.shoes] || '#f7a8c4',
+    accessories: Array.isArray(look.accessories) ? look.accessories : (look.accessory ? [look.accessory] : []),
+  };
+}
+
+function drawProfileAvatar() {
+  drawAvatarPreview($('#profilecv'));
+  drawAvatarPreview($('#dresscanvas'));
+  drawMoodPortrait();
+}
+
+function canToggleTopTuck(look) {
+  return !!(look && look.top && look.bottom && look.top !== look.bottom &&
+    !['rare-dress', 'cloth-jeans'].includes(look.top) && !['rare-dress', 'cloth-jeans'].includes(look.bottom));
+}
+
+function renderTopTuckControl() {
+  const button = $('#top-tuck-toggle');
+  if (!button) return;
+  const look = dressPreviewLook || (S && S.look) || {};
+  const available = profileDressMode && profileDressCategory === 'tops' && canToggleTopTuck(look);
+  button.classList.toggle('hidden', !available);
+  button.textContent = look.topTucked === false ? 'Tuck Top' : 'Untuck Top';
+}
+
+function toggleTopTuck() {
+  if (!S || !profileDressMode) return;
+  const look = dressPreviewLook || (dressPreviewLook = { ...S.look });
+  if (!canToggleTopTuck(look)) return;
+  look.topTucked = look.topTucked === false;
+  drawProfileAvatar();
+  renderTopTuckControl();
+}
+
+function drawFittedClothing(ctx, image, x, y, w, h) {
+  if (!image) return false;
+  ctx.drawImage(image, x, y, w, h);
+  return true;
+}
+
+function drawPreviewHair(ctx, x, y, w, h, hairId) {
+  if (!hairId) return;
+  const colors = hairId === 'rare-hair-aurora'
+    ? ['#c3aee8', '#f7a8c4', '#9edec0']
+    : ['#b98a5e', '#a97855', '#d8b38a'];
+  ctx.fillStyle = colors[0];
+  const capX = x + w * 0.29, capY = y + h * 0.015, capW = w * 0.43, capH = h * 0.045;
+  ctx.fillRect(capX, capY, capW, capH);
+  if (hairId === 'hair-long' || hairId === 'rare-hair-curls' || hairId === 'rare-hair-aurora') {
+    ctx.fillRect(x + w * 0.28, y + h * 0.045, w * 0.08, h * (hairId === 'hair-long' ? 0.23 : 0.14));
+    ctx.fillRect(x + w * 0.65, y + h * 0.045, w * 0.08, h * (hairId === 'hair-long' ? 0.23 : 0.14));
+  } else if (hairId === 'hair-buns' || hairId === 'rare-headband') {
+    ctx.fillRect(x + w * 0.28, y + h * 0.045, w * 0.08, h * 0.11);
+    ctx.fillRect(x + w * 0.65, y + h * 0.045, w * 0.08, h * 0.11);
+  }
+  if (hairId === 'hair-buns') {
+    ctx.fillRect(x + w * 0.22, y + h * 0.005, w * 0.12, h * 0.045);
+    ctx.fillRect(x + w * 0.65, y + h * 0.005, w * 0.12, h * 0.045);
+  }
+  if (hairId === 'rare-hair-aurora') {
+    ctx.fillStyle = colors[1];
+    ctx.fillRect(x + w * 0.29, y + h * 0.08, w * 0.06, h * 0.12);
+    ctx.fillStyle = colors[2];
+    ctx.fillRect(x + w * 0.66, y + h * 0.08, w * 0.06, h * 0.12);
+  }
+  if (hairId === 'rare-headband') {
+    ctx.fillStyle = '#f7a8c4';
+    ctx.fillRect(x + w * 0.29, y + h * 0.055, w * 0.43, h * 0.018);
+  }
+}
+
+function clothingCanvasFrame(x, y, w, h, look) {
+  const art = avatarCharacterArt(look);
+  const meta = art && art._cropMeta;
+  if (!meta || !meta.mw || !meta.mh) return { x, y, w, h };
+  const frameW = w / meta.mw;
+  const frameH = h / meta.mh;
+  return { x: x - meta.mx * frameW, y: y - meta.my * frameH, w: frameW, h: frameH };
+}
+
+function drawPreviewAppearance(ctx, x, y, w, h, lookOverride) {
+  const look = lookOverride || currentAvatarLook();
+  const clothingFrame = clothingCanvasFrame(x, y, w, h, look);
+  const drawTop = () => {
+    if (!look.top) return;
+    const topBoxes = {
+      'cloth-tee': [0.04, 0.197, 0.95, 0.325],
+      'cloth-sunny-tee': [0.19, 0.205, 0.62, 0.25],
+      'cloth-sweater': [0.02, 0.22, 1.08, 0.32],
+      'cloth-jeans': [0.14, 0.19, 0.72, 0.39],
+      'rare-dress': [0.18, 0.20, 0.64, 0.43],
+      'rare-coat': [0.16, 0.20, 0.68, 0.27],
+      'rare-robe': [0.16, 0.20, 0.68, 0.28],
+    };
+    const box = topBoxes[look.top] || [0.20, 0.205, 0.56, 0.25];
+    const topBox = CLOTHING_FULL_FRAME_IDS.includes(look.top)
+      ? [clothingFrame.x, clothingFrame.y, clothingFrame.w, clothingFrame.h]
+      : [x + w * box[0], y + h * box[1], w * box[2], h * box[3]];
+    if (!drawFittedClothing(ctx, ASSETS[look.top], ...topBox) && !CLOTHING_FULL_FRAME_IDS.includes(look.top)) {
+      const color = profileAvatarLook(look).topC;
+      ctx.fillStyle = color;
+      ctx.fillRect(topBox[0] + topBox[2] * 0.18, topBox[1] + topBox[3] * 0.12, topBox[2] * 0.64, topBox[3] * 0.76);
+    }
+  };
+  const drawBottom = () => {
+    if (look.bottom && look.bottom !== look.top && !['rare-dress', 'cloth-jeans'].includes(look.bottom)) {
+      const bottomBox = CLOTHING_FULL_FRAME_IDS.includes(look.bottom)
+        ? [clothingFrame.x, clothingFrame.y, clothingFrame.w, clothingFrame.h]
+        : look.bottom === 'cloth-shorts'
+          ? [x + w * 0.22, y + h * 0.45, w * 0.56, h * 0.12]
+          : [x + w * 0.20, y + h * 0.45, w * 0.60, h * 0.14];
+      if (!drawFittedClothing(ctx, ASSETS[look.bottom], ...bottomBox) && !CLOTHING_FULL_FRAME_IDS.includes(look.bottom)) {
+        ctx.fillStyle = profileAvatarLook(look).botC;
+        ctx.fillRect(bottomBox[0] + bottomBox[2] * 0.12, bottomBox[1], bottomBox[2] * 0.76, bottomBox[3] * 0.72);
+      }
+    }
+  };
+  if (look.shoes) {
+    const shoeBox = CLOTHING_FULL_FRAME_IDS.includes(look.shoes)
+      ? [clothingFrame.x, clothingFrame.y, clothingFrame.w, clothingFrame.h]
+      : look.shoes === 'cloth-mint-shoes'
+        ? [x + w * 0.20, y + h * 0.78, w * 0.60, h * 0.20]
+        : [x + w * 0.20, y + h * 0.89, w * 0.60, h * 0.10];
+    if (!drawFittedClothing(ctx, ASSETS[look.shoes], ...shoeBox) && !CLOTHING_FULL_FRAME_IDS.includes(look.shoes)) {
+      ctx.fillStyle = profileAvatarLook(look).shoeC;
+      ctx.fillRect(shoeBox[0] + shoeBox[2] * 0.12, shoeBox[1] + shoeBox[3] * 0.3, shoeBox[2] * 0.76, shoeBox[3] * 0.45);
+    }
+  }
+  if (look.topTucked !== false) {
+    drawTop();
+    drawBottom();
+  } else {
+    drawBottom();
+    drawTop();
+  }
+  const activeClothingIds = [...new Set([look.top, look.bottom].filter(Boolean))];
+  const activeHandLayers = activeClothingIds.map((id) => ({
+    id,
+    masks: CLOTHING_HAND_LAYER_MASKS[id],
+    draw: id === look.top ? drawTop : drawBottom,
+  })).filter((layer) => layer.masks);
+  const handArt = ASSETS['avatar-hand-' + skinToneOption(look).id];
+  const clipAvatarLayerMasks = (masks) => {
+    ctx.beginPath();
+    masks.forEach((mask) => {
+      if (Array.isArray(mask.points) && mask.points.length >= 3) {
+        mask.points.forEach(([px, py], index) => {
+          const pointX = clothingFrame.x + clothingFrame.w * px;
+          const pointY = clothingFrame.y + clothingFrame.h * py;
+          if (index === 0) ctx.moveTo(pointX, pointY);
+          else ctx.lineTo(pointX, pointY);
+        });
+        ctx.closePath();
+      } else {
+        ctx.rect(
+          clothingFrame.x + clothingFrame.w * mask.x,
+          clothingFrame.y + clothingFrame.h * mask.y,
+          clothingFrame.w * mask.w,
+          clothingFrame.h * mask.h,
+        );
+      }
+    });
+    ctx.clip();
+  };
+  if (handArt) {
+    const handForegroundMasks = activeHandLayers.flatMap((layer) => [
+      ...(layer.masks.handForeground || []),
+      ...(layer.masks.handOverApron || []),
+    ]);
+    ctx.save();
+    if (handForegroundMasks.length) clipAvatarLayerMasks(handForegroundMasks);
+    drawFittedClothing(ctx, handArt, clothingFrame.x, clothingFrame.y, clothingFrame.w, clothingFrame.h);
+    ctx.restore();
+
+    activeHandLayers.forEach((layer) => {
+      const sleeveMasks = layer.masks.sleeveForeground || [];
+      if (!sleeveMasks.length) return;
+      ctx.save();
+      clipAvatarLayerMasks(sleeveMasks);
+      layer.draw();
+      ctx.restore();
+    });
+  }
+  const accessories = Array.isArray(look.accessories)
+    ? look.accessories : (look.accessory ? [look.accessory] : []);
+  const drawAccessory = (accessoryId) => {
+    if (accessoryId === 'rare-earrings') {
+      ctx.fillStyle = '#f2d879';
+      ctx.fillRect(x + w * 0.27, y + h * 0.12, w * 0.03, h * 0.02);
+      ctx.fillRect(x + w * 0.69, y + h * 0.12, w * 0.03, h * 0.02);
+    }
+    if (CLOTHING_FULL_FRAME_IDS.includes(accessoryId)) {
+      drawFittedClothing(ctx, ASSETS[accessoryId], clothingFrame.x, clothingFrame.y, clothingFrame.w, clothingFrame.h);
+    }
+  };
+  accessories.filter((id) => id === 'cloth-purple-choker-set').forEach(drawAccessory);
+
+  const hairArt = look.hair && ASSETS[look.hair];
+  if (hairArt) drawFittedClothing(ctx, hairArt, clothingFrame.x, clothingFrame.y, clothingFrame.w, clothingFrame.h);
+  else if (look.hair) drawPreviewHair(ctx, x, y, w, h, look.hair);
+
+  if (look.makeup) {
+    ctx.fillStyle = '#d879a8';
+    ctx.fillRect(x + w * 0.43, y + h * 0.105, w * 0.025, h * 0.01);
+    ctx.fillRect(x + w * 0.54, y + h * 0.105, w * 0.025, h * 0.01);
+  }
+  accessories.filter((id) => id !== 'cloth-purple-choker-set').forEach(drawAccessory);
+}
+
+function drawAvatarPreview(canvas, moodFaceId) {
+  if (!canvas || !S) return;
+  const look = currentAvatarLook();
+  const c = canvas.getContext('2d');
+  c.imageSmoothingEnabled = false;
+  c.clearRect(0, 0, canvas.width, canvas.height);
+  const art = avatarCharacterArt(look);
+  if (art) {
+    const meta = art._cropMeta || { mx: 0, my: 0, mw: 1, mh: 1 };
+    const topInset = Math.round(canvas.height * 0.12);
+    const bottomInset = Math.round(canvas.height * 0.05);
+    const availableHeight = canvas.height - topInset - bottomInset;
+    const scale = Math.min(
+      (canvas.width - 24) / (art.width * meta.mw),
+      availableHeight / (art.height * meta.mh),
+    );
+    const frameW = art.width * scale, frameH = art.height * scale;
+    const w = frameW * meta.mw, h = frameH * meta.mh;
+    const x = (canvas.width - w) / 2;
+    const y = topInset + (availableHeight - h) / 2;
+    const frameX = x - meta.mx * frameW, frameY = y - meta.my * frameH;
+    c.drawImage(art, frameX, frameY, frameW, frameH);
+    const moodFace = moodFaceId && ASSETS[moodFaceId];
+    if (moodFace) {
+      if (moodFaceId.startsWith('avatar-face-')) {
+        c.drawImage(moodFace, frameX, frameY, frameW, frameH);
+      } else {
+        const faceRegion = { x: 0.30, y: 0.09, w: 0.40, h: 0.175 };
+        c.drawImage(moodFace,
+          frameX + faceRegion.x * frameW, frameY + faceRegion.y * frameH,
+          faceRegion.w * frameW, faceRegion.h * frameH);
+      }
+    }
+    drawPreviewAppearance(c, x, y, w, h, look);
+    return;
+  }
+  const u = Math.min((canvas.width - 30) / 14, (canvas.height - 24) / 32);
+  const ax = canvas.width / 2, ayBottom = canvas.height - 12;
+  drawAvatar(c, ax, ayBottom, u, profileAvatarLook(look));
+}
+
+function dressCategoryFor(item) {
+  if (item.category === 'backgrounds') return 'backgrounds';
+  if (item.id === 'rare-headband' || item.id === 'rare-earrings' || item.category === 'makeup') return 'accessories';
+  if (item.category === 'hair') return 'hair';
+  if (item.category !== 'clothing') return '';
+  const subcategory = item.clothingSubcategory;
+  if (['tops', 'bottoms', 'dresses', 'shoes', 'accessories'].includes(subcategory)) return subcategory;
+  if (['cloth-sneakers', 'cloth-mint-shoes', 'cloth-high-tops', 'rare-boots'].includes(item.id)) return 'shoes';
+  if (['cloth-skirt', 'cloth-shorts'].includes(item.id)) return 'bottoms';
+  if (item.id === 'rare-dress' || item.id === 'cloth-jeans') return 'dresses';
+  return 'tops';
+}
+
+function dressItemSlot(item) {
+  if (item.id === 'rare-headband' || item.id === 'rare-earrings' || dressCategoryFor(item) === 'accessories') return 'accessories';
+  if (item.category === 'hair') return 'hair';
+  if (item.category === 'makeup') return 'makeup';
+  if (['cloth-skirt', 'cloth-shorts'].includes(item.id) || dressCategoryFor(item) === 'bottoms') return 'bottom';
+  if (['cloth-sneakers', 'cloth-mint-shoes', 'cloth-high-tops', 'rare-boots'].includes(item.id) || dressCategoryFor(item) === 'shoes') return 'shoes';
+  return 'top';
+}
+
+function isOnePieceOutfit(item) {
+  return item.id === 'rare-dress' || item.id === 'cloth-jeans' || dressCategoryFor(item) === 'dresses';
+}
+
+function equippedItem(item, look) {
+  if (item.category === 'backgrounds') {
+    const backgroundId = profileDressMode && dressPreviewBackgroundId !== null
+      ? dressPreviewBackgroundId : S.avatarBackgroundId;
+    return backgroundId === item.id;
+  }
+  look = look || (profileDressMode ? dressPreviewLook : S.look) || S.look;
+  if (isOnePieceOutfit(item)) return look.top === item.id && look.bottom === item.id;
+  const slot = dressItemSlot(item);
+  return slot === 'accessories'
+    ? Array.isArray(look.accessories) && look.accessories.includes(item.id)
+    : look[slot] === item.id;
+}
+
+function applyDressItem(item) {
+  if (!S.inventory.includes(item.id) || !profileDressMode) return;
+  const look = dressPreviewLook || (dressPreviewLook = { ...S.look });
+  if (item.category === 'backgrounds') {
+    dressPreviewBackgroundId = dressPreviewBackgroundId === item.id ? '' : item.id;
+    renderAvatarBackground();
+    drawProfileAvatar();
+    renderDressItems();
+    return;
+  }
+  const slot = dressItemSlot(item);
+  const isEquipped = equippedItem(item, look);
+  if (slot === 'accessories') {
+    const accessories = Array.isArray(look.accessories) ? look.accessories : [];
+    look.accessories = isEquipped
+      ? accessories.filter((id) => id !== item.id)
+      : accessories.concat(item.id);
+  } else if (isEquipped) {
+    if (isOnePieceOutfit(item)) { look.top = ''; look.bottom = ''; }
+    else look[slot] = '';
+  } else if (isOnePieceOutfit(item)) {
+    look.top = item.id;
+    look.bottom = item.id;
+  } else {
+    look[slot] = item.id;
+  }
+  drawProfileAvatar();
+  renderDressItems();
+}
+
+function cancelDressUp() {
+  if (!S) return;
+  profileDressMode = false;
+  dressPreviewLook = null;
+  dressPreviewBackgroundId = null;
+  renderAvatarBackground();
+  drawProfileAvatar();
+  showScreen('profile');
+  renderProfile();
+}
+
+function saveDressUp() {
+  if (!S || !profileDressMode) return;
+  if (dressPreviewLook) S.look = { ...dressPreviewLook };
+  if (dressPreviewBackgroundId !== null) S.avatarBackgroundId = dressPreviewBackgroundId;
+  profileDressMode = false;
+  dressPreviewLook = null;
+  dressPreviewBackgroundId = null;
+  save();
+  renderAvatarBackground();
+  drawProfileAvatar();
+  showScreen('profile');
+  renderProfile();
+  openCreationShowcase();
+}
+
+function drawCreationArtwork() {
+  const canvas = $('#creationcanvas');
+  if (!canvas || !S) return;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  ctx.imageSmoothingEnabled = false;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  const background = S.avatarBackgroundId && ASSETS[S.avatarBackgroundId];
+  if (background) {
+    const scale = Math.max(canvas.width / background.width, canvas.height / background.height);
+    const width = background.width * scale;
+    const height = background.height * scale;
+    ctx.drawImage(background, (canvas.width - width) / 2, (canvas.height - height) / 2, width, height);
+  } else {
+    const gradient = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+    gradient.addColorStop(0, '#fceaf2');
+    gradient.addColorStop(1, '#e2d4f0');
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+  }
+  const avatar = document.createElement('canvas');
+  avatar.width = canvas.width;
+  avatar.height = canvas.height;
+  drawAvatarPreview(avatar);
+  ctx.drawImage(avatar, 0, 0);
+}
+
+function openCreationShowcase() {
+  drawCreationArtwork();
+  $('#creation-showcase').classList.remove('hidden');
+  $('#creationhome').focus();
+}
+
+function closeCreationShowcase() {
+  $('#creation-showcase').classList.add('hidden');
+  showScreen('room');
+}
+
+function creationJpegBlob(canvas) {
+  const dataUrl = canvas.toDataURL('image/jpeg', 0.92);
+  const encoded = dataUrl.split(',')[1];
+  const binary = atob(encoded);
+  const bytes = new Uint8Array(binary.length);
+  for (let index = 0; index < binary.length; index++) bytes[index] = binary.charCodeAt(index);
+  return new Blob([bytes], { type: 'image/jpeg' });
+}
+
+function downloadCreationJpeg(blob) {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'my-dream-life-avatar.jpg';
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  toast('JPEG saved; you can share it with friends from your photos.');
+}
+
+async function shareCreation() {
+  const canvas = $('#creationcanvas');
+  if (!canvas) return;
+  let blob;
+  try { blob = creationJpegBlob(canvas); }
+  catch (error) { toast('Could not prepare your image to share.'); return; }
+  let file;
+  try { file = new File([blob], 'my-dream-life-avatar.jpg', { type: 'image/jpeg' }); }
+  catch (error) { downloadCreationJpeg(blob); return; }
+  const shareData = { files: [file], title: 'My Dream Life avatar', text: 'Here is my finished avatar!' };
+  let supportsFileSharing = typeof navigator.share === 'function';
+  try {
+    if (supportsFileSharing && typeof navigator.canShare === 'function') {
+      supportsFileSharing = navigator.canShare(shareData);
+    }
+  } catch (error) {
+    supportsFileSharing = false;
+  }
+  if (supportsFileSharing) {
+    try {
+      await navigator.share(shareData);
+      return;
+    } catch (error) {
+      if (error && error.name === 'AbortError') return;
+    }
+  }
+  downloadCreationJpeg(blob);
+}
+
+function previewDressItem(item) {
+  const look = dressPreviewLook || (dressPreviewLook = { ...S.look });
+  const slot = dressItemSlot(item);
+  if (slot === 'accessories') {
+    const accessories = Array.isArray(look.accessories) ? look.accessories : [];
+    look.accessories = accessories.includes(item.id)
+      ? accessories.filter((id) => id !== item.id)
+      : accessories.concat(item.id);
+  } else if (isOnePieceOutfit(item)) {
+    look.top = item.id;
+    look.bottom = item.id;
+  } else {
+    look[slot] = equippedItem(item, look) ? '' : item.id;
+  }
+  drawProfileAvatar();
+  renderDressItems();
+}
+
+function renderDressItems() {
+  renderTopTuckControl();
+  if (!S || !$('#dressitems')) return;
+  const list = $('#dressitems');
+  list.innerHTML = '';
+  document.querySelectorAll('.dress-category').forEach((button) => {
+    button.classList.toggle('on', button.dataset.dressCategory === profileDressCategory);
+  });
+  const titles = { hair: 'Hair', skin: 'Skin Colour', tops: 'Tops', bottoms: 'Bottoms', dresses: 'Dresses', shoes: 'Shoes', accessories: 'Accessories', backgrounds: 'Backgrounds' };
+  $('#dresscategorytitle').textContent = titles[profileDressCategory] || 'Clothing';
+  if (profileDressCategory === 'skin') {
+    const look = profileDressMode ? (dressPreviewLook || (dressPreviewLook = { ...S.look })) : S.look;
+    SKIN_TONE_OPTIONS.forEach((option) => {
+      const selected = look.skinTone === option.id;
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'skin-tone-choice' + (selected ? ' selected' : '');
+      button.setAttribute('aria-label', 'Set skin colour to ' + option.name);
+      button.setAttribute('aria-pressed', String(selected));
+      const swatch = document.createElement('span');
+      swatch.className = 'skin-tone-swatch';
+      swatch.style.backgroundColor = option.swatch;
+      const label = document.createElement('span');
+      label.className = 'skin-tone-label';
+      label.textContent = option.name;
+      button.append(swatch, label);
+      button.onclick = () => {
+        const draftLook = profileDressMode ? (dressPreviewLook || (dressPreviewLook = { ...S.look })) : S.look;
+        draftLook.skinTone = option.id;
+        if (!profileDressMode) save();
+        drawProfileAvatar();
+        renderDressItems();
+      };
+      list.appendChild(button);
+    });
+    return;
+  }
+  const items = SHOP_BASE_ITEMS.concat(SHOP_RARE_ITEMS).filter((item) =>
+    S.inventory.includes(item.id) && dressCategoryFor(item) === profileDressCategory);
+  if (!items.length) {
+    const empty = document.createElement('p');
+    empty.className = 'dress-empty';
+    empty.textContent = ['tops', 'bottoms', 'dresses', 'shoes'].includes(profileDressCategory)
+      ? 'Clothing items will appear here when the new clothing collection is ready.'
+      : 'No owned items in this category yet. Visit the Shop to find something you love.';
+    list.appendChild(empty);
+    return;
+  }
+  items.forEach((item) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    const isEquipped = equippedItem(item);
+    button.className = 'dress-item' + (isEquipped ? ' equipped' : '') + (item.category === 'backgrounds' ? ' background-item' : '');
+    button.setAttribute('aria-label', (item.category === 'backgrounds' ? isEquipped ? 'Remove ' : 'Apply ' : isEquipped ? 'Remove ' : 'Wear ') + item.name);
+    const thumbnail = document.createElement('canvas');
+    thumbnail.className = 'dress-item-image';
+    thumbnail.width = 96;
+    thumbnail.height = 112;
+    drawStorageThumbnail(thumbnail, { catalogId: item.id });
+    const name = document.createElement('span');
+    name.className = 'dress-item-name';
+    name.textContent = item.name;
+    const status = document.createElement('small');
+    status.className = 'dress-item-status';
+    status.textContent = item.category === 'backgrounds' ? isEquipped ? 'Applied' : 'Owned' : isEquipped ? 'Wearing' : 'Owned';
+    button.append(thumbnail, name, status);
+    button.onclick = () => applyDressItem(item);
+    list.appendChild(button);
+  });
+}
+
+function resetDressCategory() {
+  if (!S) return;
+  const look = profileDressMode ? (dressPreviewLook || (dressPreviewLook = { ...S.look })) : S.look;
+  if (profileDressCategory === 'hair') look.hair = '';
+  else if (profileDressCategory === 'skin') look.skinTone = 'lightest';
+  else if (profileDressCategory === 'tops') {
+    if (look.top && look.top === look.bottom) look.bottom = '';
+    look.top = '';
+    look.topTucked = true;
+  } else if (profileDressCategory === 'bottoms') look.bottom = '';
+  else if (profileDressCategory === 'dresses') {
+    if (look.top && look.top === look.bottom) { look.top = ''; look.bottom = ''; }
+  } else if (profileDressCategory === 'shoes') look.shoes = '';
+  else if (profileDressCategory === 'backgrounds') {
+    if (profileDressMode) dressPreviewBackgroundId = '';
+    else S.avatarBackgroundId = '';
+  } else { look.makeup = ''; look.accessories = []; }
+  if (!profileDressMode) save();
+  renderAvatarBackground();
+  drawProfileAvatar();
+  renderDressItems();
+}
+
+function renderSkillBars() {
+  const box = $('#skilllist');
+  box.innerHTML = '';
+  const earned = PROFILE_SKILLS.map(([id, name]) => ({ id, name, xp: Math.max(0, Number(S.skills[id]) || 0) }))
+    .filter((skill) => skill.xp > 0);
+  if (!earned.length) {
+    const empty = document.createElement('p');
+    empty.className = 'profile-muted skill-empty';
+    empty.textContent = 'Hobby skill bars will appear here after you earn XP.';
+    box.appendChild(empty);
+    return;
+  }
+  earned.forEach((skill) => {
+    const level = Math.floor(skill.xp / 100) + 1;
+    const progress = skill.xp % 100;
+    const row = document.createElement('div');
+    row.className = 'skill-row';
+    const title = document.createElement('div');
+    title.className = 'skill-title';
+    title.textContent = skill.name + ' · Level ' + level;
+    const value = document.createElement('span');
+    value.textContent = progress + ' / 100 XP';
+    title.appendChild(value);
+    const bar = document.createElement('div');
+    bar.className = 'skill-bar';
+    const fill = document.createElement('div');
+    fill.className = 'skill-fill';
+    fill.style.width = progress + '%';
+    bar.appendChild(fill);
+    row.append(title, bar);
+    box.appendChild(row);
+  });
+}
+
+function combinedMoodPercent() {
+  if (!S || !S.needs) return 0;
+  const total = NEEDS.reduce((sum, [key]) => {
+    const value = Number(S.needs[key]);
+    return sum + (Number.isFinite(value) ? Math.max(0, Math.min(100, value)) : 0);
+  }, 0);
+  return NEEDS.length ? Math.round(total / NEEDS.length) : 0;
+}
+
+function careerSkillLevel(skillId) {
+  return Math.floor(Math.max(0, Number(S.skills[skillId]) || 0) / 100) + 1;
+}
+
+function careerSkillsReadyForPromotion(targetLevel) {
+  const related = CAREER_SKILLS[S.career] || [];
+  return related.every((skillId) => careerSkillLevel(skillId) >= targetLevel);
+}
+
+function careerPromotionMoodChance() {
+  const mood = combinedMoodPercent();
+  return mood >= 75 ? mood / 100 : 0;
+}
+
+function careerPromotionRequirement() {
+  const related = CAREER_SKILLS[S.career] || [];
+  const highestSkill = related.reduce((level, skill) => Math.max(level, Math.floor((Number(S.skills[skill]) || 0) / 100)), 0);
+  return Math.max(60, S.careerLevel * 180 - highestSkill * 30);
+}
+
+function renderCareerProfile() {
+  const ladder = CAREER_LADDERS[S.career] || ['Entry-level', 'Experienced', 'Senior', 'Lead', 'Director'];
+  const level = Math.max(1, Math.min(S.careerLevel, ladder.length));
+  $('#careerheading').textContent = careerName() + ' Career';
+  $('#careerposition').textContent = ladder[level - 1];
+  $('#careerlevelbadge').textContent = 'Level ' + level;
+  const relatedSkills = CAREER_SKILLS[S.career] || [];
+  const nextLevel = level + 1;
+  const skillProgress = relatedSkills.map((skillId) => {
+    const skill = PROFILE_SKILLS.find(([id]) => id === skillId);
+    return (skill ? skill[1] : skillId) + ' L' + careerSkillLevel(skillId);
+  }).join(', ');
+  const mood = combinedMoodPercent();
+  $('#careerprogresslabel').textContent = level >= ladder.length
+    ? 'Top career position reached'
+    : 'Skills for Level ' + nextLevel + ' (need Level ' + nextLevel + ' each): ' + skillProgress +
+      ' · Mood ' + mood + '%';
+  const box = $('#careerladder');
+  box.innerHTML = '';
+  ladder.forEach((position, index) => {
+    const row = document.createElement('div');
+    row.className = 'career-step' + (index + 1 === level ? ' current' : index + 1 < level ? ' reached' : '');
+    const marker = document.createElement('span');
+    marker.className = 'career-marker';
+    marker.textContent = index + 1 < level ? '✓' : String(index + 1);
+    const label = document.createElement('span');
+    label.textContent = position;
+    row.append(marker, label);
+    box.appendChild(row);
+  });
+}
+
+function localDayKey(date) {
+  return date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0') + '-' + String(date.getDate()).padStart(2, '0');
+}
+
+function recordTaskStreak() {
+  const streak = S.taskStreak;
+  const today = localDayKey(new Date());
+  if (streak.lastDay === today) return;
+  const yesterday = new Date();
+  yesterday.setDate(yesterday.getDate() - 1);
+  if (streak.lastDay === localDayKey(yesterday)) {
+    streak.count++;
+  } else {
+    streak.count = 1;
+    streak.startDay = today;
+    streak.claimed = [];
+  }
+  streak.lastDay = today;
+  const rewards = [{ days: 3, coins: 25, energy: 5 }, { days: 7, coins: 75, energy: 10 }, { days: 14, coins: 150, energy: 20 }];
+  rewards.forEach((reward) => {
+    if (streak.count < reward.days || streak.claimed.includes(reward.days)) return;
+    streak.claimed.push(reward.days);
+    S.coins += reward.coins;
+    S.energy = S.unlimitedEnergy ? ENERGY_MAX : Math.min(ENERGY_MAX, S.energy + reward.energy);
+    toast(reward.days + '-day task streak! +' + reward.coins + ' coins');
+  });
+}
+
+function renderStreakProfile() {
+  const streak = S.taskStreak;
+  $('#streaksummary').textContent = streak.count + ' day' + (streak.count === 1 ? '' : 's') + ' · Complete at least one task each day to keep your streak.';
+  const box = $('#streakrewards');
+  box.innerHTML = '';
+  [{ days: 3, coins: 25, energy: 5 }, { days: 7, coins: 75, energy: 10 }, { days: 14, coins: 150, energy: 20 }].forEach((reward) => {
+    const card = document.createElement('div');
+    card.className = 'streak-card' + (streak.claimed.includes(reward.days) ? ' claimed' : '');
+    const title = document.createElement('strong');
+    title.textContent = reward.days + '-day streak';
+    const gift = document.createElement('span');
+    gift.textContent = '+' + reward.coins + ' coins · +' + reward.energy + ' energy';
+    const status = document.createElement('small');
+    status.textContent = streak.claimed.includes(reward.days) ? 'Claimed' : Math.min(streak.count, reward.days) + ' / ' + reward.days + ' days';
+    card.append(title, gift, status);
+    box.appendChild(card);
+  });
+}
+
+function showPlayerLevelUpNotification(level) {
+  const existing = document.querySelector('.level-up-notification');
+  if (existing) existing.remove();
+  const notification = document.createElement('div');
+  notification.className = 'level-up-notification';
+  notification.setAttribute('role', 'status');
+  notification.setAttribute('aria-live', 'assertive');
+  const sparkles = document.createElement('div');
+  sparkles.className = 'level-up-sparkles';
+  sparkles.setAttribute('aria-hidden', 'true');
+  sparkles.textContent = '✦ ✧ ✦';
+  const heading = document.createElement('strong');
+  heading.className = 'level-up-heading';
+  heading.textContent = 'Congratulations!';
+  const caption = document.createElement('span');
+  caption.className = 'level-up-caption';
+  caption.textContent = 'You reached';
+  const levelLabel = document.createElement('span');
+  levelLabel.className = 'level-up-level';
+  levelLabel.textContent = 'Player Level ' + level;
+  const message = document.createElement('span');
+  message.className = 'level-up-message';
+  message.textContent = 'Your hard work is paying off!';
+  notification.append(sparkles, heading, caption, levelLabel, message);
+  $('#toasts').appendChild(notification);
+  setTimeout(() => notification.remove(), 4300);
+}
+
+function grantPlayerXP(amount) {
+  if (!S || !Number.isFinite(amount) || amount <= 0) return 0;
+  S.playerXP = Math.max(0, Number(S.playerXP) || 0) + amount;
+  let levelsGained = 0;
+  while (S.playerXP >= playerXPRequirement(S.playerLevel)) {
+    S.playerXP -= playerXPRequirement(S.playerLevel);
+    S.playerLevel = Math.max(1, Number(S.playerLevel) || 1) + 1;
+    levelsGained++;
+  }
+  if (levelsGained) {
+    playLevelUpSound();
+    showPlayerLevelUpNotification(S.playerLevel);
+    if (currentScreen === 'shop') renderShop();
+  }
+  return levelsGained;
+}
+
+function revokePlayerXP(amount) {
+  if (!S || !Number.isFinite(amount) || amount <= 0) return;
+  let totalXP = Math.max(0, Number(S.playerXP) || 0);
+  const currentLevel = Math.max(1, Math.floor(Number(S.playerLevel) || 1));
+  for (let level = 1; level < currentLevel; level++) totalXP += playerXPRequirement(level);
+  totalXP = Math.max(0, totalXP - amount);
+  S.playerLevel = 1;
+  while (totalXP >= playerXPRequirement(S.playerLevel)) {
+    totalXP -= playerXPRequirement(S.playerLevel);
+    S.playerLevel++;
+  }
+  S.playerXP = totalXP;
+  if (currentScreen === 'shop') renderShop();
+}
+
+function revokeTaskRewards(reward) {
+  if (!S || !reward) return;
+  const coins = Math.max(0, Number(reward.coins) || 0);
+  const energy = Math.max(0, Number(reward.energy) || 0);
+  const xp = Math.max(0, Number(reward.xp) || 0);
+  S.coins = Math.max(0, (Number(S.coins) || 0) - coins);
+  S.energy = Math.max(0, (Number(S.energy) || 0) - energy);
+  revokePlayerXP(xp);
+  updateUI();
+  if (coins || energy || xp) toast('Task rewards removed');
+}
+
+function grantSkillXP(skillId, amount) {
+  if (!S || !skillId || !Number.isFinite(amount) || amount <= 0) return;
+  S.skills[skillId] = Math.max(0, Number(S.skills[skillId]) || 0) + amount;
+  grantPlayerXP(amount);
+}
+
+function advanceCareer(minutes) {
+  const ladder = CAREER_LADDERS[S.career] || [];
+  if (!ladder.length) return;
+  S.careerLevel = Math.min(S.careerLevel, ladder.length);
+  const startingLevel = S.careerLevel;
+  S.careerXP += Math.max(0, minutes);
+  while (S.careerLevel < ladder.length) {
+    const requirement = careerPromotionRequirement();
+    const promotionChance = careerPromotionMoodChance();
+    if (S.careerXP < requirement || !careerSkillsReadyForPromotion(S.careerLevel + 1) ||
+        promotionChance <= 0 || Math.random() >= promotionChance) break;
+    S.careerXP -= requirement;
+    S.careerLevel++;
+    grantPlayerXP(50);
+    const careerRewards = grantCareerLevelRewards();
+    toast('Promotion! You are now ' + ladder[S.careerLevel - 1] + '.' +
+      (careerRewards.length ? ' Career reward unlocked: ' + careerRewards.map((item) => item.name).join(', ') + '.' : ''));
+  }
+  if (S.careerLevel > startingLevel && currentScreen === 'shop') renderShop();
+}
+
+function isPlaceableFurniture(item) {
+  return item.category === 'furniture' || item.category === 'hobby' ||
+    (item.category === 'pets' && item.id !== 'pet-fish');
+}
+
+function furnitureFootprint(catalogId, rotation = 0) {
+  const size = FURNITURE_SIZES[catalogId] || (
+    catalogId.startsWith('basic-bed-') || catalogId.startsWith('rare-bed-') || catalogId.startsWith('basic-rug-') || catalogId.startsWith('rare-rug-') || catalogId.startsWith('basic-table-') ? [2, 2] :
+    catalogId.startsWith('basic-wardrobe-') || catalogId.startsWith('rare-standing-clock-') ? [1, 2] :
+    catalogId.startsWith('basic-sofa-') || catalogId.startsWith('rare-sofa-') || catalogId.startsWith('basic-desk-') ? [2, 1] : [1, 1]
+  );
+  return rotatedFootprint({ w: size[0], h: size[1] }, rotation);
+}
+
+function furnitureName(item) {
+  if (item.catalogId === 'bed') return 'Cozy Bed';
+  if (item.catalogId === 'fridge') return 'Fridge';
+  if (item.catalogId === 'stove') return 'Oven';
+  const catalogItem = shopItemById(item.catalogId);
+  return catalogItem ? catalogItem.name : 'Furniture';
+}
+
+function decorStorageEntries() {
+  if (!S) return [];
+  const itemsAcrossRooms = [getRoomItems()].concat(Array.isArray(S.rooms)
+    ? S.rooms.map((room) => room && Array.isArray(room.roomItems) ? room.roomItems : []) : []);
+  const placedCatalogIds = new Set(itemsAcrossRooms.flat().map((item) => item.catalogId || item.id));
+  const storedCatalogIds = new Set(S.storage.map((item) => item.catalogId || item.id));
+  const entries = S.storage.map((item) => {
+    const catalogId = item.catalogId || item.id;
+    const catalogItem = shopItemById(catalogId);
+    const isPet = catalogItem ? catalogItem.category === 'pets' :
+      catalogId.startsWith('pet-') || catalogId.startsWith('rare-pet-') || catalogId === 'rare-fish-tank';
+    return {
+      key: 'stored:' + item.id,
+      catalogId,
+      name: furnitureName(item),
+      category: isWallMountedItem(catalogId) ? 'Wall decor' :
+        catalogItem && catalogItem.category === 'hobby' ? 'Hobby' : isPet ? 'Pet supplies' : 'Furniture',
+    };
+  });
+  SHOP_BASE_ITEMS.concat(SHOP_RARE_ITEMS).forEach((item) => {
+    if (!S.inventory.includes(item.id) || !isPlaceableFurniture(item) || placedCatalogIds.has(item.id) || storedCatalogIds.has(item.id)) return;
+    entries.push({
+      key: 'new:' + item.id,
+      catalogId: item.id,
+      name: item.name,
+      category: isWallMountedItem(item) ? 'Wall decor' :
+        item.category === 'hobby' ? 'Hobby' : item.category === 'pets' ? 'Pet supplies' : 'Furniture',
+    });
+  });
+  const categoryOrder = { Furniture: 0, Hobby: 1, 'Wall decor': 2, 'Pet supplies': 3 };
+  return entries.sort((a, b) => categoryOrder[a.category] - categoryOrder[b.category] || a.name.localeCompare(b.name));
+}
+
+function drawStorageThumbnail(canvas, entry) {
+  const g = canvas.getContext('2d');
+  g.imageSmoothingEnabled = false;
+  const w = canvas.width, h = canvas.height;
+  g.clearRect(0, 0, w, h);
+  g.fillStyle = '#F5EFEB';
+  g.fillRect(0, 0, w, h);
+  const item = shopItemById(entry.catalogId);
+  const sprite = furnitureAngleArt(entry.catalogId, 0, ASSETS[entry.catalogId]);
+  if (sprite) {
+    const crop = item && (['clothing', 'hair'].includes(item.category) || item.category === 'floor' || PET_ANIMAL_IDS.includes(entry.catalogId)) && sprite._cropMeta ? sprite._cropMeta : null;
+    let sx = crop ? Math.round(crop.mx * sprite.width) : 0;
+    let sy = crop ? Math.round(crop.my * sprite.height) : 0;
+    let sourceW = crop ? Math.max(1, Math.round(crop.mw * sprite.width)) : sprite.width;
+    let sourceH = crop ? Math.max(1, Math.round(crop.mh * sprite.height)) : sprite.height;
+    if (entry.catalogId === 'hair-side-braid') {
+      sx = Math.round(sprite.width * 0.28);
+      sy = Math.round(sprite.height * 0.04);
+      sourceW = Math.round(sprite.width * 0.46);
+      sourceH = Math.round(sprite.height * 0.39);
+    }
+    const scale = Math.min((w - 8) / sourceW, (h - 6) / sourceH);
+    const zoom = entry.catalogId === 'hair-side-braid' ? 1.25 : 1;
+    const drawW = sourceW * scale * zoom, drawH = sourceH * scale * zoom;
+    g.drawImage(sprite, sx, sy, sourceW, sourceH,
+      (w - drawW) / 2, (h - drawH) / 2, drawW, drawH);
+    return;
+  }
+  const color = item && item.category === 'pets' ? '#9ED3B2' :
+    item && item.rarity === 'Unique' ? '#E2D4F0' : '#F9D1D6';
+  g.fillStyle = color;
+  g.fillRect(10, 7, w - 20, h - 14);
+  g.strokeStyle = '#72558F';
+  g.lineWidth = 2;
+  g.strokeRect(10, 7, w - 20, h - 14);
+  g.fillStyle = '#2B1B3D';
+  g.font = '20px monospace';
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  const fallback = { bed: '▱', fridge: '▥', stove: '▤' }[entry.catalogId] || '✦';
+  g.fillText(item ? item.icon : fallback, w / 2, h / 2);
+}
+
+function renderDecorSurfaces() {
+  const root = $('#decor-surfaces');
+  if (!root || !S) return;
+  root.innerHTML = '';
+  [
+    { heading: 'Walls', items: ROOM_WALL_ITEMS, equipped: S.roomWallId },
+    { heading: 'Floors', items: ROOM_FLOOR_ITEMS, equipped: S.roomFloorId },
+  ].forEach((group) => {
+    const section = document.createElement('div');
+    section.className = 'decor-surface-group';
+    const heading = document.createElement('strong');
+    heading.className = 'decor-surface-heading';
+    heading.textContent = group.heading;
+    section.appendChild(heading);
+    const choices = document.createElement('div');
+    choices.className = 'decor-surface-choices';
+    group.items.filter((item) => S.inventory.includes(item.id)).forEach((item) => {
+      const applied = group.equipped === item.id;
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'decor-choice decor-surface-choice' + (applied ? ' selected' : '');
+      button.disabled = applied;
+      button.setAttribute('aria-label', group.heading.slice(0, -1) + ': ' + item.name + (applied ? ' applied' : ' apply'));
+      button.title = item.name + (applied ? ' · applied' : ' · tap to apply');
+      const thumbnail = document.createElement('canvas');
+      thumbnail.className = 'decor-surface-thumb';
+      thumbnail.width = 88;
+      thumbnail.height = 52;
+      drawStorageThumbnail(thumbnail, { catalogId: item.id });
+      const label = document.createElement('span');
+      label.textContent = item.name + (applied ? ' · Applied' : '');
+      button.append(thumbnail, label);
+      button.onclick = () => equipRoomSurface(item.id);
+      choices.appendChild(button);
+    });
+    section.appendChild(choices);
+    root.appendChild(section);
+  });
+}
+
+function renderDecorPanel() {
+  if (!S) return;
+  const placedList = $('#decoritems');
+  placedList.innerHTML = '';
+  renderDecorSurfaces();
+  const placed = getRoomItems();
+  placed.forEach((item) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'decor-choice storage-choice placed-choice' + (selectedDecorId === item.id ? ' selected' : '');
+    const sizeText = isWallMountedItem(item)
+      ? wallSpaceCount(item) + ' wall spaces' : item.w * item.h + ' floor spaces';
+    button.setAttribute('aria-label', furnitureName(item) + ' · ' + sizeText);
+    button.title = furnitureName(item) + ' · ' + sizeText;
+    const thumbnail = document.createElement('canvas');
+    thumbnail.className = 'storage-thumb';
+    thumbnail.width = 112;
+    thumbnail.height = 88;
+    drawStorageThumbnail(thumbnail, { catalogId: item.catalogId || item.id });
+    button.appendChild(thumbnail);
+    button.onclick = () => {
+      selectedDecorId = item.id;
+      renderDecorPanel();
+    };
+    placedList.appendChild(button);
+  });
+
+  const storageList = $('#storageitems');
+  storageList.innerHTML = '';
+  const entries = decorStorageEntries();
+  if (!entries.length) {
+    const empty = document.createElement('span');
+    empty.className = 'storage-empty';
+    empty.textContent = 'Storage is empty.';
+    storageList.appendChild(empty);
+  } else {
+    let currentCategory = '';
+    entries.forEach((entry) => {
+      if (entry.category !== currentCategory) {
+        currentCategory = entry.category;
+        const heading = document.createElement('strong');
+        heading.className = 'storage-category';
+        heading.textContent = currentCategory;
+        storageList.appendChild(heading);
+      }
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'decor-choice storage-choice' + (selectedDecorId === entry.key ? ' selected' : '');
+      button.setAttribute('aria-label', 'Place ' + entry.name + ' from storage');
+      const thumbnail = document.createElement('canvas');
+      thumbnail.className = 'storage-thumb';
+      thumbnail.width = 64;
+      thumbnail.height = 48;
+      drawStorageThumbnail(thumbnail, entry);
+      button.appendChild(thumbnail);
+      button.onclick = () => {
+        selectedDecorId = entry.key;
+        renderDecorPanel();
+      };
+      storageList.appendChild(button);
+    });
+  }
+
+  const selected = placed.find((item) => item.id === selectedDecorId);
+  const isStored = selectedDecorId && selectedDecorId.startsWith('stored:');
+  const isNew = selectedDecorId && selectedDecorId.startsWith('new:');
+  const rotateButton = $('#rotateFurniture');
+  const isAnimatedPet = selected && PET_ANIMAL_IDS.includes(selected.catalogId || selected.id);
+  rotateButton.disabled = !selected || isAnimatedPet || (isWallMountedItem(selected) && !isWallClockItem(selected));
+  rotateButton.textContent = selected && isWallClockItem(selected) ? 'Flip L/R' : 'Rotate 90°';
+  $('#storeFurniture').disabled = !selected;
+  if (selected && isWallMountedItem(selected)) {
+    $('#decorstatus').textContent = isWallClockItem(selected)
+      ? 'Selected ' + furnitureName(selected) + ' · ' + wallSpaceCount(selected) + ' wall spaces. Tap a wall grid square to move it or flip L/R.'
+      : 'Selected ' + furnitureName(selected) + ' · ' + wallSpaceCount(selected) + ' wall space. Tap a wall grid square to move it.';
+  } else if (selected) {
+    $('#decorstatus').textContent = 'Selected ' + furnitureName(selected) + ' (' + selected.w + ' × ' + selected.h + '). Tap a free floor square to move it or rotate 90°.';
+  } else if (isStored) {
+    const item = S.storage.find((entry) => entry.id === selectedDecorId.slice(7));
+    const name = item ? furnitureName(item) : 'stored furniture';
+    $('#decorstatus').textContent = isWallMountedItem(item)
+      ? 'Selected ' + name + ' · ' + wallSpaceCount(item) + ' wall spaces. Tap a wall grid square; clocks cannot be placed on the floor.'
+      : 'Selected ' + name + '. Tap a free floor square to bring it into the room.';
+  } else if (isNew) {
+    const item = shopItemById(selectedDecorId.slice(4));
+    $('#decorstatus').textContent = isWallMountedItem(item)
+      ? 'Selected ' + (item ? item.name : 'wall decor') + ' · ' + wallSpaceCount(item) + ' wall spaces. Tap a wall grid square; clocks cannot be placed on the floor.'
+      : 'Selected ' + (item ? item.name : 'furniture') + '. Tap a free floor square to place it.';
+  } else {
+    $('#decorstatus').textContent = 'Tap a room item or its name above to select it. Storage is sorted by category below.';
+  }
+}
+
+function canPlaceFurniture(item, gx, gy, ignoreId) {
+  const petEdgeMargin = PET_ANIMAL_IDS.includes(item.catalogId || item.id)
+    ? PET_EDGE_MARGIN : FLOOR_EDGE_MARGIN;
+  if (isWallMountedItem(item) || gx < petEdgeMargin || gy < petEdgeMargin ||
+      gx + item.w > GRID - petEdgeMargin || gy + item.h > GRID - petEdgeMargin) return false;
+  const playerPadding = furnitureWalkPadding(item);
+  if (wander.x >= gx - playerPadding && wander.x < gx + item.w + playerPadding &&
+      wander.y >= gy - playerPadding && wander.y < gy + item.h + playerPadding) return false;
+  for (let x = gx; x < gx + item.w; x++) {
+    for (let y = gy; y < gy + item.h; y++) {
+      if (getRoomItems().some((other) => other.id !== ignoreId && !isWallMountedItem(other) &&
+        x >= other.gx && x < other.gx + other.w && y >= other.gy && y < other.gy + other.h)) return false;
+    }
+  }
+  return true;
+}
+
+function wallGridMetrics() {
+  const hasRoomArt = !!ASSETS.room;
+  const wallHeight = hasRoomArt ? geo.H * 0.385 : geo.WH;
+  return {
+    rows: WALL_GRID_ROWS,
+    wallHeight,
+    wallTaper: hasRoomArt ? 0.045 : 0,
+    cellHeight: wallHeight / WALL_GRID_ROWS,
+  };
+}
+
+function wallGridPoint(side, column, row, metrics) {
+  const gx = side === 'right' ? column : 0;
+  const gy = side === 'left' ? column : 0;
+  const wallHeight = metrics.wallHeight * (1 - metrics.wallTaper * column / GRID);
+  const elevation = row / metrics.rows * wallHeight;
+  return { x: xAt(gx, gy), y: yAt(gx, gy) - elevation };
+}
+
+function wallFootprintPoints(side, column, row, width, height, metrics) {
+  return [
+    wallGridPoint(side, column, row, metrics),
+    wallGridPoint(side, column + width, row, metrics),
+    wallGridPoint(side, column + width, row + height, metrics),
+    wallGridPoint(side, column, row + height, metrics),
+  ];
+}
+
+function wallCellPoints(side, column, row, metrics) {
+  return wallFootprintPoints(side, column, row, 1, 1, metrics);
+}
+
+function pointInPolygon(px, py, points) {
+  let inside = false;
+  for (let i = 0, j = points.length - 1; i < points.length; j = i++) {
+    const a = points[i], b = points[j];
+    if ((a.y > py) !== (b.y > py) && px < (b.x - a.x) * (py - a.y) / (b.y - a.y) + a.x) inside = !inside;
+  }
+  return inside;
+}
+
+function wallCellAt(px, py) {
+  const metrics = wallGridMetrics();
+  for (const side of ['left', 'right']) {
+    for (let column = 0; column < GRID; column++) {
+      for (let row = 0; row < metrics.rows; row++) {
+        if (pointInPolygon(px, py, wallCellPoints(side, column, row, metrics))) {
+          return { side, col: column, row };
+        }
+      }
+    }
+  }
+  return null;
+}
+
+function wallCellOccupied(cell, ignoreId, catalogItem) {
+  const target = wallItemFootprint(catalogItem);
+  if (cell.col < 0 || cell.row < 0 || cell.col + target.w > GRID || cell.row + target.h > WALL_GRID_ROWS) return true;
+  return getRoomItems().some((item) => {
+    if (item.id === ignoreId || !isWallMountedItem(item) || item.wallSide !== cell.side) return false;
+    const size = wallItemFootprint(item);
+    return cell.col < item.wallCol + size.w && cell.col + target.w > item.wallCol &&
+      cell.row < item.wallRow + size.h && cell.row + target.h > item.wallRow;
+  });
+}
+
+function selectedCatalogItem() {
+  if (!S || !selectedDecorId) return null;
+  if (selectedDecorId.startsWith('new:')) return shopItemById(selectedDecorId.slice(4));
+  if (selectedDecorId.startsWith('stored:')) {
+    const stored = S.storage.find((item) => item.id === selectedDecorId.slice(7));
+    return stored ? shopItemById(stored.catalogId || stored.id) : null;
+  }
+  const placed = getRoomItems().find((item) => item.id === selectedDecorId);
+  return placed ? shopItemById(placed.catalogId || placed.id) : null;
+}
+
+function floorCellAt(px, py) {
+  let u, v;
+  if (geo.cal) {
+    u = (px / geo.W - geo.cal.tx) / geo.cal.htw;
+    v = (py / geo.H - geo.cal.ty) / geo.cal.hth;
+  } else {
+    u = (px - geo.W / 2) / (geo.tw / 2);
+    v = (py - geo.oy) / (geo.th / 2);
+  }
+  const gx = Math.floor((u + v) / 2);
+  const gy = Math.floor((v - u) / 2);
+  return gx >= 0 && gy >= 0 && gx < GRID && gy < GRID ? { gx, gy } : null;
+}
+
+function placeSelectedWallItem(cell) {
+  if (!selectedDecorId || !cell) return;
+  const placed = getRoomItems();
+  let item = placed.find((entry) => entry.id === selectedDecorId);
+  let stored = null;
+  let catalogId = item && (item.catalogId || item.id);
+  if (!item && selectedDecorId.startsWith('stored:')) {
+    stored = S.storage.find((entry) => entry.id === selectedDecorId.slice(7));
+    if (!stored) return;
+    catalogId = stored.catalogId || stored.id;
+  } else if (!item && selectedDecorId.startsWith('new:')) {
+    catalogId = selectedDecorId.slice(4);
+    if (!S.inventory.includes(catalogId)) return;
+  }
+  const catalogItem = shopItemById(catalogId);
+  if (!catalogItem || !isWallMountedItem(catalogItem)) {
+    toast('Select a wall clock or other wall item first');
+    return;
+  }
+  const size = wallItemFootprint(catalogItem);
+  if (wallCellOccupied(cell, item && item.id, catalogItem)) {
+    toast('That wall area is occupied or too close to the edge');
+    return;
+  }
+  if (!item) {
+    item = stored ? { ...stored } : {
+      id: 'placed_' + catalogId,
+      catalogId,
+      sprite: 'decor',
+      rotation: 0,
+    };
+    item.gx = 0;
+    item.gy = 0;
+    item.w = 1;
+    item.h = 1;
+    item.wallMounted = true;
+    S.roomItems.push(item);
+    if (stored) S.storage = S.storage.filter((entry) => entry.id !== stored.id);
+  }
+  item.wallMounted = true;
+  item.wallSide = cell.side;
+  item.wallCol = cell.col;
+  item.wallRow = cell.row;
+  item.wallW = size.w;
+  item.wallH = size.h;
+  item.gx = 0;
+  item.gy = 0;
+  item.w = 1;
+  item.h = 1;
+  selectedDecorId = item.id;
+  save();
+  renderDecorPanel();
+  toast(furnitureName(item) + ' placed on the wall');
+}
+
+function placeSelectedFurniture(gx, gy) {
+  if (!selectedDecorId) { toast('Select a furniture piece first'); return; }
+  if (isWallMountedItem(selectedCatalogItem())) {
+    toast('Wall clocks can only be placed on the wall grid');
+    return;
+  }
+  const placed = getRoomItems();
+  let item = placed.find((entry) => entry.id === selectedDecorId);
+  if (!item && selectedDecorId.startsWith('stored:')) {
+    const storedId = selectedDecorId.slice(7);
+    const stored = S.storage.find((entry) => entry.id === storedId);
+    if (!stored) return;
+    item = { ...stored, gx, gy };
+    if (!canPlaceFurniture(item, gx, gy)) { toast('That spot is occupied or outside the room'); return; }
+    S.roomItems.push(item);
+    S.storage = S.storage.filter((entry) => entry.id !== storedId);
+    selectedDecorId = item.id;
+  } else if (!item && selectedDecorId.startsWith('new:')) {
+    const catalogId = selectedDecorId.slice(4);
+    const catalogItem = shopItemById(catalogId);
+    if (!catalogItem || !S.inventory.includes(catalogId) || !isPlaceableFurniture(catalogItem)) return;
+    const size = furnitureFootprint(catalogId);
+    item = {
+      id: 'placed_' + catalogId,
+      catalogId,
+      sprite: 'decor',
+      gx, gy,
+      w: size.w,
+      h: size.h,
+      rotation: 0,
+    };
+    if (!canPlaceFurniture(item, gx, gy)) { toast('That spot is occupied or outside the room'); return; }
+    S.roomItems.push(item);
+    selectedDecorId = item.id;
+  } else if (item) {
+    if (!canPlaceFurniture(item, gx, gy, item.id)) { toast('That spot is occupied or outside the room'); return; }
+    item.gx = gx;
+    item.gy = gy;
+  } else {
+    return;
+  }
+  save();
+  renderDecorPanel();
+  toast('Furniture placed');
+}
+
+function storeSelectedFurniture() {
+  const index = getRoomItems().findIndex((entry) => entry.id === selectedDecorId);
+  if (index < 0) return;
+  const [item] = S.roomItems.splice(index, 1);
+  const catalogItem = shopItemById(item.catalogId);
+  if (!catalogItem || !S.inventory.includes(item.catalogId)) {
+    if (!S.storage.some((entry) => entry.id === item.id)) S.storage.push({ ...item });
+  }
+  selectedDecorId = null;
+  save();
+  renderDecorPanel();
+  toast(furnitureName(item) + ' put in storage');
+}
+
+function rotateSelectedFurniture() {
+  const item = getRoomItems().find((entry) => entry.id === selectedDecorId);
+  if (!item || PET_ANIMAL_IDS.includes(item.catalogId || item.id) ||
+      (isWallMountedItem(item) && !isWallClockItem(item))) return;
+  if (isWallClockItem(item)) {
+    item.rotation = item.rotation ? 0 : 1;
+    save();
+    renderDecorPanel();
+    toast('Clock flipped left/right');
+    return;
+  }
+  const rotation = ((item.rotation || 0) + 1) % 4;
+  const catalogId = item.catalogId || item.id;
+  const baseSize = bedGridSize(catalogId) || furnitureFootprint(catalogId);
+  const size = rotatedFootprint(baseSize, rotation);
+  const candidate = { ...item, rotation, w: size.w, h: size.h };
+  if (!canPlaceFurniture(candidate, item.gx, item.gy, item.id)) {
+    toast('There is not enough room to rotate this furniture here');
+    return;
+  }
+  item.rotation = rotation;
+  item.w = size.w;
+  item.h = size.h;
+  save();
+  renderDecorPanel();
+  toast('Furniture rotated 90°');
+}
+
+function drawWallGrid() {
+  const metrics = wallGridMetrics();
+  if (!(metrics.cellHeight > 0)) return;
+  ctx.save();
+  ctx.fillStyle = 'rgba(245, 239, 235, 0.05)';
+  ctx.strokeStyle = 'rgba(114, 85, 143, 0.30)';
+  ctx.lineWidth = 1;
+  ['left', 'right'].forEach((side) => {
+    for (let column = 0; column < GRID; column++) {
+      for (let row = 0; row < metrics.rows; row++) {
+        const points = wallCellPoints(side, column, row, metrics);
+        ctx.beginPath();
+        ctx.moveTo(points[0].x, points[0].y);
+        ctx.lineTo(points[1].x, points[1].y);
+        ctx.lineTo(points[2].x, points[2].y);
+        ctx.lineTo(points[3].x, points[3].y);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      }
+    }
+  });
+  const selected = getRoomItems().find((item) => item.id === selectedDecorId && isWallMountedItem(item));
+  if (selected) {
+    const size = wallItemFootprint(selected);
+    const points = wallFootprintPoints(selected.wallSide, selected.wallCol, selected.wallRow, size.w, size.h, metrics);
+    ctx.strokeStyle = '#E2A3B3';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(points[0].x, points[0].y);
+    ctx.lineTo(points[1].x, points[1].y);
+    ctx.lineTo(points[2].x, points[2].y);
+    ctx.lineTo(points[3].x, points[3].y);
+    ctx.closePath();
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawDecorGrid() {
+  drawWallGrid();
+  ctx.save();
+  ctx.fillStyle = 'rgba(245, 239, 235, 0.16)';
+  ctx.strokeStyle = 'rgba(43, 27, 61, 0.48)';
+  ctx.lineWidth = 1;
+  for (let gx = 0; gx < GRID; gx++) {
+    for (let gy = 0; gy < GRID; gy++) {
+      ctx.beginPath();
+      ctx.moveTo(xAt(gx, gy), yAt(gx, gy));
+      ctx.lineTo(xAt(gx + 1, gy), yAt(gx + 1, gy));
+      ctx.lineTo(xAt(gx + 1, gy + 1), yAt(gx + 1, gy + 1));
+      ctx.lineTo(xAt(gx, gy + 1), yAt(gx, gy + 1));
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+  }
+  const selected = getRoomItems().find((item) => item.id === selectedDecorId);
+  if (selected && !isWallMountedItem(selected)) {
+    const size = bedGridSize(selected) || furnitureFootprint(selected.catalogId || selected.id, selected.rotation || 0);
+    ctx.fillStyle = 'rgba(226, 163, 179, 0.26)';
+    ctx.strokeStyle = 'rgba(226, 163, 179, 0.9)';
+    ctx.lineWidth = 1.5;
+    for (let gx = selected.gx; gx < selected.gx + size.w; gx++) {
+      for (let gy = selected.gy; gy < selected.gy + size.h; gy++) {
+        ctx.beginPath();
+        ctx.moveTo(xAt(gx, gy), yAt(gx, gy));
+        ctx.lineTo(xAt(gx + 1, gy), yAt(gx + 1, gy));
+        ctx.lineTo(xAt(gx + 1, gy + 1), yAt(gx + 1, gy + 1));
+        ctx.lineTo(xAt(gx, gy + 1), yAt(gx, gy + 1));
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      }
+    }
+    ctx.strokeStyle = '#E2A3B3';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(xAt(selected.gx, selected.gy), yAt(selected.gx, selected.gy));
+    ctx.lineTo(xAt(selected.gx + size.w, selected.gy), yAt(selected.gx + size.w, selected.gy));
+    ctx.lineTo(xAt(selected.gx + size.w, selected.gy + size.h), yAt(selected.gx + size.w, selected.gy + size.h));
+    ctx.lineTo(xAt(selected.gx, selected.gy + size.h), yAt(selected.gx, selected.gy + size.h));
+    ctx.closePath();
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function grantCleaningRewardFraction(energyLevel, stepsAwarded, stepCount, source) {
+  if (!S || !Number.isFinite(stepCount) || stepCount < 1 || !Number.isFinite(stepsAwarded) || stepsAwarded <= 0) {
+    return { coins: 0, energy: 0, xp: 0 };
+  }
+  const reward = taskRewardAmounts(energyLevel);
+  const fraction = stepsAwarded / stepCount;
+  const coinsEarned = reward[0] * fraction;
+  const energyShare = reward[1] * fraction;
+  const xpEarned = reward[2] * fraction;
+  S.coins = (S.coins || 0) + coinsEarned;
+  const energyGained = S.unlimitedEnergy ? 0 : Math.min(energyShare, Math.max(0, ENERGY_MAX - S.energy));
+  if (S.unlimitedEnergy) S.energy = ENERGY_MAX;
+  else S.energy += energyGained;
+  grantPlayerXP(xpEarned);
+  recordTaskStreak();
+  animateTaskRewardCoins(source, coinsEarned);
+  updateUI();
+  const format = (value) => Number.isInteger(value) ? String(value) : value.toFixed(2).replace(/0+$/, '').replace(/\.$/, '');
+  toast('+' + format(coinsEarned) + ' coins · +' + format(energyShare) + ' energy · +' + format(xpEarned) + ' XP');
+  return { coins: coinsEarned, energy: energyGained, xp: xpEarned };
+}
+
+function grantCleaningStepReward(energyLevel, stepIndex, stepCount, source) {
+  return grantCleaningRewardFraction(energyLevel, 1, stepCount, source);
+}
+
+function grantCleaningStepRewards(energyLevel, stepCount, stepsAwarded, source) {
+  return grantCleaningRewardFraction(energyLevel, stepsAwarded, stepCount, source);
+}
+
+function revokeCleaningStepRewards(energyLevel, stepCount, steps) {
+  if (!Number.isFinite(stepCount) || stepCount < 1 || !Array.isArray(steps)) return;
+  const reward = taskRewardAmounts(energyLevel);
+  const total = steps.reduce((sum, step) => {
+    const snapshot = step.rewardSnapshot && typeof step.rewardSnapshot === 'object'
+      ? step.rewardSnapshot : null;
+    sum.coins += snapshot && Number.isFinite(snapshot.coins) ? snapshot.coins : reward[0] / stepCount;
+    sum.energy += snapshot && Number.isFinite(snapshot.energy) ? snapshot.energy : reward[1] / stepCount;
+    sum.xp += snapshot && Number.isFinite(snapshot.xp) ? snapshot.xp : reward[2] / stepCount;
+    return sum;
+  }, { coins: 0, energy: 0, xp: 0 });
+  revokeTaskRewards(total);
+}
+
+function setTaskCategory(category) {
+  if (!['personal', 'cleaning'].includes(category)) category = 'personal';
+  activeTaskCategory = category;
+  const cleaning = category === 'cleaning';
+  $('#task-status-controls').classList.toggle('hidden', cleaning && !(S && S.cleaningSetup && S.cleaningSetup.complete));
+  $('#personal-task-category').classList.toggle('on', !cleaning);
+  $('#personal-task-category').setAttribute('aria-pressed', cleaning ? 'false' : 'true');
+  $('#cleaning-task-category').classList.toggle('on', cleaning);
+  $('#cleaning-task-category').setAttribute('aria-pressed', cleaning ? 'true' : 'false');
+  $('#personal-task-view').classList.toggle('hidden', cleaning);
+  $('#cleaning-task-view').classList.toggle('hidden', !cleaning);
+  $('#addtask').classList.toggle('hidden', cleaning);
+  if (cleaning) {
+    if (S && S.cleaningSetup && S.cleaningSetup.complete) window.cleaningTasks.render();
+    else window.cleaningTasks.open(false);
+  } else {
+    renderTasks();
+  }
+}
+
+function initTasks() {
+  $('#roomtab').onclick = () => showScreen('room');
+  $('#tasktab').onclick = () => { showScreen('tasks'); setTaskCategory(activeTaskCategory); };
+  $('#personal-task-category').onclick = () => setTaskCategory('personal');
+  $('#cleaning-task-category').onclick = () => setTaskCategory('cleaning');
+  window.cleaningTasks.init({
+    getState: () => S,
+    save,
+    toast,
+    getAsset: (id) => ASSETS[id],
+    rewardStep: grantCleaningStepReward,
+    rewardSteps: grantCleaningStepRewards,
+    revokeSteps: revokeCleaningStepRewards,
+    rewardAmounts: taskRewardAmounts,
+    rewardTaskComplete: grantCleaningCompletionReward,
+    revokeTaskReward: revokeTaskRewards,
+    canProgressTask,
+  });
+  $('#addtask').onclick = () => {
+    $('#folderform').classList.add('hidden');
+    fillFolderSelects();
+    $('#taskform').classList.toggle('hidden');
+    if (!$('#taskform').classList.contains('hidden')) $('#tasktitle').focus();
+  };
+  $('#taskcancel').onclick = () => $('#taskform').classList.add('hidden');
+  $('#addfolder').onclick = () => {
+    $('#taskform').classList.add('hidden');
+    $('#folderform').classList.toggle('hidden');
+    if (!$('#folderform').classList.contains('hidden')) $('#foldername').focus();
+  };
+  $('#foldercancel').onclick = () => $('#folderform').classList.add('hidden');
+  $('#taskrepeat').onchange = () => $('#repeatoptions').classList.toggle('hidden', !$('#taskrepeat').checked);
+  $('#folderfilter').onchange = renderTasks;
+  $('#taskstatusfilter').onchange = renderTasks;
+
+  $('#folderform').onsubmit = (e) => {
+    e.preventDefault();
+    const name = $('#foldername').value.trim();
+    if (!name) return;
+    if (S.taskFolders.some((folder) => folder.toLowerCase() === name.toLowerCase())) {
+      toast('That folder already exists');
+      return;
+    }
+    S.taskFolders.push(name);
+    $('#foldername').value = '';
+    $('#folderform').classList.add('hidden');
+    fillFolderSelects();
+    $('#folderfilter').value = name;
+    save();
+    renderTasks();
+  };
+
+  $('#taskform').onsubmit = (e) => {
+    e.preventDefault();
+    const title = $('#tasktitle').value.trim();
+    if (!title) return;
+    const energyLevel = Number($('#taskenergy').value);
+    const folder = $('#taskfolder').value || S.taskFolders[0] || 'General';
+    const repeating = $('#taskrepeat').checked;
+    const count = Math.max(1, Math.min(365, Number($('#repeatvalue').value) || 1));
+    const unitMs = { hour: 3600000, day: 86400000, week: 604800000 }[$('#repeatunit').value];
+    const repeatMs = repeating ? count * unitMs : 0;
+    const repeatLabel = repeating ? 'Every ' + count + ' ' + $('#repeatunit').value + (count === 1 ? '' : 's') : '';
+    const subtasks = $('#tasksubtasks').value.split('\n').map((text) => text.trim()).filter(Boolean)
+      .map((text) => ({ id: 'step_' + Math.random().toString(36).slice(2), title: text, completed: false, rewarded: false, rewardSnapshot: null }));
+    S.tasks.unshift({
+      id: 'task_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+      title, energyLevel, folder, repeatMs, repeatLabel, completed: false, nextAt: 0, progressPercent: 0,
+      completionRewarded: false, completionRewardSnapshot: null, subtasks,
+    });
+    $('#taskform').reset();
+    $('#repeatoptions').classList.add('hidden');
+    $('#taskform').classList.add('hidden');
+    fillFolderSelects();
+    save();
+    renderTasks();
+    toast('Task added');
+  };
+}
+
+function fillFolderSelects() {
+  const filter = $('#folderfilter');
+  const selected = filter.value || '*';
+  filter.innerHTML = '';
+  const all = document.createElement('option');
+  all.value = '*';
+  all.textContent = 'All folders';
+  filter.appendChild(all);
+  S.taskFolders.forEach((folder) => {
+    const option = document.createElement('option');
+    option.value = folder;
+    option.textContent = folder;
+    filter.appendChild(option);
+  });
+  filter.value = S.taskFolders.includes(selected) || selected === '*' ? selected : '*';
+
+  const select = $('#taskfolder');
+  const previous = select.value;
+  select.innerHTML = '';
+  S.taskFolders.forEach((folder) => {
+    const option = document.createElement('option');
+    option.value = folder;
+    option.textContent = folder;
+    select.appendChild(option);
+  });
+  select.value = S.taskFolders.includes(previous) ? previous : (S.taskFolders[0] || 'General');
+}
+
+function taskIsDone(task, now) {
+  now = now || Date.now();
+  if (!task.completed) return false;
+  return !task.repeatMs || now < (task.nextAt || 0);
+}
+
+function taskEnergyIndicator(level) {
+  const energy = Math.max(1, Math.min(3, Math.floor(Number(level) || 1)));
+  const indicator = document.createElement('span');
+  indicator.className = 'cleaning-energy cleaning-energy-' + energy;
+  indicator.textContent = Array(energy).fill('⚡').join('');
+  indicator.setAttribute('role', 'img');
+  indicator.setAttribute('aria-label', energy + ' energy level');
+  return indicator;
+}
+
+function taskRewardAmounts(energyLevel) {
+  return [[15, 12, 15], [30, 20, 30], [50, 20, 50]][energyLevel - 1] || [15, 12, 15];
+}
+
+function taskSubtaskCoinReward(task, subtaskIndex) {
+  const subtaskCount = Array.isArray(task.subtasks) ? task.subtasks.length : 0;
+  if (!subtaskCount) return 0;
+  const totalCoins = taskRewardAmounts(task.energyLevel || 1)[0];
+  const baseCoins = Math.floor(totalCoins / subtaskCount);
+  return baseCoins + (subtaskIndex < totalCoins % subtaskCount ? 1 : 0);
+}
+
+function taskStepCountForProgress(percent, stepCount) {
+  const value = Math.max(0, Math.min(100, Math.round(Number(percent) || 0)));
+  if (value >= 100) return stepCount;
+  return Math.min(Math.max(0, stepCount - 1), Math.round(value * stepCount / 100));
+}
+
+function taskProgressPercent(task, done) {
+  const subtasks = Array.isArray(task.subtasks) ? task.subtasks : [];
+  if (subtasks.length) {
+    return Math.round(subtasks.filter((step) => step.completed).length / subtasks.length * 100);
+  }
+  if (done) return 100;
+  return Number.isFinite(task.progressPercent)
+    ? Math.max(0, Math.min(100, Math.round(task.progressPercent))) : 0;
+}
+
+function makeTaskProgressControl(task, value, disabled, onChange, className) {
+  const wrapper = document.createElement('div');
+  wrapper.className = 'completion-progress ' + className;
+  const header = document.createElement('div');
+  header.className = 'completion-progress-header';
+  const label = document.createElement('span');
+  label.textContent = 'Progress';
+  const output = document.createElement('output');
+  output.textContent = value + '%';
+  header.append(label, output);
+  const slider = document.createElement('input');
+  slider.type = 'range';
+  slider.className = 'completion-progress-range';
+  slider.min = '0';
+  slider.max = '100';
+  slider.step = '1';
+  slider.value = String(value);
+  slider.disabled = false;
+  slider.setAttribute('aria-label', 'Progress for ' + task.title);
+  const updatePreview = () => {
+    const percent = Number(slider.value);
+    const steps = Array.isArray(task.subtasks) ? task.subtasks.length : 0;
+    const preview = steps ? Math.round(taskStepCountForProgress(percent, steps) / steps * 100) : percent;
+    output.textContent = preview + '%';
+    slider.style.setProperty('--task-progress', preview + '%');
+    slider.setAttribute('aria-valuetext', preview + '% complete');
+  };
+  slider.addEventListener('input', updatePreview);
+  slider.addEventListener('change', () => onChange(Number(slider.value), slider));
+  updatePreview();
+  wrapper.append(header, slider);
+  return wrapper;
+}
+
+function resetExpiredTaskCycles() {
+  if (!S) return false;
+  const now = Date.now();
+  let changed = false;
+  S.tasks.forEach((task) => {
+    if (!task || !task.repeatMs || !task.completed || !task.nextAt || task.nextAt > now) return;
+    task.completed = false;
+    task.nextAt = 0;
+    task.progressPercent = 0;
+    task.completionRewarded = false;
+    task.completionRewardSnapshot = null;
+    (task.subtasks || []).forEach((step) => {
+      step.completed = false;
+      step.rewarded = false;
+      step.rewardSnapshot = null;
+    });
+    changed = true;
+  });
+  if (changed) save();
+  return changed;
+}
+
+function personalSubtaskRewardSnapshot(task, step, index) {
+  const snapshot = step.rewardSnapshot;
+  if (snapshot && typeof snapshot === 'object') {
+    return {
+      coins: Math.max(0, Number(snapshot.coins) || 0),
+      energy: Math.max(0, Number(snapshot.energy) || 0),
+      xp: Math.max(0, Number(snapshot.xp) || 0),
+    };
+  }
+  return step.rewarded
+    ? { coins: taskSubtaskCoinReward(task, index), energy: 0, xp: 0 }
+    : { coins: 0, energy: 0, xp: 0 };
+}
+
+function personalCompletionRewardSnapshot(task) {
+  const snapshot = task.completionRewardSnapshot;
+  if (snapshot && typeof snapshot === 'object') {
+    return {
+      coins: Math.max(0, Number(snapshot.coins) || 0),
+      energy: Math.max(0, Number(snapshot.energy) || 0),
+      xp: Math.max(0, Number(snapshot.xp) || 0),
+    };
+  }
+  const reward = taskRewardAmounts(task.energyLevel || 1);
+  return {
+    coins: Array.isArray(task.subtasks) && task.subtasks.length ? 0 : reward[0],
+    energy: Math.min(reward[1], Math.max(0, Number(S.energy) || 0)),
+    xp: reward[2],
+  };
+}
+
+function addRewardAmounts(total, reward) {
+  total.coins += reward.coins || 0;
+  total.energy += reward.energy || 0;
+  total.xp += reward.xp || 0;
+}
+
+function setPersonalTaskProgress(taskId, value, source) {
+  const task = S && S.tasks.find((item) => item.id === taskId);
+  if (!task) return;
+  const percent = Math.max(0, Math.min(100, Math.round(Number(value) || 0)));
+  const currentProgress = taskProgressPercent(task, taskIsDone(task));
+  if (percent > currentProgress && !canProgressTask(task.energyLevel || 1)) {
+    renderTasks();
+    return;
+  }
+  const subtasks = Array.isArray(task.subtasks) ? task.subtasks : [];
+  const rewardsToRevoke = { coins: 0, energy: 0, xp: 0, multiplierCoins: 0 };
+  task.completed = false;
+  task.nextAt = 0;
+  if (subtasks.length) {
+    const targetCount = taskStepCountForProgress(percent, subtasks.length);
+    let completedCount = subtasks.filter((step) => step.completed).length;
+    const newlyCompleted = [];
+    if (targetCount < completedCount) {
+      for (let index = subtasks.length - 1; index >= 0 && completedCount > targetCount; index--) {
+        const step = subtasks[index];
+        if (!step.completed) continue;
+        if (step.rewarded) addRewardAmounts(rewardsToRevoke, personalSubtaskRewardSnapshot(task, step, index));
+        step.completed = false;
+        step.rewarded = false;
+        step.rewardSnapshot = null;
+        completedCount--;
+      }
+    } else {
+      for (let index = 0; index < subtasks.length && completedCount < targetCount; index++) {
+        if (subtasks[index].completed) continue;
+        subtasks[index].completed = true;
+        newlyCompleted.push({ step: subtasks[index], index });
+        completedCount++;
+      }
+    }
+    if (targetCount < subtasks.length && task.completionRewarded) {
+      addRewardAmounts(rewardsToRevoke, personalCompletionRewardSnapshot(task));
+      task.completionRewarded = false;
+      task.completionRewardSnapshot = null;
+    }
+    task.progressPercent = Math.round(completedCount / subtasks.length * 100);
+    if (rewardsToRevoke.coins || rewardsToRevoke.energy || rewardsToRevoke.xp || rewardsToRevoke.multiplierCoins) revokeTaskRewards(rewardsToRevoke);
+    let coinsEarned = 0;
+    subtasks.forEach((step, index) => {
+      if (!step.completed || step.rewarded) return;
+      const coinShare = taskSubtaskCoinReward(task, index);
+      step.rewarded = true;
+      step.rewardSnapshot = grantTaskReward(task.energyLevel || 1, coinShare, false);
+      coinsEarned += step.rewardSnapshot.coins;
+    });
+    if (coinsEarned) animateTaskRewardCoins(source, coinsEarned);
+    if (newlyCompleted.length) recordTaskStreak();
+    if (completedCount === subtasks.length) {
+      completeTask(taskId, source);
+      return;
+    }
+  } else {
+    task.progressPercent = percent;
+    if (percent < 100 && task.completionRewarded) {
+      revokeTaskRewards(personalCompletionRewardSnapshot(task));
+      task.completionRewarded = false;
+      task.completionRewardSnapshot = null;
+    }
+    if (percent >= 100) {
+      completeTask(taskId, source);
+      return;
+    }
+  }
+  save();
+  renderTasks();
+}
+
+function renderTasks() {
+  if (!S) return;
+  resetExpiredTaskCycles();
+  if (activeTaskCategory === 'cleaning') {
+    window.cleaningTasks.render();
+    return;
+  }
+  if (!$('#tasklist')) return;
+  const list = $('#tasklist');
+  list.innerHTML = '';
+  const folder = $('#folderfilter').value || '*';
+  const status = $('#taskstatusfilter').value || '*';
+  const now = Date.now();
+  const tasks = S.tasks.filter((task) => {
+    const done = taskIsDone(task, now);
+    return (folder === '*' || task.folder === folder) &&
+      (status === '*' || (status === 'completed') === done);
+  });
+  if (!tasks.length) {
+    const empty = document.createElement('div');
+    empty.className = 'task-empty';
+    empty.textContent = S.tasks.length
+      ? 'No tasks match these filters. Try another folder or status.'
+      : 'No tasks here yet. Add one small thing to get started.';
+    list.appendChild(empty);
+    return;
+  }
+  tasks.forEach((task) => {
+    const done = taskIsDone(task, now);
+    const card = document.createElement('article');
+    card.dataset.taskId = task.id;
+    card.className = 'task-card' + (done ? ' completed' : '');
+    const heading = document.createElement('div');
+    heading.className = 'task-row';
+    const check = document.createElement('input');
+    check.type = 'checkbox';
+    check.checked = done;
+    check.disabled = false;
+    check.setAttribute('aria-label', 'Complete ' + task.title);
+    check.onchange = () => {
+      if (check.checked) completeTask(task.id, check);
+      else setPersonalTaskProgress(task.id, 0, check);
+    }; 
+    const title = document.createElement('span');
+    title.className = 'task-title';
+    title.textContent = task.title;
+    heading.append(check, title);
+    heading.appendChild(taskEnergyIndicator(task.energyLevel));
+    card.appendChild(heading);
+
+    const meta = document.createElement('div');
+    meta.className = 'task-meta';
+    const subtaskCount = Array.isArray(task.subtasks) ? task.subtasks.length : 0;
+    meta.textContent = (task.folder || 'General') + ' · Reward: ' + taskRewardSummary(task.energyLevel || 1, subtaskCount) +
+      (task.repeatMs ? ' · ' + (task.repeatLabel || 'Recurring') : '');
+    card.appendChild(meta);
+    card.appendChild(makeTaskProgressControl(task, taskProgressPercent(task, done), done,
+      (value, slider) => setPersonalTaskProgress(task.id, value, slider), 'task-progress'));
+    if (done && task.repeatMs && task.nextAt) {
+      const remaining = Math.max(0, task.nextAt - now);
+      const mins = Math.ceil(remaining / 60000);
+      const dueText = mins < 60 ? mins + ' min' : mins < 1440 ? Math.ceil(mins / 60) + ' hr' : Math.ceil(mins / 1440) + ' days';
+      const next = document.createElement('p');
+      next.className = 'task-next';
+      next.textContent = 'Next task in ' + dueText;
+      card.appendChild(next);
+    }
+
+    if (task.subtasks && task.subtasks.length) {
+      const steps = document.createElement('div');
+      steps.className = 'subtasks';
+      task.subtasks.forEach((subtask, index) => {
+        const row = document.createElement('label');
+        row.className = 'subtask-row';
+        const subcheck = document.createElement('input');
+        subcheck.type = 'checkbox';
+        subcheck.checked = !!subtask.completed;
+        subcheck.disabled = done || !!subtask.completed;
+        subcheck.onchange = () => completeSubtask(task.id, subtask.id, subcheck);
+        const text = document.createElement('span');
+        text.textContent = subtask.title + (Number(task.energyLevel) === 2
+          ? ' · +' + taskSubtaskCoinReward(task, index) + ' coins' : '');
+        row.append(subcheck, text);
+        steps.appendChild(row);
+      });
+      card.appendChild(steps);
+    }
+
+    const addStep = document.createElement('form');
+    addStep.className = 'add-subtask';
+    const stepInput = document.createElement('input');
+    stepInput.type = 'text';
+    stepInput.maxLength = 80;
+    stepInput.placeholder = 'Add a subtask';
+    stepInput.setAttribute('aria-label', 'New subtask');
+    const subtasksLocked = (task.subtasks || []).some((step) => step.completed);
+    stepInput.disabled = done || subtasksLocked;
+    const stepButton = document.createElement('button');
+    stepButton.type = 'submit';
+    stepButton.textContent = '+ Step';
+    stepButton.disabled = done || subtasksLocked;
+    addStep.append(stepInput, stepButton);
+    addStep.onsubmit = (e) => {
+      e.preventDefault();
+      const text = stepInput.value.trim();
+      if (!text) return;
+      if ((task.subtasks || []).some((step) => step.completed)) {
+        toast('Finish adding subtasks before checking them off');
+        return;
+      }
+      if (!Array.isArray(task.subtasks)) task.subtasks = [];
+      task.subtasks.push({ id: 'step_' + Math.random().toString(36).slice(2), title: text, completed: false, rewarded: false, rewardSnapshot: null });
+      save();
+      renderTasks();
+    };
+    card.appendChild(addStep);
+    list.appendChild(card);
+  });
+}
+
+function refreshTaskTimers() {
+  if (!S) return;
+  if (resetExpiredTaskCycles()) {
+    if (currentScreen === 'tasks' && activeTaskCategory === 'personal') renderTasks();
+    return;
+  }
+  const now = Date.now();
+  document.querySelectorAll('.task-card[data-task-id]').forEach((card) => {
+    const task = S.tasks.find((item) => item.id === card.dataset.taskId);
+    if (!task || !task.repeatMs) return;
+    const done = taskIsDone(task, now);
+    card.classList.toggle('completed', done);
+    const check = card.querySelector('.task-row input');
+    check.checked = done;
+    check.disabled = false;
+    let next = card.querySelector('.task-next');
+    if (done && task.nextAt) {
+      if (!next) {
+        next = document.createElement('p');
+        next.className = 'task-next';
+        card.insertBefore(next, card.querySelector('.subtasks, .add-subtask'));
+      }
+      const mins = Math.ceil(Math.max(0, task.nextAt - now) / 60000);
+      const dueText = mins < 60 ? mins + ' min' : mins < 1440 ? Math.ceil(mins / 60) + ' hr' : Math.ceil(mins / 1440) + ' days';
+      next.textContent = 'Next task in ' + dueText;
+    } else if (next) {
+      next.remove();
+    }
+    const steps = task.subtasks || [];
+    card.querySelectorAll('.subtask-row input').forEach((input, index) => {
+      input.checked = !!(steps[index] && steps[index].completed);
+      input.disabled = done || !!(steps[index] && steps[index].completed);
+    });
+    const addStep = card.querySelector('.add-subtask');
+    if (addStep) addStep.querySelectorAll('input, button').forEach((input) => { input.disabled = done; });
+  });
+}
+
+let coinAudioContext = null;
+
+function playCoinCollectSound(delayMs) {
+  const AudioContextType = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContextType) return;
+  try {
+    if (!coinAudioContext || coinAudioContext.state === 'closed') coinAudioContext = new AudioContextType();
+    const context = coinAudioContext;
+    const playNotes = () => {
+      const startAt = context.currentTime + Math.max(0, delayMs) / 1000;
+      [1047, 1319, 1760, 2093].forEach((frequency, index) => {
+        const start = startAt + index * 0.075;
+        const oscillator = context.createOscillator();
+        const gain = context.createGain();
+        oscillator.type = 'triangle';
+        oscillator.frequency.setValueAtTime(frequency, start);
+        gain.gain.setValueAtTime(0.0001, start);
+        gain.gain.exponentialRampToValueAtTime(0.14, start + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.19);
+        oscillator.connect(gain);
+        gain.connect(context.destination);
+        oscillator.start(start);
+        oscillator.stop(start + 0.2);
+      });
+    };
+    if (context.state === 'running') playNotes();
+    else context.resume().then(playNotes).catch(() => {});
+  } catch (error) {}
+}
+
+function playShopPurchaseSound() {
+  const AudioContextType = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContextType) return;
+  try {
+    if (!coinAudioContext || coinAudioContext.state === 'closed') coinAudioContext = new AudioContextType();
+    const context = coinAudioContext;
+    const playNotes = () => {
+      const startAt = context.currentTime;
+      const playRegisterClick = (start, duration, volume, centerFrequency) => {
+        const bufferSize = Math.max(1, Math.floor(context.sampleRate * duration));
+        const buffer = context.createBuffer(1, bufferSize, context.sampleRate);
+        const samples = buffer.getChannelData(0);
+        for (let index = 0; index < bufferSize; index++) {
+          samples[index] = (Math.random() * 2 - 1) * (1 - index / bufferSize);
+        }
+        const click = context.createBufferSource();
+        const filter = context.createBiquadFilter();
+        const gain = context.createGain();
+        click.buffer = buffer;
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(centerFrequency, start);
+        filter.Q.setValueAtTime(0.7, start);
+        gain.gain.setValueAtTime(0.0001, start);
+        gain.gain.exponentialRampToValueAtTime(volume, start + 0.003);
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+        click.connect(filter);
+        filter.connect(gain);
+        gain.connect(context.destination);
+        click.start(start);
+        click.stop(start + duration + 0.005);
+      };
+      playRegisterClick(startAt, 0.045, 0.065, 1700);
+      playRegisterClick(startAt + 0.245, 0.05, 0.045, 950);
+      const notes = [
+        { frequency: 659, offset: 0.015, duration: 0.075, volume: 0.04, type: 'square', slideTo: 440 },
+        { frequency: 1318, offset: 0.07, duration: 0.28, volume: 0.09, type: 'triangle' },
+        { frequency: 1976, offset: 0.07, duration: 0.21, volume: 0.04, type: 'sine' },
+        { frequency: 2637, offset: 0.08, duration: 0.13, volume: 0.025, type: 'sine' },
+        { frequency: 1568, offset: 0.245, duration: 0.16, volume: 0.05, type: 'triangle' },
+        { frequency: 2349, offset: 0.245, duration: 0.11, volume: 0.02, type: 'sine' },
+      ];
+      notes.forEach((note) => {
+        const start = startAt + note.offset;
+        const oscillator = context.createOscillator();
+        const gain = context.createGain();
+        oscillator.type = note.type;
+        oscillator.frequency.setValueAtTime(note.frequency, start);
+        if (note.slideTo) oscillator.frequency.exponentialRampToValueAtTime(note.slideTo, start + note.duration);
+        gain.gain.setValueAtTime(0.0001, start);
+        gain.gain.exponentialRampToValueAtTime(note.volume, start + 0.008);
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + note.duration);
+        oscillator.connect(gain);
+        gain.connect(context.destination);
+        oscillator.start(start);
+        oscillator.stop(start + note.duration + 0.01);
+      });
+    };
+    if (context.state === 'running') playNotes();
+    else context.resume().then(playNotes).catch(() => {});
+  } catch (error) {}
+}
+
+function playMenuButtonSound(button) {
+  const AudioContextType = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContextType) return;
+  try {
+    if (!coinAudioContext || coinAudioContext.state === 'closed') coinAudioContext = new AudioContextType();
+    const context = coinAudioContext;
+    const buttonKey = button.id || button.dataset.shopCategory || button.dataset.clothingSubcategory ||
+      button.dataset.dressCategory || button.textContent.trim() || 'menu';
+    let toneHash = 0;
+    for (let index = 0; index < buttonKey.length; index++) {
+      toneHash = (toneHash * 31 + buttonKey.charCodeAt(index)) % 100000;
+    }
+    const baseFrequency = 720 + (toneHash % 9) * 28;
+    const playNotes = () => {
+      [baseFrequency, baseFrequency * 1.25].forEach((frequency, index) => {
+        const start = context.currentTime + index * 0.065;
+        const oscillator = context.createOscillator();
+        const gain = context.createGain();
+        oscillator.type = 'square';
+        oscillator.frequency.setValueAtTime(frequency, start);
+        gain.gain.setValueAtTime(0.0001, start);
+        gain.gain.exponentialRampToValueAtTime(0.045, start + 0.008);
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.07);
+        oscillator.connect(gain);
+        gain.connect(context.destination);
+        oscillator.start(start);
+        oscillator.stop(start + 0.075);
+      });
+    };
+    if (context.state === 'running') playNotes();
+    else context.resume().then(playNotes).catch(() => {});
+  } catch (error) {}
+}
+
+function playLevelUpSound() {
+  const AudioContextType = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContextType) return;
+  try {
+    if (!coinAudioContext || coinAudioContext.state === 'closed') coinAudioContext = new AudioContextType();
+    const context = coinAudioContext;
+    const playNotes = () => {
+      const notes = [523, 659, 784, 1047, 1319, 1568];
+      notes.forEach((frequency, index) => {
+        const start = context.currentTime + index * 0.105;
+        const duration = index === notes.length - 1 ? 0.32 : 0.09;
+        const oscillator = context.createOscillator();
+        const gain = context.createGain();
+        oscillator.type = 'square';
+        oscillator.frequency.setValueAtTime(frequency, start);
+        gain.gain.setValueAtTime(0.0001, start);
+        gain.gain.exponentialRampToValueAtTime(0.065, start + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+        oscillator.connect(gain);
+        gain.connect(context.destination);
+        oscillator.start(start);
+        oscillator.stop(start + duration + 0.01);
+      });
+    };
+    if (context.state === 'running') playNotes();
+    else context.resume().then(playNotes).catch(() => {});
+  } catch (error) {}
+}
+
+function animateTaskRewardCoins(source, coinAmount) {
+  if (!source || !source.getBoundingClientRect) return;
+  const wallet = document.querySelector('.walletbox');
+  if (!wallet) return;
+  const coinCount = Math.max(0, Math.floor(Number(coinAmount) || 0));
+  if (!coinCount) return;
+
+  const sourceRect = source.getBoundingClientRect();
+  const walletRect = wallet.getBoundingClientRect();
+  const startX = sourceRect.left + sourceRect.width / 2;
+  const startY = sourceRect.top + sourceRect.height / 2;
+  const targetX = walletRect.left + walletRect.width / 2;
+  const targetY = walletRect.top + walletRect.height / 2;
+  const flightDuration = 680;
+  const totalStagger = Math.min(240, Math.max(0, coinCount - 1) * 8);
+  const stagger = coinCount > 1 ? totalStagger / (coinCount - 1) : 0;
+  playCoinCollectSound(flightDuration - 30);
+
+  for (let index = 0; index < coinCount; index++) {
+    const column = index % 7;
+    const row = Math.floor(index / 7);
+    const offsetX = (column - 3) * 5;
+    const offsetY = (row % 2 ? 8 : -8) + (row % 3) * 3;
+    const coin = document.createElement('span');
+    const deltaX = targetX - startX - offsetX;
+    const deltaY = targetY - startY - offsetY;
+    coin.className = 'coin-flight';
+    coin.textContent = '¢';
+    coin.style.left = startX + offsetX + 'px';
+    coin.style.top = startY + offsetY + 'px';
+    coin.style.setProperty('--coin-dx', deltaX + 'px');
+    coin.style.setProperty('--coin-dy', deltaY + 'px');
+    coin.style.setProperty('--coin-mid-x', deltaX * 0.24 + 'px');
+    coin.style.setProperty('--coin-mid-y', (deltaY * 0.24 - 24) + 'px');
+    coin.style.setProperty('--coin-delay', index * stagger + 'ms');
+    coin.style.fontSize = (coinCount > 20 ? 14 : 18) + 'px';
+    coin.addEventListener('animationend', () => coin.remove(), { once: true });
+    document.body.appendChild(coin);
+    setTimeout(() => coin.remove(), flightDuration + index * stagger + 120);
+  }
+}
+
+function grantTaskReward(energyLevel, coinAmount, includeProgress = true) {
+  const reward = taskRewardAmounts(energyLevel);
+  const coinsEarned = Number.isFinite(coinAmount) ? Math.max(0, Math.floor(coinAmount)) : reward[0];
+  if (coinsEarned) S.coins = (S.coins || 0) + coinsEarned;
+  const energyGained = includeProgress ? Math.min(reward[1], ENERGY_MAX - S.energy) : 0;
+  const xpEarned = includeProgress ? reward[2] : 0;
+  if (includeProgress) {
+    S.energy += energyGained;
+    grantPlayerXP(xpEarned);
+  }
+  const messages = [];
+  if (coinsEarned) messages.push('+' + coinsEarned + ' coins');
+  if (includeProgress) messages.push('+' + energyGained + ' energy and +' + xpEarned + ' XP');
+  if (messages.length) toast(messages.join(', ') + '!');
+  return { coins: coinsEarned, energy: energyGained, xp: xpEarned };
+}
+
+function completeTask(id, checkbox) {
+  const task = S.tasks.find((item) => item.id === id);
+  if (!task || taskIsDone(task)) return;
+  const subtasks = Array.isArray(task.subtasks) ? task.subtasks : [];
+  if (subtasks.some((step) => !step.completed)) {
+    if (checkbox) checkbox.checked = false;
+    toast('Complete all subtasks to finish this task');
+    return;
+  }
+  if (!canProgressTask(task.energyLevel || 1)) {
+    if (checkbox) checkbox.checked = false;
+    return;
+  }
+  task.completed = true;
+  task.progressPercent = 100;
+  if (task.repeatMs) task.nextAt = Date.now() + task.repeatMs;
+  const reward = task.completionRewarded
+    ? { coins: 0, energy: 0, xp: 0 }
+    : grantTaskReward(task.energyLevel || 1, subtasks.length ? 0 : undefined);
+  task.completionRewarded = true;
+  task.completionRewardSnapshot = reward;
+  animateTaskRewardCoins(checkbox, reward.coins);
+  recordTaskStreak();
+  save();
+  updateUI();
+  renderTasks();
+}
+
+function completeSubtask(taskId, subtaskId, checkbox) {
+  const task = S.tasks.find((item) => item.id === taskId);
+  const subtaskIndex = task && (task.subtasks || []).findIndex((item) => item.id === subtaskId);
+  const step = task && subtaskIndex >= 0 ? task.subtasks[subtaskIndex] : null;
+  if (!task || !step || taskIsDone(task) || step.completed) return;
+  if (!canProgressTask(task.energyLevel || 1)) {
+    if (checkbox) checkbox.checked = false;
+    return;
+  }
+  step.completed = true;
+  const subtasks = task.subtasks || [];
+  task.progressPercent = Math.round(subtasks.filter((item) => item.completed).length / subtasks.length * 100);
+  if (!step.rewarded) {
+    const coinShare = taskSubtaskCoinReward(task, subtaskIndex);
+    step.rewardSnapshot = grantTaskReward(task.energyLevel || 1, coinShare, false);
+    step.rewarded = true;
+    animateTaskRewardCoins(checkbox, step.rewardSnapshot.coins);
+  }
+  if (subtasks.every((item) => item.completed)) {
+    task.progressPercent = 100;
+    completeTask(taskId, checkbox);
+    return;
+  }
+  recordTaskStreak();
+  save();
+  updateUI();
+  renderTasks();
+}
+
+function initShop() {
+  $('#shoptab').onclick = () => {
+    shopCategory = 'rare';
+    showScreen('shop');
+    renderShop();
+  };
+  document.querySelectorAll('.shop-category').forEach((button) => {
+    button.onclick = () => {
+      shopCategory = button.dataset.shopCategory;
+      renderShop();
+    };
+  });
+  document.querySelectorAll('.clothing-subcat').forEach((button) => {
+    button.onclick = () => {
+      clothingSubcategory = button.dataset.clothingSubcategory;
+      renderShop();
+    };
+  });
+}
+
+function shopItemHasImage(item) {
+  if (!item) return false;
+  const angles = FURNITURE_ANGLE_ART[item.id];
+  return !!ASSET_CROPS[item.id] || !!(angles &&
+    (ASSET_CROPS[angles.front] || ASSET_CROPS[angles.back]));
+}
+
+function shopItemCanBeListed(item) {
+  return !!item && !item.shopHidden && shopItemHasImage(item);
+}
+
+function currentRareStock(now) {
+  const block = Math.floor(now / SHOP_ROTATION_MS);
+  const itemsForSale = SHOP_RARE_ITEMS.filter(shopItemCanBeListed);
+  const items = [];
+  if (itemsForSale.length) {
+    const start = (block * 6) % itemsForSale.length;
+    for (let i = 0; i < Math.min(6, itemsForSale.length); i++) {
+      items.push(itemsForSale[(start + i * 5) % itemsForSale.length]);
+    }
+  }
+  return { block, items, endsAt: (block + 1) * SHOP_ROTATION_MS };
+}
+
+function pruneWishlist() {
+  const before = S.wishlist.length;
+  S.wishlist = S.wishlist.filter((entry) => entry && entry.id && entry.expiresAt > Date.now());
+  if (S.wishlist.length !== before) save();
+}
+
+function shopItemById(id) {
+  return SHOP_BASE_ITEMS.concat(SHOP_RARE_ITEMS, ROOM_SURFACE_ITEMS).find((item) => item.id === id);
+}
+
+function formatShopTime(ms) {
+  const seconds = Math.max(0, Math.ceil(ms / 1000));
+  const hours = Math.floor(seconds / 3600);
+  const minutes = Math.floor((seconds % 3600) / 60);
+  const secs = seconds % 60;
+  return hours + ':' + String(minutes).padStart(2, '0') + ':' + String(secs).padStart(2, '0');
+}
+
+function shopItemCareerLockMessage(item) {
+  if (S && S.unlockAllItems) return '';
+  if (!Object.prototype.hasOwnProperty.call(item, 'careerUnlock')) return '';
+  const unlock = item.careerUnlock;
+  if (!unlock) return 'Career unlock level pending';
+  const career = CAREERS.find((entry) => entry.id === unlock.careerId);
+  const careerTitle = career ? career.name : 'Career';
+  return S.career === unlock.careerId && S.careerLevel >= unlock.level
+    ? '' : 'Unlocks at ' + careerTitle + ' Level ' + unlock.level;
+}
+
+function shopItemsForCategory(now) {
+  if (shopCategory === 'rare') return currentRareStock(now).items;
+  if (shopCategory === 'furniture') {
+    const basics = SHOP_BASE_ITEMS.filter((item) => item.category === 'furniture' && shopItemCanBeListed(item));
+    return S.rareFurnitureShopUnlocked
+      ? basics.concat(SHOP_RARE_ITEMS.filter((item) => item.category === 'furniture' && shopItemCanBeListed(item)))
+      : basics;
+  }
+  if (shopCategory === 'hobby' || shopCategory === 'pets') {
+    return SHOP_BASE_ITEMS.filter((item) => item.category === shopCategory && shopItemCanBeListed(item));
+  }
+  if (shopCategory === 'backgrounds') {
+    return SHOP_BACKGROUND_ITEMS.filter((item) => !S.inventory.includes(item.id) && shopItemCanBeListed(item));
+  }
+  if (shopCategory === 'walls-floors') {
+    return ROOM_SURFACE_ITEMS.filter((item) => !S.inventory.includes(item.id) && shopItemCanBeListed(item));
+  }
+  if (shopCategory === 'clothing') {
+    return SHOP_BASE_ITEMS.concat(SHOP_RARE_ITEMS).filter((item) =>
+      item.category === 'clothing' && item.clothingSubcategory === clothingSubcategory && shopItemCanBeListed(item));
+  }
+  if (shopCategory === 'hair-makeup') {
+    return SHOP_BASE_ITEMS.filter((item) =>
+      (item.category === 'hair' || item.category === 'makeup') && shopItemCanBeListed(item));
+  }
+  if (shopCategory === 'wishlist') {
+    return S.wishlist.map((entry) => shopItemById(entry.id)).filter(shopItemCanBeListed);
+  }
+  return [];
+}
+
+function renderShop() {
+  if (!S) return;
+  pruneWishlist();
+  const now = Date.now();
+  const stock = currentRareStock(now);
+  displayedShopRotation = stock.block;
+  $('#shopcoins').textContent = S.unlimitedMoney ? '∞' : Math.floor(S.coins || 0);
+  $('#wishlistcount').textContent = S.wishlist.length;
+  document.querySelectorAll('.shop-category').forEach((button) => {
+    button.classList.toggle('on', button.dataset.shopCategory === shopCategory);
+  });
+  $('#clothing-subcats').classList.toggle('hidden', shopCategory !== 'clothing');
+  document.querySelectorAll('.clothing-subcat').forEach((button) => {
+    button.classList.toggle('on', button.dataset.clothingSubcategory === clothingSubcategory);
+  });
+
+  const status = $('#shopstatus');
+  if (shopCategory === 'rare') {
+    status.textContent = 'Rare finds refresh in ' + formatShopTime(stock.endsAt - now) +
+      ' · Heart up to 5 items to reserve them for 7 days.';
+  } else if (shopCategory === 'wishlist') {
+    status.textContent = 'Your saved rare finds stay available for 7 days after you heart them.';
+  } else if (shopCategory === 'clothing') {
+    const subcategoryName = clothingSubcategory.charAt(0).toUpperCase() + clothingSubcategory.slice(1);
+    const stocked = SHOP_CLOTHING_ITEMS.some((item) => item.clothingSubcategory === clothingSubcategory);
+    status.textContent = stocked
+      ? 'New ' + clothingSubcategory + ' are in stock. Wear purchased pieces in Dress Up.'
+      : subcategoryName + ' will be stocked when its replacement artwork is available.';
+  } else if (shopCategory === 'pets') {
+    status.textContent = 'Cats and dogs are 500 coins each; pet beds, feeding stations, and cat towers are available too.';
+  } else if (shopCategory === 'walls-floors') {
+    status.textContent = 'Buy carpeted flooring here, then apply it from Decorate.';
+  } else if (shopCategory === 'backgrounds') {
+    status.textContent = 'New backgrounds appear here; choose from your collection in Dress Up.';
+  } else if (shopCategory === 'hobby') {
+    status.textContent = 'Practice with a placed hobby item to spend 4 energy and earn 25 skill XP.'
+  } else if (shopCategory === 'furniture') {
+    status.textContent = S.rareFurnitureShopUnlocked
+      ? 'Everyday basics and rare furniture are in stock.' : 'Everyday basics stay in stock.';
+  } else {
+    status.textContent = 'Everyday basics stay in stock.';
+  }
+
+  const grid = $('#shopgrid');
+  grid.innerHTML = '';
+  const items = shopItemsForCategory(now).filter(shopItemCanBeListed);
+  if (!items.length) {
+    const empty = document.createElement('div');
+    empty.className = 'shop-empty';
+    empty.textContent = shopCategory === 'wishlist'
+      ? 'Your wishlist is empty. Heart a rare find to keep it here for seven days.'
+      : shopCategory === 'clothing' ? 'New clothing items will appear here after their replacement artwork is added.'
+        : shopCategory === 'walls-floors' ? 'You own every flooring option. Change it in Decorate.'
+          : shopCategory === 'backgrounds' ? 'You own every background. Choose one from Dress Up.'
+            : 'Nothing in this section right now.';
+    grid.appendChild(empty);
+    return;
+  }
+
+  const artPixelRatio = Math.min(3, window.devicePixelRatio || 1);
+  items.forEach((item) => {
+    const card = document.createElement('article');
+    card.className = 'shop-card';
+    const lockedBackground = item.category === 'backgrounds' && !!shopItemCareerLockMessage(item);
+    const artFrame = document.createElement('div');
+    artFrame.className = 'shop-art-frame' + (lockedBackground ? ' locked-background' : '');
+    const art = document.createElement('canvas');
+    art.className = 'shop-art ' + item.category;
+    art.width = Math.round(160 * artPixelRatio);
+    art.height = Math.round((item.category === 'backgrounds' ? 250 : 110) * artPixelRatio);
+    drawStorageThumbnail(art, { catalogId: item.id });
+    artFrame.appendChild(art);
+    if (lockedBackground) {
+      const lockImage = document.createElement('img');
+      lockImage.className = 'shop-lock-image';
+      lockImage.src = 'assets/lock.svg';
+      lockImage.alt = 'Locked background';
+      lockImage.title = shopItemCareerLockMessage(item);
+      lockImage.draggable = false;
+      artFrame.appendChild(lockImage);
+    }
+    const info = document.createElement('div');
+    info.className = 'shop-info';
+    const titleRow = document.createElement('div');
+    titleRow.className = 'shop-title-row';
+    const title = document.createElement('h3');
+    title.className = 'shop-title';
+    title.textContent = item.name;
+    titleRow.appendChild(title);
+
+    const isRare = SHOP_RARE_ITEMS.some((rare) => rare.id === item.id);
+    const wish = S.wishlist.find((entry) => entry.id === item.id && entry.expiresAt > now);
+    if (isRare) {
+      const heart = document.createElement('button');
+      heart.type = 'button';
+      heart.className = 'shop-heart';
+      heart.textContent = wish ? '♥' : '♡';
+      heart.setAttribute('aria-label', wish ? 'Remove from wishlist' : 'Save in wishlist for seven days');
+      heart.title = wish ? 'Saved · tap to remove' : 'Save for 7 days';
+      heart.onclick = () => toggleWishlist(item.id);
+      titleRow.appendChild(heart);
+    }
+    info.appendChild(titleRow);
+
+    const desc = document.createElement('p');
+    desc.className = 'shop-desc';
+    desc.textContent = item.desc;
+    info.appendChild(desc);
+    const labels = document.createElement('div');
+    labels.className = 'shop-labels';
+    const rarity = document.createElement('span');
+    rarity.className = 'shop-tag' + (item.rarity === 'Unique' ? ' unique' : '');
+    rarity.textContent = item.rarity;
+    labels.appendChild(rarity);
+    const kind = document.createElement('span');
+    kind.className = 'shop-tag';
+    kind.textContent = item.category === 'hair' || item.category === 'makeup'
+      ? item.category === 'hair' ? 'Hair' : 'Makeup'
+      : item.category === 'pets' ? 'Pets' : item.category === 'hobby' ? 'Hobby'
+        : item.category === 'backgrounds' ? 'Background' : item.category === 'wall' ? 'Wall' : item.category === 'floor' ? 'Floor' : item.category;
+    labels.appendChild(kind);
+    info.appendChild(labels);
+
+    const price = document.createElement('p');
+    price.className = 'shop-price';
+    price.textContent = item.price + ' coins';
+    info.appendChild(price);
+    const careerLockMessage = shopItemCareerLockMessage(item);
+    if (careerLockMessage) {
+      const lockNote = document.createElement('p');
+      lockNote.className = 'shop-lock-note';
+      lockNote.textContent = careerLockMessage;
+      info.appendChild(lockNote);
+    }
+    const owned = S.inventory.includes(item.id);
+    const isRoomSurface = item.category === 'wall' || item.category === 'floor';
+    const isEquipped = isRoomSurface && (item.category === 'wall'
+      ? S.roomWallId === item.id : S.roomFloorId === item.id);
+    const unlockedRareFurniture = shopCategory === 'furniture' && S.rareFurnitureShopUnlocked && item.category === 'furniture';
+    const current = !isRare || unlockedRareFurniture || stock.items.some((stockItem) => stockItem.id === item.id);
+    const reserved = !!wish;
+    const available = current || reserved;
+    const buy = document.createElement('button');
+    buy.type = 'button';
+    buy.className = 'shop-buy';
+    buy.textContent = careerLockMessage ? 'Locked' : isRoomSurface
+      ? owned ? isEquipped ? 'Applied' : 'Apply' : available ? 'Buy' : 'Offer ended'
+      : owned ? 'Owned' : available ? 'Buy' : 'Offer ended';
+    buy.disabled = !!careerLockMessage || (isRoomSurface
+      ? !available || (owned && isEquipped) : owned || !available);
+    buy.onclick = () => {
+      if (isRoomSurface && owned) equipRoomSurface(item.id);
+      else purchaseShopItem(item.id);
+    };  
+    info.appendChild(buy);
+    if (wish) {
+      const expiry = document.createElement('p');
+      expiry.className = 'shop-expiry';
+      const days = Math.max(1, Math.ceil((wish.expiresAt - now) / 86400000));
+      expiry.textContent = 'Reserved · ' + days + ' day' + (days === 1 ? '' : 's') + ' left';
+      info.appendChild(expiry);
+    }
+    card.append(artFrame, info);
+    grid.appendChild(card);
+  });
+}
+
+function toggleWishlist(id) {
+  const item = shopItemById(id);
+  if (!S || !item || !SHOP_RARE_ITEMS.some((rare) => rare.id === id)) return;
+  pruneWishlist();
+  const existing = S.wishlist.find((entry) => entry.id === id);
+  if (existing) {
+    S.wishlist = S.wishlist.filter((entry) => entry.id !== id);
+    save();
+    renderShop();
+    return;
+  }
+  if (S.inventory.includes(id)) { toast('You already own this item'); return; }
+  if (S.wishlist.length >= 5) { toast('Your wishlist is full. Remove a favorite first.'); return; }
+  S.wishlist.push({ id, expiresAt: Date.now() + SHOP_WISHLIST_MS });
+  save();
+  renderShop();
+  toast('Saved to your wishlist for 7 days');
+}
+
+function purchaseShopItem(id) {
+  if (!S) return;
+  const item = shopItemById(id);
+  if (!item) return;
+  const careerLockMessage = shopItemCareerLockMessage(item);
+  if (careerLockMessage) { toast(careerLockMessage); return; }
+  if (S.inventory.includes(id)) { toast('You already own this item'); return; }
+  const now = Date.now();
+  const rare = SHOP_RARE_ITEMS.some((entry) => entry.id === id);
+  const current = currentRareStock(now).items.some((entry) => entry.id === id);
+  const unlockedRareFurniture = shopCategory === 'furniture' && S.rareFurnitureShopUnlocked && item.category === 'furniture';
+  const reserved = S.wishlist.some((entry) => entry.id === id && entry.expiresAt > now);
+  if (rare && !current && !reserved && !unlockedRareFurniture) { toast('This rare offer has ended'); renderShop(); return; }
+  if (!S.unlimitedMoney && S.coins < item.price) { toast('You need ' + (item.price - S.coins) + ' more coins'); return; }
+  if (!S.unlimitedMoney) S.coins -= item.price;
+  S.inventory.push(item.id);
+  S.wishlist = S.wishlist.filter((entry) => entry.id !== item.id);
+  playShopPurchaseSound();
+  save();
+  updateUI();
+  renderShop();
+  toast(item.name + ' added to your collection');
+}
+
+function equipRoomSurface(id) {
+  if (!S) return;
+  const item = shopItemById(id);
+  if (!item || !['wall', 'floor'].includes(item.category) || !S.inventory.includes(id)) return;
+  if (item.category === 'wall') S.roomWallId = id;
+  else S.roomFloorId = id;
+  save();
+  renderShop();
+  if (currentScreen === 'decorate') renderDecorPanel();
+  toast(item.name + ' applied');
+}
+
+function renderAvatarBackground() {
+  document.querySelectorAll('.profile-avatar-frame, .dressup-avatar-frame').forEach((frame) => {
+    const backgroundId = profileDressMode && frame.classList.contains('dressup-avatar-frame')
+      ? dressPreviewBackgroundId : S && S.avatarBackgroundId;
+    const item = S && SHOP_BACKGROUND_ITEMS.find((background) =>
+      background.id === backgroundId && S.inventory.includes(background.id));
+    const url = item && ASSET_FILES[item.assetKey];
+    if (url) {
+      frame.classList.add('has-avatar-background');
+      frame.style.setProperty('background-image', 'url("' + url + '")', 'important');
+    } else {
+      frame.classList.remove('has-avatar-background');
+      frame.style.removeProperty('background-image');
+    }
+  });
+  if (S) drawMoodPortrait();
+}
+
+function tickShop() {
+  if (!S || currentScreen !== 'shop') return;
+  if (shopCategory === 'wishlist') {
+    const before = S.wishlist.length;
+    pruneWishlist();
+    if (S.wishlist.length !== before) renderShop();
+    return;
+  }
+  const block = Math.floor(Date.now() / SHOP_ROTATION_MS);
+  if (shopCategory === 'rare' && block !== displayedShopRotation) {
+    renderShop();
+    return;
+  }
+  if (shopCategory === 'rare') {
+    const endsAt = (block + 1) * SHOP_ROTATION_MS;
+    $('#shopstatus').textContent = 'Rare finds refresh in ' + formatShopTime(endsAt - Date.now()) +
+      ' · Heart up to 5 items to reserve them for 7 days.';
+  }
+}
+
+function updateUI() {
+  $('#energyfill').style.width = (S.unlimitedEnergy ? 100 : Math.max(0, (S.energy / ENERGY_MAX) * 100)) + '%';
+  $('#energyval').textContent = S.unlimitedEnergy ? '∞ / ' + ENERGY_MAX : Math.round(S.energy) + ' / ' + ENERGY_MAX;
+  $('#ujob').textContent = careerName() + '\nLevel ' + Math.max(1, Math.floor(Number(S.careerLevel) || 1));
+  $('#coinval').textContent = S.unlimitedMoney ? '∞' : Math.floor(S.coins || 0);
+  $('#shopcoins').textContent = S.unlimitedMoney ? '∞' : Math.floor(S.coins || 0);
+  const playerXP = Math.max(0, Number(S.playerXP) || 0);
+  const playerLevel = Math.max(1, Math.floor(Number(S.playerLevel) || 1));
+  const xpRequirement = playerXPRequirement(playerLevel);
+  $('#playerxplabel').textContent = 'Lv ' + playerLevel + ' · ' + Math.floor(playerXP) + '/' + xpRequirement + ' XP';
+  $('#playerxpfill').style.width = Math.min(100, playerXP / xpRequirement * 100) + '%';
+  $('#playerxpbar').setAttribute('aria-valuenow', String(Math.floor(playerXP)));
+  $('#playerxpbar').setAttribute('aria-valuemax', String(xpRequirement));
+  $('#wishlistcount').textContent = S.wishlist.length;
+  renderAvatarBackground();
+  $('#app').classList.toggle('is-working', !!S.work);
+  if (S.work) {
+    currentScreen = 'tasks';
+    renderWorkView(Date.now());
+  } else {
+    $('#workview').classList.add('hidden');
+  }
+  showScreen(currentScreen);
+  NEEDS.forEach(([key]) => {
+    const row = document.querySelector('.need[data-need="' + key + '"]');
+    const v = S.needs[key];
+    row.querySelector('.nfill').style.width = Math.max(0, v) + '%';
+    row.querySelector('.nval').textContent = Math.round(Math.max(0, v));
+    row.classList.toggle('low', v < 25);
+  });
+  drawMoodPortrait();
+  renderMultiplierCoinPanel();
+}
+
+function drawMoodPortrait() {
+  const canvas = $('#moodportrait');
+  if (!canvas || !S) return;
+  const mood = combinedMoodPercent();
+  const moodFaceType = mood >= 75 ? 'moodFaceHappy' : mood <= 25 ? 'moodFaceSad' : mood <= 50 ? 'moodFaceBored' : 'moodFaceDefault';
+  const look = currentAvatarLook();
+  const tone = skinToneOption(look);
+  const faceId = (SKIN_MOOD_FACE_IDS[tone.id] || {})[moodFaceType] || '';
+  const face = faceId ? ASSETS[faceId] : null;
+  const frame = ASSETS.moodFrame;
+  const avatarArt = avatarCharacterArt(look);
+  const avatarBackground = S.avatarBackgroundId ? ASSETS[S.avatarBackgroundId] : null;
+  const lookKey = ['hair', 'top', 'bottom', 'shoes', 'makeup']
+    .map((slot) => look[slot] ? look[slot] + ':' + !!ASSETS[look[slot]] : '')
+    .concat((Array.isArray(look.accessories) ? look.accessories : []).map((id) => id + ':' + !!ASSETS[id]))
+    .join('|');
+  const renderKey = (faceId || 'base-face') + ':' + (face ? 'ready' : 'pending') + ':' + (frame ? 'ready' : 'pending') +
+    ':' + tone.assetKey + ':' + !!ASSETS[tone.assetKey] + ':' + (avatarArt ? 'avatar-ready' : 'avatar-pending') +
+    ':' + (S.avatarBackgroundId || '') + ':' + (avatarBackground ? 'background-ready' : 'background-pending') +
+    ':' + JSON.stringify(look) + ':' + lookKey;
+  if (canvas.dataset.renderKey === renderKey) return;
+  const portrait = canvas.getContext('2d');
+  if (!portrait) return;
+  canvas.dataset.renderKey = renderKey;
+  const profileCanvas = document.createElement('canvas');
+  profileCanvas.width = 220;
+  profileCanvas.height = 280;
+  drawAvatarPreview(profileCanvas, face ? faceId : null);
+  portrait.imageSmoothingEnabled = false;
+  portrait.clearRect(0, 0, canvas.width, canvas.height);
+  if (avatarBackground) {
+    const backgroundScale = Math.max(canvas.width / avatarBackground.width, canvas.height / avatarBackground.height);
+    const backgroundW = avatarBackground.width * backgroundScale;
+    const backgroundH = avatarBackground.height * backgroundScale;
+    portrait.drawImage(avatarBackground,
+      (canvas.width - backgroundW) / 2, (canvas.height - backgroundH) / 2, backgroundW, backgroundH);
+  }
+  const cropSize = 82;
+  portrait.save();
+  portrait.translate(canvas.width, 0);
+  portrait.scale(-1, 1);
+  portrait.drawImage(profileCanvas, (profileCanvas.width - cropSize) / 2, 15,
+    cropSize, cropSize, 0, 0, canvas.width, canvas.height);
+  portrait.restore();
+  if (frame) {
+    const frameSize = canvas.width * 1.1;
+    const frameOffset = (canvas.width - frameSize) / 2;
+    portrait.drawImage(frame, frameOffset, frameOffset, frameSize, frameSize);
+  }
+  const moodLabel = moodFaceType === 'moodFaceHappy' ? 'happy' : moodFaceType === 'moodFaceBored' ? 'bored' : moodFaceType === 'moodFaceSad' ? 'sad' : 'neutral';
+  canvas.setAttribute('aria-label', 'Avatar mood: ' + moodLabel);
+}
+
+/* ---------------- time decay ---------------- */
+
+function applyOffline() {
+  const dt = Math.min((Date.now() - (S.lastSeen || Date.now())) / 1000, 172800);
+  let lowCount = 0;
+  NEEDS.forEach(([key]) => {
+    S.needs[key] = Math.max(0, S.needs[key] - dt * NEED_RATE);
+    if (S.needs[key] < 25) lowCount++;
+  });
+  S.energy = S.unlimitedEnergy ? ENERGY_MAX : Math.max(0, S.energy - dt * LOW_DRAIN * lowCount);
+  save();
+}
+
+setInterval(() => {
+  if (!S) return;
+  let lowCount = 0;
+  NEEDS.forEach(([key]) => {
+    S.needs[key] = Math.max(0, S.needs[key] - NEED_RATE);
+    if (S.needs[key] < 25) lowCount++;
+  });
+  if (S.unlimitedEnergy) S.energy = ENERGY_MAX;
+  else if (lowCount) S.energy = Math.max(0, S.energy - LOW_DRAIN * lowCount);
+  processWork();
+  updateUI();
+  refreshTaskTimers();
+  tickShop();
+  saveAcc++;
+  if (saveAcc >= 5) { saveAcc = 0; save(); }
+}, 1000);
+
+let saveAcc = 0;
+let currentScreen = 'room';
+let roomTransition = null;
+let selectedDecorId = null;
+let decorDrag = null;
+let suppressDecorClick = false;
+let shopCategory = 'rare';
+let clothingSubcategory = 'tops';
+let displayedShopRotation = -1;
+
+/* ---------------- isometric room ---------------- */
+
+const cv = $('#roomcv');
+const ctx = cv.getContext('2d');
+ctx.imageSmoothingEnabled = false;
+let raf = null;
+let lastFrame = 0;
+let geo = null; // {W,H,tw,th,WH,oy,u,charU}
+let HIT = [];
+
+
+
+const wander = { x: 4.5, y: 4.5, tx: 4.5, ty: 4.5, waiting: 0, path: [] }; // character wander state
+const roomPetAnimations = new Map();
+let pendingRoomPopupId = null;
+const ROOM_THOUGHTS = {
+  comfort: ['Ah, so comfy!', 'This is so cozy!', 'Just what I needed!', 'I could relax here all day!'],
+  hunger: ['Yum!', 'That hit the spot!', 'A tasty treat!', 'I was hungry!'],
+  cooking: ['That smells delicious!', 'Cooking is so satisfying!', 'Fresh and tasty!', 'I can’t wait to eat!'],
+  fun: ['That was fun!', 'I needed that!', 'What a lovely time!', 'I feel happier already!'],
+  social: ['That was nice!', 'I love spending time together!', 'Feeling connected!'],
+  music: ['I love making music!', 'What a lovely tune!', 'I should play another song!', 'Music makes me happy!'],
+  hygiene: ['Feeling fresh!', 'Much better now!', 'A little refresh feels great!'],
+};
+let avatarThoughtText = '';
+let avatarThoughtUntil = 0;
+let avatarThoughtTimer = null;
+const lastAvatarThought = {};
+
+function resizeRoom() {
+  const wrap = $('#roomwrap');
+  const W = Math.min(wrap.clientWidth - 8, 520);
+  let H;
+  if (ASSETS.room) {
+    // the imported room picture defines the whole scene
+    H = Math.round(W * ASSETS.room.height / ASSETS.room.width);
+  } else {
+    const tw = (W - 24) / GRID;
+    const th = tw / 2;
+    const WH = Math.round(th * 3.6);
+    const oy = WH + 16;
+    const charU = tw / 24;
+    H = Math.round(oy + GRID * th + charU * 32 * 0.55 + 20);
+  }
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const renderScale = dpr;
+  let geo0 = {};
+  if (ASSETS.room) {
+    const m = ASSETS.room._cropMeta || { mx: 0, my: 0, mw: 1, mh: 1 };
+    geo0.cal = {
+      tx: (ROOM_CAL.tx - m.mx) / m.mw,
+      ty: (ROOM_CAL.ty - m.my) / m.mh,
+      htw: ROOM_CAL.htw / m.mw,
+      hth: ROOM_CAL.hth / m.mh,
+    };
+    geo0.door = {
+      x: (ROOM_CAL.door.x - m.mx) / m.mw,
+      y: (ROOM_CAL.door.y - m.my) / m.mh,
+      w: ROOM_CAL.door.w / m.mw,
+      h: ROOM_CAL.door.h / m.mh,
+    };
+    // tile size measured on the trimmed room picture, so furniture
+    // and the avatar scale correctly to the room's grid
+    geo0.tw = 2 * geo0.cal.htw * W;
+    geo0.th = 2 * geo0.cal.hth * H;
+  } else {
+    geo0.tw = (W - 24) / GRID;
+    geo0.th = geo0.tw / 2;
+  }
+  geo = {
+    W, H, tw: geo0.tw, th: geo0.th,
+    WH: ASSETS.room ? 0 : Math.round(geo0.th * 3.6),
+    oy: ASSETS.room ? 0 : Math.round(geo0.th * 3.6) + 16,
+    u: geo0.tw / 16,
+    charU: geo0.tw / 24,
+    roomSig: ASSETS.room ? ASSETS.room.width : 0,
+    roomCropMeta: ASSETS.room ? ASSETS.room._cropMeta : null,
+  };
+  if (ASSETS.room) {
+    geo.cal = geo0.cal;
+    geo.door = geo0.door;
+  } else {
+    delete geo.cal;
+    delete geo.door;
+  }
+  cv.width = Math.max(1, Math.round(W * renderScale));
+  cv.height = Math.max(1, Math.round(H * renderScale));
+  cv.style.width = W + 'px';
+  cv.style.height = H + 'px';
+  ctx.setTransform(renderScale, 0, 0, renderScale, 0, 0);
+  ctx.imageSmoothingEnabled = false;
+}
+
+window.addEventListener('resize', resizeRoom);
+
+function xAt(gx, gy) {
+  if (geo.cal) return geo.W * (geo.cal.tx + (gx - gy) * geo.cal.htw);
+  return geo.W / 2 + (gx - gy) * geo.tw / 2;
+}
+function yAt(gx, gy) {
+  if (geo.cal) return geo.H * (geo.cal.ty + (gx + gy) * geo.cal.hth);
+  return geo.oy + (gx + gy) * geo.th / 2;
+}
+
+function isWalkableRug(item) {
+  const catalogId = item.catalogId || item.id;
+  return catalogId === 'furn-rug' || catalogId.startsWith('basic-rug-') ||
+    catalogId.startsWith('rare-rug-') || catalogId.startsWith('rarefind-rug-');
+}
+
+function roomItemDepth(item) {
+  const catalogId = item.catalogId || item.id;
+  if (isWalkableRug(item)) return -200;
+  if (isWallMountedItem(item)) return -100;
+  const isSofa = catalogId.startsWith('basic-sofa-') || catalogId.startsWith('rare-sofa-') ||
+    catalogId.startsWith('rarefind-sofa-') || catalogId === 'angle-sofa' || catalogId.startsWith('angle-sofa-');
+  const petBedDepth = isPetBed(item) ? 1.5 : 0;
+  return item.gx + item.gy + item.w + item.h + petBedDepth - (isSofa ? 0.25 : 0);
+}
+
+function furnitureWalkPadding(item) {
+  const catalogId = item.catalogId || item.id;
+  if (catalogId.startsWith('basic-sofa-') || catalogId.startsWith('rare-sofa-') || catalogId.startsWith('rarefind-sofa-') ||
+      catalogId === 'angle-sofa' || catalogId.startsWith('angle-sofa-')) return 0.65;
+  if (catalogId === 'angle-armchair' || catalogId.startsWith('basic-chair-') || catalogId.startsWith('rare-armchair-') ||
+      catalogId.startsWith('rarefind-armchair-') || catalogId.startsWith('basic-desk-') || catalogId.startsWith('basic-dresser-') ||
+      catalogId.startsWith('rarefind-dresser-') || catalogId.startsWith('basic-fridge-') || catalogId.startsWith('basic-oven-') ||
+      catalogId.startsWith('rare-fridge-') || catalogId.startsWith('rare-oven-') || catalogId.startsWith('angle-fridge-') ||
+      catalogId === 'fridge' || catalogId === 'stove') return 0.55;
+  return 0;
+}
+
+function occupied(gx, gy, ignoreId) {
+  const centerX = gx + 0.5, centerY = gy + 0.5;
+  return getRoomItems().some((it) => {
+    if (it.id === ignoreId || isWallMountedItem(it) || isWalkableRug(it)) return false;
+    const padding = furnitureWalkPadding(it);
+    return centerX >= it.gx - padding && centerX < it.gx + it.w + padding &&
+      centerY >= it.gy - padding && centerY < it.gy + it.h + padding;
+  });
+}
+
+function petAnimalId(item) {
+  return item && (item.catalogId || item.id);
+}
+
+const PET_BED_RENDER_SCALE = 0.72;
+
+function isPetBed(item) {
+  const id = petAnimalId(item);
+  return !!id && (id.startsWith('pet-decor-bed-') || id.startsWith('pet-bed') || id === 'rare-pet-bed');
+}
+
+function petSleepBed(item) {
+  const state = item && roomPetAnimations.get(item.id);
+  return state && state.sleepBedId
+    ? getRoomItems().find((other) => other.id === state.sleepBedId && isPetBed(other)) || null
+    : null;
+}
+
+function createPetState(item, now) {
+  return {
+    pose: 'idle',
+    frame: 0,
+    nextFrameAt: now + 850,
+    nextActionAt: now + 450 + Math.random() * 700,
+    x: item.gx + 0.5,
+    y: item.gy + 0.5,
+    facing: 1,
+    path: [],
+    target: null,
+    targetBedId: null,
+    sleepBedId: null,
+    sleepUntil: 0,
+    heartUntil: 0,
+  };
+}
+
+function petGridCellAllowed(gx, gy) {
+  return gx >= PET_EDGE_MARGIN && gy >= PET_EDGE_MARGIN &&
+    gx < GRID - PET_EDGE_MARGIN && gy < GRID - PET_EDGE_MARGIN;
+}
+
+function findPetWalkPath(item, state, targetGX, targetGY) {
+  if (!petGridCellAllowed(targetGX, targetGY) || occupied(targetGX, targetGY, item.id)) return null;
+  const startX = Math.floor(state.x), startY = Math.floor(state.y);
+  const startKey = startX + ',' + startY;
+  const targetKey = targetGX + ',' + targetGY;
+  const previous = new Map([[startKey, null]]);
+  const queue = [{ gx: startX, gy: startY }];
+  const directions = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+  let head = 0;
+  while (head < queue.length) {
+    const current = queue[head++];
+    const currentKey = current.gx + ',' + current.gy;
+    if (currentKey === targetKey) break;
+    directions.forEach(([dx, dy]) => {
+      const gx = current.gx + dx, gy = current.gy + dy;
+      const key = gx + ',' + gy;
+      if (!petGridCellAllowed(gx, gy) || previous.has(key) || occupied(gx, gy, item.id)) return;
+      previous.set(key, currentKey);
+      queue.push({ gx, gy });
+    });
+  }
+  if (!previous.has(targetKey)) return null;
+  const path = [];
+  let key = targetKey;
+  while (key !== startKey) {
+    const [gx, gy] = key.split(',').map(Number);
+    path.unshift({ x: gx + 0.5, y: gy + 0.5 });
+    key = previous.get(key);
+    if (key === null || key === undefined) return null;
+  }
+  return path;
+}
+
+function finishPetWalk(item, state, now) {
+  const bed = state.targetBedId
+    ? getRoomItems().find((other) => other.id === state.targetBedId && isPetBed(other))
+    : null;
+  state.path = [];
+  state.target = null;
+  state.targetBedId = null;
+  item.gx = Math.floor(state.x);
+  item.gy = Math.floor(state.y);
+  state.frame = 0;
+  if (bed) {
+    state.pose = 'sleep';
+    state.sleepBedId = bed.id;
+    state.sleepUntil = now + 8000 + Math.random() * 5000;
+    state.nextFrameAt = now + 850;
+  } else {
+    state.pose = 'idle';
+    state.sleepBedId = null;
+    state.nextActionAt = now + 900 + Math.random() * 1400;
+    state.nextFrameAt = now + 850;
+  }
+}
+
+function startPetWalk(item, state, gx, gy, bedId) {
+  const path = findPetWalkPath(item, state, gx, gy);
+  if (!path) return false;
+  state.path = path;
+  state.target = { gx, gy };
+  state.targetBedId = bedId || null;
+  state.sleepBedId = null;
+  state.pose = 'walk';
+  state.frame = 0;
+  state.nextFrameAt = performance.now() + 180;
+  if (!path.length) finishPetWalk(item, state, performance.now());
+  return true;
+}
+
+function startPetNap(item, state) {
+  const beds = getRoomItems().filter((bed) => {
+    if (!isPetBed(bed)) return false;
+    const centerGX = Math.floor(bed.gx + (bed.w - 1) / 2);
+    const centerGY = Math.floor(bed.gy + (bed.h - 1) / 2);
+    if (!petGridCellAllowed(centerGX, centerGY)) return false;
+    return !Array.from(roomPetAnimations.entries()).some(([petId, other]) => petId !== item.id &&
+      (other.sleepBedId === bed.id || other.targetBedId === bed.id));
+  });
+  const options = [];
+  beds.forEach((bed) => {
+    for (let gx = bed.gx - 1; gx <= bed.gx + bed.w; gx++) {
+      for (let gy = bed.gy - 1; gy <= bed.gy + bed.h; gy++) {
+        const inside = gx >= bed.gx && gx < bed.gx + bed.w && gy >= bed.gy && gy < bed.gy + bed.h;
+        if (inside || !petGridCellAllowed(gx, gy) || occupied(gx, gy, item.id)) continue;
+        const path = findPetWalkPath(item, state, gx, gy);
+        if (path) options.push({ bed, gx, gy, path });
+      }
+    }
+  });
+  if (!options.length) return false;
+  options.sort((a, b) => a.path.length - b.path.length);
+  const shortest = options[0].path.length;
+  const nearby = options.filter((option) => option.path.length <= shortest + 1);
+  const target = nearby[Math.floor(Math.random() * nearby.length)];
+  return startPetWalk(item, state, target.gx, target.gy, target.bed.id);
+}
+
+function startPetRoam(item, state) {
+  const options = [];
+  for (let gx = PET_EDGE_MARGIN; gx < GRID - PET_EDGE_MARGIN; gx++) {
+    for (let gy = PET_EDGE_MARGIN; gy < GRID - PET_EDGE_MARGIN; gy++) {
+      if ((gx === Math.floor(state.x) && gy === Math.floor(state.y)) || occupied(gx, gy, item.id)) continue;
+      options.push([gx, gy]);
+    }
+  }
+  while (options.length) {
+    const [gx, gy] = options.splice(Math.floor(Math.random() * options.length), 1)[0];
+    if (startPetWalk(item, state, gx, gy, null)) return true;
+  }
+  return false;
+}
+
+function advancePetFrame(state, now) {
+  if (now < state.nextFrameAt) return;
+  state.frame = (state.frame + 1) % 4;
+  state.nextFrameAt = now + (state.pose === 'walk' ? 180 : state.pose === 'sleep' ? 850 : 900);
+}
+
+function updateRoomPets(dt) {
+  if (!S || S.work || !['room', 'decorate'].includes(currentScreen) || decorDrag) return;
+  const now = performance.now();
+  const pets = getRoomItems().filter((item) => PET_ANIMAL_IDS.includes(petAnimalId(item)));
+  const livePetIds = new Set(pets.map((item) => item.id));
+  Array.from(roomPetAnimations.keys()).forEach((id) => { if (!livePetIds.has(id)) roomPetAnimations.delete(id); });
+  pets.forEach((item) => {
+    let state = roomPetAnimations.get(item.id);
+    if (!state) {
+      state = createPetState(item, now);
+      roomPetAnimations.set(item.id, state);
+    }
+    if (state.pose === 'sleep') {
+      if (!petSleepBed(item) || now >= state.sleepUntil) {
+        state.pose = 'idle';
+        state.sleepBedId = null;
+        state.frame = 0;
+        state.nextActionAt = now + 600;
+        state.nextFrameAt = now + 850;
+      } else {
+        advancePetFrame(state, now);
+        return;
+      }
+    }
+    if (state.pose === 'walk' && state.path.length) {
+      const next = state.path[0];
+      const nextGX = Math.floor(next.x), nextGY = Math.floor(next.y);
+      if (occupied(nextGX, nextGY, item.id)) {
+        state.pose = 'idle';
+        state.path = [];
+        state.target = null;
+        state.targetBedId = null;
+        state.nextActionAt = now + 500;
+        return;
+      }
+      const dx = next.x - state.x, dy = next.y - state.y;
+      const screenDX = dx - dy;
+      if (screenDX !== 0) state.facing = screenDX < 0 ? -1 : 1;
+      const distance = Math.hypot(dx, dy);
+      const step = 1.65 * dt;
+      if (distance <= step) {
+        state.x = next.x;
+        state.y = next.y;
+        state.path.shift();
+      } else {
+        const nextX = state.x + dx / distance * step;
+        const nextY = state.y + dy / distance * step;
+        const gx = Math.floor(nextX), gy = Math.floor(nextY);
+        if ((gx !== Math.floor(state.x) || gy !== Math.floor(state.y)) && occupied(gx, gy, item.id)) {
+          state.pose = 'idle';
+          state.path = [];
+          state.target = null;
+          state.targetBedId = null;
+          state.nextActionAt = now + 500;
+          return;
+        }
+        state.x = nextX;
+        state.y = nextY;
+      }
+      item.gx = Math.floor(state.x);
+      item.gy = Math.floor(state.y);
+      if (!state.path.length) finishPetWalk(item, state, now);
+      advancePetFrame(state, now);
+      return;
+    }
+    if (state.pose === 'walk') {
+      finishPetWalk(item, state, now);
+      if (state.pose === 'sleep') return;
+    }
+    if (now >= state.nextActionAt) {
+      if (Math.random() < 0.42 && startPetNap(item, state)) return;
+      if (!startPetRoam(item, state)) state.nextActionAt = now + 900;
+    }
+    advancePetFrame(state, now);
+  });
+}
+
+function drawRoomFloorFrame(image) {
+  const crop = geo.roomCropMeta || { mx: 0, my: 0, mw: 1, mh: 1 };
+  const width = geo.W / crop.mw;
+  const height = geo.H / crop.mh;
+  ctx.drawImage(image, -crop.mx * width, -crop.my * height, width, height);
+}
+
+function drawRoomSurfaceLayers() {
+  const wallId = S && ROOM_WALL_IDS.includes(S.roomWallId) ? S.roomWallId : ROOM_DEFAULT_WALL_ID;
+  const floorId = S && ROOM_FLOOR_IDS.includes(S.roomFloorId) ? S.roomFloorId : ROOM_DEFAULT_FLOOR_ID;
+  if (floorId !== ROOM_DEFAULT_FLOOR_ID) {
+    const floor = ASSETS[floorId];
+    if (floor) drawRoomFloorFrame(floor);
+  }
+  if (wallId !== ROOM_DEFAULT_WALL_ID) {
+    const wall = ASSETS[wallId];
+    if (wall) drawRoomFloorFrame(wall);
+  }
+}
+
+function drawRoom() {
+  const { W, H, tw, th, oy, u, charU } = geo;
+  HIT = [];
+  ctx.clearRect(0, 0, W, H);
+
+  if (ASSETS.room) {
+    // The room image provides the walls and default plank floor; owned carpet
+    // is drawn as an optional layer over the matching floor surface.
+    ctx.drawImage(ASSETS.room, 0, 0, W, H);
+    drawRoomSurfaceLayers();
+    HIT.push({
+      x: geo.door.x * W, y: geo.door.y * H,
+      w: geo.door.w * W, h: geo.door.h * H,
+      depth: 1, id: 'door',
+    });
+  } else {
+    // floor — fine half-tile checker grid for a 16-bit look
+    const hw = tw / 4, hh = th / 4;
+    const FLOOR_SHADES = ['#F9D1D6', '#E2D4F0', '#CBEAF8', '#D2F2DB'];
+    ctx.lineWidth = 1;
+    for (let i = 0; i < 2 * GRID; i++) {
+      for (let j = 0; j < 2 * GRID; j++) {
+        const x = W / 2 + (i - j) * hw;
+        const y = oy + (i + j) * hh;
+        ctx.fillStyle = FLOOR_SHADES[(i + j) % 4];
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(x + hw, y + hh);
+        ctx.lineTo(x, y + 2 * hh);
+        ctx.lineTo(x - hw, y + hh);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(235, 180, 210, 0.22)';
+        ctx.stroke();
+      }
+    }
+
+    // right-back wall (top corner -> right corner)
+    wallQuad(0, 0, GRID, 0, '#F9D1D6');
+    // left-back wall (top corner -> left corner)
+    wallQuad(0, 0, 0, GRID, '#E2D4F0');
+    // baseboards
+    ctx.strokeStyle = '#B49CCA';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(xAt(0, 0), yAt(0, 0));
+    ctx.lineTo(xAt(GRID, 0), yAt(GRID, 0));
+    ctx.moveTo(xAt(0, 0), yAt(0, 0));
+    ctx.lineTo(xAt(0, GRID), yAt(0, GRID));
+    ctx.stroke();
+
+    // door on the left wall — skewed so it lies in the wall's plane
+    {
+      const ax = xAt(0, DOOR_GY);
+      const ay = yAt(0, DOOR_GY);
+      ctx.save();
+      ctx.transform(1, -0.5, 0, 1, ax - 5 * u, ay - 17.5 * u);
+      SPRITES.door(makeR(ctx, u, 0, 0));
+      ctx.restore();
+      HIT.push({ x: ax - 5 * u, y: ay - 22.5 * u, w: 10 * u, h: 25 * u, depth: 1, id: 'door' });
+    }
+  }
+
+  if (currentScreen === 'decorate') drawDecorGrid();
+
+  // Render the furniture over the floor grid so selected spaces stay aligned
+  // with the object footprint instead of drawing across the furniture art.
+  const roomItems = getRoomItems();
+  const list = roomItems.map((it) => {
+    const bed = petSleepBed(it);
+    const itemDepth = roomItemDepth(it);
+    return {
+      depth: bed ? Math.max(itemDepth, roomItemDepth(bed)) + 0.25 : itemDepth,
+      fn: () => drawItem(it),
+    };
+  });
+  list.sort((a, b) => a.depth - b.depth);
+  list.forEach((l) => l.fn());
+}
+
+function diamond(x, y, hw, hh) {
+  ctx.beginPath();
+  ctx.moveTo(x, y);
+  ctx.lineTo(x + hw, y + hh);
+  ctx.lineTo(x, y + hh * 2);
+  ctx.lineTo(x - hw, y + hh);
+  ctx.closePath();
+}
+
+function wallQuad(g1x, g1y, g2x, g2y, color) {
+  const x1 = xAt(g1x, g1y), y1 = yAt(g1x, g1y);
+  const x2 = xAt(g2x, g2y), y2 = yAt(g2x, g2y);
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.moveTo(x1, y1);
+  ctx.lineTo(x2, y2);
+  ctx.lineTo(x2, y2 - geo.WH);
+  ctx.lineTo(x1, y1 - geo.WH);
+  ctx.closePath();
+  ctx.fill();
+  // top trim
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(x1, y1 - geo.WH);
+  ctx.lineTo(x2, y2 - geo.WH);
+  ctx.stroke();
+
+  // pixel polka-dot wallpaper
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
+  for (let s = 0.125; s < 1; s += 0.125) {
+    const gx = g1x + (g2x - g1x) * s;
+    const gy = g1y + (g2y - g1y) * s;
+    for (let k = 1; k <= 3; k++) {
+      ctx.fillRect(xAt(gx, gy) - 1.5, yAt(gx, gy) - k * geo.th - 1.5, 3, 3);
+    }
+  }
+}
+
+function drawWallMountedItem(it, depth) {
+  const metrics = wallGridMetrics();
+  const size = wallItemFootprint(it);
+  const points = wallFootprintPoints(it.wallSide, it.wallCol, it.wallRow, size.w, size.h, metrics);
+  const xs = points.map((point) => point.x);
+  const ys = points.map((point) => point.y);
+  const centerX = xs.reduce((sum, value) => sum + value, 0) / points.length;
+  const centerY = ys.reduce((sum, value) => sum + value, 0) / points.length;
+  const targetW = Math.min(geo.tw * 0.48 * size.w, (Math.max(...xs) - Math.min(...xs)) * 0.76);
+  const targetH = Math.min(metrics.cellHeight * 0.78 * size.h, (Math.max(...ys) - Math.min(...ys)) * 0.68);
+  const catalogId = it.catalogId || it.id;
+  const art = ASSETS[catalogId];
+  const catalogItem = shopItemById(catalogId);
+  ctx.save();
+  if (art) {
+    const scale = Math.min(targetW / art.width, targetH / art.height);
+    const drawW = art.width * scale, drawH = art.height * scale;
+    ctx.translate(centerX, centerY);
+    if (isWallClockItem(it) && (it.rotation || 0) % 2) ctx.scale(-1, 1);
+    ctx.drawImage(art, -drawW / 2, -drawH / 2, drawW, drawH);
+  } else {
+    ctx.fillStyle = '#f7d7e7';
+    ctx.fillRect(centerX - targetW / 2, centerY - targetH / 2, targetW, targetH);
+    ctx.fillStyle = '#6a5a7a';
+    ctx.font = Math.max(9, geo.tw * 0.2) + 'px monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(catalogItem ? catalogItem.icon : '◷', centerX, centerY);
+  }
+  ctx.restore();
+  HIT.push({
+    x: Math.min(...xs), y: Math.min(...ys),
+    w: Math.max(...xs) - Math.min(...xs), h: Math.max(...ys) - Math.min(...ys),
+    depth, id: it.id,
+  });
+}
+
+function clipFloorFurnitureToRoom(ctx) {
+  const metrics = wallGridMetrics();
+  const cornerHeight = metrics.wallHeight * (1 - metrics.wallTaper);
+  const points = [
+    { x: xAt(0, 0), y: yAt(0, 0) - metrics.wallHeight },
+    { x: xAt(0, GRID), y: yAt(0, GRID) - cornerHeight },
+    { x: xAt(0, GRID), y: yAt(0, GRID) },
+    { x: xAt(GRID, GRID), y: yAt(GRID, GRID) },
+    { x: xAt(GRID, 0), y: yAt(GRID, 0) },
+    { x: xAt(GRID, 0), y: yAt(GRID, 0) - cornerHeight },
+  ];
+  ctx.beginPath();
+  ctx.moveTo(points[0].x, points[0].y);
+  for (let i = 1; i < points.length; i++) ctx.lineTo(points[i].x, points[i].y);
+  ctx.closePath();
+  ctx.clip();
+}
+
+function petFrameAssetId(catalogId, pose, frame) {
+  return pose === 'idle' && frame === 0 ? catalogId : catalogId + '-' + pose + '-' + frame;
+}
+
+function petBedVisualCenter(bed) {
+  const catalogId = bed.catalogId || bed.id;
+  const art = ASSETS[catalogId];
+  const x = xAt(bed.gx + bed.w / 2 - 0.5, bed.gy + bed.h / 2 - 0.5);
+  const floorY = yAt(bed.gx + bed.w - 1, bed.gy + bed.h - 1) + geo.th;
+  if (!art) return { x, y: floorY - geo.tw * 0.45 };
+  const footprintW = (bed.w + bed.h) * geo.tw * 0.4875;
+  const maxW = footprintW * 1.25;
+  const maxH = Math.max(1.68, (bed.w + bed.h) * 0.62) * geo.tw;
+  const scale = Math.min(maxW / art.width, maxH / art.height) * PET_BED_RENDER_SCALE;
+  return { x, y: floorY - art.height * scale / 2 };
+}
+
+function drawAnimatedPet(item, depth, ax, ayB, center) {
+  const catalogId = item.catalogId || item.id;
+  let state = roomPetAnimations.get(item.id);
+  if (!state) {
+    state = createPetState(item, performance.now());
+    roomPetAnimations.set(item.id, state);
+  }
+  const art = ASSETS[petFrameAssetId(catalogId, state.pose, state.frame)] || ASSETS[catalogId];
+  if (!art) return false;
+  const meta = art._cropMeta || { mx: 0, my: 0, mw: 1, mh: 1 };
+  const petScale = catalogId === 'pet-dog' ? 1.55 : 1.4;
+  const scale = geo.tw * petScale / art.width;
+  const frameW = art.width * scale, frameH = art.height * scale;
+  const frameX = center
+    ? center.x - frameW * (meta.mx + meta.mw / 2)
+    : ax - frameW * (meta.mx + meta.mw / 2);
+  const frameY = center
+    ? center.y - frameH * (meta.my + meta.mh / 2)
+    : ayB - frameH * (meta.my + meta.mh);
+  const petX = frameX + frameW * meta.mx, petY = frameY + frameH * meta.my;
+  const petW = frameW * meta.mw, petH = frameH * meta.mh;
+  ctx.save();
+  clipFloorFurnitureToRoom(ctx);
+  ctx.fillStyle = 'rgba(110, 80, 120, 0.16)';
+  ctx.beginPath();
+  const shadowRadiusX = Number.isFinite(petW) ? Math.abs(petW) * 0.38 : 0;
+  const shadowRadiusY = Number.isFinite(geo.th) ? Math.abs(geo.th) * 0.18 : 0;
+  ctx.ellipse(center ? center.x : ax, center ? center.y + petH * 0.42 : ayB - 2,
+    shadowRadiusX, shadowRadiusY, 0, 0, Math.PI * 2);
+  ctx.fill();
+  if (state.facing < 0) {
+    ctx.translate(ax, 0);
+    ctx.scale(-1, 1);
+    ctx.drawImage(art, frameX - ax, frameY, frameW, frameH);
+  } else {
+    ctx.drawImage(art, frameX, frameY, frameW, frameH);
+  }
+  const now = performance.now();
+  if (state.heartUntil > now) {
+    const duration = 950;
+    const progress = 1 - (state.heartUntil - now) / duration;
+    const heartSize = Math.max(8, geo.tw * 0.22);
+    const heartX = center ? center.x : ax;
+    const heartY = petY - heartSize * 0.65 - progress * geo.tw * 0.22;
+    ctx.save();
+    ctx.globalAlpha = 1 - progress;
+    ctx.translate(heartX, heartY);
+    ctx.scale(heartSize, heartSize);
+    ctx.beginPath();
+    ctx.moveTo(0, 0.45);
+    ctx.bezierCurveTo(-0.1, 0.35, -0.5, 0.05, -0.5, -0.2);
+    ctx.bezierCurveTo(-0.5, -0.55, -0.1, -0.55, 0, -0.28);
+    ctx.bezierCurveTo(0.1, -0.55, 0.5, -0.55, 0.5, -0.2);
+    ctx.bezierCurveTo(0.5, 0.05, 0.1, 0.35, 0, 0.45);
+    ctx.closePath();
+    ctx.fillStyle = '#f27baa';
+    ctx.fill();
+    ctx.restore();
+  }
+  ctx.restore();
+  HIT.push({ x: petX, y: petY, w: petW, h: petH, depth, id: item.id });
+  return true;
+}
+
+function furnitureAngleArt(catalogId, rotation, fallbackArt) {
+  const angles = FURNITURE_ANGLE_ART[catalogId];
+  if (!angles) return fallbackArt;
+  const angleId = rotation >= 2 ? angles.back : angles.front;
+  return angleId && ASSETS[angleId] ? ASSETS[angleId] : fallbackArt;
+}
+
+function drawItem(it) {
+  const rotation = (it.rotation || 0) % 4;
+  const depth = roomItemDepth(it);
+  if (isWallMountedItem(it)) {
+    drawWallMountedItem(it, depth);
+    return;
+  }
+  const { u, th } = geo;
+  let ax = xAt(it.gx + it.w / 2 - 0.5, it.gy + it.h / 2 - 0.5);
+  let ayB = yAt(it.gx + it.w - 1, it.gy + it.h - 1) + th;
+  if (it.sprite === 'decor' && PET_ANIMAL_IDS.includes(it.catalogId || it.id)) {
+    const state = roomPetAnimations.get(it.id);
+    const bed = petSleepBed(it);
+    let center = null;
+    if (bed && state && state.pose === 'sleep') {
+      center = petBedVisualCenter(bed);
+      ax = center.x;
+      ayB = center.y;
+    } else if (state) {
+      const gx = state.x - 0.5, gy = state.y - 0.5;
+      ax = xAt(gx, gy);
+      ayB = yAt(gx, gy) + th;
+    }
+    if (drawAnimatedPet(it, depth, ax, ayB, center)) return;
+  }
+  if (it.sprite === 'decor') {
+    const catalogItem = shopItemById(it.catalogId);
+    const catalogArt = !isWalkableRug(it) && catalogItem &&
+      (catalogItem.category === 'hobby' || catalogItem.category === 'furniture' || catalogItem.category === 'pets')
+      ? furnitureAngleArt(it.catalogId || it.id, rotation, ASSETS[it.catalogId]) : null;
+    if (catalogArt) {
+      const isBed = !!bedGridSize(it);
+      const isMiniWardrobe = it.catalogId.startsWith('basic-wardrobe-small-');
+      const isArmchair = it.catalogId.startsWith('basic-chair-') || it.catalogId.startsWith('rare-armchair-') ||
+        it.catalogId.startsWith('rarefind-armchair-') || it.catalogId === 'angle-armchair';
+      const isRareArmchair = it.catalogId.startsWith('rare-armchair-') || it.catalogId.startsWith('rarefind-armchair-');
+      const isCouch = it.catalogId.startsWith('basic-sofa-') || it.catalogId.startsWith('rare-sofa-') ||
+        it.catalogId.startsWith('rarefind-sofa-') || it.catalogId === 'angle-sofa' || it.catalogId.startsWith('angle-sofa-');
+      const isDesk = it.catalogId.startsWith('basic-desk-');
+      const isDresser = it.catalogId.startsWith('basic-dresser-') || it.catalogId.startsWith('rarefind-dresser-');
+      const isFridge = it.catalogId.startsWith('basic-fridge-') || it.catalogId.startsWith('rare-fridge-') || it.catalogId.startsWith('angle-fridge-');
+      const isOven = it.catalogId.startsWith('basic-oven-') || it.catalogId.startsWith('rare-oven-') || it.catalogId.startsWith('angle-oven-');
+      const isSink = it.catalogId.startsWith('angle-sink-');
+      const isCounter = it.catalogId.startsWith('angle-counter-');
+      const isTreadmill = it.catalogId.startsWith('hobby-treadmill-');
+      const isEasel = it.catalogId.startsWith('hobby-easel-');
+      const isDiningTable = ['angle-table-mint', 'angle-table-peach'].includes(it.catalogId);
+      const isSewingDesk = it.catalogId === 'hobby-sewing' || it.catalogId.startsWith('hobby-sewing-');
+      const isStandingClock = it.catalogId.startsWith('rare-standing-clock-');
+      const isDumbbells = it.catalogId === 'hobby-dumbbells';
+      const isAppliance = isFridge || isOven;
+      const isPetBowl = it.catalogId.startsWith('pet-bowl');
+      const isPetScratcher = it.catalogId === 'pet-scratcher';
+      const footprintW = (it.w + it.h) * geo.tw * 0.4875;
+      const maxW = isCouch ? geo.tw * 2.1 : (isBed || isCounter || isTreadmill) ? footprintW : Math.min(footprintW * (isDumbbells ? 1 : 1.25),
+        isDumbbells ? geo.tw : isMiniWardrobe ? geo.tw * 0.975 : isArmchair ? geo.tw * 1.475 :
+          isDesk ? geo.tw * 2.15 : isDresser ? geo.tw * 1.65 : isOven ? footprintW : isAppliance ? geo.tw * 1.225 : footprintW * 1.25);
+      const maxH = (isCouch ? 2.0 : isOven || isSink ? 1.2 : isDesk || isDresser || isAppliance || isRareArmchair ? 2.1 : isStandingClock ? 2.4 : Math.max(1.68, (it.w + it.h) * 0.62)) * geo.tw;
+      const scale = Math.min(maxW / catalogArt.width, maxH / catalogArt.height) *
+        (isPetBed(it) ? PET_BED_RENDER_SCALE : isPetBowl ? 0.55 : isPetScratcher ? 0.65 : isSewingDesk ? 0.75 : isEasel ? 0.88 : isDiningTable ? 0.7 : 1);
+      const targetW = catalogArt.width * scale;
+      const targetH = isCounter ? 1.2 * geo.tw : catalogArt.height * scale;
+      const bx = ax - targetW / 2, by = ayB - targetH;
+      ctx.save();
+      clipFloorFurnitureToRoom(ctx);
+      ctx.translate(ax, ayB - targetH / 2);
+      if (rotation % 2) ctx.scale(-1, 1);
+      ctx.drawImage(catalogArt, -targetW / 2, -targetH / 2, targetW, targetH);
+      ctx.restore();
+      HIT.push({ x: bx, y: by, w: targetW, h: targetH, depth, id: it.id });
+      return;
+    }
+    if (isWalkableRug(it)) {
+      const rugArt = ASSETS[it.catalogId];
+      const points = [
+        { x: xAt(it.gx, it.gy), y: yAt(it.gx, it.gy) },
+        { x: xAt(it.gx + it.w, it.gy), y: yAt(it.gx + it.w, it.gy) },
+        { x: xAt(it.gx + it.w, it.gy + it.h), y: yAt(it.gx + it.w, it.gy + it.h) },
+        { x: xAt(it.gx, it.gy + it.h), y: yAt(it.gx, it.gy + it.h) },
+      ];
+      const xs = points.map((point) => point.x), ys = points.map((point) => point.y);
+      ctx.save();
+      clipFloorFurnitureToRoom(ctx);
+      ctx.beginPath();
+      ctx.moveTo(points[0].x, points[0].y);
+      for (let i = 1; i < points.length; i++) ctx.lineTo(points[i].x, points[i].y);
+      ctx.closePath();
+      if (rugArt) {
+        ctx.clip();
+        const centerX = xs.reduce((sum, value) => sum + value, 0) / points.length;
+        const centerY = ys.reduce((sum, value) => sum + value, 0) / points.length;
+        const drawW = (it.w + it.h) * geo.tw * 0.4875;
+        const drawH = drawW * rugArt.height / rugArt.width;
+        ctx.drawImage(rugArt, centerX - drawW / 2, centerY - drawH / 2, drawW, drawH);
+      } else {
+        ctx.fillStyle = '#f5bfd5';
+        ctx.fill();
+        ctx.strokeStyle = '#c77ba0';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        const edgeX = rotation % 2 ? it.gx + it.w : it.gx;
+        ctx.strokeStyle = '#fff6fb';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(xAt(edgeX, it.gy), yAt(edgeX, it.gy));
+        ctx.lineTo(xAt(edgeX, it.gy + it.h), yAt(edgeX, it.gy + it.h));
+        ctx.stroke();
+      }
+      ctx.restore();
+      HIT.push({
+        x: Math.min(...xs), y: Math.min(...ys),
+        w: Math.max(...xs) - Math.min(...xs), h: Math.max(...ys) - Math.min(...ys),
+        depth, id: it.id,
+      });
+      return;
+    } else {
+      const itemW = Math.min((it.w + it.h) * geo.tw * 0.34, Math.max(geo.tw * 0.7, it.w * geo.tw * 0.92));
+      const itemH = geo.tw * (it.catalogId === 'rare-sofa' || it.catalogId === 'rare-loveseat' ? 0.82 : 0.68);
+      const color = catalogItem && catalogItem.category === 'pets' ? '#b9dfc9' :
+        catalogItem && catalogItem.rarity === 'Unique' ? '#d4c1ed' : '#f2bfd3';
+      ctx.save();
+      clipFloorFurnitureToRoom(ctx);
+      ctx.translate(ax, ayB - itemH / 2);
+      ctx.fillStyle = 'rgba(110, 80, 120, 0.16)';
+      ctx.fillRect(-itemW / 2 + 2, -itemH / 2 + 3, itemW, itemH);
+      ctx.fillStyle = color;
+      ctx.fillRect(-itemW / 2, -itemH / 2, itemW, itemH);
+      ctx.strokeStyle = '#8d718e';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(-itemW / 2, -itemH / 2, itemW, itemH);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
+      const accentW = Math.max(3, itemW * 0.16);
+      const accentX = rotation % 2 ? itemW / 2 - accentW - 3 : -itemW / 2 + 3;
+      ctx.fillRect(accentX, -itemH / 2 + 3, accentW, itemH - 6);
+      ctx.fillStyle = '#8d718e';
+      ctx.font = Math.max(10, geo.tw * 0.22) + 'px monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(catalogItem ? catalogItem.icon : '✦', 0, 0);
+      ctx.restore();
+    }
+    const itemW = Math.max(geo.tw * 0.8, (it.w + it.h) * geo.tw * 0.34);
+    const itemH = geo.tw * 0.9;
+    HIT.push({ x: ax - itemW / 2, y: ayB - itemH, w: itemW, h: itemH, depth, id: it.id });
+    return;
+  }
+
+  const dim = SPRDIM[it.sprite];
+  const art = furnitureAngleArt(it.catalogId || it.id, rotation, ASSETS[it.sprite]);
+  if (art) {
+    const footprintW = (it.w + it.h) * geo.tw * 0.4875;
+    let targetW, targetH;
+    if (it.sprite === 'bed') {
+      targetW = footprintW;
+      targetH = targetW * art.height / art.width;
+    } else if (it.sprite === 'fridge') {
+      targetH = 2.1 * geo.tw;
+      targetW = Math.min(targetH * art.width / art.height, footprintW);
+      targetH = targetW * art.height / art.width;
+    } else {
+      targetW = footprintW;
+      targetH = targetW * art.height / art.width;
+    }
+    const bx = ax - targetW / 2, by = ayB - targetH;
+    ctx.save();
+    clipFloorFurnitureToRoom(ctx);
+    ctx.translate(ax, ayB - targetH / 2);
+    if (rotation % 2) ctx.scale(-1, 1);
+    ctx.drawImage(art, -targetW / 2, -targetH / 2, targetW, targetH);
+    ctx.restore();
+    HIT.push({ x: bx, y: by, w: targetW, h: targetH, depth, id: it.id });
+    return;
+  }
+
+  const sw = dim[0] * u, sh = dim[1] * u;
+  const bx = ax - sw / 2, by = ayB - sh;
+  ctx.save();
+  clipFloorFurnitureToRoom(ctx);
+  if (rotation % 2) {
+    ctx.translate(ax, ayB - sh / 2);
+    ctx.scale(-1, 1);
+    SPRITES[it.sprite](makeR(ctx, u, -sw / 2, -sh / 2));
+  } else {
+    SPRITES[it.sprite](makeR(ctx, u, bx, by));
+  }
+  ctx.restore();
+  HIT.push({ x: bx, y: by, w: sw, h: sh, depth, id: it.id });
+}
+
+function drawCharacter() {
+  const { tw, th, charU } = geo;
+  const ax = xAt(wander.x, wander.y);
+  const ayB = yAt(wander.x, wander.y) + th;
+  // soft shadow
+  ctx.fillStyle = 'rgba(150, 110, 150, 0.15)';
+  ctx.beginPath();
+  ctx.ellipse(ax, ayB - 2, tw * 0.22, th * 0.24, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // imported art, if available
+  const avatarLook = S && S.look ? S.look : {};
+  const art = avatarCharacterArt(avatarLook);
+  if (art) {
+    const meta = art._cropMeta || { mx: 0, my: 0, mw: 1, mh: 1 };
+    const h = 2.25 * tw; // visible avatar height, matching the door scale
+    const scale = h / (art.height * meta.mh);
+    const frameW = art.width * scale, frameH = art.height * scale;
+    const w = frameW * meta.mw;
+    const x = ax - w / 2, y = ayB - h;
+    const frameX = x - meta.mx * frameW, frameY = y - meta.my * frameH;
+    ctx.drawImage(art, frameX, frameY, frameW, frameH);
+    if (S) drawPreviewAppearance(ctx, x, y, w, h, S.look || {});
+    return;
+  }
+
+  drawAvatar(ctx, ax, ayB, charU, profileAvatarLook(S && S.look ? S.look : { top: 'tank', bottom: 'panties' }));
+}
+
+function showAvatarThought(category) {
+  const options = ROOM_THOUGHTS[category] || ROOM_THOUGHTS.fun;
+  const previous = lastAvatarThought[category];
+  const choices = options.filter((text) => text !== previous);
+  const pool = choices.length ? choices : options;
+  avatarThoughtText = pool[Math.floor(Math.random() * pool.length)];
+  lastAvatarThought[category] = avatarThoughtText;
+  avatarThoughtUntil = performance.now() + 2800;
+  const bubble = $('#avatar-thought');
+  if (bubble) {
+    bubble.textContent = avatarThoughtText;
+    bubble.classList.remove('hidden');
+  }
+  if (avatarThoughtTimer) clearTimeout(avatarThoughtTimer);
+  avatarThoughtTimer = setTimeout(() => {
+    if (performance.now() < avatarThoughtUntil) return;
+    const thought = $('#avatar-thought');
+    if (thought) thought.classList.add('hidden');
+    avatarThoughtText = '';
+  }, 2850);
+  wander.path = [];
+  wander.waiting = 0;
+}
+
+function drawThoughtBubble() {
+  if (!avatarThoughtText || performance.now() >= avatarThoughtUntil || !geo) return;
+  const { W, tw, th, charU } = geo;
+  const ax = xAt(wander.x, wander.y);
+  const ayB = yAt(wander.x, wander.y) + th;
+  const avatarHeight = avatarCharacterArt(S && S.look) ? 2.25 * tw : charU * 32;
+  ctx.save();
+  const fontSize = Math.max(10, Math.min(14, tw * 0.25));
+  ctx.font = '700 ' + fontSize + 'px Nunito, sans-serif';
+  const boxW = Math.min(W - 12, ctx.measureText(avatarThoughtText).width + 18);
+  const boxH = fontSize + 12;
+  const boxX = Math.max(6, Math.min(W - boxW - 6, ax - boxW / 2));
+  const boxY = Math.max(6, ayB - avatarHeight - boxH - 14);
+  const radius = 8;
+  ctx.beginPath();
+  ctx.moveTo(boxX + radius, boxY);
+  ctx.lineTo(boxX + boxW - radius, boxY);
+  ctx.quadraticCurveTo(boxX + boxW, boxY, boxX + boxW, boxY + radius);
+  ctx.lineTo(boxX + boxW, boxY + boxH - radius);
+  ctx.quadraticCurveTo(boxX + boxW, boxY + boxH, boxX + boxW - radius, boxY + boxH);
+  ctx.lineTo(boxX + radius, boxY + boxH);
+  ctx.quadraticCurveTo(boxX, boxY + boxH, boxX, boxY + boxH - radius);
+  ctx.lineTo(boxX, boxY + radius);
+  ctx.quadraticCurveTo(boxX, boxY, boxX + radius, boxY);
+  ctx.closePath();
+  ctx.fillStyle = 'rgba(245, 239, 235, 0.97)';
+  ctx.strokeStyle = '#B49CCA';
+  ctx.lineWidth = 1.5;
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = '#2B1B3D';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(avatarThoughtText, boxX + boxW / 2, boxY + boxH / 2, boxW - 12);
+  ctx.beginPath();
+  ctx.arc(Math.max(boxX + 8, Math.min(boxX + boxW - 8, ax - 5)), boxY + boxH + 4, 2.5, 0, Math.PI * 2);
+  ctx.arc(Math.max(boxX + 8, Math.min(boxX + boxW - 8, ax - 2)), boxY + boxH + 10, 1.5, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(245, 239, 235, 0.97)';
+  ctx.fill();
+  ctx.stroke();
+  ctx.restore();
+}
+
+/* ---------------- wandering ---------------- */
+
+function findWalkPath(targetGX, targetGY) {
+  if (targetGX < 0 || targetGY < 0 || targetGX >= GRID || targetGY >= GRID || occupied(targetGX, targetGY)) return null;
+  const startX = Math.max(0, Math.min(GRID - 1, Math.floor(wander.x)));
+  const startY = Math.max(0, Math.min(GRID - 1, Math.floor(wander.y)));
+  const startKey = startX + ',' + startY;
+  const targetKey = targetGX + ',' + targetGY;
+  const previous = new Map([[startKey, null]]);
+  const queue = [{ gx: startX, gy: startY }];
+  const directions = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+  let head = 0;
+
+  while (head < queue.length) {
+    const current = queue[head++];
+    const currentKey = current.gx + ',' + current.gy;
+    if (currentKey === targetKey) break;
+    directions.forEach(([dx, dy]) => {
+      const gx = current.gx + dx, gy = current.gy + dy;
+      const key = gx + ',' + gy;
+      if (gx < 0 || gy < 0 || gx >= GRID || gy >= GRID || previous.has(key) || occupied(gx, gy)) return;
+      previous.set(key, currentKey);
+      queue.push({ gx, gy });
+    });
+  }
+  if (!previous.has(targetKey)) return null;
+  const path = [];
+  let key = targetKey;
+  while (key !== startKey) {
+    const [gx, gy] = key.split(',').map(Number);
+    path.unshift({ x: gx + 0.5, y: gy + 0.5 });
+    key = previous.get(key);
+    if (key === null || key === undefined) return null;
+  }
+  return path;
+}
+
+function setWalkTarget(gx, gy) {
+  const path = findWalkPath(gx, gy);
+  if (!path) return false;
+  wander.path = path;
+  wander.tx = gx + 0.5;
+  wander.ty = gy + 0.5;
+  wander.waiting = path.length ? 0 : performance.now() + 1000;
+  return true;
+}
+
+function pickTarget() {
+  const options = [];
+  const currentGX = Math.floor(wander.x), currentGY = Math.floor(wander.y);
+  for (let gx = 0; gx < GRID; gx++) {
+    for (let gy = 0; gy < GRID; gy++) {
+      if (!occupied(gx, gy) && (gx !== currentGX || gy !== currentGY)) options.push([gx, gy]);
+    }
+  }
+  while (options.length) {
+    const index = Math.floor(Math.random() * options.length);
+    const [gx, gy] = options.splice(index, 1)[0];
+    if (setWalkTarget(gx, gy)) return;
+  }
+  wander.path = [];
+  wander.waiting = performance.now() + 1000;
+}
+
+function updateChar(dt) {
+  const now = performance.now();
+  if (avatarThoughtUntil > now) return;
+  if (avatarThoughtText) avatarThoughtText = '';
+  if (!$('#popupback').classList.contains('hidden')) return;
+  if (wander.waiting) {
+    if (now >= wander.waiting) {
+      wander.waiting = 0;
+      if (pendingRoomPopupId) {
+        const id = pendingRoomPopupId;
+        pendingRoomPopupId = null;
+        openPopup(id);
+      } else pickTarget();
+    }
+    return;
+  }
+  if (!wander.path || !wander.path.length) {
+    if (pendingRoomPopupId) {
+      const id = pendingRoomPopupId;
+      pendingRoomPopupId = null;
+      openPopup(id);
+    } else pickTarget();
+    return;
+  }
+  const next = wander.path[0];
+  if (occupied(Math.floor(next.x), Math.floor(next.y))) {
+    wander.path = [];
+    const id = pendingRoomPopupId;
+    pendingRoomPopupId = null;
+    if (id) requestRoomInteraction(id);
+    else pickTarget();
+    return;
+  }
+  const dx = next.x - wander.x;
+  const dy = next.y - wander.y;
+  const distance = Math.hypot(dx, dy);
+  const step = 3.2 * dt;
+  if (distance <= step) {
+    wander.x = next.x;
+    wander.y = next.y;
+    wander.path.shift();
+    if (!wander.path.length) {
+      if (pendingRoomPopupId) {
+        const id = pendingRoomPopupId;
+        pendingRoomPopupId = null;
+        wander.waiting = 0;
+        openPopup(id);
+      } else wander.waiting = now + 1500 + Math.random() * 3000;
+    }
+  } else {
+    const nextX = wander.x + dx / distance * step;
+    const nextY = wander.y + dy / distance * step;
+    if (occupied(Math.floor(nextX), Math.floor(nextY))) {
+      wander.path = [];
+      const id = pendingRoomPopupId;
+      pendingRoomPopupId = null;
+      if (id) requestRoomInteraction(id);
+      else pickTarget();
+      return;
+    }
+    wander.x = nextX;
+    wander.y = nextY;
+  }
+}
+
+function walkNear(item) {
+  if (isWallMountedItem(item)) return false;
+  for (let radius = 1; radius <= 3; radius++) {
+    const ring = [];
+    for (let gx = item.gx - radius; gx <= item.gx + item.w - 1 + radius; gx++) {
+      for (let gy = item.gy - radius; gy <= item.gy + item.h - 1 + radius; gy++) {
+        const inside = gx >= item.gx && gx < item.gx + item.w && gy >= item.gy && gy < item.gy + item.h;
+        if (!inside && gx >= 0 && gy >= 0 && gx < GRID && gy < GRID && !occupied(gx, gy)) ring.push([gx, gy]);
+      }
+    }
+    while (ring.length) {
+      const index = Math.floor(Math.random() * ring.length);
+      const [gx, gy] = ring.splice(index, 1)[0];
+      if (setWalkTarget(gx, gy)) return wander.path.length > 0;
+    }
+  }
+  return false;
+}
+
+/* ---------------- render loop ---------------- */
+
+function animateRoomTransition(now) {
+  if (!roomTransition) return false;
+  const progress = Math.min(1, Math.max(0, (now - roomTransition.startedAt) / roomTransition.duration));
+  if (roomTransition.phase === 'out') {
+    const eased = progress * progress;
+    cv.style.transform = 'translateY(' + eased * 100 * roomTransition.direction + '%)';
+    cv.style.opacity = String(1 - progress);
+    if (progress >= 1) {
+      const index = roomTransition.index;
+      applyRoomSwitch(index);
+      roomTransition.phase = 'in';
+      roomTransition.startedAt = now;
+      cv.style.transform = 'translateY(' + (-100 * roomTransition.direction) + '%)';
+      cv.style.opacity = '0';
+      drawRoom();
+    }
+    return true;
+  }
+  drawRoom();
+  const eased = 1 - Math.pow(1 - progress, 3);
+  cv.style.transform = 'translateY(' + ((eased - 1) * 100 * roomTransition.direction) + '%)';
+  cv.style.opacity = String(eased);
+  if (progress >= 1) {
+    roomTransition = null;
+    cv.style.transform = '';
+    cv.style.opacity = '';
+  }
+  return true;
+}
+
+function loop(now) {
+  const dt = Math.min((now - lastFrame) / 1000, 0.1);
+  lastFrame = now;
+  updateRoomPets(dt);
+  if (geo) {
+    if (ASSETS.room && geo.roomSig !== ASSETS.room.width) resizeRoom();
+    if (!animateRoomTransition(now)) drawRoom();
+  }
+  raf = requestAnimationFrame(loop);
+}
+
+/* ---------------- interactions ---------------- */
+
+function canvasPointFromEvent(e) {
+  const rect = cv.getBoundingClientRect();
+  return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+}
+
+function beginDecorDrag(e) {
+  if (!S || S.work || currentScreen !== 'decorate') return;
+  const point = canvasPointFromEvent(e);
+  const itemIds = new Set(getRoomItems().map((item) => item.id));
+  const hit = HIT.slice().sort((a, b) => b.depth - a.depth).find((entry) =>
+    itemIds.has(entry.id) && point.x >= entry.x && point.x <= entry.x + entry.w &&
+    point.y >= entry.y && point.y <= entry.y + entry.h);
+  if (!hit) return;
+  const item = getRoomItems().find((entry) => entry.id === hit.id);
+  if (!item) return;
+  selectedDecorId = item.id;
+  const wall = isWallMountedItem(item);
+  const cell = wall ? wallCellAt(point.x, point.y) : floorCellAt(point.x, point.y);
+  decorDrag = {
+    pointerId: e.pointerId,
+    itemId: item.id,
+    wall,
+    offsetX: cell ? (wall ? cell.col - item.wallCol : cell.gx - item.gx) : 0,
+    offsetY: cell ? (wall ? cell.row - item.wallRow : cell.gy - item.gy) : 0,
+    startX: point.x,
+    startY: point.y,
+    moved: false,
+    changed: false,
+  };
+  if (typeof cv.setPointerCapture === 'function') cv.setPointerCapture(e.pointerId);
+  renderDecorPanel();
+  e.preventDefault();
+}
+
+function moveDecorDrag(e) {
+  if (!decorDrag || e.pointerId !== decorDrag.pointerId || !S || S.work || currentScreen !== 'decorate') return;
+  const point = canvasPointFromEvent(e);
+  if (Math.hypot(point.x - decorDrag.startX, point.y - decorDrag.startY) > 4) decorDrag.moved = true;
+  if (!decorDrag.moved) return;
+  const item = getRoomItems().find((entry) => entry.id === decorDrag.itemId);
+  if (!item) return;
+  if (decorDrag.wall) {
+    const cell = wallCellAt(point.x, point.y);
+    if (!cell) return;
+    const target = { side: cell.side, col: cell.col - decorDrag.offsetX, row: cell.row - decorDrag.offsetY };
+    const catalogItem = shopItemById(item.catalogId || item.id);
+    if (!catalogItem || wallCellOccupied(target, item.id, item)) return;
+    if (item.wallSide === target.side && item.wallCol === target.col && item.wallRow === target.row) return;
+    item.wallSide = target.side;
+    item.wallCol = target.col;
+    item.wallRow = target.row;
+    decorDrag.changed = true;
+    return;
+  }
+  const cell = floorCellAt(point.x, point.y);
+  if (!cell) return;
+  const gx = cell.gx - decorDrag.offsetX;
+  const gy = cell.gy - decorDrag.offsetY;
+  if (item.gx === gx && item.gy === gy) return;
+  if (!canPlaceFurniture(item, gx, gy, item.id)) return;
+  item.gx = gx;
+  item.gy = gy;
+  decorDrag.changed = true;
+}
+
+function finishDecorDrag(e) {
+  if (!decorDrag || (e && e.pointerId !== decorDrag.pointerId)) return;
+  const drag = decorDrag;
+  decorDrag = null;
+  if (typeof cv.hasPointerCapture === 'function' && cv.hasPointerCapture(drag.pointerId)) {
+    cv.releasePointerCapture(drag.pointerId);
+  }
+  if (!drag.moved) return;
+  suppressDecorClick = true;
+  setTimeout(() => { suppressDecorClick = false; }, 0);
+  if (!drag.changed) return;
+  const item = getRoomItems().find((entry) => entry.id === drag.itemId);
+  save();
+  renderDecorPanel();
+  toast(item ? furnitureName(item) + ' moved' : 'Item moved');
+}
+
+cv.addEventListener('pointerdown', beginDecorDrag);
+cv.addEventListener('pointermove', moveDecorDrag);
+cv.addEventListener('pointerup', finishDecorDrag);
+cv.addEventListener('pointercancel', finishDecorDrag);
+
+function showPetHeart(item) {
+  if (!item || !PET_ANIMAL_IDS.includes(petAnimalId(item))) return;
+  const now = performance.now();
+  let state = roomPetAnimations.get(item.id);
+  if (!state) {
+    state = createPetState(item, now);
+    roomPetAnimations.set(item.id, state);
+  }
+  state.heartUntil = now + 950;
+}
+
+cv.addEventListener('click', (e) => {
+  if (suppressDecorClick) { suppressDecorClick = false; return; }
+  if (!S || S.work) return;
+  const point = canvasPointFromEvent(e);
+  const px = point.x, py = point.y;
+  if (currentScreen === 'decorate') {
+    const itemIds = new Set(getRoomItems().map((item) => item.id));
+    const tappedItem = HIT.slice().sort((a, b) => b.depth - a.depth).find((hit) =>
+      itemIds.has(hit.id) && px >= hit.x && px <= hit.x + hit.w && py >= hit.y && py <= hit.y + hit.h);
+    if (tappedItem) {
+      const item = getRoomItems().find((entry) => entry.id === tappedItem.id);
+      showPetHeart(item);
+      selectedDecorId = tappedItem.id;
+      renderDecorPanel();
+      return;
+    }
+    const wallCell = wallCellAt(px, py);
+    const selectedItem = selectedCatalogItem();
+    if (wallCell) {
+      if (isWallMountedItem(selectedItem)) placeSelectedWallItem(wallCell);
+      else toast('Select a wall clock or other wall item to use this space');
+      return;
+    }
+    const cell = floorCellAt(px, py);
+    if (cell) {
+      if (isWallMountedItem(selectedItem)) toast('Wall clocks can only be placed on the wall grid');
+      else placeSelectedFurniture(cell.gx, cell.gy);
+      return;
+    }
+    if (selectedDecorId) {
+      selectedDecorId = null;
+      renderDecorPanel();
+    }
+    return;
+  }
+  const hits = HIT.slice().sort((a, b) => b.depth - a.depth);
+  for (const h of hits) {
+    if (px >= h.x && px <= h.x + h.w && py >= h.y && py <= h.y + h.h) {
+      const item = getRoomItems().find((entry) => entry.id === h.id);
+      showPetHeart(item);
+      requestRoomInteraction(h.id);
+      return;
+    }
+  }
+});
+
+const ROOM_MUSIC_SKILL_IDS = ['singing', 'musicality'];
+
+function careerObjectPracticeActions(catalogId, searchText) {
+  const career = S && S.career;
+  const practice = (label, skillId, skillName) => [{
+    label, cost: 4, skillId, skillName, xp: 25,
+  }];
+  const isBookshelf = /bookcase|bookshelf|book.?shelf/.test(searchText);
+  const isComputer = /computer|laptop/.test(searchText);
+  const isTelevision = /\btv\b|television/.test(searchText);
+  const isMirror = /mirror/.test(searchText);
+  const isCamera = /camera|camcorder/.test(searchText);
+  const isGreenScreen = /green.?screen|greenscreen/.test(searchText);
+  const isDrawingSurface = catalogId === 'hobby-sketching' || /drafting.?table|draft.?table|sketchbook/.test(searchText);
+
+  if (isBookshelf) {
+    if (career === 'chef') return practice('Study Cooking', 'cooking', 'Cooking');
+    if (career === 'author') return practice('Study Classic Books', 'writing', 'Writing');
+    if (career === 'actress') return practice('Memorize Scripts', 'charisma', 'Charisma');
+    if (career === 'vet') return practice('Study', 'knowledge', 'Knowledge');
+  }
+  if (isComputer) {
+    if (career === 'fashion') return practice('Watch Sewing Videos', 'sewing', 'Sewing');
+    if (career === 'chef') return practice('Look up Recipes', 'cooking', 'Cooking');
+    if (career === 'artist') return practice('Watch Painting Tutorial', 'painting', 'Painting');
+    if (career === 'author') return practice('Practice Writing', 'writing', 'Writing');
+    if (career === 'musician') return practice('Watch How-to-play Videos', 'musicality', 'Musicality');
+    if (career === 'vet') return practice('Research Topics', 'knowledge', 'Knowledge');
+  }
+  if (isTelevision) {
+    if (career === 'chef') return practice('Watch Cooking Shows', 'cooking', 'Cooking');
+    if (career === 'vet') return practice('Watch Documentary', 'knowledge', 'Knowledge');
+  }
+  if (isMirror) {
+    if (['fitness', 'personal-trainer', 'gymnast'].includes(career)) return practice('Check Form', 'fitness', 'Fitness');
+    if (career === 'dancer') return practice('Practice Dance Routine', 'dancing', 'Dancing');
+    if (career === 'actress') return practice('Practice Soliloquy', 'charisma', 'Charisma');
+  }
+  if (isCamera) {
+    if (career === 'actress') return practice('Film Audition', 'charisma', 'Charisma');
+    if (career === 'dancer') return practice('Make Dance Video', 'dancing', 'Dancing');
+    if (career === 'popstar') return practice('Film Singing Cover', 'singing', 'Singing');
+  }
+  if (isGreenScreen) {
+    if (career === 'actress') return practice('Film Audition', 'charisma', 'Charisma');
+    if (career === 'dancer') return practice('Make Dance Video', 'dancing', 'Dancing');
+    if (career === 'popstar') return practice('Film Music Video', 'singing', 'Singing');
+    if (career === 'musician') return practice('Film Music Video', 'musicality', 'Musicality');
+  }
+  if (career === 'dancer' && /boombox|boom box|stereo/.test(searchText)) {
+    return practice('Freestyle Dance', 'dancing', 'Dancing');
+  }
+  if (career === 'musician' && /sheet.?music|music.?stand/.test(searchText)) {
+    return practice('Practice Sight Reading', 'musicality', 'Musicality');
+  }
+  if (career === 'musician' && /piano|guitar|drum/.test(searchText)) {
+    return practice('Practice Playing', 'musicality', 'Musicality');
+  }
+  if (career === 'fashion' && /mannequin/.test(searchText)) {
+    return practice('Fit a Design on the Mannequin', 'sewing', 'Sewing');
+  }
+  if (career === 'fashion' && /sewing.?machine|hobby-sewing/.test(searchText)) {
+    return practice('Sew a Garment', 'sewing', 'Sewing');
+  }
+  if (['artist', 'fashion'].includes(career) && isDrawingSurface) {
+    return practice('Practice Drawing', 'sketching', 'Drawing');
+  }
+  if (career === 'author' && !/sewing/.test(searchText) && /journal|desk/.test(searchText)) {
+    return practice('Practice Writing', 'writing', 'Writing');
+  }
+  return null;
+}
+
+function roomItemInteraction(item) {
+  const catalogId = item.catalogId || item.id;
+  const catalogItem = shopItemById(catalogId);
+  const itemName = catalogItem ? catalogItem.name : furnitureName(item);
+  const searchText = (catalogId + ' ' + itemName).toLowerCase();
+  if (isWallMountedItem(item) || isWalkableRug(item) || /clock|plant|window/.test(searchText)) return null;
+  if (OBJ[catalogId]) return { ...OBJ[catalogId], hobby: null };
+  const careerActions = careerObjectPracticeActions(catalogId, searchText);
+  if (careerActions) return {
+    name: itemName,
+    desc: 'Build your career skills by practicing here.',
+    hobby: null,
+    actions: careerActions,
+  };
+  if (catalogItem && catalogItem.category === 'hobby') {
+    return {
+      name: itemName,
+      desc: 'Practice here to spend ' + catalogItem.energyCost + ' energy and earn ' + catalogItem.xp + ' ' + catalogItem.skillName + ' XP.',
+      hobby: catalogItem,
+      actions: [{ label: 'Practice ' + catalogItem.skillName, cost: catalogItem.energyCost }],
+    };
+  }
+  if (bedGridSize(item)) {
+    return { name: itemName, desc: catalogItem ? catalogItem.desc : 'A cozy place to rest.', actions: [{ label: 'Take a nap', cost: 3, need: 'comfort', amt: 30 }] };
+  }
+  if (catalogId.startsWith('basic-fridge-') || catalogId.startsWith('rare-fridge-') || catalogId.startsWith('angle-fridge-')) {
+    return { name: itemName, desc: catalogItem ? catalogItem.desc : 'A stocked fridge with a tasty snack.', actions: [{ label: 'Grab a snack', cost: 3, need: 'hunger', amt: 25 }] };
+  }
+  if (catalogId.startsWith('angle-sink-')) {
+    return { name: itemName, desc: catalogItem ? catalogItem.desc : 'A lovely place to wash up and feel refreshed.', actions: [{ label: 'Wash up', cost: 2, need: 'hygiene', amt: 35 }] };
+  }
+  if (catalogId === 'stove' || catalogId.startsWith('basic-stove-') || catalogId.startsWith('basic-oven-') || catalogId.startsWith('rare-oven-') || catalogId.startsWith('angle-oven-')) {
+    return { name: itemName, desc: catalogItem ? catalogItem.desc : 'Cook something delicious.', actions: [{ label: 'Cook a meal', cost: 3, need: 'hunger', amt: 35, skillId: 'cooking', skillName: 'Cooking', xp: 5 }] };
+  }
+  if (/sofa|couch|armchair|chair|loveseat|swing/.test(searchText)) {
+    return { name: itemName, desc: catalogItem ? catalogItem.desc : 'A comfy place to sit and relax.', actions: [{ label: 'Sit and relax', cost: 2, need: 'comfort', amt: 20 }] };
+  }
+  if (catalogItem && catalogItem.category === 'pets') {
+    return { name: itemName, desc: catalogItem.desc, actions: [{ label: 'Spend time with your pet', cost: 2, need: 'social', amt: 15 }] };
+  }
+  if (catalogId === 'angle-arcade-machine') {
+    return { name: itemName, desc: catalogItem.desc, actions: [{ label: 'Play arcade games', cost: 2, need: 'fun', amt: 50 }] };
+  }
+  return { name: itemName, desc: catalogItem ? catalogItem.desc : 'Spend a little time using this item.', actions: [{ label: 'Enjoy this item', cost: 2, need: 'fun', amt: 12 }] };
+}
+
+function requestRoomInteraction(id) {
+  if (!S || S.work) return;
+  const item = getRoomItems().find((entry) => entry.id === id);
+  if (item && !roomItemInteraction(item)) return;
+  pendingRoomPopupId = null;
+  openPopup(id);
+}
+
+function openPopup(id) {
+  $('#popup').classList.remove('floor-purchase-confirm');
+  $('#popupback').classList.remove('floor-purchase-back');
+  const roomItem = getRoomItems().find((item) => item.id === id);
+  const interaction = roomItem ? roomItemInteraction(roomItem) : OBJ[id] ? { ...OBJ[id], hobby: null } : null;
+  if (!interaction || (S && S.work)) return;
+  const hobby = interaction.hobby;
+  const name = interaction.name;
+  const desc = interaction.desc;
+  const actions = interaction.actions;
+  const pop = $('#popup');
+  pop.innerHTML = '<h3>' + name + '</h3><p class="pdesc">' + desc + '</p><div class="pactions"></div>';
+  const row = pop.querySelector('.pactions');
+  if (id === 'door') {
+    const shifts = [30, 60, 120, 180];
+    shifts.forEach((minutes) => {
+      const rate = 2 + Math.max(0, (S.careerLevel || 1) - 1);
+      const b = document.createElement('button');
+      b.className = 'pact';
+      b.innerHTML = '<span>' + (minutes < 60 ? minutes + ' minutes' : (minutes / 60) + ' hour' + (minutes > 60 ? 's' : '')) + '</span>' +
+        '<span class="pcost">Earn up to ' + (minutes * rate) + ' coins</span>';
+      b.onclick = () => startWork(minutes);
+      row.appendChild(b);
+    });
+  }
+  actions.forEach((a) => {
+    const b = document.createElement('button');
+    b.className = 'pact';
+    b.innerHTML = '<span>' + a.label + '</span>' +
+      (a.cost ? '<span class="pcost">-' + a.cost + ' energy</span>' : '<span class="pcost">&nbsp;</span>');
+    b.onclick = () => {
+      if (a.disabled) { toast(a.note); return; }
+      if (hobby) doHobbyAction(hobby, id);
+      else doAction(a, id);
+    };
+    row.appendChild(b);
+  });
+  const close = document.createElement('button');
+  close.className = 'pclose';
+  close.textContent = 'Close';
+  close.onclick = closePopup;
+  pop.appendChild(close);
+  $('#popupback').classList.remove('hidden');
+}
+
+function closePopup() {
+  $('#popupback').classList.add('hidden');
+  $('#popup').classList.remove('floor-purchase-confirm');
+  $('#popupback').classList.remove('floor-purchase-back');
+}
+$('#popupback').addEventListener('click', (e) => { if (e.target === $('#popupback')) closePopup(); });
+
+function startWork(durationMinutes) {
+  if (!S || S.work) return;
+  const startedAt = Date.now();
+  S.work = {
+    startedAt,
+    endsAt: startedAt + durationMinutes * 60 * 1000,
+    durationMinutes,
+  };
+  closePopup();
+  updateUI();
+  renderWorkView(startedAt);
+  save();
+  toast('Your shift has started. Have a good day!');
+}
+
+function renderWorkView(now) {
+  const work = S && S.work;
+  if (!work) return;
+  $('#workview').classList.remove('hidden');
+  $('#worktitle').textContent = careerName() + ' shift';
+  const remaining = Math.max(0, work.endsAt - now);
+  const seconds = Math.ceil(remaining / 1000);
+  const hours = Math.floor(seconds / 3600);
+  const minutes = Math.floor((seconds % 3600) / 60);
+  const secs = seconds % 60;
+  $('#workcountdown').textContent = hours
+    ? hours + ':' + String(minutes).padStart(2, '0') + ':' + String(secs).padStart(2, '0')
+    : String(minutes).padStart(2, '0') + ':' + String(secs).padStart(2, '0');
+  const elapsed = Math.max(0, Math.min(work.durationMinutes * 60000, now - work.startedAt));
+  $('#workprogressfill').style.width = (elapsed / (work.durationMinutes * 60000) * 100) + '%';
+  const coinsPerMinute = 2 + Math.max(0, (S.careerLevel || 1) - 1);
+  $('#workdetail').textContent = 'Complete the shift for up to ' + (work.durationMinutes * coinsPerMinute) +
+    ' coins (' + coinsPerMinute + ' per minute). Leaving early pays half.';
+}
+
+function completeWork(leaveEarly) {
+  if (!S || !S.work) return 0;
+  const work = S.work;
+  const elapsedMinutes = Math.min(work.durationMinutes, Math.max(0, (Date.now() - work.startedAt) / 60000));
+  const coinsPerMinute = 2 + Math.max(0, (S.careerLevel || 1) - 1);
+  const earned = Math.floor((leaveEarly ? elapsedMinutes * 0.5 : work.durationMinutes) * coinsPerMinute);
+  S.coins = (S.coins || 0) + earned;
+  advanceCareer(leaveEarly ? Math.floor(elapsedMinutes) : work.durationMinutes);
+  S.work = null;
+  currentScreen = 'room';
+  save();
+  toast(leaveEarly ? 'You left early and earned ' + earned + ' coins.' : 'Shift complete! You earned ' + earned + ' coins.');
+  return earned;
+}
+
+function processWork(silent) {
+  if (!S || !S.work) return;
+  if (Date.now() >= S.work.endsAt) {
+    completeWork(false);
+    if (silent) return;
+  } else {
+    renderWorkView(Date.now());
+  }
+}
+
+$('#leavework').addEventListener('click', () => {
+  if (!S || !S.work) return;
+  completeWork(true);
+  updateUI();
+});
+
+function doHobbyAction(item, id) {
+  if (!S || (!S.unlimitedEnergy && S.energy < item.energyCost)) { toast('Not enough energy!'); return; }
+  if (!S.unlimitedEnergy) S.energy = Math.max(0, S.energy - item.energyCost);
+  grantSkillXP(item.skillId, item.xp);
+  const funGained = ROOM_MUSIC_SKILL_IDS.includes(item.skillId) ? 20 : 0;
+  if (funGained) S.needs.fun = Math.min(100, S.needs.fun + funGained);
+  showAvatarThought(funGained ? 'music' : 'fun');
+  closePopup();
+  updateUI();
+  save();
+  toast('+' + item.xp + ' ' + item.skillName + ' skill XP and +' + item.xp + ' player XP' + (funGained ? ' and +' + funGained + ' Fun!' : '!'));
+}
+
+function doAction(a, id) {
+  if (!S || (!S.unlimitedEnergy && S.energy < a.cost)) { toast('Not enough energy!'); return; }
+  if (!S.unlimitedEnergy) S.energy = Math.max(0, S.energy - a.cost);
+  const changes = [];
+  if (a.need && Number.isFinite(a.amt)) {
+    S.needs[a.need] = Math.min(100, S.needs[a.need] + a.amt);
+    const label = NEEDS.find((need) => need[0] === a.need);
+    if (label) changes.push('+' + a.amt + ' ' + label[1]);
+  }
+  if (a.skillId && Number.isFinite(a.xp)) {
+    grantSkillXP(a.skillId, a.xp);
+    changes.push('+' + a.xp + ' ' + (a.skillName || a.skillId) + ' skill XP and +' + a.xp + ' player XP');
+  }
+  showAvatarThought(a.skillId === 'cooking' ? 'cooking' : (a.need || 'fun'));
+  closePopup();
+  updateUI();
+  save();
+  toast(changes.join(' and ') + '!');
+}
+
+/* ---------------- toasts ---------------- */
+
+function toast(msg) {
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.textContent = msg;
+  $('#toasts').appendChild(t);
+  setTimeout(() => t.remove(), 2600);
+}
+
+/* ---------------- boot ---------------- */
+
+initAuth();
+initTasks();
+initShop();
+initDecorate();
+initProfile();
+document.addEventListener('click', (event) => {
+  const target = event.target;
+  const button = target instanceof Element
+    ? target.closest('.authtabs button, .screen-tab, .shop-category, .clothing-subcat, .dress-category, #dressupbutton, #addtask')
+    : null;
+  if (button) playMenuButtonSound(button);
+});
+loadAssets();
+if (SKIP_LOGIN_FOR_NOW) startPreviewSession();
+window.addEventListener('beforeunload', save);
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) save();
+  else if (S) { processWork(); updateUI(); }
+});
+
+
+/* Updated energy, task reward, skill, interaction, and work rules. */
+function earningsMultiplierActive() {
+  return !!(S && S.earningsMultiplierDay === localDayKey(new Date()));
+}
+
+function combinedMoodValue() {
+  if (!S || !S.needs) return 0;
+  const total = NEEDS.reduce((sum, [key]) => {
+    const value = Number(S.needs[key]);
+    return sum + (Number.isFinite(value) ? Math.max(0, Math.min(100, value)) : 0);
+  }, 0);
+  return NEEDS.length ? total / NEEDS.length : 0;
+}
+
+function careerPromotionMoodChance() {
+  const mood = combinedMoodValue();
+  return mood >= 75 ? mood / 100 : 0;
+}
+
+function canProgressTask(energyLevel) {
+  if (Number(energyLevel) < 2 || combinedMoodValue() >= 15) return true;
+  toast('Medium- and high-energy tasks need at least 15% combined mood.');
+  return false;
+}
+
+function taskRewardAmounts(energyLevel) {
+  const level = Math.max(1, Math.min(3, Math.floor(Number(energyLevel) || 1)));
+  if (level === 1) return [0, 2, 0, 0];
+  if (level === 2) return [10, 0, 0, 0];
+  return [0, 0, 0, 1];
+}
+
+function taskRewardSummary(energyLevel, subtaskCount) {
+  const level = Math.max(1, Math.min(3, Math.floor(Number(energyLevel) || 1)));
+  if (level === 1) return '+2 energy';
+  if (level === 2) return '+10 coins' + (subtaskCount ? ' split across ' + subtaskCount + ' subtasks' : '');
+  return '+1 stored multiplier coin';
+}
+
+function taskSubtaskCoinReward(task, subtaskIndex) {
+  const subtaskCount = Array.isArray(task.subtasks) ? task.subtasks.length : 0;
+  if (!subtaskCount || Number(task.energyLevel) !== 2) return 0;
+  const totalCoins = taskRewardAmounts(task.energyLevel)[0];
+  const baseCoins = Math.floor(totalCoins / subtaskCount);
+  return baseCoins + (subtaskIndex < totalCoins % subtaskCount ? 1 : 0);
+}
+
+function personalSubtaskRewardSnapshot(task, step, index) {
+  const snapshot = step.rewardSnapshot;
+  if (snapshot && typeof snapshot === 'object') {
+    return {
+      coins: Math.max(0, Number(snapshot.coins) || 0),
+      energy: Math.max(0, Number(snapshot.energy) || 0),
+      xp: Math.max(0, Number(snapshot.xp) || 0),
+      multiplierCoins: Math.max(0, Number(snapshot.multiplierCoins) || 0),
+    };
+  }
+  return step.rewarded
+    ? { coins: taskSubtaskCoinReward(task, index), energy: 0, xp: 0, multiplierCoins: 0 }
+    : { coins: 0, energy: 0, xp: 0, multiplierCoins: 0 };
+}
+
+function personalCompletionRewardSnapshot(task) {
+  const snapshot = task.completionRewardSnapshot;
+  if (snapshot && typeof snapshot === 'object') {
+    return {
+      coins: Math.max(0, Number(snapshot.coins) || 0),
+      energy: Math.max(0, Number(snapshot.energy) || 0),
+      xp: Math.max(0, Number(snapshot.xp) || 0),
+      multiplierCoins: Math.max(0, Number(snapshot.multiplierCoins) || 0),
+    };
+  }
+  const reward = taskRewardAmounts(task.energyLevel || 1);
+  return {
+    coins: Array.isArray(task.subtasks) && task.subtasks.length ? 0 : reward[0],
+    energy: Math.min(reward[1], Math.max(0, Number(S.energy) || 0)),
+    xp: reward[2],
+    multiplierCoins: reward[3] || 0,
+  };
+}
+
+function addRewardAmounts(total, reward) {
+  total.coins = (Number(total.coins) || 0) + (Number(reward.coins) || 0);
+  total.energy = (Number(total.energy) || 0) + (Number(reward.energy) || 0);
+  total.xp = (Number(total.xp) || 0) + (Number(reward.xp) || 0);
+  total.multiplierCoins = (Number(total.multiplierCoins) || 0) + (Number(reward.multiplierCoins) || 0);
+}
+
+function grantTaskReward(energyLevel, coinAmount, includeProgress = true) {
+  const reward = taskRewardAmounts(energyLevel);
+  let coinsEarned = Number.isFinite(coinAmount) ? Math.max(0, coinAmount) : reward[0];
+  if (Number(energyLevel) === 2 && earningsMultiplierActive()) coinsEarned *= 2;
+  if (coinsEarned) S.coins = (Number(S.coins) || 0) + coinsEarned;
+  let energyGained = 0;
+  let xpEarned = 0;
+  let multiplierCoinsEarned = 0;
+  if (includeProgress) {
+    if (S.unlimitedEnergy) S.energy = ENERGY_MAX;
+    else {
+      energyGained = Math.min(reward[1], Math.max(0, ENERGY_MAX - (Number(S.energy) || 0)));
+      S.energy = Math.min(ENERGY_MAX, (Number(S.energy) || 0) + energyGained);
+    }
+    xpEarned = reward[2];
+    if (xpEarned) grantPlayerXP(xpEarned);
+    multiplierCoinsEarned = reward[3] || 0;
+    if (multiplierCoinsEarned) S.multiplierCoins = (Number(S.multiplierCoins) || 0) + multiplierCoinsEarned;
+  }
+  const messages = [];
+  if (coinsEarned) messages.push('+' + coinsEarned + ' coins');
+  if (energyGained) messages.push('+' + energyGained + ' energy');
+  if (multiplierCoinsEarned) messages.push('+' + multiplierCoinsEarned + ' multiplier coin');
+  if (messages.length) toast(messages.join(' · '));
+  return { coins: coinsEarned, energy: energyGained, xp: xpEarned, multiplierCoins: multiplierCoinsEarned };
+}
+
+function revokeTaskRewards(reward) {
+  if (!S || !reward) return;
+  const coins = Math.max(0, Number(reward.coins) || 0);
+  const energy = Math.max(0, Number(reward.energy) || 0);
+  const xp = Math.max(0, Number(reward.xp) || 0);
+  const multiplierCoins = Math.max(0, Number(reward.multiplierCoins) || 0);
+  S.coins = Math.max(0, (Number(S.coins) || 0) - coins);
+  S.energy = Math.max(0, (Number(S.energy) || 0) - energy);
+  S.multiplierCoins = Math.max(0, (Number(S.multiplierCoins) || 0) - multiplierCoins);
+  if (xp) revokePlayerXP(xp);
+  updateUI();
+  if (coins || energy || xp || multiplierCoins) toast('Task rewards removed');
+}
+
+function grantCleaningRewardFraction(energyLevel, stepsAwarded, stepCount, source) {
+  if (!S || !Number.isFinite(stepCount) || stepCount < 1 || !Number.isFinite(stepsAwarded) || stepsAwarded <= 0) {
+    return { coins: 0, energy: 0, xp: 0, multiplierCoins: 0 };
+  }
+  const reward = taskRewardAmounts(energyLevel);
+  const fraction = Math.min(1, stepsAwarded / stepCount);
+  let coinsEarned = reward[0] * fraction;
+  if (Number(energyLevel) === 2 && earningsMultiplierActive()) coinsEarned *= 2;
+  S.coins = (Number(S.coins) || 0) + coinsEarned;
+  const energyShare = reward[1] * fraction;
+  const energyGained = S.unlimitedEnergy ? 0 : Math.min(energyShare, Math.max(0, ENERGY_MAX - (Number(S.energy) || 0)));
+  if (S.unlimitedEnergy) S.energy = ENERGY_MAX;
+  else S.energy = Math.min(ENERGY_MAX, (Number(S.energy) || 0) + energyGained);
+  recordTaskStreak();
+  animateTaskRewardCoins(source, coinsEarned);
+  updateUI();
+  const format = (value) => Number.isInteger(value) ? String(value) : value.toFixed(2).replace(/0+$/, '').replace(/\.$/, '');
+  if (coinsEarned || energyGained) toast('+' + format(coinsEarned) + ' coins · +' + format(energyGained) + ' energy');
+  return { coins: coinsEarned, energy: energyGained, xp: 0, multiplierCoins: 0 };
+}
+
+function grantCleaningCompletionReward(energyLevel) {
+  const multiplierCoins = taskRewardAmounts(energyLevel)[3] || 0;
+  if (multiplierCoins) {
+    S.multiplierCoins = (Number(S.multiplierCoins) || 0) + multiplierCoins;
+    toast('+1 stored multiplier coin');
+  }
+  updateUI();
+  return { coins: 0, energy: 0, xp: 0, multiplierCoins };
+}
+
+function revokeCleaningStepRewards(energyLevel, stepCount, steps) {
+  if (!Number.isFinite(stepCount) || stepCount < 1 || !Array.isArray(steps)) return;
+  const reward = taskRewardAmounts(energyLevel);
+  const total = steps.reduce((sum, step) => {
+    const snapshot = step.rewardSnapshot && typeof step.rewardSnapshot === 'object' ? step.rewardSnapshot : null;
+    sum.coins += snapshot && Number.isFinite(snapshot.coins) ? snapshot.coins : reward[0] / stepCount;
+    sum.energy += snapshot && Number.isFinite(snapshot.energy) ? snapshot.energy : reward[1] / stepCount;
+    sum.xp += snapshot && Number.isFinite(snapshot.xp) ? snapshot.xp : reward[2] / stepCount;
+    sum.multiplierCoins += snapshot && Number.isFinite(snapshot.multiplierCoins) ? snapshot.multiplierCoins : 0;
+    return sum;
+  }, { coins: 0, energy: 0, xp: 0, multiplierCoins: 0 });
+  revokeTaskRewards(total);
+}
+
+function grantSkillXP(skillId, amount) {
+  if (!S || !skillId || !Number.isFinite(amount) || amount <= 0) return 0;
+  const currentXP = Math.max(0, Number(S.skills[skillId]) || 0);
+  const earnedXP = amount;
+  S.skills[skillId] = currentXP + earnedXP;
+  grantPlayerXP(earnedXP);
+  return earnedXP;
+}
+
+function careerSkillLevel(skillId) {
+  return Math.max(1, Math.min(5, Math.floor(Math.max(0, Number(S.skills[skillId]) || 0) / 100) + 1));
+}
+
+function renderSkillBars() {
+  const box = $('#skilllist');
+  box.innerHTML = '';
+  const earned = PROFILE_SKILLS.map(([id, name]) => ({ id, name, xp: Math.min(400, Math.max(0, Number(S.skills[id]) || 0)) }))
+    .filter((skill) => skill.xp > 0);
+  if (!earned.length) {
+    const empty = document.createElement('p');
+    empty.className = 'profile-muted skill-empty';
+    empty.textContent = 'Hobby skill bars will appear here after you earn XP.';
+    box.appendChild(empty);
+    return;
+  }
+  earned.forEach((skill) => {
+    const level = Math.max(1, Math.min(5, Math.floor(skill.xp / 100) + 1));
+    const maxed = skill.xp >= 400;
+    const progress = maxed ? 100 : skill.xp % 100;
+    const row = document.createElement('div');
+    row.className = 'skill-row';
+    const title = document.createElement('div');
+    title.className = 'skill-title';
+    title.textContent = skill.name + ' · Level ' + level;
+    const value = document.createElement('span');
+    value.textContent = maxed ? 'MAX' : progress + ' / 100 XP';
+    title.appendChild(value);
+    const bar = document.createElement('div');
+    bar.className = 'skill-bar';
+    const fill = document.createElement('div');
+    fill.className = 'skill-fill';
+    fill.style.width = progress + '%';
+    bar.appendChild(fill);
+    row.append(title, bar);
+    box.appendChild(row);
+  });
+}
+
+function doHobbyAction(item, id) {
+  const energyCost = 4;
+  if (!S || (!S.unlimitedEnergy && S.energy < energyCost)) { toast('Not enough energy!'); return; }
+  if (!S.unlimitedEnergy) S.energy = Math.max(0, S.energy - energyCost);
+  const earnedXP = grantSkillXP(item.skillId, 25);
+  showAvatarThought('fun');
+  closePopup();
+  updateUI();
+  save();
+  toast('+' + earnedXP + ' ' + item.skillName + ' skill XP');
+}
+
+function doAction(action, id) {
+  if (!S || (!S.unlimitedEnergy && S.energy < action.cost)) { toast('Not enough energy!'); return; }
+  if (!S.unlimitedEnergy) S.energy = Math.max(0, S.energy - action.cost);
+  const changes = [];
+  if (action.need && Number.isFinite(action.amt)) {
+    S.needs[action.need] = Math.min(100, S.needs[action.need] + 50);
+    const label = NEEDS.find((need) => need[0] === action.need);
+    if (label) changes.push('+50 ' + label[1]);
+  }
+  if (action.skillId) {
+    const earnedXP = grantSkillXP(action.skillId, 25);
+    if (earnedXP) changes.push('+' + earnedXP + ' ' + (action.skillName || action.skillId) + ' skill XP');
+  }
+  showAvatarThought(action.skillId === 'cooking' ? 'cooking' : (action.need || 'fun'));
+  closePopup();
+  updateUI();
+  save();
+  toast(changes.length ? changes.join(' and ') + '!' : 'You enjoyed using the item.');
+}
+
+function roomItemInteraction(item) {
+  const catalogId = item.catalogId || item.id;
+  const catalogItem = shopItemById(catalogId);
+  const itemName = catalogItem ? catalogItem.name : furnitureName(item);
+  const searchText = (catalogId + ' ' + itemName).toLowerCase();
+  if (isWallMountedItem(item) || isWalkableRug(item) || /clock|plant|window/.test(searchText)) return null;
+  const ordinary = (label, need, skillId, skillName) => ({
+    label, cost: skillId ? 4 : 2, need, amt: 50,
+    ...(skillId ? { skillId, skillName, xp: 25 } : {}),
+  });
+  if (OBJ[catalogId]) return { ...OBJ[catalogId], hobby: null };
+  const careerActions = careerObjectPracticeActions(catalogId, searchText);
+  if (careerActions) return { name: itemName, desc: 'Practice here to build your career skills.', hobby: null, actions: careerActions };
+  if (catalogItem && catalogItem.category === 'hobby') {
+    return {
+      name: itemName,
+      desc: 'Practice here to spend 4 energy and earn up to 25 ' + catalogItem.skillName + ' skill XP.',
+      hobby: { ...catalogItem, energyCost: 4, xp: 25 },
+      actions: [{ label: 'Practice ' + catalogItem.skillName, cost: 4 }],
+    };
+  }
+  if (bedGridSize(item)) return { name: itemName, desc: catalogItem ? catalogItem.desc : 'A cozy place to rest.', hobby: null, actions: [ordinary('Take a nap', 'comfort')] };
+  if (/fridge/.test(searchText)) return { name: itemName, desc: catalogItem ? catalogItem.desc : 'A stocked fridge with a tasty snack.', hobby: null, actions: [ordinary('Grab a snack', 'hunger')] };
+  if (/sink/.test(searchText)) return { name: itemName, desc: catalogItem ? catalogItem.desc : 'A lovely place to wash up and feel refreshed.', hobby: null, actions: [ordinary('Wash up', 'hygiene')] };
+  if (catalogId === 'stove' || /stove|oven/.test(searchText)) return {
+    name: itemName, desc: catalogItem ? catalogItem.desc : 'Cook something delicious.', hobby: null,
+    actions: [ordinary('Cook a meal', 'hunger', 'cooking', 'Cooking')],
+  };
+  if (/sofa|couch|armchair|chair|loveseat|swing/.test(searchText)) return { name: itemName, desc: catalogItem ? catalogItem.desc : 'A comfy place to sit and relax.', hobby: null, actions: [ordinary('Sit and relax', 'comfort')] };
+  if (catalogItem && catalogItem.category === 'pets') return { name: itemName, desc: catalogItem.desc, hobby: null, actions: [ordinary('Spend time with your pet', 'social')] };
+  if (catalogId === 'angle-arcade-machine') return { name: itemName, desc: catalogItem.desc, hobby: null, actions: [ordinary('Play arcade games', 'fun')] };
+  return { name: itemName, desc: catalogItem ? catalogItem.desc : 'Spend a little time using this item.', hobby: null, actions: [ordinary('Enjoy this item', 'fun')] };
+}
+
+function openPopup(id) {
+  $('#popup').classList.remove('floor-purchase-confirm');
+  $('#popupback').classList.remove('floor-purchase-back');
+  const roomItem = getRoomItems().find((item) => item.id === id);
+  const interaction = roomItem ? roomItemInteraction(roomItem) : OBJ[id] ? { ...OBJ[id], hobby: null } : null;
+  if (!interaction || (S && S.work)) return;
+  const hobby = interaction.hobby;
+  const pop = $('#popup');
+  pop.innerHTML = '<h3>' + interaction.name + '</h3><p class="pdesc">' + interaction.desc + '</p><div class="pactions"></div>';
+  const row = pop.querySelector('.pactions');
+  if (id === 'door') {
+    const form = document.createElement('form');
+    form.className = 'work-shift-form';
+    const minutesLabel = document.createElement('label');
+    minutesLabel.textContent = 'Shift length (minutes)';
+    const minutesInput = document.createElement('input');
+    minutesInput.type = 'number';
+    minutesInput.min = '1';
+    minutesInput.max = '1440';
+    minutesInput.step = '1';
+    minutesInput.value = '30';
+    minutesInput.required = true;
+    minutesLabel.appendChild(minutesInput);
+    const alarmLabel = document.createElement('label');
+    alarmLabel.className = 'work-alarm-toggle';
+    const alarmInput = document.createElement('input');
+    alarmInput.type = 'checkbox';
+    alarmInput.checked = !!S.workAlarmEnabled;
+    const alarmText = document.createElement('span');
+    alarmText.textContent = 'Play an alarm when the countdown ends';
+    alarmLabel.append(alarmInput, alarmText);
+    const soundLabel = document.createElement('label');
+    soundLabel.textContent = 'Alarm sound';
+    const soundSelect = document.createElement('select');
+    [['gentle', 'Gentle chime'], ['bright', 'Bright chime'], ['melody', 'Soft melody']].forEach(([value, label]) => {
+      const option = document.createElement('option');
+      option.value = value;
+      option.textContent = label;
+      soundSelect.appendChild(option);
+    });
+    soundSelect.value = S.workAlarmSound || 'gentle';
+    soundLabel.appendChild(soundSelect);
+    const estimate = document.createElement('p');
+    estimate.className = 'profile-muted';
+    const updateEstimate = () => {
+      const minutes = Math.max(0, Math.floor(Number(minutesInput.value) || 0));
+      estimate.textContent = 'Earn 1 coin per minute · up to ' + (minutes * (earningsMultiplierActive() ? 2 : 1)) + ' coins for this shift.';
+    };
+    minutesInput.addEventListener('input', updateEstimate);
+    updateEstimate();
+    const start = document.createElement('button');
+    start.type = 'submit';
+    start.className = 'pact';
+    start.textContent = 'Start shift';
+    form.append(minutesLabel, alarmLabel, soundLabel, estimate, start);
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      startWork(Number(minutesInput.value), alarmInput.checked, soundSelect.value);
+    });
+    row.appendChild(form);
+  }
+  interaction.actions.forEach((action) => {
+    const button = document.createElement('button');
+    button.className = 'pact';
+    button.innerHTML = '<span>' + action.label + '</span>' +
+      (action.cost ? '<span class="pcost">-' + action.cost + ' energy</span>' : '<span class="pcost">&nbsp;</span>');
+    button.onclick = () => {
+      if (action.disabled) { toast(action.note); return; }
+      if (hobby) doHobbyAction(hobby, id);
+      else doAction(action, id);
+    };
+    row.appendChild(button);
+  });
+  const close = document.createElement('button');
+  close.className = 'pclose';
+  close.textContent = 'Close';
+  close.onclick = closePopup;
+  pop.appendChild(close);
+  $('#popupback').classList.remove('hidden');
+}
+
+function startWork(durationMinutes, alarmEnabled, alarmSound) {
+  if (!S || S.work) return;
+  const minutes = Math.floor(Number(durationMinutes));
+  if (!Number.isFinite(minutes) || minutes < 1 || minutes > 1440) { toast('Choose a shift length from 1 to 1440 minutes.'); return; }
+  const sound = ['gentle', 'bright', 'melody'].includes(alarmSound) ? alarmSound : 'gentle';
+  const enabled = !!alarmEnabled;
+  const AudioContextType = window.AudioContext || window.webkitAudioContext;
+  if (AudioContextType) {
+    try {
+      if (!coinAudioContext || coinAudioContext.state === 'closed') coinAudioContext = new AudioContextType();
+      if (coinAudioContext.state === 'suspended') coinAudioContext.resume().catch(() => {});
+    } catch (error) {}
+  }
+  const startedAt = Date.now();
+  S.workAlarmEnabled = enabled;
+  S.workAlarmSound = sound;
+  S.work = { startedAt, endsAt: startedAt + minutes * 60 * 1000, durationMinutes: minutes, alarmEnabled: enabled, alarmSound: sound };
+  closePopup();
+  updateUI();
+  renderWorkView(startedAt);
+  save();
+  toast('Your shift has started. Have a good day!');
+}
+
+function renderWorkView(now) {
+  const work = S && S.work;
+  if (!work) return;
+  $('#workview').classList.remove('hidden');
+  $('#worktitle').textContent = careerName() + ' shift';
+  $('#workdetail').textContent = 'Your in-game self is busy at work so your real-life self can take a screen break. Go take a nap or complete some tasks and come back later to collect your coins.';
+  const remaining = Math.max(0, work.endsAt - now);
+  const seconds = Math.ceil(remaining / 1000);
+  const hours = Math.floor(seconds / 3600);
+  const minutes = Math.floor((seconds % 3600) / 60);
+  const secs = seconds % 60;
+  $('#workcountdown').textContent = hours
+    ? hours + ':' + String(minutes).padStart(2, '0') + ':' + String(secs).padStart(2, '0')
+    : String(minutes).padStart(2, '0') + ':' + String(secs).padStart(2, '0');
+  const durationMs = Math.max(1, work.durationMinutes * 60000);
+  const elapsed = Math.max(0, Math.min(durationMs, now - work.startedAt));
+  $('#workprogressfill').style.width = Math.min(100, elapsed / durationMs * 100) + '%';
+  const boost = earningsMultiplierActive() ? 2 : 1;
+  const earnedSoFar = Math.floor(elapsed / 60000) * boost;
+  $('#workearningsdetail').textContent = 'Earnings so far: ' + earnedSoFar + ' coins · 1 coin per minute' +
+    (boost === 2 ? ' · daily boost active (2×)' : '') + (work.alarmEnabled ? ' · alarm on' : ' · alarm off');
+}
+
+function completeWork(leaveEarly) {
+  if (!S || !S.work) return 0;
+  const work = S.work;
+  const elapsedMinutes = Math.min(work.durationMinutes, Math.max(0, (Date.now() - work.startedAt) / 60000));
+  const wholeMinutes = Math.floor(elapsedMinutes);
+  const earned = wholeMinutes * (earningsMultiplierActive() ? 2 : 1);
+  const endedByTimer = Date.now() >= work.endsAt;
+  const leftEarly = !!leaveEarly && !endedByTimer;
+  S.coins = (Number(S.coins) || 0) + earned;
+  advanceCareer(wholeMinutes);
+  S.work = null;
+  currentScreen = 'room';
+  save();
+  if (!leftEarly && work.alarmEnabled) playWorkAlarm(work.alarmSound);
+  toast(leftEarly ? 'You left after ' + wholeMinutes + ' minutes and earned ' + earned + ' coins.' : 'Shift complete! You earned ' + earned + ' coins.');
+  return earned;
+}
+
+function playWorkAlarm(soundId) {
+  const AudioContextType = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContextType) return;
+  try {
+    if (!coinAudioContext || coinAudioContext.state === 'closed') coinAudioContext = new AudioContextType();
+    const audio = coinAudioContext;
+    const patterns = {
+      gentle: [784, 1047, 1319],
+      bright: [1047, 1568, 2093],
+      melody: [659, 784, 988, 1319],
+    };
+    const notes = patterns[soundId] || patterns.gentle;
+    const play = () => notes.forEach((frequency, index) => {
+      const start = audio.currentTime + index * 0.22;
+      const oscillator = audio.createOscillator();
+      const gain = audio.createGain();
+      oscillator.type = 'sine';
+      oscillator.frequency.setValueAtTime(frequency, start);
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.exponentialRampToValueAtTime(0.12, start + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.28);
+      oscillator.connect(gain);
+      gain.connect(audio.destination);
+      oscillator.start(start);
+      oscillator.stop(start + 0.3);
+    });
+    if (audio.state === 'running') play();
+    else audio.resume().then(play).catch(() => {});
+  } catch (error) {}
+}
+
+function renderMultiplierCoinPanel() {
+  const balance = $('#multipliercoinbalance');
+  const button = $('#redeemmultiplier');
+  const status = $('#multiplier-coin-status');
+  if (!balance || !button || !status || !S) return;
+  balance.textContent = String(Math.max(0, Math.floor(Number(S.multiplierCoins) || 0)));
+  const usedToday = S.earningsMultiplierDay === localDayKey(new Date());
+  button.disabled = usedToday || !(Number(S.multiplierCoins) > 0);
+  button.textContent = usedToday ? 'Redeemed today · 2× active' : 'Redeem a daily boost';
+  status.textContent = usedToday
+    ? 'Medium-task and work earnings are doubled for today.'
+    : Number(S.multiplierCoins) > 0
+      ? 'Redeem one stored coin to double medium-task and work earnings today.'
+      : 'Complete a high-energy task to earn a stored multiplier coin.';
+}
+
+function redeemMultiplierCoin() {
+  if (!S) return;
+  if (earningsMultiplierActive()) { toast('A multiplier coin has already been redeemed today.'); return; }
+  if (!(Number(S.multiplierCoins) > 0)) { toast('You do not have a multiplier coin to redeem.'); return; }
+  S.multiplierCoins = Math.max(0, Math.floor(Number(S.multiplierCoins) || 0) - 1);
+  S.earningsMultiplierDay = localDayKey(new Date());
+  save();
+  updateUI();
+  renderProfile();
+  toast('Daily earnings boost activated: medium-task and work earnings are doubled.');
+}
+
+function renderProfile() {
+  if (!S) return;
+  $('#profile-name').textContent = S.name;
+  $('#profile-career').textContent = careerName();
+  $('#unlimitedbadge').classList.toggle('hidden', !S.unlimitedMoney);
+  $('#dressupbutton').textContent = 'Dress Up';
+  renderActiveGiftCodes();
+  drawProfileAvatar();
+  renderDressItems();
+  renderSkillBars();
+  renderCareerProfile();
+  renderStreakProfile();
+  renderMultiplierCoinPanel();
+}
+
+function applyBalanceCatalog() {
+  SHOP_BASE_ITEMS.filter((item) => item.category === 'hobby').forEach((item) => {
+    item.energyCost = 4;
+    item.xp = 25;
+  });
+  Object.values(OBJ).forEach((interaction) => {
+    (interaction.actions || []).forEach((action) => {
+      if (action.skillId) {
+        action.cost = 4;
+        action.xp = 25;
+      } else if (action.need) {
+        action.cost = 2;
+        action.amt = 50;
+      }
+    });
+  });
+}
+
+$('#redeemmultiplier').addEventListener('click', redeemMultiplierCoin);
+applyBalanceCatalog();
