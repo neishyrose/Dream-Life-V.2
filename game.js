@@ -8,6 +8,13 @@ const $ = (s) => document.querySelector(s);
 const GRID = 8;
 const FLOOR_EDGE_MARGIN = 0;
 const PET_EDGE_MARGIN = 2;
+// Counters are drawn at this height (tiles) so a run lines up and snaps together.
+// It is tall enough for a counter to fill the width of its 3 x 1 footprint while
+// its artwork keeps its own proportions.
+const KITCHEN_COUNTER_HEIGHT = 1.83;
+// Sinks/vanities and oven tops are drawn a little shorter than the counters so
+// their tops stay flush with the counter surface instead of standing proud of it.
+const KITCHEN_FIXTURE_HEIGHT = 1.45;
 const ENERGY_MAX = 20;
 const PLAYER_XP_FIRST_LEVEL_REQUIREMENT = 100;
 const PLAYER_XP_LEVEL_INCREMENT = 50;
@@ -69,7 +76,6 @@ const SHOP_HOBBY_ITEMS = [
   { id: 'hobby-sewing-pink', name: 'Blush Sewing Machine Desk', category: 'hobby', price: 240, rarity: 'Basic', icon: '✂', desc: 'Stitch something lovely at a rosy sewing station.', skillId: 'sewing', skillName: 'Sewing', energyCost: 12, xp: 15 },
   { id: 'hobby-sewing-lavender', name: 'Lavender Sewing Machine Desk', category: 'hobby', price: 250, rarity: 'Basic', icon: '✂', desc: 'Practice your craft at an elegant lavender sewing station.', skillId: 'sewing', skillName: 'Sewing', energyCost: 12, xp: 15 },
   { id: 'hobby-sewing-green', name: 'Garden Sewing Machine Desk', category: 'hobby', price: 245, rarity: 'Basic', icon: '✂', desc: 'Sew something lovely at this leafy green station.', skillId: 'sewing', skillName: 'Sewing', energyCost: 12, xp: 15 },
-  { id: 'hobby-sketching', name: 'Sketching Desk', category: 'hobby', price: 210, rarity: 'Basic', icon: '✎', desc: 'Settle in and sketch a little inspiration.', skillId: 'sketching', skillName: 'Drawing', energyCost: 12, xp: 15 },
   { id: 'hobby-bookcase', name: 'Hobby Bookcase', category: 'hobby', price: 160, rarity: 'Basic', icon: '▤', desc: 'A shelf of stories and ideas for your next project.', skillId: 'writing', skillName: 'Writing', energyCost: 12, xp: 15 },
   { id: 'hobby-dumbbells', name: 'Dumbbell Tower', category: 'hobby', price: 120, rarity: 'Basic', icon: '◆', desc: 'Build strength with a quick home workout.', skillId: 'fitness', skillName: 'Fitness', energyCost: 12, xp: 15 },
   { id: 'hobby-yoga-mat', name: 'Yoga Mat', category: 'hobby', price: 95, rarity: 'Basic', icon: '▬', desc: 'Find your balance with a calming stretch.', skillId: 'fitness', skillName: 'Fitness', energyCost: 12, xp: 15 },
@@ -87,6 +93,15 @@ const SHOP_CLOTHING_ITEMS = [
   { id: 'cloth-sunshine-handbag', name: 'Orange Handbag', category: 'clothing', clothingSubcategory: 'accessories', price: 145, rarity: 'Basic', icon: '✿', desc: 'A sunny orange handbag with a flower clasp.' },
   { id: 'cloth-damsel-dress', name: 'Damsel Dress', category: 'clothing', clothingSubcategory: 'dresses', price: 250, rarity: 'Basic', icon: '♕', desc: 'A lilac ball gown with puff sleeves and a layered skirt.' },
   { id: 'cloth-chef-outfit', name: 'Dress Chef Outfit', category: 'clothing', clothingSubcategory: 'dresses', price: 250, rarity: 'Basic', icon: '♨', desc: 'A complete chef look with a crisp jacket and apron.', careerUnlock: { careerId: 'chef', level: 3 }, careerReward: true, shopHidden: true },
+  { id: 'cloth-jeans-dark', name: 'High-Waisted Jeans', category: 'clothing', clothingSubcategory: 'bottoms', price: 120, rarity: 'Basic', icon: '▮', desc: 'Classic high-waisted jeans. Choose dark blue, light blue or black.', variants: [['cloth-jeans-dark', 'Dark Blue'], ['cloth-jeans-light', 'Light Blue'], ['cloth-jeans-black', 'Black']] },
+  { id: 'cloth-jeans-light', name: 'High-Waisted Jeans (Light Blue)', category: 'clothing', clothingSubcategory: 'bottoms', price: 120, rarity: 'Basic', icon: '▮', desc: 'Classic high-waisted jeans in light blue denim.', shopHidden: true },
+  { id: 'cloth-jeans-black', name: 'High-Waisted Jeans (Black)', category: 'clothing', clothingSubcategory: 'bottoms', price: 120, rarity: 'Basic', icon: '▮', desc: 'Classic high-waisted jeans in black denim.', shopHidden: true },
+  { id: 'cloth-jeans-low', name: 'Low-Waisted Jeans', category: 'clothing', clothingSubcategory: 'bottoms', price: 110, rarity: 'Basic', icon: '▮', desc: 'Relaxed low-waisted jeans in soft denim.' },
+  { id: 'cloth-tshirt-pink', name: 'Loose Fitting T-Shirt', category: 'clothing', clothingSubcategory: 'tops', price: 70, rarity: 'Basic', icon: '▮', desc: 'A relaxed tee with a roomy fit. Choose pink, strawberry or blue.', variantsLabel: 'style', variants: [['cloth-tshirt-pink', 'Pink'], ['cloth-tshirt-strawberry', 'Strawberry'], ['cloth-tshirt-blue', 'Blue']] },
+  { id: 'cloth-tshirt-strawberry', name: 'Loose Fitting T-Shirt (Strawberry)', category: 'clothing', clothingSubcategory: 'tops', price: 70, rarity: 'Basic', icon: '▮', desc: 'A loose tee with a sweet strawberry print.', shopHidden: true },
+  { id: 'cloth-tshirt-blue', name: 'Loose Fitting T-Shirt (Blue)', category: 'clothing', clothingSubcategory: 'tops', price: 70, rarity: 'Basic', icon: '▮', desc: 'A comfy blue tee for everyday wear.', shopHidden: true },
+  { id: 'cloth-black-strappy-heels', name: 'Black Strappy Heels', category: 'clothing', clothingSubcategory: 'shoes', price: 130, rarity: 'Basic', icon: '▮', desc: 'Sleek black heels with delicate straps.' },
+  { id: 'cloth-ombre-dress', name: 'Purple-Pink Ombre Dress', category: 'clothing', clothingSubcategory: 'dresses', price: 320, rarity: 'Rare', icon: '♕', desc: 'A flowing dress that fades from purple to pink.' }
 ];
 const SHOP_ADDITIONAL_FURNITURE_ITEMS = [
   { id: 'angle-oven-peony', name: 'Peony Oven', category: 'furniture', price: 220, rarity: 'Basic', icon: '▤', desc: 'A rosy oven for cooking up something lovely.' },
@@ -116,7 +131,7 @@ const SHOP_ADDITIONAL_HOBBY_ITEMS = [
   { id: 'hobby-full-length-mirror', name: 'Full-Length Mirror', category: 'hobby', price: 180, rarity: 'Basic', icon: '▯', desc: 'A tall mirror for checking your form and rehearsing.', skillId: 'fitness', skillName: 'Fitness', energyCost: 12, xp: 15 },
   { id: 'hobby-tv-console', name: 'Television Console', category: 'hobby', price: 250, rarity: 'Basic', icon: '▣', desc: 'A flat-screen television with a roomy media console.', skillId: 'cooking', skillName: 'Cooking', energyCost: 12, xp: 15 },
   { id: 'hobby-guitar-electric', name: 'Purple Electric Guitar', category: 'hobby', price: 250, rarity: 'Basic', icon: '♫', desc: 'A bright electric guitar for practicing your sound.', skillId: 'musicality', skillName: 'Musicality', energyCost: 12, xp: 15 },
-  { id: 'hobby-boombox', name: 'Pastel Boombox', category: 'hobby', price: 150, rarity: 'Basic', icon: '♫', desc: 'Turn on a favorite song and get moving.', skillId: 'dancing', skillName: 'Dancing', energyCost: 12, xp: 15 },
+  { id: 'hobby-boombox', name: 'Basic Boombox', category: 'hobby', price: 150, rarity: 'Basic', icon: '♫', desc: 'Turn on a favorite song and get moving.', skillId: 'dancing', skillName: 'Dancing', energyCost: 12, xp: 15 },
   { id: 'hobby-sheet-music-stand', name: 'Sheet Music Stand', category: 'hobby', price: 110, rarity: 'Basic', icon: '♫', desc: 'Keep sheet music in view while you practice.', skillId: 'musicality', skillName: 'Musicality', energyCost: 12, xp: 15 },
   { id: 'hobby-green-screen', name: 'Green Screen Studio', category: 'hobby', price: 350, rarity: 'Basic', icon: '▧', desc: 'A portable green screen for filming performances.', skillId: 'singing', skillName: 'Singing', energyCost: 12, xp: 15 },
   { id: 'hobby-video-camera', name: 'Video Camera', category: 'hobby', price: 300, rarity: 'Basic', icon: '◉', desc: 'A tripod-mounted camera for recording auditions and videos.', skillId: 'charisma', skillName: 'Charisma', energyCost: 12, xp: 15 },
@@ -149,35 +164,27 @@ const SHOP_BACKGROUND_ITEMS = [
 ];
 const CLOTHING_FULL_FRAME_IDS = [
   'cloth-sunshine-handbag', 'cloth-purple-beret', 'cloth-purple-choker-set',
-  'cloth-purple-tiara', 'cloth-chef-outfit', 'cloth-damsel-dress',
+  'cloth-purple-tiara', 'cloth-chef-outfit', 'cloth-damsel-dress', 'cloth-ombre-dress',
+  'cloth-jeans-dark', 'cloth-jeans-light', 'cloth-jeans-black', 'cloth-jeans-low',
+  'cloth-tshirt-pink', 'cloth-tshirt-strawberry', 'cloth-tshirt-blue', 'cloth-black-strappy-heels',
 ];
-// Layer masks use avatar-frame coordinates; each outfit can define its own rectangles or polygons.
-// Hand regions render above the garment, then sleeveForeground regions redraw over them; handOverApron names apron-specific regions.
+// Layer masks use avatar-frame coordinates; arms stay behind clothing, while
+// exposed hands are redrawn above it and sleeve areas are restored afterward.
+const AVATAR_HAND_FOREGROUND_MASKS = [{
+  points: [
+    [0.495, 0.455], [0.510, 0.440], [0.535, 0.438], [0.555, 0.450],
+    [0.580, 0.454], [0.600, 0.448], [0.625, 0.455], [0.650, 0.465],
+    [0.660, 0.480], [0.645, 0.493], [0.615, 0.505], [0.585, 0.500],
+    [0.555, 0.500], [0.525, 0.492], [0.505, 0.480],
+  ],
+}];
 const CLOTHING_HAND_LAYER_MASKS = {
-  'cloth-sweater': {
-    handForeground: [{ x: 0.49, y: 0.42, w: 0.22, h: 0.09 }],
-    sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }],
-  },
-  'rare-coat': {
-    handForeground: [{ x: 0.49, y: 0.42, w: 0.22, h: 0.09 }],
-    sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }],
-  },
-  'rare-robe': {
-    handForeground: [{ x: 0.49, y: 0.42, w: 0.22, h: 0.09 }],
-    sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }],
-  },
-  'rare-dress': {
-    handForeground: [{ x: 0.49, y: 0.42, w: 0.22, h: 0.09 }],
-    sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }],
-  },
-  'cloth-peach-gingham-dress': {
-    handForeground: [{ x: 0.49, y: 0.42, w: 0.22, h: 0.09 }],
-    sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }],
-  },
-  'cloth-chef-outfit': {
-    handOverApron: [{ x: 0.49, y: 0.42, w: 0.22, h: 0.09 }],
-    sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }],
-  },
+  'cloth-sweater': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
+  'rare-coat': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
+  'rare-robe': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
+  'rare-dress': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
+  'cloth-peach-gingham-dress': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
+  'cloth-chef-outfit': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
 };
 const SHOP_BASE_ITEMS = BASIC_FURNITURE_ITEMS.concat(SHOP_ADDITIONAL_FURNITURE_ITEMS, [
   { id: 'hair-black-bob', name: 'Black Bob', category: 'hair', price: 80, rarity: 'Basic', icon: '♧', desc: 'A sleek dark bob with soft, layered bangs.' },
@@ -191,6 +198,8 @@ const SHOP_BASE_ITEMS = BASIC_FURNITURE_ITEMS.concat(SHOP_ADDITIONAL_FURNITURE_I
   { id: 'hair-side-braid', name: 'Side Braid', category: 'hair', price: 90, rarity: 'Basic', icon: '〰', desc: 'A pretty side braid in warm brown hair.' },
   { id: 'hair-space-buns', name: 'Space Buns', category: 'hair', price: 110, rarity: 'Basic', icon: '✦', desc: 'A playful pair of soft space buns.' },
   { id: 'hair-half-updo', name: 'Half Updo 1', category: 'hair', price: 100, rarity: 'Basic', icon: '✦', desc: 'A soft half-up style with loose face-framing waves.' },
+  { id: 'hair-cornrows', name: 'Cornrows', category: 'hair', price: 95, rarity: 'Basic', icon: '〰', desc: 'Neat cornrows running back across the scalp.' },
+  { id: 'hair-cornrow-updo', name: 'Cornrow Updo', category: 'hair', price: 120, rarity: 'Level 2', icon: '✧', desc: 'Cornrows gathered into a sculpted updo.' },
   { id: 'makeup-blush', name: 'Rosy Cheek Blush', category: 'makeup', price: 30, rarity: 'Basic', icon: '♡', desc: 'A soft, natural rosy glow.' },
 
   { id: 'makeup-freckles', name: 'Starry Freckles', category: 'makeup', price: 45, rarity: 'Basic', icon: '✦', desc: 'Tiny stars scattered across your cheeks.' },
@@ -259,28 +268,36 @@ const SKIN_TONE_OPTIONS = [
   { id: 'black', name: 'Black', swatch: '#925a46', skinC: '#925a46', skinShadeC: '#6c3f35', assetKey: 'avatar-skin-black' },
   { id: 'darkest', name: 'Darkest', swatch: '#543745', skinC: '#543745', skinShadeC: '#382531', assetKey: 'avatar-skin-darkest' },
 ];
-const SKIN_MOOD_FACE_IDS = {
-  lightest: {
-    moodFaceHappy: 'avatar-face-lightest-happy',
-    moodFaceBored: 'avatar-face-lightest-bored',
-    moodFaceSad: 'avatar-face-lightest-sad',
+const DEFAULT_EYE_COLOR_ID = 'darkBrown';
+const EYE_COLOR_OPTIONS = [
+  { id: 'darkBrown', name: 'Dark Brown', swatch: '#5a382b' },
+  { id: 'lightBrown', name: 'Light Brown', swatch: '#a66a3f' },
+  { id: 'blue', name: 'Blue', swatch: '#4389d1' },
+  { id: 'green', name: 'Green', swatch: '#4c9a57' },
+];
+const EYE_COLOR_FACE_IDS = {
+  darkBrown: {
+    neutral: 'avatar-face-dark-brown-neutral',
+    bored: 'avatar-face-dark-brown-bored',
+    sad: 'avatar-face-dark-brown-sad',
   },
-  tan: {
-    moodFaceHappy: 'avatar-face-tan-happy',
-    moodFaceBored: 'avatar-face-tan-bored',
-    moodFaceSad: 'avatar-face-tan-sad',
+  lightBrown: {
+    neutral: 'avatar-face-light-brown-neutral',
+    bored: 'avatar-face-light-brown-bored',
+    sad: 'avatar-face-light-brown-sad',
   },
-  black: {
-    moodFaceHappy: 'avatar-face-black-happy',
-    moodFaceBored: 'avatar-face-black-bored',
-    moodFaceSad: 'avatar-face-black-sad',
+  blue: {
+    neutral: 'avatar-face-blue-neutral',
+    bored: 'avatar-face-blue-bored',
+    sad: 'avatar-face-blue-sad',
   },
-  darkest: {
-    moodFaceHappy: 'avatar-face-darkest-happy',
-    moodFaceBored: 'avatar-face-darkest-bored',
-    moodFaceSad: 'avatar-face-darkest-sad',
+  green: {
+    neutral: 'avatar-face-green-neutral',
+    bored: 'avatar-face-green-bored',
+    sad: 'avatar-face-green-sad',
   },
 };
+const SHARED_HAPPY_FACE_ID = 'avatar-face-happy-all-skins';
 const FURNITURE_ANGLE_ART = {
   'hobby-bookcase': { front: 'multi-bookcase-front', back: 'multi-bookcase-back' },
   'angle-sofa': { front: 'multi-sofa-front', back: 'multi-sofa-back' },
@@ -390,7 +407,7 @@ const RETIRED_FURNITURE_PREFIXES = [
 const RETIRED_FURNITURE_IDS = [
   'bed', 'fridge', 'stove', 'basic-window-pink', 'rare-sofa', 'rare-loveseat', 'rare-vanity', 'rare-swing',
   'pet-fish', 'rare-fish-tank', 'rarefind-bed-mermaid', 'rarefind-bookcase-mermaid',
-  'angle-sofa-garden',
+  'angle-sofa-garden', 'hobby-sketching',
 ];
 function isRetiredFurnitureId(id) {
   return typeof id === 'string' && (RETIRED_FURNITURE_IDS.includes(id) ||
@@ -400,45 +417,49 @@ function isRetiredFurnitureId(id) {
 const DEFAULT_ROOM_ITEMS = [];
 const WALL_GRID_ROWS = 6;
 const SINGLE_BED_IDS = ['basic-bed-pink', 'basic-bed-blue', 'angle-bed'];
-const DOUBLE_BED_IDS = ['bed', 'basic-bed-lavender', 'basic-bed-patchwork', 'basic-bed-rose', 'basic-bed-cream', 'rare-bed-mermaid', 'rare-bed-royal', 'rare-bed-teddy', 'rare-bed-garden', 'rare-bed-moonlight', 'angle-bed-patchwork', 'angle-bed-lavender-canopy', 'angle-bed-garden', 'rarefind-bed-celestial', 'rarefind-bed-strawberry', 'rarefind-bed-teddy', 'rarefind-bed-vintage-strawberry'];
+// Footprints are measured on the 8 × 8 floor grid and kept small so several
+// pieces fit in one room. Every placeable item is sized from this table or, for
+// new shop items, from defaultFurnitureSize below.
 const FURNITURE_SIZES = {
   'bed': [2, 3],
-  'basic-bed-pink': [2, 3], 'basic-bed-blue': [2, 3], 'basic-bed-lavender': [2, 3],
-  'rare-bed-mermaid': [2, 3], 'rare-bed-royal': [2, 3], 'rare-bed-teddy': [3, 2], 'rare-bed-garden': [2, 3], 'rare-bed-moonlight': [2, 3],
-  'rarefind-bed-celestial': [2, 3], 'rarefind-bed-strawberry': [2, 3], 'rarefind-bed-teddy': [2, 3], 'rarefind-bed-vintage-strawberry': [2, 3],
-  'furn-rug': [2, 2], 'rare-sofa': [2, 1], 'rare-vanity': [2, 1],
-  'rarefind-rug-large-strawberry': [3, 2], 'rarefind-rug-bear': [2, 2], 'rarefind-rug-strawberry': [2, 2],
-  'rarefind-sofa-strawberry': [2, 1], 'rarefind-sofa-bear': [2, 1], 'rarefind-sofa-mermaid': [2, 1],
-  'rarefind-armchair-mermaid': [1, 1], 'rarefind-dresser-mermaid': [2, 1],
-  'rarefind-wardrobe-magical-mermaid': [2, 2], 'rarefind-wardrobe-mermaid': [2, 2],
-  'rare-swing': [1, 1], 'rare-loveseat': [2, 1],
-  'basic-bed-patchwork': [2, 3], 'basic-bed-rose': [2, 3], 'basic-bed-cream': [2, 3],
-  'hobby-sewing': [2, 2], 'hobby-sketching': [2, 2], 'hobby-bookcase': [1, 2],
-  'hobby-dumbbells': [1, 1], 'hobby-yoga-mat': [2, 1], 'hobby-microphone': [1, 1],
-  'hobby-guitar': [1, 2], 'hobby-drum-kit': [2, 2], 'hobby-ballet-barre': [2, 1],
-  'hobby-upright-piano': [2, 2], 'hobby-grand-piano': [2, 2],
-  'hobby-tv-pink': [2, 1], 'hobby-tv-lavender': [2, 1], 'hobby-tv-blue': [2, 1], 'hobby-tv-console': [2, 1],
-  'hobby-computer-beige': [2, 2], 'hobby-computer-black': [2, 2], 'hobby-computer-pink': [2, 2], 'hobby-computer-blue': [2, 2],
-  'hobby-drafting-table-pink': [2, 2], 'hobby-drafting-table-blue': [2, 2], 'hobby-full-length-mirror': [1, 2],
-  'hobby-guitar-electric': [1, 2], 'hobby-boombox': [1, 1], 'hobby-sheet-music-stand': [1, 2],
-  'hobby-green-screen': [2, 2], 'hobby-video-camera': [1, 1],
-  'hobby-mannequin-classic': [1, 2], 'hobby-mannequin-wire': [1, 2], 'hobby-mannequin-pink': [1, 2],
-  'angle-sofa': [2, 1], 'angle-armchair': [1, 1], 'angle-bed': [2, 3],
-  'angle-dining-chair': [1, 1], 'angle-table-mint': [2, 2], 'angle-table-peach': [2, 2],
-  'angle-bookcase': [1, 2],
+  'basic-bed-pink': [1, 3], 'basic-bed-blue': [1, 3], 'angle-bed': [1, 3],
+  'basic-bed-lavender': [2, 3], 'basic-bed-patchwork': [2, 3], 'basic-bed-rose': [2, 3], 'basic-bed-cream': [2, 3],
+  'rare-bed-mermaid': [2, 3], 'rare-bed-royal': [2, 3], 'rare-bed-teddy': [2, 3], 'rare-bed-garden': [2, 3], 'rare-bed-moonlight': [2, 3],
   'angle-bed-patchwork': [2, 3], 'angle-bed-lavender-canopy': [2, 3], 'angle-bed-garden': [2, 3],
-  'angle-sofa-peony': [2, 1], 'angle-sofa-lavender': [2, 1], 'angle-sofa-garden': [2, 1],
-  'angle-counter-blush': [2, 1], 'angle-counter-lavender': [2, 1], 'angle-counter-ivy': [2, 1],
-  'angle-fridge-peony': [1, 1], 'angle-fridge-lavender': [1, 1], 'angle-fridge-ivy': [1, 1],
+  'rarefind-bed-celestial': [2, 3], 'rarefind-bed-strawberry': [2, 3], 'rarefind-bed-teddy': [2, 3], 'rarefind-bed-vintage-strawberry': [2, 3],
+  'furn-rug': [2, 3], 'rare-sofa': [3, 1], 'rare-vanity': [2, 1],
+  'rarefind-rug-large-strawberry': [3, 4], 'rarefind-rug-bear': [2, 3], 'rarefind-rug-strawberry': [2, 3],
+  'rarefind-sofa-strawberry': [3, 1], 'rarefind-sofa-bear': [3, 1], 'rarefind-sofa-mermaid': [3, 1],
+  'rarefind-armchair-mermaid': [1, 1], 'rarefind-dresser-mermaid': [2, 1],
+  'rarefind-wardrobe-magical-mermaid': [2, 1], 'rarefind-wardrobe-mermaid': [2, 1],
+  'rare-swing': [1, 1], 'rare-loveseat': [2, 1],
+  'hobby-sewing': [2, 1], 'hobby-bookcase': [2, 1],
+  'hobby-dumbbells': [1, 1], 'hobby-yoga-mat': [2, 1], 'hobby-microphone': [1, 1],
+  'hobby-guitar': [1, 2], 'hobby-drum-kit': [2, 1], 'hobby-ballet-barre': [2, 1],
+  'hobby-upright-piano': [1, 2], 'hobby-grand-piano': [2, 2],
+  'hobby-tv-pink': [3, 1], 'hobby-tv-lavender': [3, 1], 'hobby-tv-blue': [3, 1], 'hobby-tv-console': [3, 1],
+  'hobby-computer-beige': [2, 1], 'hobby-computer-black': [2, 1], 'hobby-computer-pink': [2, 1], 'hobby-computer-blue': [2, 1],
+  'hobby-drafting-table-pink': [2, 1], 'hobby-drafting-table-blue': [2, 1], 'hobby-full-length-mirror': [1, 2],
+  'hobby-guitar-electric': [1, 2], 'hobby-boombox': [1, 1], 'hobby-sheet-music-stand': [1, 2],
+  'hobby-green-screen': [2, 1], 'hobby-video-camera': [1, 1],
+  'hobby-mannequin-classic': [1, 2], 'hobby-mannequin-wire': [1, 2], 'hobby-mannequin-pink': [1, 2],
+  'angle-sofa': [2, 1], 'angle-armchair': [1, 1], 'angle-dining-chair': [1, 2],
+  'angle-table-mint': [2, 2], 'angle-table-peach': [2, 2], 'angle-bookcase': [2, 1],
+  'angle-sofa-peony': [3, 1], 'angle-sofa-lavender': [3, 1], 'angle-sofa-garden': [3, 1],
+  'angle-counter-blush': [3, 1], 'angle-counter-lavender': [3, 1], 'angle-counter-ivy': [3, 1],
+  'angle-fridge-peony': [1, 2], 'angle-fridge-lavender': [1, 2], 'angle-fridge-ivy': [1, 2],
   'angle-sink-blush': [1, 1], 'angle-sink-lavender': [1, 1], 'angle-sink-mint': [1, 1], 'angle-sink-rustic': [1, 1],
-  'hobby-sewing-pink': [2, 2], 'hobby-sewing-lavender': [2, 2], 'hobby-sewing-green': [2, 2],
+  'hobby-sewing-pink': [2, 1], 'hobby-sewing-lavender': [2, 1], 'hobby-sewing-green': [2, 1],
   'angle-oven-peony': [1, 1], 'angle-oven-lavender': [1, 1], 'angle-oven-ivy': [1, 1],
   'angle-lamp-peony': [1, 1], 'angle-lamp-lavender': [1, 1], 'angle-lamp-ivy': [1, 1],
-  'hobby-treadmill-pink': [2, 2], 'hobby-treadmill-lavender': [2, 2], 'hobby-treadmill-woodland': [2, 2],
+  'angle-arcade-machine': [2, 1],
+  'hobby-treadmill-pink': [2, 1], 'hobby-treadmill-lavender': [2, 1], 'hobby-treadmill-woodland': [2, 1],
   'hobby-easel-pink': [1, 2], 'hobby-easel-lavender': [1, 2], 'hobby-easel-woodland': [1, 2],
-  'pet-decor-tree-classic': [2, 2], 'pet-decor-tree-pink': [2, 2], 'pet-decor-tree-blue': [2, 2],
-  'pet-decor-bed-classic': [2, 2], 'pet-decor-bed-pink': [2, 2], 'pet-decor-bed-blue': [2, 2],
-  'pet-decor-feeder-classic': [2, 1], 'pet-decor-feeder-pink': [2, 1], 'pet-decor-feeder-blue': [2, 1],
+  'pet-cat': [1, 1], 'pet-cat-brown': [1, 1], 'pet-cat-white': [1, 1],
+  'pet-dog': [2, 1], 'pet-dog-sausage': [1, 1], 'pet-dog-maltese': [1, 1],
+  'pet-decor-tree-classic': [1, 1], 'pet-decor-tree-pink': [1, 1], 'pet-decor-tree-blue': [1, 1],
+  'pet-decor-bed-classic': [1, 1], 'pet-decor-bed-pink': [1, 1], 'pet-decor-bed-blue': [1, 1],
+  'pet-decor-feeder-classic': [1, 1], 'pet-decor-feeder-pink': [1, 1], 'pet-decor-feeder-blue': [1, 1],
   'pet-decor-tower-blue': [1, 1], 'pet-decor-tower-green': [1, 1],
 };
 function rotatedFootprint(size, rotation) {
@@ -446,14 +467,18 @@ function rotatedFootprint(size, rotation) {
 }
 function bedGridSize(item) {
   const catalogId = typeof item === 'string' ? item : item && (item.catalogId || item.id);
-  const size = catalogId === 'rare-bed-teddy' ? { w: 3, h: 2 } :
-    DOUBLE_BED_IDS.includes(catalogId) || SINGLE_BED_IDS.includes(catalogId) ? { w: 2, h: 3 } : null;
-  if (!size) return null;
+  if (!catalogId) return null;
+  const catalogItem = shopItemById(catalogId);
+  if (catalogItem && catalogItem.category === 'pets') return null;
+  const label = (catalogId + ' ' + (catalogItem ? catalogItem.name : '')).toLowerCase().replace(/[-_]+/g, ' ');
+  if (!/\bbed\b/.test(label)) return null;
   const rotation = item && typeof item === 'object' && Number.isFinite(item.rotation) ? item.rotation : 0;
-  return rotatedFootprint(size, rotation);
+  return furnitureFootprint(catalogId, rotation);
 }
 function wallItemFootprint(item) {
+  const catalogId = typeof item === 'string' ? item : item && (item.catalogId || item.id);
   if (isWallClockItem(item)) return { w: 2, h: 2 };
+  if (catalogId === 'hobby-full-length-mirror') return { w: 3, h: 3 };
   if (item && typeof item === 'object' && Number.isInteger(item.wallW) && Number.isInteger(item.wallH)) {
     return { w: item.wallW, h: item.wallH };
   }
@@ -465,7 +490,8 @@ function wallSpaceCount(item) {
 }
 function isWallMountedItem(item) {
   const catalogId = typeof item === 'string' ? item : item && (item.catalogId || item.id);
-  return !!catalogId && (catalogId.startsWith('basic-clock-') || catalogId.startsWith('rarefind-clock-') || catalogId === 'basic-window-pink');
+  return !!catalogId && (catalogId.startsWith('basic-clock-') || catalogId.startsWith('rarefind-clock-') ||
+    catalogId === 'basic-window-pink' || catalogId === 'hobby-full-length-mirror');
 }
 function isWallClockItem(item) {
   const catalogId = typeof item === 'string' ? item : item && (item.catalogId || item.id);
@@ -525,11 +551,88 @@ function roomSnapshotFromState() {
 }
 function normalizeRoomSnapshot(room) {
   const source = room && typeof room === 'object' ? room : {};
+  const occupiedWallCells = new Set();
+  const placedFloorItems = [];
+  const wallCellsAreFree = (side, col, row, size) => {
+    if (col < 0 || row < 0 || col + size.w > GRID || row + size.h > WALL_GRID_ROWS) return false;
+    for (let x = col; x < col + size.w; x++) {
+      for (let y = row; y < row + size.h; y++) {
+        if (occupiedWallCells.has(side + ':' + x + ':' + y)) return false;
+      }
+    }
+    return true;
+  };
+  const reserveWallCells = (side, col, row, size) => {
+    for (let x = col; x < col + size.w; x++) {
+      for (let y = row; y < row + size.h; y++) occupiedWallCells.add(side + ':' + x + ':' + y);
+    }
+  };
   const roomItems = Array.isArray(source.roomItems) ? source.roomItems.filter((item) => {
     if (!item || typeof item !== 'object') return false;
     const id = item.catalogId || item.id;
     return !RETIRED_CLOTHING_IDS.includes(id) && !RETIRED_PLACEHOLDER_FURNITURE_IDS.includes(id) && !isRetiredFurnitureId(id);
-  }).map((item) => ({ ...item })) : [];
+  }).map((item) => {
+    const normalized = { ...item };
+    const catalogId = normalized.catalogId || normalized.id;
+    const previousRotation = Number.isFinite(normalized.rotation) ? Math.trunc(normalized.rotation) : 0;
+    normalized.rotation = ((previousRotation % 4) + 4) % 4;
+    if (isWallMountedItem(normalized)) {
+      normalized.wallMounted = true;
+      normalized.w = 1;
+      normalized.h = 1;
+      const size = wallItemFootprint(normalized);
+      let cell = ['left', 'right'].includes(normalized.wallSide) && Number.isInteger(normalized.wallCol) &&
+        Number.isInteger(normalized.wallRow) && wallCellsAreFree(normalized.wallSide, normalized.wallCol, normalized.wallRow, size)
+        ? { side: normalized.wallSide, col: normalized.wallCol, row: normalized.wallRow } : null;
+      if (!cell) {
+        for (const side of ['right', 'left']) {
+          for (let row = 0; row < WALL_GRID_ROWS && !cell; row++) {
+            for (let col = 0; col < GRID; col++) {
+              if (wallCellsAreFree(side, col, row, size)) { cell = { side, col, row }; break; }
+            }
+          }
+          if (cell) break;
+        }
+      }
+      if (cell) {
+        normalized.wallSide = cell.side;
+        normalized.wallCol = cell.col;
+        normalized.wallRow = cell.row;
+        reserveWallCells(cell.side, cell.col, cell.row, size);
+      }
+      normalized.wallW = size.w;
+      normalized.wallH = size.h;
+      normalized.gx = 0;
+      normalized.gy = 0;
+      normalized.rotation = isWallClockItem(normalized) && previousRotation % 2 ? 1 : 0;
+      return normalized;
+    }
+    const size = bedGridSize(normalized) || furnitureFootprint(catalogId, normalized.rotation);
+    normalized.w = size.w;
+    normalized.h = size.h;
+    const edgeMargin = PET_ANIMAL_IDS.includes(catalogId) ? PET_EDGE_MARGIN : FLOOR_EDGE_MARGIN;
+    const originalGX = Number(normalized.gx), originalGY = Number(normalized.gy);
+    const canPlaceAt = (gx, gy) => gx >= edgeMargin && gy >= edgeMargin &&
+      gx + size.w <= GRID - edgeMargin && gy + size.h <= GRID - edgeMargin &&
+      !placedFloorItems.some((other) => gx < other.gx + other.w && gx + size.w > other.gx &&
+        gy < other.gy + other.h && gy + size.h > other.gy);
+    let gx = Math.max(edgeMargin, Math.min(Number.isFinite(originalGX) ? Math.round(originalGX) : 0, GRID - edgeMargin - size.w));
+    let gy = Math.max(edgeMargin, Math.min(Number.isFinite(originalGY) ? Math.round(originalGY) : 0, GRID - edgeMargin - size.h));
+    if (!canPlaceAt(gx, gy)) {
+      const step = 1;
+      let replacement = null;
+      for (let y = edgeMargin; y <= GRID - edgeMargin - size.h && !replacement; y += step) {
+        for (let x = edgeMargin; x <= GRID - edgeMargin - size.w; x += step) {
+          if (canPlaceAt(x, y)) { replacement = { gx: x, gy: y }; break; }
+        }
+      }
+      if (replacement) { gx = replacement.gx; gy = replacement.gy; }
+    }
+    normalized.gx = gx;
+    normalized.gy = gy;
+    placedFloorItems.push(normalized);
+    return normalized;
+  }) : [];
   return {
     roomItems,
     roomWallId: ROOM_WALL_IDS.includes(source.roomWallId) ? source.roomWallId : ROOM_DEFAULT_WALL_ID,
@@ -551,7 +654,7 @@ const DOOR_GY = 5.5; // door sits on the left-back wall between tiles 5 and 6
 // (fractions of the image): the inner corner of the floor and the
 // half-tile step along each diagonal, plus the door's clickable area
 const ROOM_CAL = {
-  tx: 0.500, ty: 0.362, htw: 0.0392, hth: 0.0390,
+  tx: 0.5024, ty: 0.371, htw: 0.0418, hth: 0.0390,
   door: { x: 0.345, y: 0.185, w: 0.105, h: 0.315 },
 };
 const OBJ = {
@@ -568,7 +671,7 @@ const OBJ = {
   stove: {
     name: 'Stove',
     desc: 'A mint-green stove with something warm in the oven.',
-    actions: [{ label: 'Cook a meal', cost: 3, need: 'hunger', amt: 40, skillId: 'cooking', skillName: 'Cooking', xp: 5 }],
+    actions: [{ label: 'Cook a meal', cost: 2, need: 'hunger', amt: 50 }],
   },
   door: {
     name: 'Front Door',
@@ -585,6 +688,8 @@ function loadUsers() {
 }
 let USERS = loadUsers();
 let S = null;
+let multiplierCoinStillImage = null;
+let multiplierCoinAnimationFrame = 0;
 let isPreviewSession = false;
 let profileDressCategory = 'hair';
 let profileDressMode = false;
@@ -622,6 +727,15 @@ function normalizeState() {
   S.coins = Number.isFinite(S.coins) ? S.coins : 0;
   S.multiplierCoins = Math.max(0, Math.floor(Number(S.multiplierCoins) || 0));
   S.earningsMultiplierDay = typeof S.earningsMultiplierDay === 'string' ? S.earningsMultiplierDay : '';
+  const todayCoinLedgerDay = localDayKey(new Date());
+  const savedCoinLedger = S.dailyCoinEarnings && typeof S.dailyCoinEarnings === 'object' ? S.dailyCoinEarnings : {};
+  S.dailyCoinEarnings = {
+    day: todayCoinLedgerDay,
+    baseCoins: savedCoinLedger.day === todayCoinLedgerDay
+      ? Math.max(0, Number(savedCoinLedger.baseCoins) || 0) : 0,
+  };
+  S.pendingMultiplierCoinOffers = Math.max(0, Math.floor(Number(S.pendingMultiplierCoinOffers) || 0));
+  S.stashedMultiplierCoins = Math.min(S.multiplierCoins, Math.max(0, Math.floor(Number(S.stashedMultiplierCoins) || 0)));
   S.workAlarmEnabled = !!S.workAlarmEnabled;
   S.workAlarmSound = ['gentle', 'bright', 'melody'].includes(S.workAlarmSound) ? S.workAlarmSound : 'gentle';
   S.energy = Number.isFinite(S.energy) ? Math.max(0, Math.min(ENERGY_MAX, S.energy)) : ENERGY_MAX;
@@ -633,6 +747,7 @@ function normalizeState() {
   S.unlimitedMoney = !!S.unlimitedMoney;
   S.unlimitedEnergy = !!S.unlimitedEnergy;
   S.unlockAllItems = !!S.unlockAllItems;
+  S.fillNeedsGiftActive = !!S.fillNeedsGiftActive;
   const rareFurnitureWasUnlocked = !!S.rareFurnitureShopUnlocked;
   S.rareFindsGiftActive = !!S.rareFindsGiftActive;
   S.openShopGiftActive = S.openShopGiftActive === undefined
@@ -675,6 +790,7 @@ function normalizeState() {
   delete S.look.accessory;
   if (typeof S.look.topTucked !== 'boolean') S.look.topTucked = true;
   if (!SKIN_TONE_OPTIONS.some((option) => option.id === S.look.skinTone)) S.look.skinTone = 'lightest';
+  if (!EYE_COLOR_OPTIONS.some((option) => option.id === S.look.eyeColor)) S.look.eyeColor = DEFAULT_EYE_COLOR_ID;
   if (RETIRED_HAIR_IDS.includes(S.look.hair)) S.look.hair = '';
   S.taskStreak = S.taskStreak && typeof S.taskStreak === 'object' ? S.taskStreak : {};
   S.taskStreak.count = Number.isFinite(S.taskStreak.count) ? Math.max(0, S.taskStreak.count) : 0;
@@ -683,10 +799,12 @@ function normalizeState() {
   S.taskStreak.claimed = Array.isArray(S.taskStreak.claimed) ? S.taskStreak.claimed : [];
   S.taskFolders = Array.isArray(S.taskFolders) && S.taskFolders.length ? S.taskFolders : ['General'];
   S.tasks = Array.isArray(S.tasks) ? S.tasks : [];
+  S.friends = Array.isArray(S.friends) ? S.friends : [];
   S.tasks.forEach((task) => {
     if (!task || typeof task !== 'object') return;
     const savedLevel = Number.isFinite(task.energyLevel) ? task.energyLevel : task.difficulty;
     task.energyLevel = Math.max(1, Math.min(3, Math.floor(Number(savedLevel) || 1)));
+    task.delegated = !!task.delegated;
     const subtasks = Array.isArray(task.subtasks) ? task.subtasks : [];
     subtasks.forEach((step) => {
       if (!step || typeof step !== 'object') return;
@@ -733,6 +851,11 @@ function normalizeState() {
     ? S.cleaningSetup.nextDue : {};
   S.cleaningSetup.nextDue = Object.fromEntries(Object.entries(cleaningNextDue).filter(([id, timestamp]) =>
     S.cleaningSetup.taskIds.includes(id) && Number.isFinite(timestamp) && timestamp > 0));
+  S.petSetup = S.petSetup && typeof S.petSetup === 'object' && !Array.isArray(S.petSetup)
+    ? S.petSetup : { complete: false, petIds: [], taskIds: [], tasks: [] };
+  S.petSetup.complete = !!S.petSetup.complete;
+  S.petSetup.petIds = Array.isArray(S.petSetup.petIds) ? S.petSetup.petIds : [];
+  S.petSetup.tasks = Array.isArray(S.petSetup.tasks) ? S.petSetup.tasks : [];
   S.inventory = Array.isArray(S.inventory) ? S.inventory.filter((id) =>
     !RETIRED_CLOTHING_IDS.includes(id) && !RETIRED_HAIR_IDS.includes(id) && !RETIRED_FLOOR_IDS.includes(id) &&
     !RETIRED_WALL_IDS.includes(id) && !RETIRED_BACKGROUND_IDS.includes(id) &&
@@ -861,14 +984,15 @@ function normalizeState() {
     const size = bedSize || furnitureFootprint(catalogId, item.rotation);
     item.w = isDumbbells ? 1 : size.w;
     item.h = isDumbbells ? 1 : size.h;
-    const preferredGX = Number.isInteger(item.gx) ? item.gx : 0;
-    const preferredGY = Number.isInteger(item.gy) ? item.gy : 0;
+    const preferredGX = Number.isFinite(Number(item.gx)) ? Math.round(Number(item.gx)) : 0;
+    const preferredGY = Number.isFinite(Number(item.gy)) ? Math.round(Number(item.gy)) : 0;
+    const placementStep = 1;
     let placement = null;
     if (canPlaceFurniture(item, preferredGX, preferredGY)) placement = { gx: preferredGX, gy: preferredGY };
     if (!placement) {
       let bestDistance = Infinity;
-      for (let gy = 0; gy <= GRID - FLOOR_EDGE_MARGIN - item.h; gy++) {
-        for (let gx = 0; gx <= GRID - FLOOR_EDGE_MARGIN - item.w; gx++) {
+      for (let gy = 0; gy <= GRID - FLOOR_EDGE_MARGIN - item.h; gy += placementStep) {
+        for (let gx = 0; gx <= GRID - FLOOR_EDGE_MARGIN - item.w; gx += placementStep) {
           const distance = Math.abs(gx - preferredGX) + Math.abs(gy - preferredGY);
           if (distance >= bestDistance || !canPlaceFurniture(item, gx, gy)) continue;
           placement = { gx, gy };
@@ -930,6 +1054,13 @@ function normalizeState() {
   }
   S.rooms = rooms;
   if (!S.work || !Number.isFinite(S.work.endsAt) || !Number.isFinite(S.work.startedAt)) S.work = null;
+  S.pendingWorkPayout = S.pendingWorkPayout && typeof S.pendingWorkPayout === 'object' &&
+    Number.isFinite(Number(S.pendingWorkPayout.coins))
+    ? {
+      coins: Math.max(0, Math.floor(Number(S.pendingWorkPayout.coins))),
+      baseCoins: Math.max(0, Number(S.pendingWorkPayout.baseCoins) || Number(S.pendingWorkPayout.coins) || 0),
+      coinAwards: Array.isArray(S.pendingWorkPayout.coinAwards) ? S.pendingWorkPayout.coinAwards : [],
+    } : null;
 }
 function save() {
   if (!S) return;
@@ -999,11 +1130,12 @@ function initAuth() {
       unlimitedMoney: false,
       rareFurnitureShopUnlocked: false,
       skills: {},
-      look: { hair: '', top: '', bottom: '', shoes: '', makeup: '', accessories: [], topTucked: true, skinTone: 'lightest' },
+      look: { hair: '', top: '', bottom: '', shoes: '', makeup: '', accessories: [], topTucked: true, skinTone: 'lightest', eyeColor: DEFAULT_EYE_COLOR_ID },
       taskStreak: { count: 0, lastDay: '', startDay: '', claimed: [] },
       work: null,
       taskFolders: ['General'],
       tasks: [],
+      friends: [],
       cleaningSetup: { complete: false, rooms: [], taskIds: [], nextDue: {} },
       inventory: [],
       wishlist: [],
@@ -1035,7 +1167,7 @@ function startPreviewSession() {
     playerXP: 0,
     unlimitedMoney: false,
     skills: {},
-    look: { hair: '', top: '', bottom: '', shoes: '', makeup: '', accessories: [], topTucked: true, skinTone: 'lightest' },
+    look: { hair: '', top: '', bottom: '', shoes: '', makeup: '', accessories: [], topTucked: true, skinTone: 'lightest', eyeColor: DEFAULT_EYE_COLOR_ID },
     taskStreak: { count: 0, lastDay: '', startDay: '', claimed: [] },
     work: null,
     taskFolders: ['General'],
@@ -1070,6 +1202,11 @@ function enterApp() {
   $('#uname').textContent = S.name;
   $('#ujob').textContent = careerName();
   currentScreen = S.work ? 'tasks' : 'room';
+  if (raf !== null) cancelAnimationFrame(raf);
+  raf = null;
+  roomTransition = null;
+  cv.style.transform = '';
+  cv.style.opacity = '';
   buildNeeds();
   fillFolderSelects();
   renderTasks();
@@ -1077,7 +1214,9 @@ function enterApp() {
   resizeRoom();
   processWork();
   updateUI();
-  if (!raf) { lastFrame = performance.now(); raf = requestAnimationFrame(loop); }
+  if (geo) drawRoom();
+  lastFrame = performance.now();
+  raf = requestAnimationFrame(loop);
 }
 
 function careerName() {
@@ -1205,6 +1344,7 @@ function goUpstairs() {
 
 function showScreen(screen) {
   if (S && S.work) screen = 'tasks';
+  if (window.weeklyHabitStreaks && window.weeklyHabitStreaks.isOpen() && screen !== currentScreen) window.weeklyHabitStreaks.close(false);
   if (profileDressMode && screen !== 'dressup') {
     profileDressMode = false;
     dressPreviewLook = null;
@@ -1212,23 +1352,30 @@ function showScreen(screen) {
     renderAvatarBackground();
     drawProfileAvatar();
   }
-  currentScreen = ['tasks', 'shop', 'decorate', 'profile', 'dressup'].includes(screen) ? screen : 'room';
+  currentScreen = ['tasks', 'shop', 'decorate', 'profile', 'dressup', 'streaks'].includes(screen) ? screen : 'room';
   const onRoom = currentScreen === 'room' || currentScreen === 'decorate';
+  const roomWasHidden = $('#roomscreen').classList.contains('hidden');
   $('#topbar').classList.toggle('hidden', currentScreen === 'dressup');
   $('#roomscreen').classList.toggle('hidden', !onRoom);
   $('#tasksscreen').classList.toggle('hidden', currentScreen !== 'tasks');
   $('#shopscreen').classList.toggle('hidden', currentScreen !== 'shop');
   $('#profilescreen').classList.toggle('hidden', currentScreen !== 'profile');
   $('#dressupscreen').classList.toggle('hidden', currentScreen !== 'dressup');
+  $('#streaksscreen').classList.toggle('hidden', currentScreen !== 'streaks');
   $('#needs').classList.toggle('hidden', currentScreen === 'decorate');
   $('#decoratepanel').classList.toggle('hidden', currentScreen !== 'decorate');
+  $('#decor-room-actions').classList.toggle('hidden', currentScreen !== 'decorate');
   $('#roomtab').classList.toggle('on', currentScreen === 'room');
+  $('#weekly-streak-button').classList.toggle('on', currentScreen === 'streaks');
+  $('#weekly-streak-button').disabled = !!(S && S.work);
   $('#tasktab').classList.toggle('on', currentScreen === 'tasks');
   $('#shoptab').classList.toggle('on', currentScreen === 'shop');
   $('#decortab').classList.toggle('on', currentScreen === 'decorate');
   $('#profiletab').classList.toggle('on', currentScreen === 'profile' || currentScreen === 'dressup');
   $('#roomtab').disabled = !!(S && S.work);
   renderRoomControls();
+  if (onRoom && roomWasHidden) resizeRoom();
+  refreshScrollHints();
 }
 
 function initDecorate() {
@@ -1269,6 +1416,15 @@ function initProfile() {
       renderDressItems();
     };
   });
+  $('#eye-color-options').addEventListener('click', (event) => {
+    const button = event.target instanceof Element ? event.target.closest('[data-eye-color]') : null;
+    const option = button && EYE_COLOR_OPTIONS.find((item) => item.id === button.dataset.eyeColor);
+    if (!option || !profileDressMode || !S) return;
+    const look = dressPreviewLook || (dressPreviewLook = { ...S.look });
+    look.eyeColor = option.id;
+    drawProfileAvatar();
+    renderDressItems();
+  });
   $('#dressreset').onclick = resetDressCategory;
   $('#redeemgift').onclick = () => {
     $('#giftform').classList.toggle('hidden');
@@ -1278,7 +1434,26 @@ function initProfile() {
   $('#giftform').onsubmit = (e) => {
     e.preventDefault();
     const code = $('#giftcode').value.trim();
-    if (code.toLowerCase() === 'unlimitedcoins') {
+    if (code.toLowerCase() === 'fillneeds') {
+      NEEDS.forEach(([key]) => { S.needs[key] = 100; });
+      S.fillNeedsGiftActive = true;
+      $('#giftmessage').textContent = 'All mood bars filled.';
+      $('#giftform').classList.add('hidden');
+      $('#giftcode').value = '';
+      save();
+      updateUI();
+      renderProfile();
+      toast('All mood bars filled');
+    } else if (code.toLowerCase() === 'deplete') {
+      NEEDS.forEach(([key]) => { S.needs[key] = Math.max(0, S.needs[key] - 50); });
+      $('#giftmessage').textContent = 'All mood bars depleted by 50 points.';
+      $('#giftform').classList.add('hidden');
+      $('#giftcode').value = '';
+      save();
+      updateUI();
+      renderProfile();
+      toast('All mood bars depleted by 50 points');
+    } else if (code.toLowerCase() === 'unlimitedcoins') {
       S.unlimitedMoney = true;
       S.unlimitedEnergy = true;
       S.energy = ENERGY_MAX;
@@ -1348,6 +1523,13 @@ function renderActiveGiftCodes() {
       remove: removeUnlockAllGift,
     });
   }
+  if (S && S.fillNeedsGiftActive) {
+    activeCodes.push({
+      label: 'FillNeeds · All mood bars filled',
+      ariaLabel: 'Remove FillNeeds code',
+      remove: removeFillNeedsGift,
+    });
+  }
   list.classList.toggle('hidden', !activeCodes.length);
   activeCodes.forEach((activeCode) => {
     const chip = document.createElement('div');
@@ -1363,6 +1545,15 @@ function renderActiveGiftCodes() {
     chip.append(label, remove);
     list.appendChild(chip);
   });
+}
+
+function removeFillNeedsGift() {
+  if (!S) return;
+  S.fillNeedsGiftActive = false;
+  save();
+  renderProfile();
+  $('#giftmessage').textContent = 'FillNeeds code removed.';
+  toast('FillNeeds code removed');
 }
 
 function removeUnlimitedCoinsGift() {
@@ -1442,6 +1633,18 @@ function skinToneOption(lookOverride) {
   return SKIN_TONE_OPTIONS.find((option) => option.id === look.skinTone) || SKIN_TONE_OPTIONS[0];
 }
 
+function eyeColorOption(lookOverride) {
+  const look = lookOverride || currentAvatarLook();
+  return EYE_COLOR_OPTIONS.find((option) => option.id === look.eyeColor) || EYE_COLOR_OPTIONS[0];
+}
+
+function avatarFaceAssetId(lookOverride, expression = 'neutral') {
+  const eyeColor = eyeColorOption(lookOverride).id;
+  if (expression === 'happy') return SHARED_HAPPY_FACE_ID;
+  const faces = EYE_COLOR_FACE_IDS[eyeColor] || EYE_COLOR_FACE_IDS[DEFAULT_EYE_COLOR_ID];
+  return faces[expression] || faces.neutral;
+}
+
 function avatarCharacterArt(lookOverride) {
   const option = skinToneOption(lookOverride);
   return ASSETS[option.assetKey] || null;
@@ -1460,6 +1663,7 @@ function profileAvatarLook(lookOverride) {
     'hair-long': 'long',
     'hair-blue-bun-pink-bow': 'buns', 'hair-side-braid': 'ponytail',
     'hair-space-buns': 'buns', 'hair-half-updo': 'long', 'rare-headband': 'bob',
+    'hair-cornrows': 'bob', 'hair-cornrow-updo': 'buns',
   };
   const topStyles = {
     'cloth-tee': ['tee', '#f7a8c4'], 'cloth-sunny-tee': ['tee', '#f9e08c'],
@@ -1483,9 +1687,12 @@ function profileAvatarLook(lookOverride) {
     topC: top ? top[1] : '#ffffff',
     bottom: bottomId === 'cloth-skirt' ? 'skirt' :
       bottomId === 'cloth-shorts' ? 'shorts' :
-      bottomId === 'cloth-jeans' ? 'jeans' :
+      bottomId === 'cloth-jeans' || bottomId.startsWith('cloth-jeans-') ? 'jeans' :
       bottomId === 'rare-dress' ? 'skirt' : 'panties',
-    botC: bottomId === 'cloth-jeans' ? '#a3c8ee' :
+    botC: bottomId === 'cloth-jeans' || bottomId === 'cloth-jeans-light' ? '#a3c8ee' :
+      bottomId === 'cloth-jeans-dark' ? '#43597e' :
+      bottomId === 'cloth-jeans-black' ? '#232733' :
+      bottomId === 'cloth-jeans-low' ? '#8fa9d0' :
       bottomId === 'cloth-shorts' ? '#9edec0' :
       bottomId === 'rare-dress' ? '#d8b7e8' : '#f9c9a8',
     shoes: look.shoes === 'rare-boots' || look.shoes === 'cloth-high-tops' ? 'boots' :
@@ -1570,9 +1777,11 @@ function clothingCanvasFrame(x, y, w, h, look) {
   return { x: x - meta.mx * frameW, y: y - meta.my * frameH, w: frameW, h: frameH };
 }
 
-function drawPreviewAppearance(ctx, x, y, w, h, lookOverride) {
+function drawPreviewAppearance(ctx, x, y, w, h, lookOverride, faceExpression = 'neutral') {
   const look = lookOverride || currentAvatarLook();
   const clothingFrame = clothingCanvasFrame(x, y, w, h, look);
+  const faceArt = ASSETS[avatarFaceAssetId(look, faceExpression)];
+  if (faceArt) drawFittedClothing(ctx, faceArt, clothingFrame.x, clothingFrame.y, clothingFrame.w, clothingFrame.h);
   const drawTop = () => {
     if (!look.top) return;
     const topBoxes = {
@@ -1600,13 +1809,17 @@ function drawPreviewAppearance(ctx, x, y, w, h, lookOverride) {
         ? [clothingFrame.x, clothingFrame.y, clothingFrame.w, clothingFrame.h]
         : look.bottom === 'cloth-shorts'
           ? [x + w * 0.22, y + h * 0.45, w * 0.56, h * 0.12]
-          : [x + w * 0.20, y + h * 0.45, w * 0.60, h * 0.14];
+          : look.bottom.startsWith('cloth-jeans-')
+            ? [x + w * 0.18, y + h * 0.43, w * 0.64, h * 0.44]
+            : [x + w * 0.20, y + h * 0.45, w * 0.60, h * 0.14];
       if (!drawFittedClothing(ctx, ASSETS[look.bottom], ...bottomBox) && !CLOTHING_FULL_FRAME_IDS.includes(look.bottom)) {
         ctx.fillStyle = profileAvatarLook(look).botC;
         ctx.fillRect(bottomBox[0] + bottomBox[2] * 0.12, bottomBox[1], bottomBox[2] * 0.76, bottomBox[3] * 0.72);
       }
     }
   };
+  const armArt = ASSETS['avatar-hand-' + skinToneOption(look).id];
+  if (armArt) drawFittedClothing(ctx, armArt, clothingFrame.x, clothingFrame.y, clothingFrame.w, clothingFrame.h);
   if (look.shoes) {
     const shoeBox = CLOTHING_FULL_FRAME_IDS.includes(look.shoes)
       ? [clothingFrame.x, clothingFrame.y, clothingFrame.w, clothingFrame.h]
@@ -1631,7 +1844,6 @@ function drawPreviewAppearance(ctx, x, y, w, h, lookOverride) {
     masks: CLOTHING_HAND_LAYER_MASKS[id],
     draw: id === look.top ? drawTop : drawBottom,
   })).filter((layer) => layer.masks);
-  const handArt = ASSETS['avatar-hand-' + skinToneOption(look).id];
   const clipAvatarLayerMasks = (masks) => {
     ctx.beginPath();
     masks.forEach((mask) => {
@@ -1654,14 +1866,14 @@ function drawPreviewAppearance(ctx, x, y, w, h, lookOverride) {
     });
     ctx.clip();
   };
-  if (handArt) {
-    const handForegroundMasks = activeHandLayers.flatMap((layer) => [
+  if (armArt) {
+    const handForegroundMasks = AVATAR_HAND_FOREGROUND_MASKS.concat(activeHandLayers.flatMap((layer) => [
       ...(layer.masks.handForeground || []),
       ...(layer.masks.handOverApron || []),
-    ]);
+    ]));
     ctx.save();
-    if (handForegroundMasks.length) clipAvatarLayerMasks(handForegroundMasks);
-    drawFittedClothing(ctx, handArt, clothingFrame.x, clothingFrame.y, clothingFrame.w, clothingFrame.h);
+    clipAvatarLayerMasks(handForegroundMasks);
+    drawFittedClothing(ctx, armArt, clothingFrame.x, clothingFrame.y, clothingFrame.w, clothingFrame.h);
     ctx.restore();
 
     activeHandLayers.forEach((layer) => {
@@ -1699,7 +1911,7 @@ function drawPreviewAppearance(ctx, x, y, w, h, lookOverride) {
   accessories.filter((id) => id !== 'cloth-purple-choker-set').forEach(drawAccessory);
 }
 
-function drawAvatarPreview(canvas, moodFaceId) {
+function drawAvatarPreview(canvas, faceExpression = 'neutral') {
   if (!canvas || !S) return;
   const look = currentAvatarLook();
   const c = canvas.getContext('2d');
@@ -1721,18 +1933,7 @@ function drawAvatarPreview(canvas, moodFaceId) {
     const y = topInset + (availableHeight - h) / 2;
     const frameX = x - meta.mx * frameW, frameY = y - meta.my * frameH;
     c.drawImage(art, frameX, frameY, frameW, frameH);
-    const moodFace = moodFaceId && ASSETS[moodFaceId];
-    if (moodFace) {
-      if (moodFaceId.startsWith('avatar-face-')) {
-        c.drawImage(moodFace, frameX, frameY, frameW, frameH);
-      } else {
-        const faceRegion = { x: 0.30, y: 0.09, w: 0.40, h: 0.175 };
-        c.drawImage(moodFace,
-          frameX + faceRegion.x * frameW, frameY + faceRegion.y * frameH,
-          faceRegion.w * frameW, faceRegion.h * frameH);
-      }
-    }
-    drawPreviewAppearance(c, x, y, w, h, look);
+    drawPreviewAppearance(c, x, y, w, h, look, faceExpression || 'neutral');
     return;
   }
   const u = Math.min((canvas.width - 30) / 14, (canvas.height - 24) / 32);
@@ -1742,7 +1943,8 @@ function drawAvatarPreview(canvas, moodFaceId) {
 
 function dressCategoryFor(item) {
   if (item.category === 'backgrounds') return 'backgrounds';
-  if (item.id === 'rare-headband' || item.id === 'rare-earrings' || item.category === 'makeup') return 'accessories';
+  if (item.id === 'rare-headband' || item.id === 'rare-earrings') return 'accessories';
+  if (item.category === 'makeup') return 'makeup';
   if (item.category === 'hair') return 'hair';
   if (item.category !== 'clothing') return '';
   const subcategory = item.clothingSubcategory;
@@ -1947,10 +2149,20 @@ function renderDressItems() {
   if (!S || !$('#dressitems')) return;
   const list = $('#dressitems');
   list.innerHTML = '';
+  const eyePicker = $('#eye-color-picker');
+  const look = profileDressMode ? (dressPreviewLook || (dressPreviewLook = { ...S.look })) : S.look;
+  if (eyePicker) {
+    eyePicker.classList.toggle('hidden', profileDressCategory !== 'makeup');
+    eyePicker.querySelectorAll('[data-eye-color]').forEach((button) => {
+      const selected = button.dataset.eyeColor === eyeColorOption(look).id;
+      button.classList.toggle('selected', selected);
+      button.setAttribute('aria-pressed', String(selected));
+    });
+  }
   document.querySelectorAll('.dress-category').forEach((button) => {
     button.classList.toggle('on', button.dataset.dressCategory === profileDressCategory);
   });
-  const titles = { hair: 'Hair', skin: 'Skin Colour', tops: 'Tops', bottoms: 'Bottoms', dresses: 'Dresses', shoes: 'Shoes', accessories: 'Accessories', backgrounds: 'Backgrounds' };
+  const titles = { hair: 'Hair', skin: 'Skin Colour', makeup: 'Makeup', tops: 'Tops', bottoms: 'Bottoms', dresses: 'Dresses', shoes: 'Shoes', accessories: 'Accessories', backgrounds: 'Backgrounds' };
   $('#dresscategorytitle').textContent = titles[profileDressCategory] || 'Clothing';
   if (profileDressCategory === 'skin') {
     const look = profileDressMode ? (dressPreviewLook || (dressPreviewLook = { ...S.look })) : S.look;
@@ -1984,9 +2196,11 @@ function renderDressItems() {
   if (!items.length) {
     const empty = document.createElement('p');
     empty.className = 'dress-empty';
-    empty.textContent = ['tops', 'bottoms', 'dresses', 'shoes'].includes(profileDressCategory)
-      ? 'Clothing items will appear here when the new clothing collection is ready.'
-      : 'No owned items in this category yet. Visit the Shop to find something you love.';
+    empty.textContent = profileDressCategory === 'makeup'
+      ? 'Choose an eye colour above. Owned makeup items will appear here.'
+      : ['tops', 'bottoms', 'dresses', 'shoes'].includes(profileDressCategory)
+        ? 'Clothing items will appear here when the new clothing collection is ready.'
+        : 'No owned items in this category yet. Visit the Shop to find something you love.';
     list.appendChild(empty);
     return;
   }
@@ -2026,10 +2240,13 @@ function resetDressCategory() {
   else if (profileDressCategory === 'dresses') {
     if (look.top && look.top === look.bottom) { look.top = ''; look.bottom = ''; }
   } else if (profileDressCategory === 'shoes') look.shoes = '';
-  else if (profileDressCategory === 'backgrounds') {
+  else if (profileDressCategory === 'makeup') {
+    look.makeup = '';
+    look.eyeColor = DEFAULT_EYE_COLOR_ID;
+  } else if (profileDressCategory === 'backgrounds') {
     if (profileDressMode) dressPreviewBackgroundId = '';
     else S.avatarBackgroundId = '';
-  } else { look.makeup = ''; look.accessories = []; }
+  } else if (profileDressCategory === 'accessories') look.accessories = [];
   if (!profileDressMode) save();
   renderAvatarBackground();
   drawProfileAvatar();
@@ -2111,11 +2328,9 @@ function renderCareerProfile() {
     const skill = PROFILE_SKILLS.find(([id]) => id === skillId);
     return (skill ? skill[1] : skillId) + ' L' + careerSkillLevel(skillId);
   }).join(', ');
-  const mood = combinedMoodPercent();
   $('#careerprogresslabel').textContent = level >= ladder.length
     ? 'Top career position reached'
-    : 'Skills for Level ' + nextLevel + ' (need Level ' + nextLevel + ' each): ' + skillProgress +
-      ' · Mood ' + mood + '%';
+    : 'Skills for Level ' + nextLevel + ' (need Level ' + nextLevel + ' each): ' + skillProgress;
   const box = $('#careerladder');
   box.innerHTML = '';
   ladder.forEach((position, index) => {
@@ -2153,9 +2368,9 @@ function recordTaskStreak() {
   rewards.forEach((reward) => {
     if (streak.count < reward.days || streak.claimed.includes(reward.days)) return;
     streak.claimed.push(reward.days);
-    S.coins += reward.coins;
+    const coinAward = awardDailyCoins(reward.coins);
     S.energy = S.unlimitedEnergy ? ENERGY_MAX : Math.min(ENERGY_MAX, S.energy + reward.energy);
-    toast(reward.days + '-day task streak! +' + reward.coins + ' coins');
+    toast(reward.days + '-day task streak! +' + coinAward.coins + ' coins');
   });
 }
 
@@ -2282,13 +2497,81 @@ function isPlaceableFurniture(item) {
     (item.category === 'pets' && item.id !== 'pet-fish');
 }
 
+// Standard furniture footprints for the 8 × 8 floor, kept compact so several
+// pieces furnish a room comfortably. Current items are listed in FURNITURE_SIZES;
+// anything new falls back to these rules, so upcoming furniture matches without
+// extra work.
+//   Single bed 1×3 · Double/Queen bed 2×3 or 3×3 · Nightstand 1×1
+//   Wardrobe/Clothing rack 2×1 · Dresser 2×1
+//   Standard couch 3×1 · Loveseat 2×1 · Armchair 1×1
+//   Coffee table 2×1 · TV stand 2×1 or 3×1
+//   Desk 2×1 · Chair/Bar stool 1×1 · Dining chair 1×2 · Dining/Cafe table 2×2 · Bookshelf 1×1 or 2×1
+//   Floor lamp/Potted plant 1×1 · Small rug 2×3 · Large rug 3×4
+//   Kitchen counter 3×1 (filler 1×1) · Stove/Oven 1×1 · Sink 1×1 · Fridge 1×2
+//   Pantry cupboard 1×1 · Kitchen island 3×1 or 3×2 · Bin 1×1
+//   Cat/Small dog 1×1 · Golden Retriever/Labrador 2×1 · Pet bed 1×1 or 1×2
+//   Pet bowls 1×1 · Cat tree/Scratching post 1×1 · Pet house/Kennel 1×2
+function defaultFurnitureSize(catalogId, catalogItem) {
+  const label = (catalogId + ' ' + (catalogItem ? catalogItem.name : '')).toLowerCase().replace(/[-_]+/g, ' ');
+  const is = (pattern) => pattern.test(label);
+  const isPetDecor = catalogItem && catalogItem.category === 'pets' &&
+    (catalogId.startsWith('pet-decor-') || is(/\bbed\b|feeding station|feeder|food bowl|water bowl|cat tree|scratching post|house|kennel|tower/));
+  const isPetAnimal = PET_ANIMAL_IDS.includes(catalogId) ||
+    (/^pet-(cat|dog)(?:-|$)/.test(catalogId) && !isPetDecor) ||
+    (catalogItem && catalogItem.category === 'pets' && !isPetDecor);
+  if (isPetAnimal) return is(/golden retriever|labrador|labradoor|large dog|large breed/) ? [2, 1] : [1, 1];
+  if (catalogItem && catalogItem.category === 'pets') {
+    if (is(/\bbed\b/)) return is(/medium|large/) ? [1, 2] : [1, 1];
+    if (is(/feeder|feeding station|food bowl|water bowl/)) return [1, 1];
+    if (is(/house|kennel/)) return [1, 2];
+    if (is(/cat tree|tree|tower|scratching post/)) return [1, 1];
+  }
+  if ((is(/\bbed\b/) && is(/\bsingle\b|\btwin\b/)) || SINGLE_BED_IDS.includes(catalogId)) return [1, 3];
+  if (is(/\bbed\b/)) return [2, 3];
+  if (is(/loveseat|love seat|two seat|2 seat/)) return [2, 1];
+  if (is(/\bsofa\b|\bcouch\b/)) return [3, 1];
+  if (is(/\barmchair\b/)) return [1, 1];
+  if (is(/dining chair/)) return [1, 2];
+  if (is(/\bchair\b|\bstool\b/)) return [1, 1];
+  if (is(/nightstand|bedside table|side table|end table/)) return [1, 1];
+  if (is(/coffee table/)) return [2, 1];
+  if (is(/pantry/)) return [1, 1];
+  if (is(/wardrobe|closet|cupboard|clothing rack/)) return [2, 1];
+  if (is(/dresser|chest of drawers|vanity/)) return [2, 1];
+  if (is(/tv stand|media stand|entertainment unit|television console|tv console/)) return is(/large|wide/) ? [3, 1] : [2, 1];
+  if (is(/desk|workstation|drafting table|sewing machine desk/)) return [2, 1];
+  if (is(/bookshelf|bookcase|book shelf/)) return is(/small|narrow/) ? [1, 1] : [2, 1];
+  if (is(/kitchen island|\bisland\b/)) return is(/large|wide/) ? [3, 2] : [3, 1];
+  if (is(/counter|countertop/)) return is(/filler|narrow/) ? [1, 1] : [3, 1];
+  if (is(/sink/)) return [1, 1];
+  if (is(/oven|stove|range/)) return [1, 1];
+  if (is(/refrigerator|\bfridge\b/)) return [1, 2];
+  if (is(/\brug\b/)) return is(/large|oversized/) ? [3, 4] : [2, 3];
+  if (is(/floor lamp|\blamp\b|potted plant|\bplant\b/)) return [1, 1];
+  if (is(/dining table|cafe table|\btable\b/)) return [2, 2];
+  if (is(/trash|\brubbish\b|recycling|\bbin\b/)) return [1, 1];
+  return [1, 1];
+}
+
 function furnitureFootprint(catalogId, rotation = 0) {
-  const size = FURNITURE_SIZES[catalogId] || (
-    catalogId.startsWith('basic-bed-') || catalogId.startsWith('rare-bed-') || catalogId.startsWith('basic-rug-') || catalogId.startsWith('rare-rug-') || catalogId.startsWith('basic-table-') ? [2, 2] :
-    catalogId.startsWith('basic-wardrobe-') || catalogId.startsWith('rare-standing-clock-') ? [1, 2] :
-    catalogId.startsWith('basic-sofa-') || catalogId.startsWith('rare-sofa-') || catalogId.startsWith('basic-desk-') ? [2, 1] : [1, 1]
-  );
-  return rotatedFootprint({ w: size[0], h: size[1] }, rotation);
+  const catalogItem = shopItemById(catalogId);
+  const declaredSize = catalogItem && (catalogItem.gridSize || catalogItem.floorSize);
+  const size = declaredSize || FURNITURE_SIZES[catalogId] || defaultFurnitureSize(catalogId, catalogItem);
+  const width = Array.isArray(size) ? size[0] : size.w;
+  const height = Array.isArray(size) ? size[1] : size.h;
+  return rotatedFootprint({
+    w: Math.max(1, Math.min(GRID, Math.round(Number(width) || 1))),
+    h: Math.max(1, Math.min(GRID, Math.round(Number(height) || 1))),
+  }, rotation);
+}
+
+function furnitureFloorSize(item) {
+  return { w: item.w, h: item.h };
+}
+
+function furnitureFloorFootprint(item, gx = item.gx, gy = item.gy) {
+  const size = furnitureFloorSize(item);
+  return { gx, gy, w: size.w, h: size.h };
 }
 
 function furnitureName(item) {
@@ -2332,6 +2615,31 @@ function decorStorageEntries() {
   return entries.sort((a, b) => categoryOrder[a.category] - categoryOrder[b.category] || a.name.localeCompare(b.name));
 }
 
+const STORAGE_THUMBNAIL_BOUNDS = new WeakMap();
+
+function storageThumbnailBounds(sprite) {
+  if (STORAGE_THUMBNAIL_BOUNDS.has(sprite)) return STORAGE_THUMBNAIL_BOUNDS.get(sprite);
+  let bounds = null;
+  try {
+    const pixels = sprite.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, sprite.width, sprite.height).data;
+    let minX = sprite.width, minY = sprite.height, maxX = -1, maxY = -1;
+    for (let y = 0; y < sprite.height; y++) {
+      for (let x = 0; x < sprite.width; x++) {
+        if (pixels[(y * sprite.width + x) * 4 + 3] <= 12) continue;
+        minX = Math.min(minX, x);
+        minY = Math.min(minY, y);
+        maxX = Math.max(maxX, x);
+        maxY = Math.max(maxY, y);
+      }
+    }
+    if (maxX >= 0) bounds = { x: minX, y: minY, width: maxX - minX + 1, height: maxY - minY + 1 };
+  } catch (error) {
+    bounds = null;
+  }
+  STORAGE_THUMBNAIL_BOUNDS.set(sprite, bounds);
+  return bounds;
+}
+
 function drawStorageThumbnail(canvas, entry) {
   const g = canvas.getContext('2d');
   g.imageSmoothingEnabled = false;
@@ -2353,11 +2661,21 @@ function drawStorageThumbnail(canvas, entry) {
       sourceW = Math.round(sprite.width * 0.46);
       sourceH = Math.round(sprite.height * 0.39);
     }
-    const scale = Math.min((w - 8) / sourceW, (h - 6) / sourceH);
+    if (item && item.category === 'furniture') {
+      const bounds = storageThumbnailBounds(sprite);
+      if (bounds) {
+        sx = bounds.x;
+        sy = bounds.y;
+        sourceW = bounds.width;
+        sourceH = bounds.height;
+      }
+    }
+    const verticalOffset = Number(entry.verticalOffset) || 0;
+    const scale = Math.min((w - 8) / sourceW, (h - 6 - verticalOffset * 2) / sourceH);
     const zoom = entry.catalogId === 'hair-side-braid' ? 1.25 : 1;
     const drawW = sourceW * scale * zoom, drawH = sourceH * scale * zoom;
     g.drawImage(sprite, sx, sy, sourceW, sourceH,
-      (w - drawW) / 2, (h - drawH) / 2, drawW, drawH);
+      (w - drawW) / 2, (h - drawH) / 2 + verticalOffset, drawW, drawH);
     return;
   }
   const color = item && item.category === 'pets' ? '#9ED3B2' :
@@ -2425,8 +2743,10 @@ function renderDecorPanel() {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'decor-choice storage-choice placed-choice' + (selectedDecorId === item.id ? ' selected' : '');
+    const footprint = furnitureFloorSize(item);
     const sizeText = isWallMountedItem(item)
-      ? wallSpaceCount(item) + ' wall spaces' : item.w * item.h + ' floor spaces';
+      ? wallSpaceCount(item) + ' wall spaces'
+      : footprint.w + ' × ' + footprint.h + ' · ' + footprint.w * footprint.h + ' floor spaces';
     button.setAttribute('aria-label', furnitureName(item) + ' · ' + sizeText);
     button.title = furnitureName(item) + ' · ' + sizeText;
     const thumbnail = document.createElement('canvas');
@@ -2472,6 +2792,11 @@ function renderDecorPanel() {
       button.appendChild(thumbnail);
       button.onclick = () => {
         selectedDecorId = entry.key;
+        if (PET_ANIMAL_IDS.includes(entry.catalogId)) {
+          placePetFromStorage(entry);
+          renderDecorPanel();
+          return;
+        }
         renderDecorPanel();
       };
       storageList.appendChild(button);
@@ -2489,19 +2814,20 @@ function renderDecorPanel() {
   if (selected && isWallMountedItem(selected)) {
     $('#decorstatus').textContent = isWallClockItem(selected)
       ? 'Selected ' + furnitureName(selected) + ' · ' + wallSpaceCount(selected) + ' wall spaces. Tap a wall grid square to move it or flip L/R.'
-      : 'Selected ' + furnitureName(selected) + ' · ' + wallSpaceCount(selected) + ' wall space. Tap a wall grid square to move it.';
+      : 'Selected ' + furnitureName(selected) + ' · ' + wallSpaceCount(selected) + ' wall spaces. Tap a wall grid square to move it.';
   } else if (selected) {
-    $('#decorstatus').textContent = 'Selected ' + furnitureName(selected) + ' (' + selected.w + ' × ' + selected.h + '). Tap a free floor square to move it or rotate 90°.';
+    const footprint = furnitureFloorSize(selected);
+    $('#decorstatus').textContent = 'Selected ' + furnitureName(selected) + ' (' + footprint.w + ' × ' + footprint.h + '). Tap a free floor square to move it or rotate 90°.';
   } else if (isStored) {
     const item = S.storage.find((entry) => entry.id === selectedDecorId.slice(7));
     const name = item ? furnitureName(item) : 'stored furniture';
     $('#decorstatus').textContent = isWallMountedItem(item)
-      ? 'Selected ' + name + ' · ' + wallSpaceCount(item) + ' wall spaces. Tap a wall grid square; clocks cannot be placed on the floor.'
+      ? 'Selected ' + name + ' · ' + wallSpaceCount(item) + ' wall spaces. Tap a wall grid square; wall-mounted items cannot be placed on the floor.'
       : 'Selected ' + name + '. Tap a free floor square to bring it into the room.';
   } else if (isNew) {
     const item = shopItemById(selectedDecorId.slice(4));
     $('#decorstatus').textContent = isWallMountedItem(item)
-      ? 'Selected ' + (item ? item.name : 'wall decor') + ' · ' + wallSpaceCount(item) + ' wall spaces. Tap a wall grid square; clocks cannot be placed on the floor.'
+      ? 'Selected ' + (item ? item.name : 'wall decor') + ' · ' + wallSpaceCount(item) + ' wall spaces. Tap a wall grid square; wall-mounted items cannot be placed on the floor.'
       : 'Selected ' + (item ? item.name : 'furniture') + '. Tap a free floor square to place it.';
   } else {
     $('#decorstatus').textContent = 'Tap a room item or its name above to select it. Storage is sorted by category below.';
@@ -2509,20 +2835,21 @@ function renderDecorPanel() {
 }
 
 function canPlaceFurniture(item, gx, gy, ignoreId) {
+  const footprint = furnitureFloorFootprint(item, gx, gy);
   const petEdgeMargin = PET_ANIMAL_IDS.includes(item.catalogId || item.id)
     ? PET_EDGE_MARGIN : FLOOR_EDGE_MARGIN;
-  if (isWallMountedItem(item) || gx < petEdgeMargin || gy < petEdgeMargin ||
-      gx + item.w > GRID - petEdgeMargin || gy + item.h > GRID - petEdgeMargin) return false;
+  if (isWallMountedItem(item) || !Number.isInteger(gx) || !Number.isInteger(gy) ||
+      gx < petEdgeMargin || gy < petEdgeMargin ||
+      gx + footprint.w > GRID - petEdgeMargin || gy + footprint.h > GRID - petEdgeMargin) return false;
   const playerPadding = furnitureWalkPadding(item);
-  if (wander.x >= gx - playerPadding && wander.x < gx + item.w + playerPadding &&
-      wander.y >= gy - playerPadding && wander.y < gy + item.h + playerPadding) return false;
-  for (let x = gx; x < gx + item.w; x++) {
-    for (let y = gy; y < gy + item.h; y++) {
-      if (getRoomItems().some((other) => other.id !== ignoreId && !isWallMountedItem(other) &&
-        x >= other.gx && x < other.gx + other.w && y >= other.gy && y < other.gy + other.h)) return false;
-    }
-  }
-  return true;
+  if (wander.x >= gx - playerPadding && wander.x < gx + footprint.w + playerPadding &&
+      wander.y >= gy - playerPadding && wander.y < gy + footprint.h + playerPadding) return false;
+  return !getRoomItems().some((other) => {
+    if (other.id === ignoreId || isWallMountedItem(other)) return false;
+    const otherFootprint = furnitureFloorFootprint(other);
+    return gx < otherFootprint.gx + otherFootprint.w && gx + footprint.w > otherFootprint.gx &&
+      gy < otherFootprint.gy + otherFootprint.h && gy + footprint.h > otherFootprint.gy;
+  });
 }
 
 function wallGridMetrics() {
@@ -2671,31 +2998,59 @@ function placeSelectedWallItem(cell) {
   toast(furnitureName(item) + ' placed on the wall');
 }
 
+function placePetFromStorage(entry) {
+  if (!entry || !PET_ANIMAL_IDS.includes(entry.catalogId)) return false;
+  const storedId = entry.key.startsWith('stored:') ? entry.key.slice(7) : null;
+  const storedItem = storedId ? S.storage.find((item) => item.id === storedId) : null;
+  const size = furnitureFootprint(entry.catalogId);
+  const candidate = storedItem
+    ? { ...storedItem, w: Number.isFinite(storedItem.w) && storedItem.w > 0 ? storedItem.w : size.w,
+      h: Number.isFinite(storedItem.h) && storedItem.h > 0 ? storedItem.h : size.h }
+    : { id: 'placed_' + entry.catalogId, catalogId: entry.catalogId, sprite: 'decor', w: size.w, h: size.h, rotation: 0 };
+
+  for (let gy = PET_EDGE_MARGIN; gy < GRID - PET_EDGE_MARGIN; gy++) {
+    for (let gx = PET_EDGE_MARGIN; gx < GRID - PET_EDGE_MARGIN; gx++) {
+      if (!canPlaceFurniture(candidate, gx, gy)) continue;
+      placeSelectedFurniture(gx, gy);
+      return true;
+    }
+  }
+  toast('There is no free floor space for this pet.');
+  return false;
+}
+
 function placeSelectedFurniture(gx, gy) {
   if (!selectedDecorId) { toast('Select a furniture piece first'); return; }
-  if (isWallMountedItem(selectedCatalogItem())) {
-    toast('Wall clocks can only be placed on the wall grid');
+  const catalogItem = selectedCatalogItem();
+  if (isWallMountedItem(catalogItem)) {
+    toast('Wall-mounted items can only be placed on the wall grid');
     return;
   }
   const placed = getRoomItems();
   let item = placed.find((entry) => entry.id === selectedDecorId);
+  const storedItem = selectedDecorId.startsWith('stored:')
+    ? S.storage.find((entry) => entry.id === selectedDecorId.slice(7)) : null;
+  if (catalogItem && catalogItem.id.startsWith('hobby-computer-')) {
+    const rotation = item ? item.rotation || 0 : storedItem ? storedItem.rotation || 0 : 0;
+    const size = furnitureFootprint(catalogItem.id, rotation);
+    gx = Math.max(0, Math.min(gx, GRID - size.w));
+    gy = Math.max(0, Math.min(gy, GRID - size.h));
+  }
   if (!item && selectedDecorId.startsWith('stored:')) {
-    const storedId = selectedDecorId.slice(7);
-    const stored = S.storage.find((entry) => entry.id === storedId);
-    if (!stored) return;
-    item = { ...stored, gx, gy };
+    if (!storedItem) return;
+    item = { ...storedItem, gx, gy };
     if (!canPlaceFurniture(item, gx, gy)) { toast('That spot is occupied or outside the room'); return; }
     S.roomItems.push(item);
-    S.storage = S.storage.filter((entry) => entry.id !== storedId);
+    S.storage = S.storage.filter((entry) => entry.id !== storedItem.id);
     selectedDecorId = item.id;
   } else if (!item && selectedDecorId.startsWith('new:')) {
-    const catalogId = selectedDecorId.slice(4);
-    const catalogItem = shopItemById(catalogId);
-    if (!catalogItem || !S.inventory.includes(catalogId) || !isPlaceableFurniture(catalogItem)) return;
-    const size = furnitureFootprint(catalogId);
+    const id = selectedDecorId.slice(4);
+    const newCatalogItem = shopItemById(id);
+    if (!newCatalogItem || !S.inventory.includes(id) || !isPlaceableFurniture(newCatalogItem)) return;
+    const size = furnitureFootprint(id);
     item = {
-      id: 'placed_' + catalogId,
-      catalogId,
+      id: 'placed_' + id,
+      catalogId: id,
       sprite: 'decor',
       gx, gy,
       w: size.w,
@@ -2746,11 +3101,15 @@ function rotateSelectedFurniture() {
   const catalogId = item.catalogId || item.id;
   const baseSize = bedGridSize(catalogId) || furnitureFootprint(catalogId);
   const size = rotatedFootprint(baseSize, rotation);
-  const candidate = { ...item, rotation, w: size.w, h: size.h };
-  if (!canPlaceFurniture(candidate, item.gx, item.gy, item.id)) {
+  const gx = item.gx;
+  const gy = item.gy;
+  const candidate = { ...item, gx, gy, rotation, w: size.w, h: size.h };
+  if (!canPlaceFurniture(candidate, gx, gy, item.id)) {
     toast('There is not enough room to rotate this furniture here');
     return;
   }
+  item.gx = gx;
+  item.gy = gy;
   item.rotation = rotation;
   item.w = size.w;
   item.h = size.h;
@@ -2813,22 +3172,38 @@ function drawDecorGrid() {
       ctx.lineTo(xAt(gx, gy + 1), yAt(gx, gy + 1));
       ctx.closePath();
       ctx.fill();
-      ctx.stroke();
     }
+  }
+  ctx.strokeStyle = 'rgba(43, 27, 61, 0.48)';
+  for (let gx = 0; gx <= GRID; gx++) {
+    ctx.beginPath();
+    ctx.moveTo(xAt(gx, 0), yAt(gx, 0));
+    ctx.lineTo(xAt(gx, GRID), yAt(gx, GRID));
+    ctx.stroke();
+  }
+  for (let gy = 0; gy <= GRID; gy++) {
+    ctx.beginPath();
+    ctx.moveTo(xAt(0, gy), yAt(0, gy));
+    ctx.lineTo(xAt(GRID, gy), yAt(GRID, gy));
+    ctx.stroke();
   }
   const selected = getRoomItems().find((item) => item.id === selectedDecorId);
   if (selected && !isWallMountedItem(selected)) {
-    const size = bedGridSize(selected) || furnitureFootprint(selected.catalogId || selected.id, selected.rotation || 0);
+    const footprint = furnitureFloorFootprint(selected);
     ctx.fillStyle = 'rgba(226, 163, 179, 0.26)';
     ctx.strokeStyle = 'rgba(226, 163, 179, 0.9)';
     ctx.lineWidth = 1.5;
-    for (let gx = selected.gx; gx < selected.gx + size.w; gx++) {
-      for (let gy = selected.gy; gy < selected.gy + size.h; gy++) {
+    for (let gx = Math.floor(footprint.gx); gx < footprint.gx + footprint.w; gx++) {
+      const cellStartX = Math.max(gx, footprint.gx);
+      const cellEndX = Math.min(gx + 1, footprint.gx + footprint.w);
+      for (let gy = Math.floor(footprint.gy); gy < footprint.gy + footprint.h; gy++) {
+        const cellStartY = Math.max(gy, footprint.gy);
+        const cellEndY = Math.min(gy + 1, footprint.gy + footprint.h);
         ctx.beginPath();
-        ctx.moveTo(xAt(gx, gy), yAt(gx, gy));
-        ctx.lineTo(xAt(gx + 1, gy), yAt(gx + 1, gy));
-        ctx.lineTo(xAt(gx + 1, gy + 1), yAt(gx + 1, gy + 1));
-        ctx.lineTo(xAt(gx, gy + 1), yAt(gx, gy + 1));
+        ctx.moveTo(xAt(cellStartX, cellStartY), yAt(cellStartX, cellStartY));
+        ctx.lineTo(xAt(cellEndX, cellStartY), yAt(cellEndX, cellStartY));
+        ctx.lineTo(xAt(cellEndX, cellEndY), yAt(cellEndX, cellEndY));
+        ctx.lineTo(xAt(cellStartX, cellEndY), yAt(cellStartX, cellEndY));
         ctx.closePath();
         ctx.fill();
         ctx.stroke();
@@ -2837,10 +3212,10 @@ function drawDecorGrid() {
     ctx.strokeStyle = '#E2A3B3';
     ctx.lineWidth = 3;
     ctx.beginPath();
-    ctx.moveTo(xAt(selected.gx, selected.gy), yAt(selected.gx, selected.gy));
-    ctx.lineTo(xAt(selected.gx + size.w, selected.gy), yAt(selected.gx + size.w, selected.gy));
-    ctx.lineTo(xAt(selected.gx + size.w, selected.gy + size.h), yAt(selected.gx + size.w, selected.gy + size.h));
-    ctx.lineTo(xAt(selected.gx, selected.gy + size.h), yAt(selected.gx, selected.gy + size.h));
+    ctx.moveTo(xAt(footprint.gx, footprint.gy), yAt(footprint.gx, footprint.gy));
+    ctx.lineTo(xAt(footprint.gx + footprint.w, footprint.gy), yAt(footprint.gx + footprint.w, footprint.gy));
+    ctx.lineTo(xAt(footprint.gx + footprint.w, footprint.gy + footprint.h), yAt(footprint.gx + footprint.w, footprint.gy + footprint.h));
+    ctx.lineTo(xAt(footprint.gx, footprint.gy + footprint.h), yAt(footprint.gx, footprint.gy + footprint.h));
     ctx.closePath();
     ctx.stroke();
   }
@@ -2892,20 +3267,34 @@ function revokeCleaningStepRewards(energyLevel, stepCount, steps) {
 }
 
 function setTaskCategory(category) {
-  if (!['personal', 'cleaning'].includes(category)) category = 'personal';
+  if (!['personal', 'cleaning', 'pets', 'friends'].includes(category)) category = 'personal';
   activeTaskCategory = category;
   const cleaning = category === 'cleaning';
-  $('#task-status-controls').classList.toggle('hidden', cleaning && !(S && S.cleaningSetup && S.cleaningSetup.complete));
-  $('#personal-task-category').classList.toggle('on', !cleaning);
-  $('#personal-task-category').setAttribute('aria-pressed', cleaning ? 'false' : 'true');
+  const pets = category === 'pets';
+  const friends = category === 'friends';
+  const personal = !cleaning && !pets && !friends;
+  $('#task-status-controls').classList.toggle('hidden', !personal);
+  $('#personal-task-category').classList.toggle('on', personal);
+  $('#personal-task-category').setAttribute('aria-pressed', personal ? 'true' : 'false');
   $('#cleaning-task-category').classList.toggle('on', cleaning);
   $('#cleaning-task-category').setAttribute('aria-pressed', cleaning ? 'true' : 'false');
-  $('#personal-task-view').classList.toggle('hidden', cleaning);
+  $('#pets-task-category').classList.toggle('on', pets);
+  $('#pets-task-category').setAttribute('aria-pressed', pets ? 'true' : 'false');
+  $('#friends-task-category').classList.toggle('on', friends);
+  $('#friends-task-category').setAttribute('aria-pressed', friends ? 'true' : 'false');
+  $('#personal-task-view').classList.toggle('hidden', !personal);
   $('#cleaning-task-view').classList.toggle('hidden', !cleaning);
-  $('#addtask').classList.toggle('hidden', cleaning);
+  $('#pets-task-view').classList.toggle('hidden', !pets);
+  $('#friends-task-view').classList.toggle('hidden', !friends);
+  $('#addtask').classList.toggle('hidden', !personal);
   if (cleaning) {
     if (S && S.cleaningSetup && S.cleaningSetup.complete) window.cleaningTasks.render();
     else window.cleaningTasks.open(false);
+  } else if (pets) {
+    if (S && S.petSetup && S.petSetup.complete) window.petTasks.render();
+    else window.petTasks.open(false);
+  } else if (friends) {
+    window.friendTasks.render();
   } else {
     renderTasks();
   }
@@ -2916,6 +3305,8 @@ function initTasks() {
   $('#tasktab').onclick = () => { showScreen('tasks'); setTaskCategory(activeTaskCategory); };
   $('#personal-task-category').onclick = () => setTaskCategory('personal');
   $('#cleaning-task-category').onclick = () => setTaskCategory('cleaning');
+  $('#pets-task-category').onclick = () => setTaskCategory('pets');
+  $('#friends-task-category').onclick = () => setTaskCategory('friends');
   window.cleaningTasks.init({
     getState: () => S,
     save,
@@ -2929,6 +3320,21 @@ function initTasks() {
     revokeTaskReward: revokeTaskRewards,
     canProgressTask,
   });
+  window.petTasks.init({
+    getState: () => S,
+    save,
+    toast,
+    canProgressTask,
+    recordTaskStreak,
+    updateUI,
+    rewardTask: (energyLevel, source) => {
+      const reward = grantTaskReward(energyLevel);
+      animateTaskRewardCoins(source, reward.coins);
+      return reward;
+    },
+    revokeTaskReward: revokeTaskRewards,
+  });
+  window.friendTasks.init({ getState: () => S, save, toast });
   $('#addtask').onclick = () => {
     $('#folderform').classList.add('hidden');
     fillFolderSelects();
@@ -2945,6 +3351,7 @@ function initTasks() {
   $('#taskrepeat').onchange = () => $('#repeatoptions').classList.toggle('hidden', !$('#taskrepeat').checked);
   $('#folderfilter').onchange = renderTasks;
   $('#taskstatusfilter').onchange = renderTasks;
+  $('#taskenergyfilter').onchange = renderTasks;
 
   $('#folderform').onsubmit = (e) => {
     e.preventDefault();
@@ -3104,6 +3511,7 @@ function resetExpiredTaskCycles() {
   S.tasks.forEach((task) => {
     if (!task || !task.repeatMs || !task.completed || !task.nextAt || task.nextAt > now) return;
     task.completed = false;
+    task.delegated = false;
     task.nextAt = 0;
     task.progressPercent = 0;
     task.completionRewarded = false;
@@ -3168,6 +3576,7 @@ function setPersonalTaskProgress(taskId, value, source) {
   const subtasks = Array.isArray(task.subtasks) ? task.subtasks : [];
   const rewardsToRevoke = { coins: 0, energy: 0, xp: 0, multiplierCoins: 0 };
   task.completed = false;
+  task.delegated = false;
   task.nextAt = 0;
   if (subtasks.length) {
     const targetCount = taskStepCountForProgress(percent, subtasks.length);
@@ -3235,22 +3644,29 @@ function renderTasks() {
     window.cleaningTasks.render();
     return;
   }
+  if (activeTaskCategory === 'pets') {
+    window.petTasks.render();
+    return;
+  }
   if (!$('#tasklist')) return;
   const list = $('#tasklist');
   list.innerHTML = '';
   const folder = $('#folderfilter').value || '*';
   const status = $('#taskstatusfilter').value || '*';
+  const energyFilter = $('#taskenergyfilter').value || '*';
   const now = Date.now();
   const tasks = S.tasks.filter((task) => {
     const done = taskIsDone(task, now);
     return (folder === '*' || task.folder === folder) &&
+      (energyFilter === '*' || String(task.energyLevel) === energyFilter) &&
       (status === '*' || (status === 'completed') === done);
   });
+  tasks.sort((a, b) => Number(taskIsDone(a, now)) - Number(taskIsDone(b, now)));
   if (!tasks.length) {
     const empty = document.createElement('div');
     empty.className = 'task-empty';
     empty.textContent = S.tasks.length
-      ? 'No tasks match these filters. Try another folder or status.'
+      ? 'No tasks match these filters. Try another folder, status or energy level.'
       : 'No tasks here yet. Add one small thing to get started.';
     list.appendChild(empty);
     return;
@@ -3276,12 +3692,17 @@ function renderTasks() {
     title.textContent = task.title;
     heading.append(check, title);
     heading.appendChild(taskEnergyIndicator(task.energyLevel));
+    const delegate = makeTaskActionButton('Delegate task', '', () => delegateTask(task.id), true);
+    delegate.disabled = done;
+    heading.appendChild(delegate);
     card.appendChild(heading);
 
     const meta = document.createElement('div');
     meta.className = 'task-meta';
     const subtaskCount = Array.isArray(task.subtasks) ? task.subtasks.length : 0;
-    meta.textContent = (task.folder || 'General') + ' · Reward: ' + taskRewardSummary(task.energyLevel || 1, subtaskCount) +
+    const rewardText = done && task.delegated
+      ? 'Delegated · no rewards' : 'Reward: ' + taskRewardSummary(task.energyLevel || 1, subtaskCount);
+    meta.textContent = (task.folder || 'General') + ' · ' + rewardText +
       (task.repeatMs ? ' · ' + (task.repeatLabel || 'Recurring') : '');
     card.appendChild(meta);
     card.appendChild(makeTaskProgressControl(task, taskProgressPercent(task, done), done,
@@ -3350,6 +3771,14 @@ function renderTasks() {
 
 function refreshTaskTimers() {
   if (!S) return;
+  if (currentScreen === 'tasks' && activeTaskCategory === 'friends') {
+    window.friendTasks.refresh();
+    return;
+  }
+  if (currentScreen === 'tasks' && activeTaskCategory === 'pets') {
+    window.petTasks.refresh();
+    return;
+  }
   if (resetExpiredTaskCycles()) {
     if (currentScreen === 'tasks' && activeTaskCategory === 'personal') renderTasks();
     return;
@@ -3406,7 +3835,7 @@ function playCoinCollectSound(delayMs) {
         gain.gain.exponentialRampToValueAtTime(0.14, start + 0.012);
         gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.19);
         oscillator.connect(gain);
-        gain.connect(context.destination);
+        gain.connect(soundEffectsOutput(context));
         oscillator.start(start);
         oscillator.stop(start + 0.2);
       });
@@ -3443,7 +3872,7 @@ function playShopPurchaseSound() {
         gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
         click.connect(filter);
         filter.connect(gain);
-        gain.connect(context.destination);
+        gain.connect(soundEffectsOutput(context));
         click.start(start);
         click.stop(start + duration + 0.005);
       };
@@ -3468,7 +3897,7 @@ function playShopPurchaseSound() {
         gain.gain.exponentialRampToValueAtTime(note.volume, start + 0.008);
         gain.gain.exponentialRampToValueAtTime(0.0001, start + note.duration);
         oscillator.connect(gain);
-        gain.connect(context.destination);
+        gain.connect(soundEffectsOutput(context));
         oscillator.start(start);
         oscillator.stop(start + note.duration + 0.01);
       });
@@ -3502,7 +3931,7 @@ function playMenuButtonSound(button) {
         gain.gain.exponentialRampToValueAtTime(0.045, start + 0.008);
         gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.07);
         oscillator.connect(gain);
-        gain.connect(context.destination);
+        gain.connect(soundEffectsOutput(context));
         oscillator.start(start);
         oscillator.stop(start + 0.075);
       });
@@ -3531,7 +3960,7 @@ function playLevelUpSound() {
         gain.gain.exponentialRampToValueAtTime(0.065, start + 0.012);
         gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
         oscillator.connect(gain);
-        gain.connect(context.destination);
+        gain.connect(soundEffectsOutput(context));
         oscillator.start(start);
         oscillator.stop(start + duration + 0.01);
       });
@@ -3600,6 +4029,87 @@ function grantTaskReward(energyLevel, coinAmount, includeProgress = true) {
   return { coins: coinsEarned, energy: energyGained, xp: xpEarned };
 }
 
+function makeTaskActionButton(label, symbol, onClick, personIcon) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'cleaning-task-action';
+  button.setAttribute('aria-label', label);
+  button.title = label;
+  if (personIcon) {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('aria-hidden', 'true');
+    const head = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    head.setAttribute('cx', '12'); head.setAttribute('cy', '7.5'); head.setAttribute('r', '3.2');
+    const body = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    body.setAttribute('d', 'M4.5 21v-2.2c0-3.4 3.1-6 7.5-6s7.5 2.6 7.5 6V21');
+    svg.append(head, body);
+    button.appendChild(svg);
+  } else {
+    button.textContent = symbol;
+  }
+  button.addEventListener('click', onClick);
+  return button;
+}
+
+function confirmTaskAction(message, confirmText, onConfirm) {
+  const backdrop = document.createElement('div');
+  backdrop.className = 'cleaning-confirm-backdrop';
+  const dialog = document.createElement('section');
+  dialog.className = 'cleaning-confirm-dialog';
+  dialog.setAttribute('role', 'dialog');
+  dialog.setAttribute('aria-modal', 'true');
+  const text = document.createElement('p');
+  text.textContent = message;
+  const actions = document.createElement('div');
+  actions.className = 'cleaning-confirm-actions';
+  const cancel = document.createElement('button');
+  cancel.type = 'button';
+  cancel.textContent = 'Cancel';
+  const confirm = document.createElement('button');
+  confirm.type = 'button';
+  confirm.className = 'primary';
+  confirm.textContent = confirmText;
+  const close = () => {
+    document.removeEventListener('keydown', onKeyDown);
+    backdrop.remove();
+  };
+  const onKeyDown = (event) => { if (event.key === 'Escape') close(); };
+  cancel.addEventListener('click', close);
+  confirm.addEventListener('click', () => { close(); onConfirm(); });
+  backdrop.addEventListener('click', (event) => { if (event.target === backdrop) close(); });
+  document.addEventListener('keydown', onKeyDown);
+  actions.append(cancel, confirm);
+  dialog.append(text, actions);
+  backdrop.appendChild(dialog);
+  document.body.appendChild(backdrop);
+  cancel.focus();
+}
+
+function delegateTask(id) {
+  const task = S && S.tasks.find((item) => item.id === id);
+  if (!task || taskIsDone(task) || !canProgressTask(task.energyLevel || 1)) return;
+  confirmTaskAction('Are you sure you wish to delegate task to someone else?', 'Confirm', () => {
+    (task.subtasks || []).forEach((step) => {
+      step.completed = true;
+      if (!step.rewarded) {
+        step.rewardSnapshot = { coins: 0, energy: 0, xp: 0, multiplierCoins: 0 };
+        step.rewarded = true;
+      }
+    });
+    task.completed = true;
+    task.progressPercent = 100;
+    task.nextAt = task.repeatMs ? Date.now() + task.repeatMs : 0;
+    task.completionRewarded = true;
+    task.completionRewardSnapshot = { coins: 0, energy: 0, xp: 0, multiplierCoins: 0 };
+    task.delegated = true;
+    save();
+    updateUI();
+    renderTasks();
+    toast('Task delegated without rewards');
+  });
+}
+
 function completeTask(id, checkbox) {
   const task = S.tasks.find((item) => item.id === id);
   if (!task || taskIsDone(task)) return;
@@ -3614,6 +4124,7 @@ function completeTask(id, checkbox) {
     return;
   }
   task.completed = true;
+  task.delegated = false;
   task.progressPercent = 100;
   if (task.repeatMs) task.nextAt = Date.now() + task.repeatMs;
   const reward = task.completionRewarded
@@ -3621,10 +4132,10 @@ function completeTask(id, checkbox) {
     : grantTaskReward(task.energyLevel || 1, subtasks.length ? 0 : undefined);
   task.completionRewarded = true;
   task.completionRewardSnapshot = reward;
-  animateTaskRewardCoins(checkbox, reward.coins);
   recordTaskStreak();
   save();
   updateUI();
+  animateTaskRewardCoins(checkbox, reward.coins);
   renderTasks();
 }
 
@@ -3675,6 +4186,10 @@ function initShop() {
       renderShop();
     };
   });
+  const jeansClose = $('#jeans-colour-close');
+  if (jeansClose) jeansClose.onclick = closeJeansColourPicker;
+  const jeansBackdrop = $('#jeans-colour-backdrop');
+  if (jeansBackdrop) jeansBackdrop.addEventListener('click', (event) => { if (event.target === jeansBackdrop) closeJeansColourPicker(); });
 }
 
 function shopItemHasImage(item) {
@@ -3824,15 +4339,31 @@ function renderShop() {
   items.forEach((item) => {
     const card = document.createElement('article');
     card.className = 'shop-card';
+    const variants = Array.isArray(item.variants) ? item.variants : null;
     const lockedBackground = item.category === 'backgrounds' && !!shopItemCareerLockMessage(item);
     const artFrame = document.createElement('div');
     artFrame.className = 'shop-art-frame' + (lockedBackground ? ' locked-background' : '');
     const art = document.createElement('canvas');
     art.className = 'shop-art ' + item.category;
     art.width = Math.round(160 * artPixelRatio);
-    art.height = Math.round((item.category === 'backgrounds' ? 250 : 110) * artPixelRatio);
-    drawStorageThumbnail(art, { catalogId: item.id });
+    art.height = Math.round((item.category === 'backgrounds' ? 250 : 120) * artPixelRatio);
+    art.setAttribute('role', 'img');
+    art.setAttribute('aria-label', item.category + ' image');
+    drawStorageThumbnail(art, { catalogId: item.id, verticalOffset: 4 * artPixelRatio });
     artFrame.appendChild(art);
+    if (variants) {
+      const variantSwatches = document.createElement('div');
+      variantSwatches.className = 'shop-variants';
+      variantSwatches.setAttribute('aria-hidden', 'true');
+      variants.forEach(([variantId]) => {
+        const swatch = document.createElement('canvas');
+        swatch.width = 44;
+        swatch.height = 44;
+        drawStorageThumbnail(swatch, { catalogId: variantId });
+        variantSwatches.appendChild(swatch);
+      });
+      artFrame.appendChild(variantSwatches);
+    }
     if (lockedBackground) {
       const lockImage = document.createElement('img');
       lockImage.className = 'shop-lock-image';
@@ -3844,16 +4375,11 @@ function renderShop() {
     }
     const info = document.createElement('div');
     info.className = 'shop-info';
-    const titleRow = document.createElement('div');
-    titleRow.className = 'shop-title-row';
-    const title = document.createElement('h3');
-    title.className = 'shop-title';
-    title.textContent = item.name;
-    titleRow.appendChild(title);
-
     const isRare = SHOP_RARE_ITEMS.some((rare) => rare.id === item.id);
     const wish = S.wishlist.find((entry) => entry.id === item.id && entry.expiresAt > now);
     if (isRare) {
+      const titleRow = document.createElement('div');
+      titleRow.className = 'shop-title-row';
       const heart = document.createElement('button');
       heart.type = 'button';
       heart.className = 'shop-heart';
@@ -3862,28 +4388,8 @@ function renderShop() {
       heart.title = wish ? 'Saved · tap to remove' : 'Save for 7 days';
       heart.onclick = () => toggleWishlist(item.id);
       titleRow.appendChild(heart);
+      info.appendChild(titleRow);
     }
-    info.appendChild(titleRow);
-
-    const desc = document.createElement('p');
-    desc.className = 'shop-desc';
-    desc.textContent = item.desc;
-    info.appendChild(desc);
-    const labels = document.createElement('div');
-    labels.className = 'shop-labels';
-    const rarity = document.createElement('span');
-    rarity.className = 'shop-tag' + (item.rarity === 'Unique' ? ' unique' : '');
-    rarity.textContent = item.rarity;
-    labels.appendChild(rarity);
-    const kind = document.createElement('span');
-    kind.className = 'shop-tag';
-    kind.textContent = item.category === 'hair' || item.category === 'makeup'
-      ? item.category === 'hair' ? 'Hair' : 'Makeup'
-      : item.category === 'pets' ? 'Pets' : item.category === 'hobby' ? 'Hobby'
-        : item.category === 'backgrounds' ? 'Background' : item.category === 'wall' ? 'Wall' : item.category === 'floor' ? 'Floor' : item.category;
-    labels.appendChild(kind);
-    info.appendChild(labels);
-
     const price = document.createElement('p');
     price.className = 'shop-price';
     price.textContent = item.price + ' coins';
@@ -3896,6 +4402,8 @@ function renderShop() {
       info.appendChild(lockNote);
     }
     const owned = S.inventory.includes(item.id);
+    const ownedVariants = variants ? variants.filter(([variantId]) => S.inventory.includes(variantId)) : [];
+    const allVariantsOwned = !!variants && ownedVariants.length >= variants.length;
     const isRoomSurface = item.category === 'wall' || item.category === 'floor';
     const isEquipped = isRoomSurface && (item.category === 'wall'
       ? S.roomWallId === item.id : S.roomFloorId === item.id);
@@ -3908,11 +4416,14 @@ function renderShop() {
     buy.className = 'shop-buy';
     buy.textContent = careerLockMessage ? 'Locked' : isRoomSurface
       ? owned ? isEquipped ? 'Applied' : 'Apply' : available ? 'Buy' : 'Offer ended'
-      : owned ? 'Owned' : available ? 'Buy' : 'Offer ended';
+      : allVariantsOwned ? 'Owned'
+        : variants ? 'Buy'
+          : owned ? 'Owned' : available ? 'Buy' : 'Offer ended';
     buy.disabled = !!careerLockMessage || (isRoomSurface
-      ? !available || (owned && isEquipped) : owned || !available);
+      ? !available || (owned && isEquipped) : variants ? allVariantsOwned : owned || !available);
     buy.onclick = () => {
       if (isRoomSurface && owned) equipRoomSurface(item.id);
+      else if (variants) openJeansColourPicker(item);
       else purchaseShopItem(item.id);
     };  
     info.appendChild(buy);
@@ -3947,6 +4458,69 @@ function toggleWishlist(id) {
   toast('Saved to your wishlist for 7 days');
 }
 
+function canvasHasArt(canvas) {
+  try {
+    const data = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data;
+    for (let index = 0; index < data.length; index += 244) {
+      if (data[index + 3] < 200) continue;
+      if (Math.abs(data[index] - 245) > 6 || Math.abs(data[index + 1] - 239) > 6 || Math.abs(data[index + 2] - 235) > 6) return true;
+    }
+    return false;
+  } catch (error) {
+    return true;
+  }
+}
+
+function openJeansColourPicker(item) {  const backdrop = $('#jeans-colour-backdrop');
+  const options = $('#jeans-colour-options');
+  if (!S || !backdrop || !options || !item || !Array.isArray(item.variants)) return;
+  options.innerHTML = '';
+  const artPixelRatio = Math.min(3, window.devicePixelRatio || 1);
+  item.variants.forEach(([variantId, label]) => {
+    if (S.inventory.includes(variantId)) return;
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'jeans-colour-option';
+    const art = document.createElement('canvas');
+    art.className = 'jeans-colour-art';
+    art.width = Math.round(120 * artPixelRatio);
+    art.height = Math.round(90 * artPixelRatio);
+    art.setAttribute('role', 'img');
+    art.setAttribute('aria-label', label + ' jeans');
+    drawStorageThumbnail(art, { catalogId: variantId, verticalOffset: 4 * artPixelRatio });
+    const name = document.createElement('span');
+    name.textContent = label;
+    let preview = art;
+    if (!canvasHasArt(art)) {
+      const crop = ASSET_CROPS[variantId];
+      const source = crop && typeof ASSET_FILES !== 'undefined' ? ASSET_FILES[crop.img] : '';
+      if (source) {
+        const img = document.createElement('img');
+        img.className = 'jeans-colour-art';
+        img.src = source;
+        img.alt = label + ' jeans';
+        img.draggable = false;
+        preview = img;
+      }
+    }
+    button.append(preview, name);
+    button.onclick = () => {
+      closeJeansColourPicker();
+      purchaseShopItem(variantId);
+    };
+    options.appendChild(button);
+  });
+  if (!options.children.length) { toast('You own every version of this item'); return; }
+  const title = $('#jeans-colour-title');
+  if (title) title.textContent = 'Choose a ' + (item.variantsLabel || 'colour');
+  backdrop.classList.remove('hidden');
+}
+
+function closeJeansColourPicker() {
+  const backdrop = $('#jeans-colour-backdrop');
+  if (backdrop) backdrop.classList.add('hidden');
+}
+
 function purchaseShopItem(id) {
   if (!S) return;
   const item = shopItemById(id);
@@ -3968,7 +4542,7 @@ function purchaseShopItem(id) {
   save();
   updateUI();
   renderShop();
-  toast(item.name + ' added to your collection');
+  toast('Added to your collection');
 }
 
 function equipRoomSurface(id) {
@@ -4022,6 +4596,7 @@ function tickShop() {
 }
 
 function updateUI() {
+  if (document.getElementById('settings-backdrop')) syncMusicForState();
   $('#energyfill').style.width = (S.unlimitedEnergy ? 100 : Math.max(0, (S.energy / ENERGY_MAX) * 100)) + '%';
   $('#energyval').textContent = S.unlimitedEnergy ? '∞ / ' + ENERGY_MAX : Math.round(S.energy) + ' / ' + ENERGY_MAX;
   $('#ujob').textContent = careerName() + '\nLevel ' + Math.max(1, Math.floor(Number(S.careerLevel) || 1));
@@ -4052,6 +4627,7 @@ function updateUI() {
     row.classList.toggle('low', v < 25);
   });
   drawMoodPortrait();
+  renderMultiplierCoinBadge();
   renderMultiplierCoinPanel();
 }
 
@@ -4059,10 +4635,11 @@ function drawMoodPortrait() {
   const canvas = $('#moodportrait');
   if (!canvas || !S) return;
   const mood = combinedMoodPercent();
-  const moodFaceType = mood >= 75 ? 'moodFaceHappy' : mood <= 25 ? 'moodFaceSad' : mood <= 50 ? 'moodFaceBored' : 'moodFaceDefault';
+  const moodFaceExpression = mood >= 75 ? 'happy' : mood <= 25 ? 'sad' : mood <= 50 ? 'bored' : 'neutral';
   const look = currentAvatarLook();
   const tone = skinToneOption(look);
-  const faceId = (SKIN_MOOD_FACE_IDS[tone.id] || {})[moodFaceType] || '';
+  const eyeColor = eyeColorOption(look);
+  const faceId = avatarFaceAssetId(look, moodFaceExpression);
   const face = faceId ? ASSETS[faceId] : null;
   const frame = ASSETS.moodFrame;
   const avatarArt = avatarCharacterArt(look);
@@ -4072,7 +4649,7 @@ function drawMoodPortrait() {
     .concat((Array.isArray(look.accessories) ? look.accessories : []).map((id) => id + ':' + !!ASSETS[id]))
     .join('|');
   const renderKey = (faceId || 'base-face') + ':' + (face ? 'ready' : 'pending') + ':' + (frame ? 'ready' : 'pending') +
-    ':' + tone.assetKey + ':' + !!ASSETS[tone.assetKey] + ':' + (avatarArt ? 'avatar-ready' : 'avatar-pending') +
+    ':' + eyeColor.id + ':' + tone.assetKey + ':' + !!ASSETS[tone.assetKey] + ':' + (avatarArt ? 'avatar-ready' : 'avatar-pending') +
     ':' + (S.avatarBackgroundId || '') + ':' + (avatarBackground ? 'background-ready' : 'background-pending') +
     ':' + JSON.stringify(look) + ':' + lookKey;
   if (canvas.dataset.renderKey === renderKey) return;
@@ -4082,7 +4659,7 @@ function drawMoodPortrait() {
   const profileCanvas = document.createElement('canvas');
   profileCanvas.width = 220;
   profileCanvas.height = 280;
-  drawAvatarPreview(profileCanvas, face ? faceId : null);
+  drawAvatarPreview(profileCanvas, face ? moodFaceExpression : 'neutral');
   portrait.imageSmoothingEnabled = false;
   portrait.clearRect(0, 0, canvas.width, canvas.height);
   if (avatarBackground) {
@@ -4104,8 +4681,7 @@ function drawMoodPortrait() {
     const frameOffset = (canvas.width - frameSize) / 2;
     portrait.drawImage(frame, frameOffset, frameOffset, frameSize, frameSize);
   }
-  const moodLabel = moodFaceType === 'moodFaceHappy' ? 'happy' : moodFaceType === 'moodFaceBored' ? 'bored' : moodFaceType === 'moodFaceSad' ? 'sad' : 'neutral';
-  canvas.setAttribute('aria-label', 'Avatar mood: ' + moodLabel);
+  canvas.setAttribute('aria-label', 'Avatar mood: ' + moodFaceExpression);
 }
 
 /* ---------------- time decay ---------------- */
@@ -4179,6 +4755,7 @@ const lastAvatarThought = {};
 
 function resizeRoom() {
   const wrap = $('#roomwrap');
+  if (!wrap || wrap.clientWidth <= 8) return;
   const W = Math.min(wrap.clientWidth - 8, 520);
   let H;
   if (ASSETS.room) {
@@ -4284,9 +4861,10 @@ function occupied(gx, gy, ignoreId) {
   const centerX = gx + 0.5, centerY = gy + 0.5;
   return getRoomItems().some((it) => {
     if (it.id === ignoreId || isWallMountedItem(it) || isWalkableRug(it)) return false;
+    const footprint = furnitureFloorFootprint(it);
     const padding = furnitureWalkPadding(it);
-    return centerX >= it.gx - padding && centerX < it.gx + it.w + padding &&
-      centerY >= it.gy - padding && centerY < it.gy + it.h + padding;
+    return centerX >= footprint.gx - padding && centerX < footprint.gx + footprint.w + padding &&
+      centerY >= footprint.gy - padding && centerY < footprint.gy + footprint.h + padding;
   });
 }
 
@@ -4674,18 +5252,26 @@ function drawWallMountedItem(it, depth) {
   const ys = points.map((point) => point.y);
   const centerX = xs.reduce((sum, value) => sum + value, 0) / points.length;
   const centerY = ys.reduce((sum, value) => sum + value, 0) / points.length;
-  const targetW = Math.min(geo.tw * 0.48 * size.w, (Math.max(...xs) - Math.min(...xs)) * 0.76);
-  const targetH = Math.min(metrics.cellHeight * 0.78 * size.h, (Math.max(...ys) - Math.min(...ys)) * 0.68);
+  const boundsW = Math.max(...xs) - Math.min(...xs);
+  const boundsH = Math.max(...ys) - Math.min(...ys);
   const catalogId = it.catalogId || it.id;
+  const isFullLengthMirror = catalogId === 'hobby-full-length-mirror';
+  const targetW = isFullLengthMirror ? boundsW * 0.92 : Math.min(geo.tw * 0.48 * size.w, boundsW * 0.76);
+  const targetH = isFullLengthMirror ? boundsH * 0.92 : Math.min(metrics.cellHeight * 0.78 * size.h, boundsH * 0.68);
   const art = ASSETS[catalogId];
   const catalogItem = shopItemById(catalogId);
   ctx.save();
   if (art) {
-    const scale = Math.min(targetW / art.width, targetH / art.height);
-    const drawW = art.width * scale, drawH = art.height * scale;
+    const renderBounds = isFullLengthMirror ? storageThumbnailBounds(art) : null;
+    const sourceX = renderBounds ? renderBounds.x : 0;
+    const sourceY = renderBounds ? renderBounds.y : 0;
+    const sourceW = renderBounds ? renderBounds.width : art.width;
+    const sourceH = renderBounds ? renderBounds.height : art.height;
+    const scale = Math.min(targetW / sourceW, targetH / sourceH);
+    const drawW = sourceW * scale, drawH = sourceH * scale;
     ctx.translate(centerX, centerY);
     if (isWallClockItem(it) && (it.rotation || 0) % 2) ctx.scale(-1, 1);
-    ctx.drawImage(art, -drawW / 2, -drawH / 2, drawW, drawH);
+    ctx.drawImage(art, sourceX, sourceY, sourceW, sourceH, -drawW / 2, -drawH / 2, drawW, drawH);
   } else {
     ctx.fillStyle = '#f7d7e7';
     ctx.fillRect(centerX - targetW / 2, centerY - targetH / 2, targetW, targetH);
@@ -4817,8 +5403,9 @@ function drawItem(it) {
     return;
   }
   const { u, th } = geo;
-  let ax = xAt(it.gx + it.w / 2 - 0.5, it.gy + it.h / 2 - 0.5);
-  let ayB = yAt(it.gx + it.w - 1, it.gy + it.h - 1) + th;
+  const floorFootprint = furnitureFloorFootprint(it);
+  let ax = xAt(floorFootprint.gx + floorFootprint.w / 2 - 0.5, floorFootprint.gy + floorFootprint.h / 2 - 0.5);
+  let ayB = yAt(floorFootprint.gx + floorFootprint.w, floorFootprint.gy + floorFootprint.h);
   if (it.sprite === 'decor' && PET_ANIMAL_IDS.includes(it.catalogId || it.id)) {
     const state = roomPetAnimations.get(it.id);
     const bed = petSleepBed(it);
@@ -4845,9 +5432,10 @@ function drawItem(it) {
       const isArmchair = it.catalogId.startsWith('basic-chair-') || it.catalogId.startsWith('rare-armchair-') ||
         it.catalogId.startsWith('rarefind-armchair-') || it.catalogId === 'angle-armchair';
       const isRareArmchair = it.catalogId.startsWith('rare-armchair-') || it.catalogId.startsWith('rarefind-armchair-');
+      const isDiningChair = it.catalogId === 'angle-dining-chair';
       const isCouch = it.catalogId.startsWith('basic-sofa-') || it.catalogId.startsWith('rare-sofa-') ||
         it.catalogId.startsWith('rarefind-sofa-') || it.catalogId === 'angle-sofa' || it.catalogId.startsWith('angle-sofa-');
-      const isDesk = it.catalogId.startsWith('basic-desk-');
+      const isDesk = it.catalogId.startsWith('basic-desk-') || it.catalogId.startsWith('hobby-computer-');
       const isDresser = it.catalogId.startsWith('basic-dresser-') || it.catalogId.startsWith('rarefind-dresser-');
       const isFridge = it.catalogId.startsWith('basic-fridge-') || it.catalogId.startsWith('rare-fridge-') || it.catalogId.startsWith('angle-fridge-');
       const isOven = it.catalogId.startsWith('basic-oven-') || it.catalogId.startsWith('rare-oven-') || it.catalogId.startsWith('angle-oven-');
@@ -4862,21 +5450,35 @@ function drawItem(it) {
       const isAppliance = isFridge || isOven;
       const isPetBowl = it.catalogId.startsWith('pet-bowl');
       const isPetScratcher = it.catalogId === 'pet-scratcher';
-      const footprintW = (it.w + it.h) * geo.tw * 0.4875;
+      const footprintW = (floorFootprint.w + floorFootprint.h) * geo.tw * 0.4875;
       const maxW = isCouch ? geo.tw * 2.1 : (isBed || isCounter || isTreadmill) ? footprintW : Math.min(footprintW * (isDumbbells ? 1 : 1.25),
-        isDumbbells ? geo.tw : isMiniWardrobe ? geo.tw * 0.975 : isArmchair ? geo.tw * 1.475 :
+        isDumbbells ? geo.tw : isMiniWardrobe ? geo.tw * 0.975 : isArmchair || isDiningChair ? geo.tw * 1.475 :
           isDesk ? geo.tw * 2.15 : isDresser ? geo.tw * 1.65 : isOven ? footprintW : isAppliance ? geo.tw * 1.225 : footprintW * 1.25);
-      const maxH = (isCouch ? 2.0 : isOven || isSink ? 1.2 : isDesk || isDresser || isAppliance || isRareArmchair ? 2.1 : isStandingClock ? 2.4 : Math.max(1.68, (it.w + it.h) * 0.62)) * geo.tw;
-      const scale = Math.min(maxW / catalogArt.width, maxH / catalogArt.height) *
-        (isPetBed(it) ? PET_BED_RENDER_SCALE : isPetBowl ? 0.55 : isPetScratcher ? 0.65 : isSewingDesk ? 0.75 : isEasel ? 0.88 : isDiningTable ? 0.7 : 1);
-      const targetW = catalogArt.width * scale;
-      const targetH = isCounter ? 1.2 * geo.tw : catalogArt.height * scale;
+      const maxH = (isCouch ? 2.0 : isDiningChair ? 1.5 : isDesk || isDresser || isAppliance || isRareArmchair ? 2.1 : isStandingClock ? 2.4 : Math.max(1.68, (floorFootprint.w + floorFootprint.h) * 0.62)) * geo.tw;
+      const renderBounds = it.catalogId.startsWith('hobby-computer-') ? storageThumbnailBounds(catalogArt) : null;
+      const sourceX = renderBounds ? renderBounds.x : 0;
+      const sourceY = renderBounds ? renderBounds.y : 0;
+      const sourceW = renderBounds ? renderBounds.width : catalogArt.width;
+      const sourceH = renderBounds ? renderBounds.height : catalogArt.height;
+      // Kitchen pieces keep their own proportions and never draw wider than the
+      // floor squares they stand on, so a counter run sits edge to edge instead
+      // of the pieces overlapping each other.
+      const kitchenSurface = isCounter || isSink || isOven;
+      const kitchenSurfaceHeight = isCounter
+        ? KITCHEN_COUNTER_HEIGHT * geo.tw
+        : KITCHEN_FIXTURE_HEIGHT * geo.tw;
+      const scale = kitchenSurface
+        ? Math.min(kitchenSurfaceHeight / sourceH, footprintW / sourceW)
+        : Math.min(maxW / sourceW, maxH / sourceH) *
+          (isPetBed(it) ? PET_BED_RENDER_SCALE : isPetBowl ? 0.55 : isPetScratcher ? 0.65 : isSewingDesk ? 0.75 : isEasel ? 0.88 : isDiningTable ? 0.7 : 1);
+      const targetW = sourceW * scale;
+      const targetH = sourceH * scale;
       const bx = ax - targetW / 2, by = ayB - targetH;
       ctx.save();
       clipFloorFurnitureToRoom(ctx);
       ctx.translate(ax, ayB - targetH / 2);
       if (rotation % 2) ctx.scale(-1, 1);
-      ctx.drawImage(catalogArt, -targetW / 2, -targetH / 2, targetW, targetH);
+      ctx.drawImage(catalogArt, sourceX, sourceY, sourceW, sourceH, -targetW / 2, -targetH / 2, targetW, targetH);
       ctx.restore();
       HIT.push({ x: bx, y: by, w: targetW, h: targetH, depth, id: it.id });
       return;
@@ -5059,7 +5661,7 @@ function drawThoughtBubble() {
   const avatarHeight = avatarCharacterArt(S && S.look) ? 2.25 * tw : charU * 32;
   ctx.save();
   const fontSize = Math.max(10, Math.min(14, tw * 0.25));
-  ctx.font = '700 ' + fontSize + 'px Nunito, sans-serif';
+  ctx.font = '700 ' + fontSize + 'px PixeloidSans, sans-serif';
   const boxW = Math.min(W - 12, ctx.measureText(avatarThoughtText).width + 18);
   const boxH = fontSize + 12;
   const boxX = Math.max(6, Math.min(W - boxW - 6, ax - boxW / 2));
@@ -5225,12 +5827,16 @@ function updateChar(dt) {
 
 function walkNear(item) {
   if (isWallMountedItem(item)) return false;
+  const footprint = furnitureFloorFootprint(item);
+  const firstGX = Math.floor(footprint.gx), lastGX = Math.ceil(footprint.gx + footprint.w) - 1;
+  const firstGY = Math.floor(footprint.gy), lastGY = Math.ceil(footprint.gy + footprint.h) - 1;
   for (let radius = 1; radius <= 3; radius++) {
     const ring = [];
-    for (let gx = item.gx - radius; gx <= item.gx + item.w - 1 + radius; gx++) {
-      for (let gy = item.gy - radius; gy <= item.gy + item.h - 1 + radius; gy++) {
-        const inside = gx >= item.gx && gx < item.gx + item.w && gy >= item.gy && gy < item.gy + item.h;
-        if (!inside && gx >= 0 && gy >= 0 && gx < GRID && gy < GRID && !occupied(gx, gy)) ring.push([gx, gy]);
+    for (let gx = firstGX - radius; gx <= lastGX + radius; gx++) {
+      for (let gy = firstGY - radius; gy <= lastGY + radius; gy++) {
+        const overlapsItem = gx + 1 > footprint.gx && gx < footprint.gx + footprint.w &&
+          gy + 1 > footprint.gy && gy < footprint.gy + footprint.h;
+        if (!overlapsItem && gx >= 0 && gy >= 0 && gx < GRID && gy < GRID && !occupied(gx, gy)) ring.push([gx, gy]);
       }
     }
     while (ring.length) {
@@ -5410,7 +6016,7 @@ cv.addEventListener('click', (e) => {
     }
     const cell = floorCellAt(px, py);
     if (cell) {
-      if (isWallMountedItem(selectedItem)) toast('Wall clocks can only be placed on the wall grid');
+      if (isWallMountedItem(selectedItem)) toast('Wall-mounted items can only be placed on the wall grid');
       else placeSelectedFurniture(cell.gx, cell.gy);
       return;
     }
@@ -5444,7 +6050,7 @@ function careerObjectPracticeActions(catalogId, searchText) {
   const isMirror = /mirror/.test(searchText);
   const isCamera = /camera|camcorder/.test(searchText);
   const isGreenScreen = /green.?screen|greenscreen/.test(searchText);
-  const isDrawingSurface = catalogId === 'hobby-sketching' || /drafting.?table|draft.?table|sketchbook/.test(searchText);
+  const isDrawingSurface = /drafting.?table|draft.?table|sketchbook/.test(searchText);
 
   if (isBookshelf) {
     if (career === 'chef') return practice('Study Cooking', 'cooking', 'Cooking');
@@ -5509,7 +6115,7 @@ function roomItemInteraction(item) {
   const catalogItem = shopItemById(catalogId);
   const itemName = catalogItem ? catalogItem.name : furnitureName(item);
   const searchText = (catalogId + ' ' + itemName).toLowerCase();
-  if (isWallMountedItem(item) || isWalkableRug(item) || /clock|plant|window/.test(searchText)) return null;
+  if ((isWallMountedItem(item) && catalogId !== 'hobby-full-length-mirror') || isWalkableRug(item) || /clock|plant|window/.test(searchText)) return null;
   if (OBJ[catalogId]) return { ...OBJ[catalogId], hobby: null };
   const careerActions = careerObjectPracticeActions(catalogId, searchText);
   if (careerActions) return {
@@ -5661,7 +6267,9 @@ function completeWork(leaveEarly) {
 }
 
 function processWork(silent) {
-  if (!S || !S.work) return;
+  if (!S) return;
+  if (S.pendingWorkPayout) { showWorkPayout(); return; }
+  if (!S.work) return;
   if (Date.now() >= S.work.endsAt) {
     completeWork(false);
     if (silent) return;
@@ -5721,11 +6329,53 @@ function toast(msg) {
 
 /* ---------------- boot ---------------- */
 
+const scrollHintUpdaters = [];
+
+function updateScrollHint(nav, track, thumb) {
+  if (!nav || !track || !thumb) return;
+  const maxScroll = nav.scrollWidth - nav.clientWidth;
+  track.classList.toggle('hidden', maxScroll <= 2);
+  if (maxScroll <= 2) return;
+  const thumbWidth = Math.max(24, nav.clientWidth / nav.scrollWidth * 100);
+  const progress = Math.min(1, Math.max(0, nav.scrollLeft / maxScroll));
+  thumb.style.width = thumbWidth + '%';
+  thumb.style.animation = 'none';
+  thumb.style.left = (progress * (100 - thumbWidth)) + '%';
+}
+
+function initScrollHint(nav, track, thumb) {
+  if (!nav || !track || !thumb) return null;
+  const update = () => updateScrollHint(nav, track, thumb);
+  scrollHintUpdaters.push(update);
+  nav.addEventListener('scroll', update, { passive: true });
+  window.addEventListener('resize', update);
+  update();
+  return update;
+}
+
+function refreshScrollHints() {
+  scrollHintUpdaters.forEach((update) => setTimeout(update, 0));
+}
+
+function initScreenNavScroll() {
+  initScrollHint($('#screen-nav'), $('#screen-nav-scroll'), $('#screen-nav-scroll-thumb'));
+  const shopUpdate = initScrollHint($('#shopcats'), $('#shopcats-scroll'), $('#shopcats-scroll-thumb'));
+  if (shopUpdate) {
+    const shopTab = $('#shoptab');
+    if (shopTab) shopTab.addEventListener('click', () => setTimeout(shopUpdate, 0));
+    const shopNav = $('#shopcats');
+    if (shopNav) shopNav.addEventListener('click', () => setTimeout(shopUpdate, 0));
+  }
+}
+
 initAuth();
 initTasks();
 initShop();
 initDecorate();
 initProfile();
+initWorkPayout();
+initMultiplierCoinOffer();
+initScreenNavScroll();
 document.addEventListener('click', (event) => {
   const target = event.target;
   const button = target instanceof Element
@@ -5735,6 +6385,7 @@ document.addEventListener('click', (event) => {
 });
 loadAssets();
 if (SKIP_LOGIN_FOR_NOW) startPreviewSession();
+else localStorage.removeItem(PREVIEW_STORAGE_KEY);
 window.addEventListener('beforeunload', save);
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) save();
@@ -5745,6 +6396,154 @@ document.addEventListener('visibilitychange', () => {
 /* Updated energy, task reward, skill, interaction, and work rules. */
 function earningsMultiplierActive() {
   return !!(S && S.earningsMultiplierDay === localDayKey(new Date()));
+}
+
+function ensureDailyCoinLedger() {
+  const today = localDayKey(new Date());
+  if (!S.dailyCoinEarnings || S.dailyCoinEarnings.day !== today) {
+    S.dailyCoinEarnings = { day: today, baseCoins: 0 };
+  } else {
+    S.dailyCoinEarnings.baseCoins = Math.max(0, Number(S.dailyCoinEarnings.baseCoins) || 0);
+  }
+  return S.dailyCoinEarnings;
+}
+
+function awardDailyCoins(baseAmount, addToBalance = true) {
+  const ledger = ensureDailyCoinLedger();
+  const baseCoins = Math.max(0, Number(baseAmount) || 0);
+  const multiplied = earningsMultiplierActive();
+  const coins = baseCoins * (multiplied ? 2 : 1);
+  ledger.baseCoins += baseCoins;
+  if (addToBalance && coins) S.coins = (Number(S.coins) || 0) + coins;
+  return { coins, baseCoins, day: ledger.day, multiplied };
+}
+
+function drawKeyedMultiplierCoin(source, canvas) {
+  if (!source || !canvas) return;
+  const context = canvas.getContext('2d', { willReadFrequently: true });
+  if (!context) return;
+  const sourceWidth = source.videoWidth || source.naturalWidth || source.width;
+  const sourceHeight = source.videoHeight || source.naturalHeight || source.height;
+  if (!sourceWidth || !sourceHeight) return;
+  context.clearRect(0, 0, canvas.width, canvas.height);
+  context.imageSmoothingEnabled = false;
+  const scale = Math.min(canvas.width / sourceWidth, canvas.height / sourceHeight);
+  const width = sourceWidth * scale;
+  const height = sourceHeight * scale;
+  context.drawImage(source, (canvas.width - width) / 2, (canvas.height - height) / 2, width, height);
+  const pixels = context.getImageData(0, 0, canvas.width, canvas.height);
+  const data = pixels.data;
+  for (let index = 0; index < data.length; index += 4) {
+    const red = data[index];
+    const green = data[index + 1];
+    const blue = data[index + 2];
+    const greenExcess = Math.min(green - red, green - blue);
+    if (greenExcess > 24 && green > 65) data[index + 3] = 0;
+    else if (greenExcess > 8 && green > 65) data[index + 3] = Math.round(data[index + 3] * (1 - (greenExcess - 8) / 16));
+  }
+  context.putImageData(pixels, 0, 0);
+}
+
+function renderMultiplierCoinBadge() {
+  const badge = $('#multiplier-coin-badge');
+  if (!badge || !S) return;
+  const active = earningsMultiplierActive();
+  badge.classList.toggle('hidden', !active);
+  if (active && multiplierCoinStillImage && multiplierCoinStillImage.complete) {
+    drawKeyedMultiplierCoin(multiplierCoinStillImage, badge);
+  }
+}
+
+function paintMultiplierCoinAnimation() {
+  const backdrop = $('#multiplier-coin-offer-backdrop');
+  const canvas = $('#multiplier-coin-offer-animation');
+  const video = $('#multiplier-coin-offer-video');
+  if (!backdrop || backdrop.classList.contains('hidden') || !canvas) {
+    multiplierCoinAnimationFrame = 0;
+    return;
+  }
+  if (video && video.readyState >= 2) drawKeyedMultiplierCoin(video, canvas);
+  else if (multiplierCoinStillImage && multiplierCoinStillImage.complete) drawKeyedMultiplierCoin(multiplierCoinStillImage, canvas);
+  multiplierCoinAnimationFrame = requestAnimationFrame(paintMultiplierCoinAnimation);
+}
+
+function showMultiplierCoinOffer() {
+  const backdrop = $('#multiplier-coin-offer-backdrop');
+  const useButton = $('#multiplier-coin-offer-use');
+  const video = $('#multiplier-coin-offer-video');
+  if (!S || !backdrop || !(Number(S.pendingMultiplierCoinOffers) > 0)) return;
+  useButton.disabled = earningsMultiplierActive();
+  backdrop.classList.remove('hidden');
+  if (video && video.paused) video.play().catch(() => {});
+  if (!multiplierCoinAnimationFrame) paintMultiplierCoinAnimation();
+}
+
+function queueMultiplierCoinOffer(count) {
+  const offers = Math.max(0, Math.floor(Number(count) || 0));
+  if (!S || !offers) return;
+  S.pendingMultiplierCoinOffers = Math.max(0, Number(S.pendingMultiplierCoinOffers) || 0) + offers;
+  showMultiplierCoinOffer();
+}
+
+function activateMultiplierCoin(fromOffer = false) {
+  if (!S) return false;
+  if (earningsMultiplierActive()) {
+    toast('A multiplier coin has already been used today.');
+    return false;
+  }
+  if (!fromOffer) {
+    if (!(Number(S.multiplierCoins) > 0)) {
+      toast('You do not have a multiplier coin to use.');
+      return false;
+    }
+    S.multiplierCoins = Math.max(0, Math.floor(Number(S.multiplierCoins) || 0) - 1);
+    S.stashedMultiplierCoins = Math.max(0, (Number(S.stashedMultiplierCoins) || 0) - 1);
+  }
+  const ledger = ensureDailyCoinLedger();
+  S.earningsMultiplierDay = ledger.day;
+  const retroactiveBonus = Math.max(0, Number(ledger.baseCoins) || 0);
+  S.coins = (Number(S.coins) || 0) + retroactiveBonus;
+  save();
+  updateUI();
+  renderProfile();
+  toast('All coin earnings today and through midnight are doubled.');
+  return true;
+}
+
+function closeMultiplierCoinOffer() {
+  const backdrop = $('#multiplier-coin-offer-backdrop');
+  const video = $('#multiplier-coin-offer-video');
+  if (backdrop) backdrop.classList.add('hidden');
+  if (video) video.pause();
+  if (multiplierCoinAnimationFrame) cancelAnimationFrame(multiplierCoinAnimationFrame);
+  multiplierCoinAnimationFrame = 0;
+}
+
+function initMultiplierCoinOffer() {
+  const video = $('#multiplier-coin-offer-video');
+  const useButton = $('#multiplier-coin-offer-use');
+  const stashButton = $('#multiplier-coin-offer-stash');
+  if (!video || !useButton || !stashButton) return;
+  multiplierCoinStillImage = new Image();
+  multiplierCoinStillImage.onload = renderMultiplierCoinBadge;
+  multiplierCoinStillImage.src = './assets/2X multiplier Still image.jpg';
+  useButton.addEventListener('click', () => {
+    if (!S || !(Number(S.pendingMultiplierCoinOffers) > 0) || earningsMultiplierActive()) return;
+    S.pendingMultiplierCoinOffers = Math.max(0, S.pendingMultiplierCoinOffers - 1);
+    closeMultiplierCoinOffer();
+    activateMultiplierCoin(true);
+  });
+  stashButton.addEventListener('click', () => {
+    if (!S || !(Number(S.pendingMultiplierCoinOffers) > 0)) return;
+    S.pendingMultiplierCoinOffers = Math.max(0, S.pendingMultiplierCoinOffers - 1);
+    S.multiplierCoins = (Number(S.multiplierCoins) || 0) + 1;
+    S.stashedMultiplierCoins = (Number(S.stashedMultiplierCoins) || 0) + 1;
+    closeMultiplierCoinOffer();
+    save();
+    updateUI();
+    renderProfile();
+    toast('Multiplier coin stashed in your Profile.');
+  });
 }
 
 function combinedMoodValue() {
@@ -5778,7 +6577,7 @@ function taskRewardSummary(energyLevel, subtaskCount) {
   const level = Math.max(1, Math.min(3, Math.floor(Number(energyLevel) || 1)));
   if (level === 1) return '+2 energy';
   if (level === 2) return '+10 coins' + (subtaskCount ? ' split across ' + subtaskCount + ' subtasks' : '');
-  return '+1 stored multiplier coin';
+  return '+1 multiplier coin';
 }
 
 function taskSubtaskCoinReward(task, subtaskIndex) {
@@ -5797,11 +6596,12 @@ function personalSubtaskRewardSnapshot(task, step, index) {
       energy: Math.max(0, Number(snapshot.energy) || 0),
       xp: Math.max(0, Number(snapshot.xp) || 0),
       multiplierCoins: Math.max(0, Number(snapshot.multiplierCoins) || 0),
+      coinAwards: Array.isArray(snapshot.coinAwards) ? snapshot.coinAwards : [],
     };
   }
   return step.rewarded
-    ? { coins: taskSubtaskCoinReward(task, index), energy: 0, xp: 0, multiplierCoins: 0 }
-    : { coins: 0, energy: 0, xp: 0, multiplierCoins: 0 };
+    ? { coins: taskSubtaskCoinReward(task, index), energy: 0, xp: 0, multiplierCoins: 0, coinAwards: [] }
+    : { coins: 0, energy: 0, xp: 0, multiplierCoins: 0, coinAwards: [] };
 }
 
 function personalCompletionRewardSnapshot(task) {
@@ -5812,6 +6612,7 @@ function personalCompletionRewardSnapshot(task) {
       energy: Math.max(0, Number(snapshot.energy) || 0),
       xp: Math.max(0, Number(snapshot.xp) || 0),
       multiplierCoins: Math.max(0, Number(snapshot.multiplierCoins) || 0),
+      coinAwards: Array.isArray(snapshot.coinAwards) ? snapshot.coinAwards : [],
     };
   }
   const reward = taskRewardAmounts(task.energyLevel || 1);
@@ -5820,6 +6621,7 @@ function personalCompletionRewardSnapshot(task) {
     energy: Math.min(reward[1], Math.max(0, Number(S.energy) || 0)),
     xp: reward[2],
     multiplierCoins: reward[3] || 0,
+    coinAwards: [],
   };
 }
 
@@ -5828,13 +6630,15 @@ function addRewardAmounts(total, reward) {
   total.energy = (Number(total.energy) || 0) + (Number(reward.energy) || 0);
   total.xp = (Number(total.xp) || 0) + (Number(reward.xp) || 0);
   total.multiplierCoins = (Number(total.multiplierCoins) || 0) + (Number(reward.multiplierCoins) || 0);
+  total.coinAwards = (Array.isArray(total.coinAwards) ? total.coinAwards : [])
+    .concat(Array.isArray(reward.coinAwards) ? reward.coinAwards : []);
 }
 
 function grantTaskReward(energyLevel, coinAmount, includeProgress = true) {
   const reward = taskRewardAmounts(energyLevel);
-  let coinsEarned = Number.isFinite(coinAmount) ? Math.max(0, coinAmount) : reward[0];
-  if (Number(energyLevel) === 2 && earningsMultiplierActive()) coinsEarned *= 2;
-  if (coinsEarned) S.coins = (Number(S.coins) || 0) + coinsEarned;
+  const baseCoins = Number.isFinite(coinAmount) ? Math.max(0, coinAmount) : reward[0];
+  const coinAward = awardDailyCoins(baseCoins);
+  const coinsEarned = coinAward.coins;
   let energyGained = 0;
   let xpEarned = 0;
   let multiplierCoinsEarned = 0;
@@ -5847,14 +6651,20 @@ function grantTaskReward(energyLevel, coinAmount, includeProgress = true) {
     xpEarned = reward[2];
     if (xpEarned) grantPlayerXP(xpEarned);
     multiplierCoinsEarned = reward[3] || 0;
-    if (multiplierCoinsEarned) S.multiplierCoins = (Number(S.multiplierCoins) || 0) + multiplierCoinsEarned;
+    if (multiplierCoinsEarned) queueMultiplierCoinOffer(multiplierCoinsEarned);
   }
   const messages = [];
   if (coinsEarned) messages.push('+' + coinsEarned + ' coins');
   if (energyGained) messages.push('+' + energyGained + ' energy');
-  if (multiplierCoinsEarned) messages.push('+' + multiplierCoinsEarned + ' multiplier coin');
   if (messages.length) toast(messages.join(' · '));
-  return { coins: coinsEarned, energy: energyGained, xp: xpEarned, multiplierCoins: multiplierCoinsEarned };
+  return {
+    coins: coinsEarned,
+    baseCoins: coinAward.baseCoins,
+    coinAwards: baseCoins > 0 ? [coinAward] : [],
+    energy: energyGained,
+    xp: xpEarned,
+    multiplierCoins: multiplierCoinsEarned,
+  };
 }
 
 function revokeTaskRewards(reward) {
@@ -5863,9 +6673,26 @@ function revokeTaskRewards(reward) {
   const energy = Math.max(0, Number(reward.energy) || 0);
   const xp = Math.max(0, Number(reward.xp) || 0);
   const multiplierCoins = Math.max(0, Number(reward.multiplierCoins) || 0);
-  S.coins = Math.max(0, (Number(S.coins) || 0) - coins);
+  const today = localDayKey(new Date());
+  const ledger = ensureDailyCoinLedger();
+  const coinAwards = Array.isArray(reward.coinAwards) ? reward.coinAwards : [];
+  let todayBaseCoinsToRemove = 0;
+  let retroactiveBonusToRemove = 0;
+  coinAwards.forEach((award) => {
+    if (!award) return;
+    const baseCoins = Math.max(0, Number(award.baseCoins) || 0);
+    if (award.day === today) todayBaseCoinsToRemove += baseCoins;
+    if (S.earningsMultiplierDay === award.day && !award.multiplied) retroactiveBonusToRemove += baseCoins;
+  });
+  S.coins = Math.max(0, (Number(S.coins) || 0) - coins - retroactiveBonusToRemove);
+  ledger.baseCoins = Math.max(0, ledger.baseCoins - todayBaseCoinsToRemove);
   S.energy = Math.max(0, (Number(S.energy) || 0) - energy);
-  S.multiplierCoins = Math.max(0, (Number(S.multiplierCoins) || 0) - multiplierCoins);
+  const pendingOffersToRemove = Math.min(multiplierCoins, Number(S.pendingMultiplierCoinOffers) || 0);
+  S.pendingMultiplierCoinOffers = Math.max(0, (Number(S.pendingMultiplierCoinOffers) || 0) - pendingOffersToRemove);
+  const stashedOffersToRemove = Math.min(multiplierCoins - pendingOffersToRemove, Number(S.stashedMultiplierCoins) || 0);
+  S.stashedMultiplierCoins = Math.max(0, (Number(S.stashedMultiplierCoins) || 0) - stashedOffersToRemove);
+  S.multiplierCoins = Math.max(0, (Number(S.multiplierCoins) || 0) - stashedOffersToRemove);
+  if (!S.pendingMultiplierCoinOffers) closeMultiplierCoinOffer();
   if (xp) revokePlayerXP(xp);
   updateUI();
   if (coins || energy || xp || multiplierCoins) toast('Task rewards removed');
@@ -5873,13 +6700,12 @@ function revokeTaskRewards(reward) {
 
 function grantCleaningRewardFraction(energyLevel, stepsAwarded, stepCount, source) {
   if (!S || !Number.isFinite(stepCount) || stepCount < 1 || !Number.isFinite(stepsAwarded) || stepsAwarded <= 0) {
-    return { coins: 0, energy: 0, xp: 0, multiplierCoins: 0 };
+    return { coins: 0, baseCoins: 0, coinAwards: [], energy: 0, xp: 0, multiplierCoins: 0 };
   }
   const reward = taskRewardAmounts(energyLevel);
   const fraction = Math.min(1, stepsAwarded / stepCount);
-  let coinsEarned = reward[0] * fraction;
-  if (Number(energyLevel) === 2 && earningsMultiplierActive()) coinsEarned *= 2;
-  S.coins = (Number(S.coins) || 0) + coinsEarned;
+  const coinAward = awardDailyCoins(reward[0] * fraction);
+  const coinsEarned = coinAward.coins;
   const energyShare = reward[1] * fraction;
   const energyGained = S.unlimitedEnergy ? 0 : Math.min(energyShare, Math.max(0, ENERGY_MAX - (Number(S.energy) || 0)));
   if (S.unlimitedEnergy) S.energy = ENERGY_MAX;
@@ -5889,17 +6715,21 @@ function grantCleaningRewardFraction(energyLevel, stepsAwarded, stepCount, sourc
   updateUI();
   const format = (value) => Number.isInteger(value) ? String(value) : value.toFixed(2).replace(/0+$/, '').replace(/\.$/, '');
   if (coinsEarned || energyGained) toast('+' + format(coinsEarned) + ' coins · +' + format(energyGained) + ' energy');
-  return { coins: coinsEarned, energy: energyGained, xp: 0, multiplierCoins: 0 };
+  return {
+    coins: coinsEarned,
+    baseCoins: coinAward.baseCoins,
+    coinAwards: coinAward.baseCoins > 0 ? [coinAward] : [],
+    energy: energyGained,
+    xp: 0,
+    multiplierCoins: 0,
+  };
 }
 
 function grantCleaningCompletionReward(energyLevel) {
   const multiplierCoins = taskRewardAmounts(energyLevel)[3] || 0;
-  if (multiplierCoins) {
-    S.multiplierCoins = (Number(S.multiplierCoins) || 0) + multiplierCoins;
-    toast('+1 stored multiplier coin');
-  }
+  if (multiplierCoins) queueMultiplierCoinOffer(multiplierCoins);
   updateUI();
-  return { coins: 0, energy: 0, xp: 0, multiplierCoins };
+  return { coins: 0, baseCoins: 0, coinAwards: [], energy: 0, xp: 0, multiplierCoins };
 }
 
 function revokeCleaningStepRewards(energyLevel, stepCount, steps) {
@@ -5911,8 +6741,9 @@ function revokeCleaningStepRewards(energyLevel, stepCount, steps) {
     sum.energy += snapshot && Number.isFinite(snapshot.energy) ? snapshot.energy : reward[1] / stepCount;
     sum.xp += snapshot && Number.isFinite(snapshot.xp) ? snapshot.xp : reward[2] / stepCount;
     sum.multiplierCoins += snapshot && Number.isFinite(snapshot.multiplierCoins) ? snapshot.multiplierCoins : 0;
+    if (snapshot && Array.isArray(snapshot.coinAwards)) sum.coinAwards.push(...snapshot.coinAwards);
     return sum;
-  }, { coins: 0, energy: 0, xp: 0, multiplierCoins: 0 });
+  }, { coins: 0, energy: 0, xp: 0, multiplierCoins: 0, coinAwards: [] });
   revokeTaskRewards(total);
 }
 
@@ -5981,12 +6812,14 @@ function doAction(action, id) {
   if (!S.unlimitedEnergy) S.energy = Math.max(0, S.energy - action.cost);
   const changes = [];
   if (action.need && Number.isFinite(action.amt)) {
-    S.needs[action.need] = Math.min(100, S.needs[action.need] + 50);
+    const amount = Math.max(0, Number(action.amt) || 0);
+    S.needs[action.need] = Math.min(100, (Number(S.needs[action.need]) || 0) + amount);
     const label = NEEDS.find((need) => need[0] === action.need);
-    if (label) changes.push('+50 ' + label[1]);
+    if (label) changes.push('+' + amount + ' ' + label[1]);
   }
   if (action.skillId) {
-    const earnedXP = grantSkillXP(action.skillId, 25);
+    const skillXP = Number.isFinite(action.xp) ? Math.max(0, action.xp) : 25;
+    const earnedXP = grantSkillXP(action.skillId, skillXP);
     if (earnedXP) changes.push('+' + earnedXP + ' ' + (action.skillName || action.skillId) + ' skill XP');
   }
   showAvatarThought(action.skillId === 'cooking' ? 'cooking' : (action.need || 'fun'));
@@ -6001,9 +6834,9 @@ function roomItemInteraction(item) {
   const catalogItem = shopItemById(catalogId);
   const itemName = catalogItem ? catalogItem.name : furnitureName(item);
   const searchText = (catalogId + ' ' + itemName).toLowerCase();
-  if (isWallMountedItem(item) || isWalkableRug(item) || /clock|plant|window/.test(searchText)) return null;
+  if ((isWallMountedItem(item) && catalogId !== 'hobby-full-length-mirror') || isWalkableRug(item) || /clock|plant|window/.test(searchText)) return null;
   const ordinary = (label, need, skillId, skillName) => ({
-    label, cost: skillId ? 4 : 2, need, amt: 50,
+    label, cost: skillId ? (need ? 6 : 4) : 2, need, amt: 50,
     ...(skillId ? { skillId, skillName, xp: 25 } : {}),
   });
   if (OBJ[catalogId]) return { ...OBJ[catalogId], hobby: null };
@@ -6022,7 +6855,10 @@ function roomItemInteraction(item) {
   if (/sink/.test(searchText)) return { name: itemName, desc: catalogItem ? catalogItem.desc : 'A lovely place to wash up and feel refreshed.', hobby: null, actions: [ordinary('Wash up', 'hygiene')] };
   if (catalogId === 'stove' || /stove|oven/.test(searchText)) return {
     name: itemName, desc: catalogItem ? catalogItem.desc : 'Cook something delicious.', hobby: null,
-    actions: [ordinary('Cook a meal', 'hunger', 'cooking', 'Cooking')],
+    actions: [
+      ordinary('Cook a meal', 'hunger'),
+      { label: 'Practise Cooking Techniques', cost: 6, need: 'hunger', amt: 50, skillId: 'cooking', skillName: 'Cooking', xp: 15 },
+    ],
   };
   if (/sofa|couch|armchair|chair|loveseat|swing/.test(searchText)) return { name: itemName, desc: catalogItem ? catalogItem.desc : 'A comfy place to sit and relax.', hobby: null, actions: [ordinary('Sit and relax', 'comfort')] };
   if (catalogItem && catalogItem.category === 'pets') return { name: itemName, desc: catalogItem.desc, hobby: null, actions: [ordinary('Spend time with your pet', 'social')] };
@@ -6038,7 +6874,7 @@ function openPopup(id) {
   if (!interaction || (S && S.work)) return;
   const hobby = interaction.hobby;
   const pop = $('#popup');
-  pop.innerHTML = '<h3>' + interaction.name + '</h3><p class="pdesc">' + interaction.desc + '</p><div class="pactions"></div>';
+  pop.innerHTML = '<div class="pactions"></div>';
   const row = pop.querySelector('.pactions');
   if (id === 'door') {
     const form = document.createElement('form');
@@ -6103,11 +6939,6 @@ function openPopup(id) {
     };
     row.appendChild(button);
   });
-  const close = document.createElement('button');
-  close.className = 'pclose';
-  close.textContent = 'Close';
-  close.onclick = closePopup;
-  pop.appendChild(close);
   $('#popupback').classList.remove('hidden');
 }
 
@@ -6163,17 +6994,84 @@ function completeWork(leaveEarly) {
   const work = S.work;
   const elapsedMinutes = Math.min(work.durationMinutes, Math.max(0, (Date.now() - work.startedAt) / 60000));
   const wholeMinutes = Math.floor(elapsedMinutes);
-  const earned = wholeMinutes * (earningsMultiplierActive() ? 2 : 1);
+  const coinAward = awardDailyCoins(wholeMinutes, false);
+  const earned = coinAward.coins;
   const endedByTimer = Date.now() >= work.endsAt;
   const leftEarly = !!leaveEarly && !endedByTimer;
-  S.coins = (Number(S.coins) || 0) + earned;
   advanceCareer(wholeMinutes);
   S.work = null;
+  S.pendingWorkPayout = {
+    coins: earned,
+    baseCoins: coinAward.baseCoins,
+    coinAwards: coinAward.baseCoins > 0 ? [coinAward] : [],
+  };
   currentScreen = 'room';
   save();
   if (!leftEarly && work.alarmEnabled) playWorkAlarm(work.alarmSound);
-  toast(leftEarly ? 'You left after ' + wholeMinutes + ' minutes and earned ' + earned + ' coins.' : 'Shift complete! You earned ' + earned + ' coins.');
+  showWorkPayout();
   return earned;
+}
+
+function showWorkPayout() {
+  const payout = S && S.pendingWorkPayout;
+  const backdrop = $('#work-payout-backdrop');
+  if (!payout || !backdrop || !backdrop.classList.contains('hidden')) return;
+  const coins = Math.max(0, Math.floor(Number(payout.coins) || 0));
+  const paycheck = $('#work-paycheck');
+  const button = $('#work-payout-button');
+  const previousAmount = paycheck.querySelector('.work-paycheck-amount');
+  $('#work-payout-title').textContent = 'Congrats! You earned ' + coins + ' coins!';
+  paycheck.classList.remove('is-pressed', 'collected');
+  if (previousAmount) previousAmount.remove();
+  paycheck.setAttribute('aria-label', 'Paycheck');
+  button.disabled = false;
+  button.textContent = 'Collect';
+  button.dataset.phase = 'collect';
+  backdrop.classList.remove('hidden');
+}
+
+function initWorkPayout() {
+  const backdrop = $('#work-payout-backdrop');
+  const paycheck = $('#work-paycheck');
+  const button = $('#work-payout-button');
+  if (!backdrop || !paycheck || !button) return;
+  const releasePaycheck = () => paycheck.classList.remove('is-pressed');
+  button.addEventListener('pointerdown', () => {
+    if (button.dataset.phase === 'collect') paycheck.classList.add('is-pressed');
+  });
+  button.addEventListener('pointerup', releasePaycheck);
+  button.addEventListener('pointercancel', releasePaycheck);
+  button.addEventListener('pointerleave', releasePaycheck);
+  button.addEventListener('click', () => {
+    if (button.dataset.phase === 'done') {
+      backdrop.classList.add('hidden');
+      button.dataset.phase = 'collect';
+      updateUI();
+      return;
+    }
+    const payout = S && S.pendingWorkPayout;
+    if (!payout) return;
+    let coins = Math.max(0, Math.floor(Number(payout.coins) || 0));
+    if ((!Array.isArray(payout.coinAwards) || !payout.coinAwards.length) && Number(payout.baseCoins) > 0) {
+      coins = awardDailyCoins(Number(payout.baseCoins), false).coins;
+    }
+    S.coins = (Number(S.coins) || 0) + coins;
+    S.pendingWorkPayout = null;
+    save();
+    updateUI();
+    paycheck.classList.remove('is-pressed');
+    paycheck.classList.add('collected');
+    paycheck.setAttribute('aria-label', coins + ' coins earned');
+    const amount = document.createElement('span');
+    amount.className = 'work-paycheck-amount';
+    amount.textContent = '+' + coins + ' coins';
+    paycheck.appendChild(amount);
+    button.textContent = 'Done';
+    button.dataset.phase = 'done';
+    button.disabled = true;
+    setTimeout(() => { button.disabled = false; }, coins ? 950 : 300);
+    animateTaskRewardCoins(paycheck, Math.min(coins, 48));
+  });
 }
 
 function playWorkAlarm(soundId) {
@@ -6198,7 +7096,7 @@ function playWorkAlarm(soundId) {
       gain.gain.exponentialRampToValueAtTime(0.12, start + 0.02);
       gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.28);
       oscillator.connect(gain);
-      gain.connect(audio.destination);
+      gain.connect(soundEffectsOutput(audio));
       oscillator.start(start);
       oscillator.stop(start + 0.3);
     });
@@ -6213,26 +7111,19 @@ function renderMultiplierCoinPanel() {
   const status = $('#multiplier-coin-status');
   if (!balance || !button || !status || !S) return;
   balance.textContent = String(Math.max(0, Math.floor(Number(S.multiplierCoins) || 0)));
-  const usedToday = S.earningsMultiplierDay === localDayKey(new Date());
+  const usedToday = earningsMultiplierActive();
   button.disabled = usedToday || !(Number(S.multiplierCoins) > 0);
-  button.textContent = usedToday ? 'Redeemed today · 2× active' : 'Redeem a daily boost';
+  button.textContent = usedToday ? 'Used today · 2× active' : 'Use coin';
   status.textContent = usedToday
-    ? 'Medium-task and work earnings are doubled for today.'
+    ? 'All coin earnings today, including future earnings through midnight, are doubled.'
     : Number(S.multiplierCoins) > 0
-      ? 'Redeem one stored coin to double medium-task and work earnings today.'
-      : 'Complete a high-energy task to earn a stored multiplier coin.';
+      ? 'Use one stored coin to double all coin earnings already earned today and all future earnings through midnight.'
+      : 'Complete a high-energy task to earn a multiplier coin.';
+  if (Number(S.pendingMultiplierCoinOffers) > 0) showMultiplierCoinOffer();
 }
 
 function redeemMultiplierCoin() {
-  if (!S) return;
-  if (earningsMultiplierActive()) { toast('A multiplier coin has already been redeemed today.'); return; }
-  if (!(Number(S.multiplierCoins) > 0)) { toast('You do not have a multiplier coin to redeem.'); return; }
-  S.multiplierCoins = Math.max(0, Math.floor(Number(S.multiplierCoins) || 0) - 1);
-  S.earningsMultiplierDay = localDayKey(new Date());
-  save();
-  updateUI();
-  renderProfile();
-  toast('Daily earnings boost activated: medium-task and work earnings are doubled.');
+  activateMultiplierCoin(false);
 }
 
 function renderProfile() {
@@ -6257,7 +7148,10 @@ function applyBalanceCatalog() {
   });
   Object.values(OBJ).forEach((interaction) => {
     (interaction.actions || []).forEach((action) => {
-      if (action.skillId) {
+      if (action.skillId && action.need) {
+        action.cost = 6;
+        action.amt = 50;
+      } else if (action.skillId) {
         action.cost = 4;
         action.xp = 25;
       } else if (action.need) {
@@ -6270,3 +7164,201 @@ function applyBalanceCatalog() {
 
 $('#redeemmultiplier').addEventListener('click', redeemMultiplierCoin);
 applyBalanceCatalog();
+
+
+
+/* ---------------- settings ---------------- */
+
+const DEFAULT_GAME_SETTINGS = { soundEffects: 70, music: 50, haptics: true };
+let settingsAudioBus = null;
+let settingsAudioBusContext = null;
+let musicPlayer = null;
+let musicPlaybackUnlocked = false;
+let activeMusicTrack = '';
+
+function clampSettingsVolume(value, fallback) {
+  const volume = Number(value);
+  return Number.isFinite(volume) ? Math.max(0, Math.min(100, Math.round(volume))) : fallback;
+}
+
+function getGameSettings() {
+  if (!S) return { ...DEFAULT_GAME_SETTINGS };
+  const settings = S.settings && typeof S.settings === 'object' && !Array.isArray(S.settings) ? S.settings : {};
+  settings.soundEffects = clampSettingsVolume(settings.soundEffects, DEFAULT_GAME_SETTINGS.soundEffects);
+  if (settings.musicPlaybackVersion !== 1) {
+    const previousMusicVolume = Number(settings.music);
+    settings.music = Number.isFinite(previousMusicVolume) && previousMusicVolume > 0
+      ? clampSettingsVolume(previousMusicVolume, DEFAULT_GAME_SETTINGS.music) : DEFAULT_GAME_SETTINGS.music;
+    settings.musicPlaybackVersion = 1;
+  } else {
+    settings.music = clampSettingsVolume(settings.music, DEFAULT_GAME_SETTINGS.music);
+  }
+  settings.haptics = typeof settings.haptics === 'boolean' ? settings.haptics : DEFAULT_GAME_SETTINGS.haptics;
+  S.settings = settings;
+  return settings;
+}
+
+function soundEffectsOutput(context) {
+  if (!settingsAudioBus || settingsAudioBusContext !== context) {
+    settingsAudioBusContext = context;
+    settingsAudioBus = context.createGain();
+    settingsAudioBus.connect(context.destination);
+  }
+  settingsAudioBus.gain.setTargetAtTime(getGameSettings().soundEffects / 100, context.currentTime, 0.025);
+  return settingsAudioBus;
+}
+
+function refreshSoundEffectsVolume() {
+  if (!settingsAudioBus || !settingsAudioBusContext || settingsAudioBusContext.state === 'closed') return;
+  settingsAudioBus.gain.setTargetAtTime(getGameSettings().soundEffects / 100,
+    settingsAudioBusContext.currentTime, 0.025);
+}
+
+function syncMusicForState() {
+  if (!musicPlayer) {
+    musicPlayer = new Audio();
+    musicPlayer.loop = true;
+    musicPlayer.preload = 'auto';
+  }
+  if (!S) {
+    musicPlayer.pause();
+    activeMusicTrack = '';
+    return;
+  }
+  const volume = getGameSettings().music;
+  musicPlayer.volume = volume / 100;
+  if (volume <= 0) {
+    musicPlayer.pause();
+    activeMusicTrack = '';
+    return;
+  }
+  const track = S.work ? 'work' : 'background';
+  if (activeMusicTrack !== track) {
+    musicPlayer.pause();
+    musicPlayer.src = new URL(track === 'work'
+      ? 'assets/Music/Work Music.mp3'
+      : 'assets/Music/Game Background music V.1 .mp3', document.baseURI).href;
+    musicPlayer.load();
+    activeMusicTrack = track;
+  }
+  if (musicPlaybackUnlocked && musicPlayer.paused) {
+    const playback = musicPlayer.play();
+    if (playback && typeof playback.catch === 'function') playback.catch(() => {});
+  }
+}
+
+function unlockMusicPlayback() {
+  if (musicPlaybackUnlocked) return;
+  musicPlaybackUnlocked = true;
+  syncMusicForState();
+}
+
+function initSettings() {
+  const energyBox = document.querySelector('.energybox');
+  if (!energyBox || document.getElementById('settings-backdrop')) return;
+
+  const settingsButton = document.createElement('button');
+  settingsButton.id = 'settings-button';
+  settingsButton.className = 'settings-button';
+  settingsButton.type = 'button';
+  settingsButton.setAttribute('aria-label', 'Settings');
+  settingsButton.setAttribute('aria-haspopup', 'dialog');
+  settingsButton.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 2.5h5l.5 2.2 1.3 .6 2.1-1.2 2.2 2.2-1.2 2.1 .6 1.3 2.2 .5v3.6l-2.2 .5-.6 1.3 1.2 2.1-2.2 2.2-2.1-1.2-1.3 .6-.5 2.2h-5L9 19.3l-1.3-.6-2.1 1.2-2.2-2.2 1.2-2.1-.6-1.3-2.2-.5v-3.6l2.2-.5 .6-1.3-1.2-2.1 2.2-2.2 2.1 1.2L9 4.7z"></path><circle cx="12" cy="12" r="3.2"></circle></svg>';
+  energyBox.insertBefore(settingsButton, energyBox.firstChild);
+
+  const backdrop = document.createElement('div');
+  backdrop.id = 'settings-backdrop';
+  backdrop.className = 'hidden';
+  backdrop.innerHTML = '<section id="settings-panel" role="dialog" aria-modal="true" aria-labelledby="settings-title">' +
+    '<div class="settings-header"><h2 id="settings-title">Settings</h2><button id="settings-close" type="button" aria-label="Close settings">X</button></div>' +
+    '<div class="settings-controls">' +
+      '<label class="settings-slider" for="settings-sfx"><span><span>Sound FX</span><output id="settings-sfx-value" for="settings-sfx">70%</output></span><input id="settings-sfx" type="range" min="0" max="100" step="5" value="70"></label>' +
+      '<label class="settings-slider" for="settings-music"><span><span>Music</span><output id="settings-music-value" for="settings-music">50%</output></span><input id="settings-music" type="range" min="0" max="100" step="5" value="50"></label>' +
+      '<label class="settings-haptics" for="settings-haptics"><span>Haptic Feedback</span><input id="settings-haptics" type="checkbox" checked></label>' +
+    '</div>' +
+    '<button id="settings-logout" type="button">Log Out</button>' +
+  '</section>';
+  document.body.appendChild(backdrop);
+
+  const sfxInput = $('#settings-sfx');
+  const musicInput = $('#settings-music');
+  const hapticsInput = $('#settings-haptics');
+  const syncControls = () => {
+    const settings = getGameSettings();
+    sfxInput.value = String(settings.soundEffects);
+    musicInput.value = String(settings.music);
+    hapticsInput.checked = settings.haptics;
+    $('#settings-sfx-value').textContent = settings.soundEffects + '%';
+    $('#settings-music-value').textContent = settings.music + '%';
+  };
+  const saveSetting = () => { if (S) save(); };
+  const updateVolume = (key, input, output) => {
+    const settings = getGameSettings();
+    settings[key] = clampSettingsVolume(input.value, 0);
+    output.textContent = settings[key] + '%';
+    if (key === 'soundEffects') refreshSoundEffectsVolume();
+    else if (key === 'music') syncMusicForState();
+  };
+  const closeSettings = () => {
+    saveSetting();
+    backdrop.classList.add('hidden');
+    settingsButton.focus({ preventScroll: true });
+  };
+  const openSettings = () => {
+    if (!S) return;
+    syncControls();
+    backdrop.classList.remove('hidden');
+    $('#settings-close').focus({ preventScroll: true });
+  };
+
+  settingsButton.addEventListener('click', () => {
+    playMenuButtonSound(settingsButton);
+    openSettings();
+  });
+  $('#settings-close').addEventListener('click', () => {
+    playMenuButtonSound($('#settings-close'));
+    closeSettings();
+  });
+  backdrop.addEventListener('click', (event) => {
+    if (event.target === backdrop) closeSettings();
+  });
+  sfxInput.addEventListener('input', () => updateVolume('soundEffects', sfxInput, $('#settings-sfx-value')));
+  musicInput.addEventListener('input', () => updateVolume('music', musicInput, $('#settings-music-value')));
+  sfxInput.addEventListener('change', saveSetting);
+  musicInput.addEventListener('change', saveSetting);
+  hapticsInput.addEventListener('change', () => {
+    getGameSettings().haptics = hapticsInput.checked;
+    saveSetting();
+  });
+  $('#settings-logout').addEventListener('click', () => {
+    if (S) save();
+    if (raf !== null) cancelAnimationFrame(raf);
+    raf = null;
+    S = null;
+    isPreviewSession = false;
+    syncMusicForState();
+    backdrop.classList.add('hidden');
+    $('#work-payout-backdrop').classList.add('hidden');
+    $('#creation-showcase').classList.add('hidden');
+    $('#popupback').classList.add('hidden');
+    $('#app').classList.add('hidden');
+    $('#auth').classList.remove('hidden');
+    $('#li-pass').value = '';
+    switchTab(true);
+    $('#li-user').focus({ preventScroll: true });
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && !backdrop.classList.contains('hidden')) closeSettings();
+  });
+  document.addEventListener('pointerdown', unlockMusicPlayback);
+  document.addEventListener('keydown', unlockMusicPlayback);
+  syncMusicForState();
+  document.addEventListener('pointerdown', (event) => {
+    if (!S || !(event.target instanceof Element)) return;
+    const control = event.target.closest('button, input[type="checkbox"], .settings-haptics');
+    if (!control || !getGameSettings().haptics || typeof navigator.vibrate !== 'function') return;
+    try { navigator.vibrate(12); } catch (error) {}
+  });
+}
+
+initSettings();

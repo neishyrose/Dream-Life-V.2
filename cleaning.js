@@ -408,7 +408,7 @@
       drawing.drawImage(art, (canvas.width - width) / 2, (canvas.height - height) / 2, width, height);
     } else {
       drawing.fillStyle = '#8b69a9';
-      drawing.font = 'bold 28px sans-serif';
+      drawing.font = 'bold 28px PixeloidSans, sans-serif';
       drawing.textAlign = 'center';
       drawing.textBaseline = 'middle';
       drawing.fillText(room ? room.name.slice(0, 1) : '?', canvas.width / 2, canvas.height / 2);
@@ -1042,9 +1042,16 @@
         coins: Math.max(0, Number(totalReward.coins) || 0) / unawarded.length,
         energy: Math.max(0, Number(totalReward.energy) || 0) / unawarded.length,
         xp: Math.max(0, Number(totalReward.xp) || 0) / unawarded.length,
+        baseCoins: Math.max(0, Number(totalReward.baseCoins) || 0) / unawarded.length,
       };
+      const coinAwards = Array.isArray(totalReward.coinAwards) ? totalReward.coinAwards : [];
       unawarded.forEach((step) => {
-        step.rewardSnapshot = { ...shares, multiplierCoins: 0 };
+        const stepCoinAwards = coinAwards.map((award) => ({
+          ...award,
+          coins: Math.max(0, Number(award.coins) || 0) / unawarded.length,
+          baseCoins: Math.max(0, Number(award.baseCoins) || 0) / unawarded.length,
+        }));
+        step.rewardSnapshot = { ...shares, coinAwards: stepCoinAwards, multiplierCoins: 0 };
         step.rewarded = true;
       });
     } else if (context.rewardStep) {
@@ -1237,7 +1244,7 @@
     rewardMeta.className = 'cleaning-step-reward';
     rewardMeta.textContent = task.delegated
       ? 'Delegated tasks earn no rewards.'
-      : 'Total reward: ' + (task.energy === 1 ? '+2 energy' : task.energy === 2 ? '+10 coins' : '+1 stored multiplier coin');
+      : 'Total reward: ' + (task.energy === 1 ? '+2 energy' : task.energy === 2 ? '+10 coins' : '+1 multiplier coin');
     card.appendChild(rewardMeta);
     card.appendChild(makeProgressControl(task, waiting));
 

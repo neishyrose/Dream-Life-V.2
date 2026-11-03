@@ -1,0 +1,1156 @@
+/* Weekly habit streak setup and daily progress. */
+(() => {
+  'use strict';
+
+  const GOALS = [
+    { id: 'steps', name: 'Increase your daily steps', type: 'steps', task: 'Reach your step count goal.', target: 6000 },
+    { id: 'water', name: 'Drink more water', type: 'water', task: 'Drink your daily water goal.', target: 8, unit: 'glasses' },
+    { id: 'curfew', name: 'Set a Digital Curfew', type: 'curfew', task: 'Keep your phone away after curfew.', curfewTime: '22:00' },
+    { id: 'breathwork', name: 'Practise 3 Minutes of Daily Breathwork', type: 'breathwork', task: 'Complete 3 minutes of box breathing.' },
+    { id: 'protein', name: 'Eat more protein', type: 'protein', task: 'Reach your daily protein goal.', target: 100 },
+    { id: 'gratitude', name: 'End the Day with Daily Gratitude', type: 'gratitude', task: 'Write three things you are thankful for.' },
+  ];
+  const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+  const ICON_CROPS = [
+    [176, 134, 742, 582], [1005, 134, 742, 582], [1834, 134, 742, 582],
+    [176, 819, 742, 568], [1005, 819, 742, 568], [1834, 819, 742, 568],
+  ];
+  const BREATH_SECONDS = 180;
+  let pageOpen = false;
+  let setupDraft = null;
+  let choosingGoal = false;
+  let breathTimer = null;
+  let breathAnimation = 0;
+  let reminderTimer = null;
+  let curfewTimer = null;
+  let scheduledCurfewKey = '';
+  let giftVideo = null;
+  let giftStillImage = null;
+  let giftAnimationFrame = 0;
+  let giftVideoFailed = false;
+  // Only show an action box for today's goal.
+  const SHOW_ALL_DAY_BOXES = false;
+
+  const state = () => (typeof S === 'undefined' ? null : S);
+  const $ = (selector) => document.querySelector(selector);
+
+  function todayKey(date = new Date()) {
+    return date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0') + '-' + String(date.getDate()).padStart(2, '0');
+  }
+
+  function weekStartDate(date = new Date()) {
+    const start = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+    start.setDate(start.getDate() - (start.getDay() + 6) % 7);
+    return start;
+  }
+
+  function weekDayIndex(date = new Date()) {
+    return (date.getDay() + 6) % 7;
+  }
+
+  function dateForIndex(index, date = new Date()) {
+    const result = weekStartDate(date);
+    result.setDate(result.getDate() + index);
+    return result;
+  }
+
+  function getStreak() {
+    const current = state();
+    if (!current) return null;
+    const start = todayKey(weekStartDate());
+    let streak = current.habitStreak;
+    if (!streak || typeof streak !== 'object' || Array.isArray(streak)) {
+      streak = { goal: null, weekStart: start, days: {}, history: [] };
+      current.habitStreak = streak;
+    }
+    streak.days = streak.days && typeof streak.days === 'object' && !Array.isArray(streak.days) ? streak.days : {};
+    streak.history = Array.isArray(streak.history) ? streak.history : [];
+    if (streak.weekStart !== start) {
+      if (streak.weekStart) {
+        const completed = Object.values(streak.days).filter((day) => day && day.status === 'complete').length;
+        streak.history.push({ weekStart: streak.weekStart, completed, goalDays: streak.goal ? streak.goal.daysPerWeek : 0 });
+        if (streak.history.length > 26) streak.history.shift();
+      }
+      streak.weekStart = start;
+      streak.days = {};
+    }
+    if (streak.goal && typeof streak.goal === 'object') {
+      streak.goal.daysPerWeek = Math.max(3, Math.min(7, Math.floor(Number(streak.goal.daysPerWeek) || 3)));
+      streak.goal.startDay = streak.goal.startDay || todayKey();
+    }
+    return streak;
+  }
+
+  function dayRecord(streak, dateKey, create = false) {
+    if (!streak || !streak.days) return null;
+    if (!streak.days[dateKey] && create) streak.days[dateKey] = { status: 'pending', value: 0 };
+    return streak.days[dateKey] || null;
+  }
+
+  function parseTime(value) {
+    const parts = String(value || '22:00').split(':').map(Number);
+    return (parts[0] || 0) * 60 + (parts[1] || 0);
+  }
+
+  function currentMinutes(date = new Date()) {
+    return date.getHours() * 60 + date.getMinutes();
+  }
+
+  function completedCount(streak) {
+    return Object.values(streak.days).filter((record) => record && record.status === 'complete').length;
+  }
+
+  function saveState() {
+    if (typeof save === 'function') save();
+  }
+
+  function processTransitions(showAlerts) {
+    const streak = getStreak();
+    if (!streak || !streak.goal) return;
+    const goal = streak.goal;
+    const currentDate = new Date();
+    const currentIndex = weekDayIndex(currentDate);
+    const yesterday = new Date(currentDate.getFullYear(), currentDate.getMonth(), currentDate.getDate());
+    yesterday.setDate(yesterday.getDate() - 1);
+    let changed = false;
+
+    for (let index = 0; index < currentIndex; index++) {
+      const dateKey = todayKey(dateForIndex(index, currentDate));
+      if (dateKey < goal.startDay) continue;
+      let record = dayRecord(streak, dateKey);
+      if (!record || record.status === 'pending') {
+        record = record || { status: 'pending', value: 0 };
+        if (goal.type === 'curfew' && dateKey === todayKey(yesterday)) {
+          record.status = 'complete';
+          record.completedAt = Date.now();
+          record.giftPending = true;
+        } else {
+          record.status = 'missed';
+        }
+        streak.days[dateKey] = record;
+        changed = true;
+      }
+    }
+
+    const today = todayKey(currentDate);
+    if (goal.type === 'curfew' && today >= goal.startDay) {
+      const record = dayRecord(streak, today, true);
+      if (record.status === 'pending' && currentMinutes(currentDate) >= parseTime(goal.curfewTime)) {
+        record.status = 'missed';
+        record.reason = 'curfew';
+        record.missedAt = Date.now();
+        changed = true;
+        if (showAlerts && !record.curfewAlertShown) {
+          record.curfewAlertShown = true;
+          setTimeout(showCurfewFailure, 0);
+        }
+      }
+    }
+
+    if (changed) saveState();
+  }
+
+  function openPage() {
+    if (!state() || state().work) return;
+    if (typeof showScreen === 'function') showScreen('streaks');
+    pageOpen = true;
+    $('#weekly-streak-page').classList.remove('hidden');
+    processTransitions(true);
+    renderPage();
+    showPendingGift();
+    const streak = getStreak();
+    if (streak && streak.goal && streak.goal.type === 'curfew') scheduleCurfewChecks();
+  }
+
+  function closePage(returnToRoom = true) {
+    if (!pageOpen) return;
+    pageOpen = false;
+    $('#weekly-streak-page').classList.add('hidden');
+    stopBreathAnimation();
+    stopGiftAnimation();
+    closeGiftModal();
+    closeStepsNotice();
+    closeChangeGoalConfirm();
+    if (returnToRoom && typeof currentScreen !== 'undefined' && currentScreen === 'streaks' && typeof showScreen === 'function') showScreen('room');
+  }
+
+  let stepsIconImage = null;
+
+  function drawContainedIcon(source, context, width, height) {
+    const sourceWidth = source.naturalWidth || source.width;
+    const sourceHeight = source.naturalHeight || source.height;
+    if (!sourceWidth || !sourceHeight) return;
+    const scale = Math.min(width / sourceWidth, height / sourceHeight);
+    const drawWidth = sourceWidth * scale;
+    const drawHeight = sourceHeight * scale;
+    context.drawImage(source, (width - drawWidth) / 2, (height - drawHeight) / 2, drawWidth, drawHeight);
+  }
+
+  function cleanIconPixels(canvas, context) {
+    const pixels = context.getImageData(0, 0, canvas.width, canvas.height);
+    const data = pixels.data;
+    for (let index = 0; index < data.length; index += 4) {
+      const red = data[index];
+      const green = data[index + 1];
+      const blue = data[index + 2];
+      const greenExcess = Math.min(green - red, green - blue);
+      if (greenExcess > 24 && green > 60) {
+        data[index + 3] = 0;
+      } else if (greenExcess > 6 && green > 60) {
+        data[index + 3] = Math.round(data[index + 3] * (1 - (greenExcess - 6) / 18));
+        if (green > red && green > blue) data[index + 1] = Math.max(red, blue);
+      }
+    }
+    const canvasWidth = canvas.width;
+    const canvasHeight = canvas.height;
+    const isWhitish = (offset) => {
+      if (data[offset + 3] < 8) return false;
+      const red = data[offset];
+      const green = data[offset + 1];
+      const blue = data[offset + 2];
+      return Math.min(red, green, blue) > 196 && Math.max(red, green, blue) - Math.min(red, green, blue) < 40;
+    };
+    const stack = [];
+    const visited = new Uint8Array(canvasWidth * canvasHeight);
+    const push = (x, y) => {
+      if (x < 0 || y < 0 || x >= canvasWidth || y >= canvasHeight) return;
+      const index = y * canvasWidth + x;
+      if (visited[index]) return;
+      visited[index] = 1;
+      stack.push(x, y);
+    };
+    for (let x = 0; x < canvasWidth; x++) { push(x, 0); push(x, canvasHeight - 1); }
+    for (let y = 0; y < canvasHeight; y++) { push(0, y); push(canvasWidth - 1, y); }
+    while (stack.length) {
+      const y = stack.pop();
+      const x = stack.pop();
+      const offset = (y * canvasWidth + x) * 4;
+      if (data[offset + 3] >= 8) {
+        if (!isWhitish(offset)) continue;
+        data[offset + 3] = 0;
+      }
+      push(x + 1, y);
+      push(x - 1, y);
+      push(x, y + 1);
+      push(x, y - 1);
+    }
+    let left = canvasWidth;
+    let top = canvasHeight;
+    let right = -1;
+    let bottom = -1;
+    for (let y = 0; y < canvasHeight; y++) {
+      for (let x = 0; x < canvasWidth; x++) {
+        if (data[(y * canvasWidth + x) * 4 + 3] < 8) continue;
+        if (x < left) left = x;
+        if (x > right) right = x;
+        if (y < top) top = y;
+        if (y > bottom) bottom = y;
+      }
+    }
+    context.putImageData(pixels, 0, 0);
+    if (right < left || bottom < top) return;
+    const iconWidth = right - left + 1;
+    const iconHeight = bottom - top + 1;
+    if (iconWidth === canvasWidth && iconHeight === canvasHeight) return;
+    const trimmed = document.createElement('canvas');
+    trimmed.width = iconWidth;
+    trimmed.height = iconHeight;
+    const trimmedContext = trimmed.getContext('2d');
+    if (!trimmedContext) return;
+    trimmedContext.drawImage(canvas, left, top, iconWidth, iconHeight, 0, 0, iconWidth, iconHeight);
+    const scale = Math.min(canvasWidth / iconWidth, canvasHeight / iconHeight);
+    const drawWidth = iconWidth * scale;
+    const drawHeight = iconHeight * scale;
+    context.clearRect(0, 0, canvasWidth, canvasHeight);
+    context.imageSmoothingEnabled = false;
+    context.drawImage(trimmed, (canvasWidth - drawWidth) / 2, (canvasHeight - drawHeight) / 2, drawWidth, drawHeight);
+  }
+
+  function drawGoalIcon(canvas, index) {
+    if (!canvas) return;
+    const context = canvas.getContext('2d', { willReadFrequently: true });
+    if (!context) return;
+    context.clearRect(0, 0, canvas.width, canvas.height);
+    context.imageSmoothingEnabled = false;
+    if (index === 0) {
+      if (!stepsIconImage) {
+        stepsIconImage = new Image();
+        stepsIconImage.addEventListener('load', () => { if (pageOpen && !setupDraft) renderPage(); });
+        stepsIconImage.src = './assets/IMG_0975.jpeg';
+      }
+      if (!stepsIconImage.complete || !stepsIconImage.naturalWidth) return;
+      drawContainedIcon(stepsIconImage, context, canvas.width, canvas.height);
+      cleanIconPixels(canvas, context);
+      return;
+    }
+    const image = $('#weekly-streak-icons-source');
+    if (!image || !image.complete || !image.naturalWidth) return;
+    const crop = ICON_CROPS[index];
+    const sx = Math.round(crop[0] * image.naturalWidth / 2750);
+    const sy = Math.round(crop[1] * image.naturalHeight / 1536);
+    const sw = Math.round(crop[2] * image.naturalWidth / 2750);
+    const sh = Math.round(crop[3] * image.naturalHeight / 1536);
+    context.drawImage(image, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
+    cleanIconPixels(canvas, context);
+  }
+
+  function renderPage() {
+    const root = $('#weekly-streak-content');
+    const streak = getStreak();
+    if (!root || !streak) return;
+    processTransitions(false);
+    root.innerHTML = '';
+    if (setupDraft) {
+      renderSetup(root);
+      return;
+    }
+    if (choosingGoal || !streak.goal) {
+      renderGoalChoices(root);
+      return;
+    }
+    renderWeeklyOverview(root, streak);
+    scheduleCurfewChecks();
+  }
+
+  function renderGoalChoices(root) {
+    if (!root) return;
+    root.innerHTML = '';
+    const heading = document.createElement('h2');
+    heading.className = 'weekly-streak-heading';
+    heading.textContent = 'Create a new habit streak!';
+    const prompt = document.createElement('p');
+    prompt.className = 'weekly-streak-copy';
+    prompt.textContent = 'What would you like to work on?';
+    const grid = document.createElement('div');
+    grid.className = 'weekly-streak-goals';
+    GOALS.forEach((goal, index) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'weekly-streak-goal-card';
+      button.dataset.streakChoice = goal.id;
+      button.setAttribute('aria-label', goal.name);
+      const canvas = document.createElement('canvas');
+      canvas.width = 120;
+      canvas.height = 94;
+      drawGoalIcon(canvas, index);
+      const label = document.createElement('span');
+      label.textContent = goal.name;
+      button.append(canvas, label);
+      button.addEventListener('click', (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        choosingGoal = false;
+        setupDraft = { ...goal, daysPerWeek: 3, custom: false };
+        renderSetup(root);
+      });
+      grid.appendChild(button);
+    });
+    const custom = document.createElement('button');
+    custom.type = 'button';
+    custom.className = 'weekly-streak-custom-goal';
+    custom.dataset.streakCustomGoal = 'true';
+    custom.textContent = 'Create your own goal';
+    custom.addEventListener('click', (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      choosingGoal = false;
+      setupDraft = { id: 'custom', type: 'check', name: '', task: '', daysPerWeek: 3, target: 1, custom: true };
+      renderSetup(root);
+    });
+    root.append(heading, prompt, grid, custom);
+  }
+
+  function makeField(labelText, input) {
+    const label = document.createElement('label');
+    label.appendChild(document.createTextNode(labelText));
+    label.appendChild(input);
+    return label;
+  }
+
+  function makeNumberStepper(value, min, max, name) {
+    const stepper = document.createElement('div');
+    stepper.className = 'weekly-streak-stepper';
+    const minus = document.createElement('button');
+    minus.type = 'button';
+    minus.textContent = '−';
+    minus.setAttribute('aria-label', 'Decrease ' + name);
+    const input = document.createElement('input');
+    input.type = 'number';
+    input.name = name;
+    input.min = String(min);
+    input.max = String(max);
+    input.step = '1';
+    input.value = String(value);
+    const plus = document.createElement('button');
+    plus.type = 'button';
+    plus.textContent = '+';
+    plus.setAttribute('aria-label', 'Increase ' + name);
+    const adjust = (amount) => {
+      const current = Number(input.value) || min;
+      input.value = String(Math.max(min, Math.min(max, current + amount)));
+      input.dispatchEvent(new Event('change', { bubbles: true }));
+    };
+    minus.addEventListener('click', () => adjust(-1));
+    plus.addEventListener('click', () => adjust(1));
+    stepper.append(minus, input, plus);
+    return stepper;
+  }
+
+
+  function readDraft(form, draft) {
+    const name = form.querySelector('[name="goalName"]');
+    const task = form.querySelector('[name="dailyTask"]');
+    const target = form.querySelector('[name="target"]');
+    const unit = form.querySelector('[name="unit"]');
+    const curfew = form.querySelector('[name="curfewTime"]');
+    const days = form.querySelector('[name="daysPerWeek"]');
+    if (name) draft.name = name.value.trim();
+    if (task) draft.task = task.value.trim();
+    if (target) draft.target = Math.max(1, Number(target.value) || 1);
+    if (unit) draft.unit = unit.value;
+    if (curfew) draft.curfewTime = curfew.value || '22:00';
+    if (days) draft.daysPerWeek = Math.max(3, Math.min(7, Number(days.value) || 3));
+    return draft;
+  }
+
+  function renderSetup(root) {
+    const draft = setupDraft;
+    if (!draft) return renderGoalChoices(root);
+    root.innerHTML = '';
+    const back = document.createElement('button');
+    back.type = 'button';
+    back.className = 'weekly-streak-back';
+    back.dataset.streakBackToChoices = 'true';
+    back.textContent = '← Choose a goal';
+    back.addEventListener('click', (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      setupDraft = null;
+      choosingGoal = true;
+      renderGoalChoices(root);
+    });
+    const heading = document.createElement('h2');
+    heading.className = 'weekly-streak-heading';
+    heading.textContent = draft.custom ? 'Create your own goal' : draft.name;
+    const prompt = document.createElement('p');
+    prompt.className = 'weekly-streak-copy';
+    prompt.textContent = 'Choose how many days each week you want to work on this streak.';
+    const form = document.createElement('form');
+    form.className = 'weekly-streak-form';
+
+    if (draft.custom) {
+      const nameInput = document.createElement('input');
+      nameInput.name = 'goalName'; nameInput.maxLength = 48; nameInput.required = true;
+      nameInput.value = draft.name || '';
+      form.appendChild(makeField('Goal name', nameInput));
+
+      const typeSelect = document.createElement('select');
+      typeSelect.name = 'customType';
+      [['count', 'Number goal with counter'], ['write', 'Write a response'], ['check', 'Mark complete']].forEach(([value, label]) => {
+        const option = document.createElement('option'); option.value = value; option.textContent = label;
+        typeSelect.appendChild(option);
+      });
+      typeSelect.value = draft.type;
+      form.appendChild(makeField('How should each day work?', typeSelect));
+
+      const taskInput = document.createElement('textarea');
+      taskInput.name = 'dailyTask'; taskInput.maxLength = 140; taskInput.required = true;
+      taskInput.value = draft.task || '';
+      form.appendChild(makeField('What will you do each day?', taskInput));
+
+      const typeFields = document.createElement('div');
+      typeFields.className = 'weekly-streak-type-fields';
+      form.appendChild(typeFields);
+      const drawTypeFields = () => {
+        typeFields.innerHTML = '';
+        if (draft.type === 'count') {
+          typeFields.appendChild(makeField('Daily number goal', makeNumberStepper(draft.target || 1, 1, 999999, 'target')));
+        }
+      };
+      drawTypeFields();
+      typeSelect.addEventListener('change', () => {
+        readDraft(form, draft);
+        draft.type = typeSelect.value;
+        drawTypeFields();
+      });
+    } else if (draft.type === 'steps') {
+      form.appendChild(makeField('Daily step goal', makeNumberStepper(draft.target || 6000, 1, 100000, 'target')));
+    } else if (draft.type === 'water') {
+      form.appendChild(makeField('Daily water goal', makeNumberStepper(draft.target || 8, 1, 100, 'target')));
+      const unit = document.createElement('select'); unit.name = 'unit';
+      [['glasses', 'Glasses'], ['bottles', 'Bottles'], ['litres', 'Litres']].forEach(([value, label]) => {
+        const option = document.createElement('option'); option.value = value; option.textContent = label; unit.appendChild(option);
+      });
+      unit.value = draft.unit || 'glasses';
+      form.appendChild(makeField('Measure water in', unit));
+    } else if (draft.type === 'protein') {
+      form.appendChild(makeField('Daily protein goal (grams)', makeNumberStepper(draft.target || 100, 1, 1000, 'target')));
+    } else if (draft.type === 'curfew') {
+      const time = document.createElement('input'); time.type = 'time'; time.name = 'curfewTime'; time.value = draft.curfewTime || '22:00'; time.required = true;
+      form.appendChild(makeField('Curfew time', time));
+      const reminder = document.createElement('button');
+      reminder.type = 'button';
+      reminder.className = 'weekly-streak-reminder';
+      reminder.textContent = 'Set a reminder';
+      reminder.addEventListener('click', requestCurfewReminderPermission);
+      form.appendChild(reminder);
+    } else {
+      const note = document.createElement('p'); note.className = 'weekly-streak-note';
+      note.textContent = draft.type === 'breathwork' ? 'The daily breathing session lasts 3 minutes.' : 'Write three things you are thankful for each day.';
+      form.appendChild(note);
+    }
+
+    const daysSelect = document.createElement('select');
+    daysSelect.name = 'daysPerWeek';
+    for (let days = 3; days <= 7; days++) {
+      const option = document.createElement('option'); option.value = String(days); option.textContent = days + ' days per week';
+      daysSelect.appendChild(option);
+    }
+    daysSelect.value = String(draft.daysPerWeek || 3);
+    form.appendChild(makeField('Weekly target', daysSelect));
+
+    const actions = document.createElement('div');
+    actions.className = 'weekly-streak-form-actions';
+    const cancel = document.createElement('button'); cancel.type = 'button'; cancel.textContent = 'Cancel';
+    cancel.addEventListener('click', () => { setupDraft = null; choosingGoal = true; renderGoalChoices(root); });
+    const create = document.createElement('button'); create.type = 'submit'; create.className = 'primary'; create.textContent = 'Create streak';
+    actions.append(cancel, create);
+    form.appendChild(actions);
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      readDraft(form, draft);
+      if (draft.custom) draft.type = typeSelectValue(form);
+      if (!draft.name || !draft.daysPerWeek) return;
+      if (draft.custom && !draft.task) return;
+      const current = getStreak();
+      current.goal = {
+        id: draft.id,
+        type: draft.type,
+        name: draft.name,
+        task: draft.task || defaultTask(draft.type),
+        target: Number(draft.target) || 0,
+        unit: draft.unit || '',
+        curfewTime: draft.curfewTime || '22:00',
+        daysPerWeek: Math.max(3, Math.min(7, Number(draft.daysPerWeek) || 3)),
+        startDay: todayKey(),
+      };
+      current.days = {};
+      setupDraft = null;
+      choosingGoal = false;
+      saveState();
+      if (current.goal.type === 'curfew') requestReminderPermission();
+      processTransitions(true);
+      scheduleCurfewChecks();
+      renderPage();
+      if (current.goal.type === 'steps') showStepsNotice();
+    });
+    root.append(back, heading, prompt, form);
+  }
+
+  function typeSelectValue(form) {
+    const select = form.querySelector('[name="customType"]');
+    return select ? select.value : 'check';
+  }
+
+  function defaultTask(type) {
+    return ({
+      count: 'Complete your daily number goal.', write: 'Write your daily response.', check: 'Complete this goal today.',
+      steps: 'Reach your step count goal.', water: 'Drink your daily water goal.', curfew: 'Keep your phone away after curfew.',
+      breathwork: 'Complete 3 minutes of box breathing.', protein: 'Reach your daily protein goal.', gratitude: 'Write three things you are thankful for.',
+    })[type] || 'Complete your daily goal.';
+  }
+
+  function renderWeeklyOverview(root, streak) {
+    const goal = streak.goal;
+    const heading = document.createElement('h2');
+    heading.className = 'weekly-streak-heading';
+    heading.textContent = goal.name;
+    const description = document.createElement('p');
+    description.className = 'weekly-streak-copy';
+    description.textContent = goal.task;
+    const count = completedCount(streak);
+    const progress = document.createElement('div');
+    progress.className = 'weekly-streak-progress';
+    const summary = document.createElement('strong');
+    summary.textContent = count + ' / 7 days completed';
+    const target = document.createElement('span');
+    target.textContent = ' · Weekly aim: ' + goal.daysPerWeek + ' days' + (count >= goal.daysPerWeek ? ' · target reached!' : '');
+    const change = document.createElement('button');
+    change.type = 'button';
+    change.className = 'weekly-streak-change';
+    change.textContent = 'Change goal';
+    change.addEventListener('click', (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      showChangeGoalConfirm();
+    });
+    progress.append(summary, target, change);
+    const days = document.createElement('div');
+    days.className = 'weekly-streak-days';
+    const today = new Date();
+    const todayIndex = weekDayIndex(today);
+    for (let index = 0; index < 7; index++) {
+      const dayDate = dateForIndex(index, today);
+      const dateKey = todayKey(dayDate);
+      const record = dayRecord(streak, dateKey);
+      const beforeStart = dateKey < goal.startDay;
+      const isFuture = index > todayIndex;
+      const status = beforeStart ? 'not-started' : isFuture ? 'locked' : record ? record.status : 'pending';
+      const card = document.createElement('article');
+      card.className = 'weekly-streak-day ' + (status === 'pending' && index === todayIndex ? 'today' : status);
+      const dayNumber = document.createElement('span'); dayNumber.className = 'weekly-streak-day-date'; dayNumber.textContent = String(dayDate.getDate());
+      const mark = document.createElement('span'); mark.className = 'weekly-streak-day-mark';
+      if (status === 'complete') {
+        mark.classList.add('is-check');
+        mark.setAttribute('aria-label', 'Completed');
+      } else if (status === 'missed') {
+        mark.classList.add('is-cross');
+        mark.setAttribute('aria-label', 'Missed');
+      } else {
+        mark.textContent = status === 'locked' ? 'Locked' : status === 'not-started' ? '—' : '';
+      }
+      card.append(dayNumber, mark);
+      if (status === 'complete' || status === 'missed') {
+        mark.classList.add('is-placeholder');
+        const content = document.createElement('div');
+        content.className = 'weekly-streak-day-content weekly-streak-result-content' + (goal.type === 'curfew' ? ' weekly-streak-curfew-content' : '');
+        const result = document.createElement('span');
+        result.className = 'weekly-streak-day-mark ' + (status === 'complete' ? 'is-check' : 'is-cross') + ' weekly-streak-result-mark';
+        result.setAttribute('aria-label', status === 'complete' ? 'Completed' : 'Goal failed');
+        content.appendChild(result);
+        card.appendChild(content);
+      } else if (SHOW_ALL_DAY_BOXES || (index === todayIndex && status === 'pending' && dateKey >= goal.startDay)) {
+        const content = document.createElement('div');
+        content.className = 'weekly-streak-day-content' + (goal.type === 'curfew' ? ' weekly-streak-curfew-content' : '');
+        renderDailyAction(content, goal, record || dayRecord(streak, dateKey, true), dateKey);
+        card.appendChild(content);
+      }
+      days.appendChild(card);
+    }
+    const board = document.createElement('div');
+    board.className = 'weekly-streak-board';
+    const frame = document.createElement('div');
+    frame.className = 'weekly-streak-board-frame';
+    const artwork = document.createElement('img');
+    artwork.className = 'weekly-streak-board-image';
+    artwork.src = './assets/Pinboard Calender.JPG';
+    artwork.alt = '';
+    frame.append(artwork, days);
+    board.appendChild(frame);
+    const note = document.createElement('p');
+    note.className = 'weekly-streak-note';
+    note.textContent = 'Complete your daily goal in today’s box. Future days unlock as the week goes on.';
+    root.append(heading, description, progress, board, note);
+  }
+
+  function appendText(parent, text, className) {
+    const node = document.createElement('p');
+    if (className) node.className = className;
+    node.textContent = text;
+    parent.appendChild(node);
+    return node;
+  }
+
+  function bindDayStepper(parent, record, field, min, max) {
+    const stepper = makeNumberStepper(Number(record[field]) || min, min, max, field);
+    const input = stepper.querySelector('input');
+    input.addEventListener('change', () => {
+      record[field] = Math.max(min, Math.min(max, Number(input.value) || min));
+      input.value = String(record[field]);
+      saveState();
+    });
+    parent.appendChild(stepper);
+    return input;
+  }
+
+  function renderDailyAction(parent, goal, record, dateKey) {
+    if (goal.type === 'steps') {
+      appendText(parent, 'Steps: ' + (Number(record.value) || 0) + ' / ' + goal.target);
+      const input = document.createElement('input'); input.type = 'number'; input.min = '0'; input.max = '200000'; input.value = String(Number(record.value) || 0); input.setAttribute('aria-label', 'Enter step count');
+      const update = document.createElement('button'); update.type = 'button'; update.textContent = 'Update step count';
+      update.addEventListener('click', () => {
+        const value = Math.max(0, Math.floor(Number(input.value) || 0));
+        record.value = value;
+        saveState();
+        if (value >= goal.target) completeDay(dateKey);
+        else { renderPage(); if (typeof toast === 'function') toast(value + ' / ' + goal.target + ' steps recorded.'); }
+      });
+      parent.append(input, update);
+      return;
+    }
+    if (goal.type === 'water') {
+      const waterStatus = appendText(parent, 'Water: ' + (Number(record.value) || 0) + ' / ' + goal.target + ' ' + goal.unit);
+      const waterInput = bindDayStepper(parent, record, 'value', 0, 100);
+      waterInput.addEventListener('change', () => { waterStatus.textContent = 'Water: ' + (Number(record.value) || 0) + ' / ' + goal.target + ' ' + goal.unit; });
+      const done = document.createElement('button'); done.type = 'button'; done.textContent = 'Done for the day';
+      done.addEventListener('click', () => {
+        if ((Number(record.value) || 0) >= goal.target) completeDay(dateKey);
+        else missDay(dateKey, 'You marked the day done before reaching your water goal.');
+      });
+      parent.appendChild(done);
+      return;
+    }
+    if (goal.type === 'curfew') {
+      appendText(parent, 'Digital curfew: ' + goal.curfewTime + '. Keep your screen break and sleep well.');
+      appendText(parent, 'A reminder is scheduled 10 minutes beforehand when notifications are available.', 'weekly-streak-note');
+      scheduleCurfewChecks();
+      return;
+    }
+    if (goal.type === 'breathwork') {
+      appendText(parent, record.breathworkStartedAt ? 'Your breathing session is ready to resume.' : 'Take a calm 3-minute box-breathing break.');
+      const begin = document.createElement('button'); begin.type = 'button'; begin.textContent = record.breathworkStartedAt ? 'Resume' : 'Begin';
+      begin.addEventListener('click', () => startBreathwork(dateKey));
+      parent.appendChild(begin);
+      return;
+    }
+    if (goal.type === 'protein') {
+      appendText(parent, 'Protein goal: ' + goal.target + ' g');
+      const input = document.createElement('input'); input.type = 'number'; input.min = '0'; input.max = '2000'; input.value = String(Number(record.value) || ''); input.placeholder = 'Protein hit'; input.setAttribute('aria-label', 'Protein eaten in grams');
+      const submit = document.createElement('button'); submit.type = 'button'; submit.textContent = 'Submit';
+      submit.addEventListener('click', () => {
+        record.value = Math.max(0, Number(input.value) || 0);
+        saveState();
+        if (record.value >= goal.target) completeDay(dateKey);
+        else { renderPage(); if (typeof toast === 'function') toast('Keep going — you need ' + goal.target + ' g today.'); }
+      });
+      parent.append(input, submit);
+      return;
+    }
+    if (goal.type === 'gratitude') {
+      const fields = [];
+      for (let index = 0; index < 3; index++) {
+        const input = document.createElement('textarea'); input.maxLength = 250; input.value = Array.isArray(record.entries) ? (record.entries[index] || '') : ''; input.setAttribute('aria-label', 'Gratitude entry ' + (index + 1));
+        fields.push(input); parent.appendChild(input);
+      }
+      const submit = document.createElement('button'); submit.type = 'button'; submit.textContent = 'Submit gratitude';
+      submit.addEventListener('click', () => {
+        const entries = fields.map((field) => field.value.trim());
+        if (entries.some((entry) => !entry)) { if (typeof toast === 'function') toast('Please write all three things first.'); return; }
+        record.entries = entries; completeDay(dateKey);
+      });
+      parent.appendChild(submit);
+      return;
+    }
+    appendText(parent, goal.task);
+    if (goal.type === 'count') {
+      const countStatus = appendText(parent, 'Count: ' + (Number(record.value) || 0) + ' / ' + goal.target);
+      const countInput = bindDayStepper(parent, record, 'value', 0, 999999);
+      countInput.addEventListener('change', () => { countStatus.textContent = 'Count: ' + (Number(record.value) || 0) + ' / ' + goal.target; });
+      const done = document.createElement('button'); done.type = 'button'; done.textContent = 'Done for the day';
+      done.addEventListener('click', () => {
+        if ((Number(record.value) || 0) >= goal.target) completeDay(dateKey);
+        else missDay(dateKey, 'You marked the day done before reaching your number goal.');
+      });
+      parent.appendChild(done);
+    } else if (goal.type === 'write') {
+      const input = document.createElement('textarea'); input.maxLength = 1000; input.value = record.response || ''; input.setAttribute('aria-label', 'Daily written response');
+      const submit = document.createElement('button'); submit.type = 'button'; submit.textContent = 'Submit';
+      submit.addEventListener('click', () => {
+        record.response = input.value.trim();
+        if (!record.response) { if (typeof toast === 'function') toast('Write a response before submitting.'); return; }
+        completeDay(dateKey);
+      });
+      parent.append(input, submit);
+    } else {
+      const done = document.createElement('button'); done.type = 'button'; done.textContent = 'Mark complete';
+      done.addEventListener('click', () => completeDay(dateKey));
+      parent.appendChild(done);
+    }
+  }
+
+  function completeDay(dateKey) {
+    const streak = getStreak();
+    const record = dayRecord(streak, dateKey, true);
+    if (!record || record.status !== 'pending') return;
+    record.status = 'complete';
+    record.completedAt = Date.now();
+    record.giftPending = true;
+    saveState();
+    renderPage();
+    showPendingGift();
+  }
+
+  function missDay(dateKey, message) {
+    const streak = getStreak();
+    const record = dayRecord(streak, dateKey, true);
+    if (!record || record.status !== 'pending') return;
+    record.status = 'missed';
+    record.missedAt = Date.now();
+    saveState();
+    renderPage();
+    if (typeof toast === 'function') toast(message);
+  }
+
+  function drawGiftFrame(source) {
+    const canvas = $('#weekly-streak-gift-canvas');
+    if (!source || !canvas || !canvas.getContext) return;
+    const context = canvas.getContext('2d', { willReadFrequently: true });
+    if (!context) return;
+    const sourceWidth = source.videoWidth || source.naturalWidth || source.width;
+    const sourceHeight = source.videoHeight || source.naturalHeight || source.height;
+    if (!sourceWidth || !sourceHeight) return;
+    const scale = Math.min(canvas.width / sourceWidth, canvas.height / sourceHeight);
+    const width = sourceWidth * scale;
+    const height = sourceHeight * scale;
+    context.clearRect(0, 0, canvas.width, canvas.height);
+    context.imageSmoothingEnabled = false;
+    context.drawImage(source, (canvas.width - width) / 2, (canvas.height - height) / 2, width, height);
+    const pixels = context.getImageData(0, 0, canvas.width, canvas.height);
+    const data = pixels.data;
+    for (let index = 0; index < data.length; index += 4) {
+      const red = data[index];
+      const green = data[index + 1];
+      const blue = data[index + 2];
+      const greenExcess = Math.min(green - red, green - blue);
+      if (greenExcess > 24 && green > 65) data[index + 3] = 0;
+      else if (greenExcess > 8 && green > 65) data[index + 3] = Math.round(data[index + 3] * (1 - (greenExcess - 8) / 16));
+    }
+    context.putImageData(pixels, 0, 0);
+  }
+
+  function startGiftAnimation() {
+    const backdrop = $('#weekly-streak-gift-backdrop');
+    const canvas = $('#weekly-streak-gift-canvas');
+    if (!backdrop || !canvas) return;
+    if (!giftVideo) {
+      giftVideo = $('#weekly-streak-gift-video');
+      if (giftVideo) giftVideo.addEventListener('error', () => { giftVideoFailed = true; });
+      else giftVideoFailed = true;
+    }
+    if (giftVideo && giftVideo.error) giftVideoFailed = true;
+    if (!giftStillImage) {
+      giftStillImage = new Image();
+      giftStillImage.src = './assets/Gift box image still.JPG';
+    }
+    if (giftVideo) {
+      try {
+        giftVideo.currentTime = 0;
+        const playing = giftVideo.play();
+        if (playing && playing.catch) playing.catch(() => {});
+      } catch (error) {}
+    }
+    if (giftAnimationFrame) cancelAnimationFrame(giftAnimationFrame);
+    const paint = () => {
+      if (backdrop.classList.contains('hidden')) { giftAnimationFrame = 0; return; }
+      if (giftVideo && giftVideo.readyState >= 2) drawGiftFrame(giftVideo);
+      else if (giftVideoFailed && giftStillImage && giftStillImage.complete && giftStillImage.naturalWidth) drawGiftFrame(giftStillImage);
+      giftAnimationFrame = requestAnimationFrame(paint);
+    };
+    giftAnimationFrame = requestAnimationFrame(paint);
+  }
+
+  function stopGiftAnimation() {
+    if (giftAnimationFrame) cancelAnimationFrame(giftAnimationFrame);
+    giftAnimationFrame = 0;
+    if (giftVideo) {
+      try { giftVideo.pause(); giftVideo.currentTime = 0; } catch (error) {}
+    }
+  }
+
+  function closeGiftModal() {
+    $('#weekly-streak-gift-backdrop').classList.add('hidden');
+    stopGiftAnimation();
+  }
+
+  function showPendingGift() {
+    const streak = getStreak();
+    if (!streak) return;
+    const pending = Object.keys(streak.days).find((key) => streak.days[key] && streak.days[key].giftPending);
+    if (!pending) return;
+    const record = streak.days[pending];
+    record.giftPending = false;
+    saveState();
+    const total = completedCount(streak);
+    $('#weekly-streak-gift-title').textContent = total === 7 ? 'Seven-day streak complete!' : 'Daily goal complete!';
+    $('#weekly-streak-gift-copy').textContent = total === 7
+      ? 'You completed all 7 days! Your weekly prize will be added when its details are ready.'
+      : 'Your gift box is ready. Keep going with your habit streak!';
+    $('#weekly-streak-gift-backdrop').classList.remove('hidden');
+    startGiftAnimation();
+  }
+
+  function drawCurfewFailureImage() {
+    const canvas = $('#weekly-streak-curfew-image');
+    const art = typeof ASSETS !== 'undefined' ? ASSETS['avatar-developers-oh-no-face'] : null;
+    if (!canvas || !art || !art.width || !art.height) return;
+    const context = canvas.getContext('2d');
+    if (!context) return;
+    context.clearRect(0, 0, canvas.width, canvas.height);
+    context.imageSmoothingEnabled = false;
+    const scale = Math.min(canvas.width / art.width, canvas.height / art.height);
+    const width = art.width * scale;
+    const height = art.height * scale;
+    context.save();
+    context.translate(canvas.width, 0);
+    context.scale(-1, 1);
+    context.drawImage(art, (canvas.width - width) / 2, (canvas.height - height) / 2, width, height);
+    context.restore();
+  }
+
+  function showCurfewFailure() {
+    drawCurfewFailureImage();
+    $('#weekly-streak-curfew-backdrop').classList.remove('hidden');
+  }
+
+  function showStepsNotice() {
+    const backdrop = $('#weekly-streak-steps-backdrop');
+    if (backdrop) backdrop.classList.remove('hidden');
+  }
+
+  function closeStepsNotice() {
+    const backdrop = $('#weekly-streak-steps-backdrop');
+    if (backdrop) backdrop.classList.add('hidden');
+  }
+
+  function showChangeGoalConfirm() {
+    const backdrop = $('#weekly-streak-change-backdrop');
+    if (backdrop) backdrop.classList.remove('hidden');
+  }
+
+  function closeChangeGoalConfirm() {
+    const backdrop = $('#weekly-streak-change-backdrop');
+    if (backdrop) backdrop.classList.add('hidden');
+  }
+
+  function confirmChangeGoal() {
+    closeChangeGoalConfirm();
+    setupDraft = null;
+    choosingGoal = true;
+    if (pageOpen) {
+      renderPage();
+      return;
+    }
+    const content = $('#weekly-streak-content');
+    if (content) renderGoalChoices(content);
+  }
+
+  function requestReminderPermission() {
+    if (typeof Notification === 'undefined' || Notification.permission !== 'default') return;
+    try { Promise.resolve(Notification.requestPermission()).catch(() => {}); } catch (error) {}
+  }
+
+  function requestCurfewReminderPermission() {
+    const note = (message) => { if (typeof toast === 'function') toast(message); };
+    if (typeof Notification === 'undefined') {
+      note('This app cannot show reminders on this device. Enable notifications for it in your phone settings.');
+      return;
+    }
+    let handled = false;
+    const finish = (permission) => {
+      if (handled) return;
+      handled = true;
+      if (permission === 'granted') {
+        note('Reminder set. You will be reminded 10 minutes before your curfew.');
+        scheduleCurfewChecks();
+      } else if (permission === 'denied') {
+        note('Reminders are blocked. Open your phone settings, allow notifications for this app, then try again.');
+      } else {
+        note('Reminders are off. Open your phone settings to allow notifications for this app, then tap Set a reminder again.');
+      }
+    };
+    try {
+      const request = Notification.requestPermission((permission) => finish(permission));
+      if (request && typeof request.then === 'function') request.then((permission) => finish(permission)).catch(() => finish('default'));
+    } catch (error) {
+      finish('default');
+    }
+  }
+
+  function notifyCurfewReminder() {
+    const streak = getStreak();
+    if (!streak || !streak.goal || streak.goal.type !== 'curfew') return;
+    const record = dayRecord(streak, todayKey(), true);
+    if (record.status !== 'pending' || record.reminderSent) return;
+    record.reminderSent = true;
+    saveState();
+    const message = 'It’s almost your digital Curfew time! Take a break from the screens and sleep well tonight <3';
+    if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+      try { new Notification('Digital curfew reminder', { body: message }); } catch (error) { if (typeof toast === 'function') toast(message); }
+    } else if (!document.hidden && typeof toast === 'function') toast(message);
+  }
+
+  function scheduleCurfewChecks() {
+    const streak = getStreak();
+    if (!streak || !streak.goal || streak.goal.type !== 'curfew') {
+      clearTimeout(reminderTimer); clearTimeout(curfewTimer); scheduledCurfewKey = ''; return;
+    }
+    const key = todayKey() + ':' + streak.goal.curfewTime;
+    if (scheduledCurfewKey === key) return;
+    clearTimeout(reminderTimer); clearTimeout(curfewTimer);
+    scheduledCurfewKey = key;
+    const record = dayRecord(streak, todayKey(), true);
+    if (record.status !== 'pending') return;
+    const now = new Date();
+    const curfew = new Date(now.getFullYear(), now.getMonth(), now.getDate(), ...String(streak.goal.curfewTime || '22:00').split(':').map(Number));
+    const reminder = new Date(curfew.getTime() - 10 * 60 * 1000);
+    if (!record.reminderSent && reminder.getTime() > now.getTime()) {
+      reminderTimer = setTimeout(notifyCurfewReminder, reminder.getTime() - now.getTime());
+    } else if (!record.reminderSent && reminder.getTime() <= now.getTime() && curfew.getTime() > now.getTime()) {
+      notifyCurfewReminder();
+    }
+    if (curfew.getTime() > now.getTime()) {
+      curfewTimer = setTimeout(() => {
+        processTransitions(true);
+        if (pageOpen) renderPage();
+      }, curfew.getTime() - now.getTime());
+    } else {
+      processTransitions(true);
+    }
+  }
+
+  function openBreathModal(dateKey) {
+    const backdrop = $('#weekly-streak-breath-backdrop');
+    backdrop.dataset.date = dateKey;
+    backdrop.classList.remove('hidden');
+    const video = $('#weekly-streak-breath-video');
+    stopBreathAnimation();
+    if (video) {
+      try { video.currentTime = 0; const playing = video.play(); if (playing && playing.catch) playing.catch(() => {}); } catch (error) {}
+    }
+    const paint = () => {
+      if (backdrop.classList.contains('hidden')) { breathAnimation = 0; return; }
+      if (video && video.readyState >= 2 && typeof drawKeyedMultiplierCoin === 'function') drawKeyedMultiplierCoin(video, $('#weekly-streak-breath-canvas'));
+      breathAnimation = requestAnimationFrame(paint);
+    };
+    breathAnimation = requestAnimationFrame(paint);
+    updateBreathCountdown();
+    if (breathTimer) clearInterval(breathTimer);
+    breathTimer = setInterval(updateBreathCountdown, 500);
+  }
+
+  function updateBreathCountdown() {
+    const dateKey = $('#weekly-streak-breath-backdrop').dataset.date;
+    const streak = getStreak();
+    const record = streak && dayRecord(streak, dateKey);
+    if (!record || !record.breathworkStartedAt) return;
+    const remaining = Math.max(0, BREATH_SECONDS - Math.floor((Date.now() - record.breathworkStartedAt) / 1000));
+    const minutes = String(Math.floor(remaining / 60)).padStart(2, '0');
+    const seconds = String(remaining % 60).padStart(2, '0');
+    $('#weekly-streak-breath-countdown').textContent = minutes + ':' + seconds;
+    const done = $('#weekly-streak-breath-done');
+    done.disabled = remaining > 0;
+    $('#weekly-streak-breath-status').textContent = remaining > 0 ? 'Breathe along with the square.' : 'Three minutes complete. Press Done to finish your goal.';
+    if (remaining === 0) {
+      const video = $('#weekly-streak-breath-video');
+      if (video) video.pause();
+      if (breathTimer) { clearInterval(breathTimer); breathTimer = null; }
+    }
+  }
+
+  function startBreathwork(dateKey) {
+    const streak = getStreak();
+    const record = dayRecord(streak, dateKey, true);
+    if (!record.breathworkStartedAt) {
+      record.breathworkStartedAt = Date.now();
+      saveState();
+    }
+    openBreathModal(dateKey);
+  }
+
+  function stopBreathAnimation() {
+    if (breathAnimation) cancelAnimationFrame(breathAnimation);
+    breathAnimation = 0;
+    if (breathTimer) clearInterval(breathTimer);
+    breathTimer = null;
+    const video = $('#weekly-streak-breath-video');
+    if (video) video.pause();
+  }
+
+  function cancelBreathwork() {
+    const dateKey = $('#weekly-streak-breath-backdrop').dataset.date;
+    const streak = getStreak();
+    const record = streak && dayRecord(streak, dateKey);
+    if (record) { record.breathworkStartedAt = 0; saveState(); }
+    $('#weekly-streak-breath-backdrop').classList.add('hidden');
+    stopBreathAnimation();
+    if (pageOpen) renderPage();
+  }
+
+  function finishBreathwork() {
+    const dateKey = $('#weekly-streak-breath-backdrop').dataset.date;
+    const streak = getStreak();
+    const record = streak && dayRecord(streak, dateKey);
+    if (!record || !record.breathworkStartedAt || Date.now() - record.breathworkStartedAt < BREATH_SECONDS * 1000) return;
+    $('#weekly-streak-breath-backdrop').classList.add('hidden');
+    stopBreathAnimation();
+    record.breathworkStartedAt = 0;
+    completeDay(dateKey);
+  }
+
+  function renderBreathModalOnResume() {
+    const streak = getStreak();
+    if (!streak || !streak.goal || streak.goal.type !== 'breathwork') return;
+    const dateKey = todayKey();
+    const record = dayRecord(streak, dateKey);
+    if (record && record.status === 'pending' && record.breathworkStartedAt) openBreathModal(dateKey);
+  }
+
+  function handleGoalNavigation(event) {
+    const content = $('#weekly-streak-content');
+    const target = event.target instanceof Element
+      ? event.target.closest('[data-streak-choice], [data-streak-custom-goal], [data-streak-back-to-choices]')
+      : null;
+    if (!target || !content.contains(target)) return;
+    event.preventDefault();
+    event.stopPropagation();
+    if (target.dataset.streakChoice) {
+      const goal = GOALS.find((item) => item.id === target.dataset.streakChoice);
+      if (!goal) return;
+      choosingGoal = false;
+      setupDraft = { ...goal, daysPerWeek: 3, custom: false };
+      renderSetup(content);
+    } else if (target.dataset.streakCustomGoal) {
+      choosingGoal = false;
+      setupDraft = { id: 'custom', type: 'check', name: '', task: '', daysPerWeek: 3, target: 1, custom: true };
+      renderSetup(content);
+    } else {
+      setupDraft = null;
+      choosingGoal = true;
+      renderGoalChoices(content);
+    }
+  }
+
+  function init() {
+    const launch = $('#weekly-streak-button');
+    if (!launch) return;
+    launch.addEventListener('click', openPage);
+    const iconSource = $('#weekly-streak-icons-source');
+    if (iconSource) iconSource.addEventListener('load', () => { if (pageOpen && !setupDraft) renderPage(); });
+    $('#weekly-streak-content').addEventListener('click', handleGoalNavigation);
+    $('#weekly-streak-gift-close').addEventListener('click', closeGiftModal);
+    $('#weekly-streak-gift-backdrop').addEventListener('click', (event) => { if (event.target.id === 'weekly-streak-gift-backdrop') closeGiftModal(); });
+    $('#weekly-streak-curfew-close').addEventListener('click', () => $('#weekly-streak-curfew-backdrop').classList.add('hidden'));
+    $('#weekly-streak-curfew-backdrop').addEventListener('click', (event) => { if (event.target.id === 'weekly-streak-curfew-backdrop') event.currentTarget.classList.add('hidden'); });
+    $('#weekly-streak-steps-close').addEventListener('click', closeStepsNotice);
+    $('#weekly-streak-steps-backdrop').addEventListener('click', (event) => { if (event.target.id === 'weekly-streak-steps-backdrop') closeStepsNotice(); });
+    $('#weekly-streak-change-yes').addEventListener('click', confirmChangeGoal);
+    $('#weekly-streak-change-no').addEventListener('click', closeChangeGoalConfirm);
+    $('#weekly-streak-change-backdrop').addEventListener('click', (event) => { if (event.target.id === 'weekly-streak-change-backdrop') closeChangeGoalConfirm(); });
+    $('#weekly-streak-breath-cancel').addEventListener('click', cancelBreathwork);
+    $('#weekly-streak-breath-done').addEventListener('click', finishBreathwork);
+    $('#weekly-streak-breath-backdrop').addEventListener('click', (event) => { if (event.target.id === 'weekly-streak-breath-backdrop') cancelBreathwork(); });
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && state()) {
+        processTransitions(true);
+        if (pageOpen) { renderPage(); renderBreathModalOnResume(); showPendingGift(); }
+        scheduleCurfewChecks();
+      }
+    });
+    window.addEventListener('focus', () => {
+      if (state()) { processTransitions(true); if (pageOpen) { renderPage(); showPendingGift(); } scheduleCurfewChecks(); }
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape') return;
+      if (!$('#weekly-streak-breath-backdrop').classList.contains('hidden')) cancelBreathwork();
+      else if (!$('#weekly-streak-change-backdrop').classList.contains('hidden')) closeChangeGoalConfirm();
+      else if (!$('#weekly-streak-steps-backdrop').classList.contains('hidden')) closeStepsNotice();
+      else if (!$('#weekly-streak-gift-backdrop').classList.contains('hidden')) closeGiftModal();
+      else if (!$('#weekly-streak-curfew-backdrop').classList.contains('hidden')) $('#weekly-streak-curfew-backdrop').classList.add('hidden');
+      else if (pageOpen) closePage();
+    });
+    if (state()) processTransitions(true);
+  }
+
+  window.weeklyHabitStreaks = { init, isOpen: () => pageOpen, close: closePage, refreshCurfewImage: drawCurfewFailureImage };
+  init();
+})();

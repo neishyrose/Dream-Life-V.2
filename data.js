@@ -244,30 +244,28 @@ function drawAvatar(ctx, ax, ayBottom, u, look) {
    ------------------------------------------------------------ */
 const ASSET_FILES = {
   moodFrame: 'assets/IMG_0691.jpeg',
-  moodFaceDefault: 'assets/Avatar new 2.jpg',
-  moodFaceHappy: 'assets/Happy Face.jpg',
-  moodFaceBored: 'assets/Bored Face.jpg',
-  moodFaceSad: 'assets/Sad Face.jpg',
-  avatarSkinLightest: 'assets/Avatars/Avatar Lightest Skin.PNG',
-  avatarSkinTan: 'assets/Avatars/Avatar Tan Skin.PNG',
-  avatarSkinBlack: 'assets/Avatars/Avatar black skin.PNG',
-  avatarSkinDarkest: 'assets/Avatars/Avatar Darkest skin.PNG',
-  avatarFaceLightestHappy: 'assets/Avatars/Happy Face Lightest Skin.jpg',
-  avatarFaceLightestBored: 'assets/Avatars/Lightest Skin Bored.jpg',
-  avatarFaceLightestSad: 'assets/Avatars/Lightest Skin Sad Face.jpg',
-  avatarFaceTanHappy: 'assets/Avatars/Tan Skin Happy Face.jpg',
-  avatarFaceTanBored: 'assets/Avatars/Tan Skin Bored Face.jpg',
-  avatarFaceTanSad: 'assets/Avatars/Tan Skin Sad Face.jpg',
-  avatarFaceBlackHappy: 'assets/Avatars/Happy Face Black.jpg',
-  avatarFaceBlackBored: 'assets/Avatars/Bored Face Black .jpg',
-  avatarFaceBlackSad: 'assets/Avatars/Sad Face Black.jpg',
-  avatarFaceDarkestHappy: 'assets/Avatars/Happy Face Darkest.jpg',
-  avatarFaceDarkestBored: 'assets/Avatars/Bored Face Darkest.jpg',
-  avatarFaceDarkestSad: 'assets/Avatars/Sad Face Darkest.jpg',
-  avatarHandLightest: 'assets/Avatars/Hands/Hand Lightest.jpg',
-  avatarHandTan: 'assets/Avatars/Hands/Hand Tan.jpg',
-  avatarHandBlack: 'assets/Avatars/Hands/Hand Black.jpg',
-  avatarHandDarkest: 'assets/Avatars/Hands/Hand Darkest.jpg',
+  avatarSkinLightest: 'assets/Avatars/Avatar Lightest Skin 2.PNG',
+  avatarSkinTan: 'assets/Avatars/Avatar Tan Skin 2.PNG',
+  avatarSkinBlack: 'assets/Avatars/Avatar Black Skin.jpg',
+  avatarSkinDarkest: 'assets/Avatars/Avatar Darkest Skin.PNG',
+  avatarFaceDarkBrownNeutral: 'assets/Avatars/Dark Brown Neutral Face.JPG',
+  avatarFaceDarkBrownBored: 'assets/Avatars/Dark Brown Bored Face.PNG',
+  avatarFaceDarkBrownSad: 'assets/Avatars/Dark Brown Sad Face.JPG',
+  avatarFaceLightBrownNeutral: 'assets/Avatars/Light Brown Neutral Face.JPG',
+  avatarFaceLightBrownBored: 'assets/Avatars/Light Brown Bored Face.JPG',
+  avatarFaceLightBrownSad: 'assets/Avatars/Light Brown Sad Face.JPG',
+  avatarFaceBlueNeutral: 'assets/Avatars/Blue Neutral Face.JPG',
+  avatarFaceBlueBored: 'assets/Avatars/Blue Bored Face.PNG',
+  avatarFaceBlueSad: 'assets/Avatars/Blue Eyes Sad Face.JPG',
+  avatarFaceGreenNeutral: 'assets/Avatars/Neutral Green Face.jpg',
+  avatarFaceGreenBored: 'assets/Avatars/Bored Face Green.jpg',
+  avatarFaceGreenSad: 'assets/Avatars/Sad face Green.jpg',
+  avatarFaceHappyAllSkins: 'assets/Avatars/Happy face all skin colours.jpg',
+  avatarHandLightest: 'assets/Avatars/Lightest Skin arm.PNG',
+  avatarHandTan: 'assets/Avatars/Tan skin arm.PNG',
+  avatarHandBlack: 'assets/Avatars/Black skin arm.PNG',
+  avatarHandDarkest: 'assets/Avatars/Darkest skin arm.PNG',
+  developerOhNoFace: 'assets/Avatars/developers oh no face.jpg',
   multiFurniture: 'assets/Furni Multi Angles.heic',
   furnitureBeds: 'assets/Furniture/Beds 1.jpg',
   furnitureCouches: 'assets/Furniture/Couches 1.jpg',
@@ -313,11 +311,22 @@ const ASSET_FILES = {
   hairSideBraid: 'assets/Hair/Side Braid Hairstyle.jpg',
   hairSpaceBuns: 'assets/Hair/Space Buns.jpg',
   hairHalfUpdo: 'assets/Hair/Half Updo 1.jpg',
+  hairCornrows: 'assets/Hair/Hairstyle Cornrows.jpg',
+  hairCornrowUpdo: 'assets/Hair/Hairstyles Cornrow updo.jpg',
   purpleBeret: 'assets/Clothes/Purple Beret.jpg',
   purpleChokerSet: 'assets/Clothes/Purple Choker Necklace Set.jpg',
   purpleTiara: 'assets/Clothes/Purple Tiara.jpg',
   dressChef: 'assets/Clothes/Career Unlockables/Dress Chef Outfit.jpg',
   dressDamsel: 'assets/Clothes/Level 2 Clothing/Damsel Dress.jpg',
+  clothJeansDark: 'assets/Clothes/Basic clothes/High waisted Jeans Dark Blue.jpg',
+  clothJeansLight: 'assets/Clothes/Basic clothes/Pants High Waisted Jeans Light Blue.jpg',
+  clothJeansBlack: 'assets/Clothes/Basic clothes/Pants High waisted Jeans Black.jpg',
+  clothJeansLow: 'assets/Clothes/Basic clothes/Pants Low Waisted Jeans.jpg',
+  clothHeelsBlack: 'assets/Clothes/Basic clothes/Shoes Black Strappy Heels.jpg',
+  clothTshirtPink: 'assets/Clothes/Basic clothes/Tops Loose Tshirt Pink.jpg',
+  clothTshirtStrawberry: 'assets/Clothes/Basic clothes/Tops Loose Tshirt Strawberry.jpg',
+  clothTshirtBlue: 'assets/Clothes/Basic clothes/Tops Tshirt Loose Blue.jpg',
+  clothOmbreDress: 'assets/Clothes/Rare Finds Clothing/Dress Purple pink Ombre Rare.jpg',
   petCatBlack: 'assets/Black Cat.JPG',
   petCatBrown: 'assets/Brown Cat.JPG',
   petCatWhite: 'assets/White Cat.JPG',
@@ -371,7 +380,7 @@ const SINK_ANGLE_CROP_REGIONS = [
   ['angle-sink-rustic-front', 0.525, 0.5, 0.24, 0.5], ['angle-sink-rustic-back', 0.76, 0.5, 0.23, 0.5],
 ].map(([id, x, y, w, h]) => [id, 'furnitureSinks', x, y, w, h]);
 const HOBBY_CROP_REGIONS = [
-  ['hobby-sewing', 0.060, 0.045, 0.245, 0.340], ['hobby-sketching', 0.370, 0.035, 0.225, 0.360], ['hobby-bookcase', 0.690, 0.015, 0.230, 0.400],
+  ['hobby-sewing', 0.060, 0.045, 0.245, 0.340], ['hobby-bookcase', 0.690, 0.015, 0.230, 0.400],
   ['hobby-dumbbells', 0.060, 0.390, 0.170, 0.210], ['hobby-yoga-mat', 0.250, 0.420, 0.175, 0.180], ['hobby-microphone', 0.455, 0.385, 0.090, 0.220],
   ['hobby-guitar', 0.575, 0.330, 0.135, 0.280], ['hobby-drum-kit', 0.720, 0.360, 0.240, 0.280], ['hobby-ballet-barre', 0.065, 0.585, 0.240, 0.360],
   ['hobby-upright-piano', 0.385, 0.600, 0.235, 0.350], ['hobby-grand-piano', 0.680, 0.590, 0.265, 0.380],
@@ -476,32 +485,30 @@ const ASSET_CROPS = {
   'cleaning-room-laundry': { img: 'cleaningUtilityIcons', x: 0.073, y: 0.125, w: 0.414, h: 0.750, maxSide: 256, preserveBounds: true, preserveComponents: true },
   'cleaning-room-hallway': { img: 'cleaningUtilityIcons', x: 0.518, y: 0.125, w: 0.414, h: 0.750, maxSide: 256, preserveBounds: true, preserveComponents: true },
   moodFrame: { img: 'moodFrame', x: 0, y: 0, w: 1, h: 1, maxSide: 256, removeGreen: true, preserveBounds: true, preserveComponents: true },
-  moodFaceDefault: { img: 'moodFaceDefault', x: 0.30, y: 0.09, w: 0.40, h: 0.175, maxSide: 256, removeGreen: true, preserveBounds: true, preserveComponents: true },
-  moodFaceHappy: { img: 'moodFaceHappy', x: 0.30, y: 0.09, w: 0.40, h: 0.175, maxSide: 256, removeGreen: true, preserveBounds: true, preserveComponents: true },
-  moodFaceBored: { img: 'moodFaceBored', x: 0.30, y: 0.09, w: 0.40, h: 0.175, maxSide: 256, removeGreen: true, preserveBounds: true, preserveComponents: true },
-  moodFaceSad: { img: 'moodFaceSad', x: 0.30, y: 0.09, w: 0.40, h: 0.175, maxSide: 256, removeGreen: true, preserveBounds: true, preserveComponents: true },
+  'avatar-developers-oh-no-face': { img: 'developerOhNoFace', x: 0, y: 0, w: 1, h: 1, maxSide: 700, enclosedKey: true, enclosedKeyTolerance: 220, removeGreen: true, removeGreenTolerance: 15, removeGreenMinimum: 60, preserveBounds: true, preserveComponents: true },
   'angle-arcade-machine-front': { img: 'arcadeMachineFront', x: 0, y: 0, w: 1, h: 1, maxSide: 900, enclosedKey: true, preserveComponents: true },
   'angle-arcade-machine-back': { img: 'arcadeMachineBack', x: 0, y: 0, w: 1, h: 1, maxSide: 900, enclosedKey: true, preserveComponents: true },
   'avatar-skin-lightest': { img: 'avatarSkinLightest', x: 0, y: 0, w: 1, h: 1, maxSide: 700, enclosedKey: true, removeGreen: true, preserveBounds: true },
   'avatar-skin-tan': { img: 'avatarSkinTan', x: 0, y: 0, w: 1, h: 1, maxSide: 700, enclosedKey: true, removeGreen: true, preserveBounds: true },
   'avatar-skin-black': { img: 'avatarSkinBlack', x: 0, y: 0, w: 1, h: 1, maxSide: 700, enclosedKey: true, removeGreen: true, preserveBounds: true },
   'avatar-skin-darkest': { img: 'avatarSkinDarkest', x: 0, y: 0, w: 1, h: 1, maxSide: 700, enclosedKey: true, removeGreen: true, preserveBounds: true },
-  'avatar-face-lightest-happy': { img: 'avatarFaceLightestHappy', x: 0, y: 0, w: 1, h: 1, maxSide: 700, removeGreen: true, preserveBounds: true, preserveComponents: true, avatarFrame: true },
-  'avatar-face-lightest-bored': { img: 'avatarFaceLightestBored', x: 0, y: 0, w: 1, h: 1, maxSide: 700, removeGreen: true, preserveBounds: true, preserveComponents: true, avatarFrame: true },
-  'avatar-face-lightest-sad': { img: 'avatarFaceLightestSad', x: 0, y: 0, w: 1, h: 1, maxSide: 700, removeGreen: true, preserveBounds: true, preserveComponents: true, avatarFrame: true },
-  'avatar-face-tan-happy': { img: 'avatarFaceTanHappy', x: 0, y: 0, w: 1, h: 1, maxSide: 700, removeGreen: true, preserveBounds: true, preserveComponents: true, avatarFrame: true },
-  'avatar-face-tan-bored': { img: 'avatarFaceTanBored', x: 0, y: 0, w: 1, h: 1, maxSide: 700, removeGreen: true, preserveBounds: true, preserveComponents: true, avatarFrame: true },
-  'avatar-face-tan-sad': { img: 'avatarFaceTanSad', x: 0, y: 0, w: 1, h: 1, maxSide: 700, removeGreen: true, preserveBounds: true, preserveComponents: true, avatarFrame: true },
-  'avatar-face-black-happy': { img: 'avatarFaceBlackHappy', x: 0, y: 0, w: 1, h: 1, maxSide: 700, removeGreen: true, preserveBounds: true, preserveComponents: true, avatarFrame: true },
-  'avatar-face-black-bored': { img: 'avatarFaceBlackBored', x: 0, y: 0, w: 1, h: 1, maxSide: 700, removeGreen: true, preserveBounds: true, preserveComponents: true, avatarFrame: true },
-  'avatar-face-black-sad': { img: 'avatarFaceBlackSad', x: 0, y: 0, w: 1, h: 1, maxSide: 700, removeGreen: true, preserveBounds: true, preserveComponents: true, avatarFrame: true },
-  'avatar-face-darkest-happy': { img: 'avatarFaceDarkestHappy', x: 0, y: 0, w: 1, h: 1, maxSide: 700, removeGreen: true, preserveBounds: true, preserveComponents: true, avatarFrame: true },
-  'avatar-face-darkest-bored': { img: 'avatarFaceDarkestBored', x: 0, y: 0, w: 1, h: 1, maxSide: 700, removeGreen: true, preserveBounds: true, preserveComponents: true, avatarFrame: true },
-  'avatar-face-darkest-sad': { img: 'avatarFaceDarkestSad', x: 0, y: 0, w: 1, h: 1, maxSide: 700, removeGreen: true, preserveBounds: true, preserveComponents: true, avatarFrame: true },
-  'avatar-hand-lightest': { img: 'avatarHandLightest', x: 0, y: 0, w: 1, h: 1, maxSide: 700, removeGreen: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, avatarFrameOffsetX: -1 / 323, fadeRight: { from: 0.61, to: 0.72 } },
-  'avatar-hand-tan': { img: 'avatarHandTan', x: 0, y: 0, w: 1, h: 1, maxSide: 700, removeGreen: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, fadeRight: { from: 0.61, to: 0.72 } },
-  'avatar-hand-black': { img: 'avatarHandBlack', x: 0, y: 0, w: 1, h: 1, maxSide: 700, removeGreen: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, avatarFrameOffsetY: 0.003, fadeRight: { from: 0.61, to: 0.72 } },
-  'avatar-hand-darkest': { img: 'avatarHandDarkest', x: 0, y: 0, w: 1, h: 1, maxSide: 700, removeGreen: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, fadeRight: { from: 0.61, to: 0.72 } },
+  'avatar-face-dark-brown-neutral': { img: 'avatarFaceDarkBrownNeutral', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, removeGreen: true, despillGreen: true, removeGreenTolerance: 30, removeGreenMinimum: 110, preserveNearWhite: true, preserveBounds: true, preserveComponents: true, avatarFrame: true },
+  'avatar-face-dark-brown-bored': { img: 'avatarFaceDarkBrownBored', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, removeGreen: true, despillGreen: true, removeGreenTolerance: 30, removeGreenMinimum: 110, preserveNearWhite: true, preserveBounds: true, preserveComponents: true, avatarFrame: true },
+  'avatar-face-dark-brown-sad': { img: 'avatarFaceDarkBrownSad', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, removeGreen: true, despillGreen: true, removeGreenTolerance: 30, removeGreenMinimum: 110, preserveNearWhite: true, preserveBounds: true, preserveComponents: true, avatarFrame: true },
+  'avatar-face-light-brown-neutral': { img: 'avatarFaceLightBrownNeutral', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, removeGreen: true, despillGreen: true, removeGreenTolerance: 30, removeGreenMinimum: 110, preserveNearWhite: true, preserveBounds: true, preserveComponents: true, avatarFrame: true },
+  'avatar-face-light-brown-bored': { img: 'avatarFaceLightBrownBored', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, removeGreen: true, despillGreen: true, removeGreenTolerance: 30, removeGreenMinimum: 110, preserveNearWhite: true, preserveBounds: true, preserveComponents: true, avatarFrame: true },
+  'avatar-face-light-brown-sad': { img: 'avatarFaceLightBrownSad', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, removeGreen: true, despillGreen: true, removeGreenTolerance: 30, removeGreenMinimum: 110, preserveNearWhite: true, preserveBounds: true, preserveComponents: true, avatarFrame: true },
+  'avatar-face-blue-neutral': { img: 'avatarFaceBlueNeutral', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, removeGreen: true, despillGreen: true, removeGreenTolerance: 30, removeGreenMinimum: 110, preserveNearWhite: true, preserveBounds: true, preserveComponents: true, avatarFrame: true },
+  'avatar-face-blue-bored': { img: 'avatarFaceBlueBored', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, removeGreen: true, despillGreen: true, removeGreenTolerance: 30, removeGreenMinimum: 110, preserveNearWhite: true, preserveBounds: true, preserveComponents: true, avatarFrame: true },
+  'avatar-face-blue-sad': { img: 'avatarFaceBlueSad', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, removeGreen: true, despillGreen: true, removeGreenTolerance: 30, removeGreenMinimum: 110, preserveNearWhite: true, preserveBounds: true, preserveComponents: true, avatarFrame: true },
+  'avatar-face-green-neutral': { img: 'avatarFaceGreenNeutral', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, removeMagenta: true, removeMagentaTolerance: 120, despillMagenta: true, preserveBounds: true, preserveComponents: true, avatarFrame: true },
+  'avatar-face-green-bored': { img: 'avatarFaceGreenBored', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, removeMagenta: true, removeMagentaTolerance: 120, despillMagenta: true, preserveBounds: true, preserveComponents: true, avatarFrame: true },
+  'avatar-face-green-sad': { img: 'avatarFaceGreenSad', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, removeMagenta: true, removeMagentaTolerance: 120, despillMagenta: true, preserveBounds: true, preserveComponents: true, avatarFrame: true },
+  'avatar-face-happy-all-skins': { img: 'avatarFaceHappyAllSkins', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, removeGreen: true, despillGreen: true, removeGreenTolerance: 30, removeGreenMinimum: 110, preserveNearWhite: true, preserveBounds: true, preserveComponents: true, avatarFrame: true },
+  'avatar-hand-lightest': { img: 'avatarHandLightest', x: 0, y: 0, w: 1, h: 1, maxSide: 700, removeGreen: true, removeGreenTolerance: 5, preserveBounds: true, preserveComponents: true, avatarFrame: true, fadeRight: { from: 0.80, to: 0.86 } },
+  'avatar-hand-tan': { img: 'avatarHandTan', x: 0, y: 0, w: 1, h: 1, maxSide: 700, removeGreen: true, removeGreenTolerance: 5, preserveBounds: true, preserveComponents: true, avatarFrame: true, fadeRight: { from: 0.80, to: 0.86 } },
+  'avatar-hand-black': { img: 'avatarHandBlack', x: 0, y: 0, w: 1, h: 1, maxSide: 700, removeGreen: true, removeGreenTolerance: 5, preserveBounds: true, preserveComponents: true, avatarFrame: true, fadeRight: { from: 0.80, to: 0.86 } },
+  'avatar-hand-darkest': { img: 'avatarHandDarkest', x: 0, y: 0, w: 1, h: 1, maxSide: 700, removeGreen: true, removeGreenTolerance: 5, preserveBounds: true, preserveComponents: true, avatarFrame: true, fadeRight: { from: 0.80, to: 0.86 } },
   'cloth-sunshine-handbag': { img: 'handbag', x: 0, y: 0, w: 1, h: 1, maxSide: 700, preserveBounds: true, removeEnclosedBg: true, removeEnclosedBgAnyColor: true, enclosedBgTolerance: 28 },
   'hair-black-bob': { img: 'hairBlackBob', x: 0, y: 0, w: 1, h: 1, maxSide: 700, preserveBounds: true, enclosedKey: true, removeGreen: true },
   'hair-black-pixie': { img: 'hairBlackPixie', x: 0, y: 0, w: 1, h: 1, maxSide: 700, preserveBounds: true, enclosedKey: true, removeGreen: true },
@@ -514,16 +521,29 @@ const ASSET_CROPS = {
   'hair-side-braid': { img: 'hairSideBraid', x: 0, y: 0, w: 1, h: 1, maxSide: 700, preserveBounds: true, enclosedKey: true, removeGreen: true },
   'hair-space-buns': { img: 'hairSpaceBuns', x: 0, y: 0, w: 1, h: 1, maxSide: 700, preserveBounds: true, enclosedKey: true },
   'hair-half-updo': { img: 'hairHalfUpdo', x: 0, y: 0, w: 1, h: 1, maxSide: 700, preserveBounds: true, enclosedKey: true, removeGreen: true },
+  'hair-cornrows': { img: 'hairCornrows', x: 0, y: 0, w: 1, h: 1, maxSide: 700, preserveBounds: true, enclosedKey: true, removeGreen: true },
+  'hair-cornrow-updo': { img: 'hairCornrowUpdo', x: 0, y: 0, w: 1, h: 1, maxSide: 700, preserveBounds: true, enclosedKey: true, removeGreen: true },
   'cloth-purple-beret': { img: 'purpleBeret', x: 0, y: 0, w: 1, h: 1, maxSide: 700, preserveBounds: true, enclosedKey: true },
   'cloth-purple-choker-set': { img: 'purpleChokerSet', x: 0, y: 0, w: 1, h: 1, maxSide: 700, preserveBounds: true, enclosedKey: true, removeGreen: true },
   'cloth-purple-tiara': { img: 'purpleTiara', x: 0, y: 0, w: 1, h: 1, maxSide: 700, preserveBounds: true, enclosedKey: true, avatarFrame: true },
   'cloth-chef-outfit': { img: 'dressChef', x: 0, y: 0, w: 1, h: 1, maxSide: 700, enclosedKey: true, enclosedKeyTolerance: 120, preserveBounds: true, preserveComponents: true, avatarFrame: true },
   'cloth-damsel-dress': { img: 'dressDamsel', x: 0, y: 0, w: 1, h: 1, maxSide: 700, enclosedKey: true, enclosedKeyTolerance: 120, removeGreen: true, removeGreenTolerance: 5, removeGreenMinimum: 25, preserveBounds: true, preserveComponents: true, avatarFrame: true },
+  // Keep the original 323x700 avatar frame so each garment stays aligned to the body.
+  // Key only strongly bright green; pale blue and other garment colours remain intact.
+  'cloth-jeans-dark': { img: 'clothJeansDark', x: 0, y: 0, w: 1, h: 1, maxSide: 700, enclosedKey: true, enclosedKeyTolerance: 120, removeGreen: true, removeGreenTolerance: 80, removeGreenMinimum: 180, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  'cloth-jeans-light': { img: 'clothJeansLight', x: 0, y: 0, w: 1, h: 1, maxSide: 700, enclosedKey: true, enclosedKeyTolerance: 120, removeGreen: true, removeGreenTolerance: 80, removeGreenMinimum: 180, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  'cloth-jeans-black': { img: 'clothJeansBlack', x: 0, y: 0, w: 1, h: 1, maxSide: 700, enclosedKey: true, enclosedKeyTolerance: 120, removeGreen: true, removeGreenTolerance: 80, removeGreenMinimum: 180, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  'cloth-jeans-low': { img: 'clothJeansLow', x: 0, y: 0, w: 1, h: 1, maxSide: 700, enclosedKey: true, enclosedKeyTolerance: 120, removeGreen: true, removeGreenTolerance: 80, removeGreenMinimum: 180, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  'cloth-black-strappy-heels': { img: 'clothHeelsBlack', x: 0, y: 0, w: 1, h: 1, maxSide: 700, enclosedKey: true, enclosedKeyTolerance: 120, removeGreen: true, removeGreenTolerance: 5, removeGreenMinimum: 25, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  'cloth-tshirt-pink': { img: 'clothTshirtPink', x: 0, y: 0, w: 1, h: 1, maxSide: 700, enclosedKey: true, enclosedKeyTolerance: 120, removeGreen: true, removeGreenTolerance: 80, removeGreenMinimum: 180, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  'cloth-tshirt-strawberry': { img: 'clothTshirtStrawberry', x: 0, y: 0, w: 1, h: 1, maxSide: 700, enclosedKey: true, enclosedKeyTolerance: 120, removeGreen: true, removeGreenTolerance: 35, removeGreenMinimum: 110, preserveBounds: true, preserveComponents: false, largestComponentOnly: true, avatarFrame: true, frameHeight: 700 },
+  'cloth-tshirt-blue': { img: 'clothTshirtBlue', x: 0, y: 0, w: 1, h: 1, maxSide: 700, enclosedKey: true, enclosedKeyTolerance: 120, removeGreen: true, removeGreenTolerance: 80, removeGreenMinimum: 180, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  'cloth-ombre-dress': { img: 'clothOmbreDress', x: 0, y: 0, w: 1, h: 1, maxSide: 700, enclosedKey: true, enclosedKeyTolerance: 120, removeGreen: true, removeGreenTolerance: 5, removeGreenMinimum: 25, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
   ...Object.fromEntries(MULTI_FURNITURE_CROP_REGIONS.map(([id, x, y, w, h]) => [id, {
     img: 'multiFurniture', x, y, w, h, maxSide: 500,
-    preserveComponents: !['multi-bookcase-front', 'multi-bookcase-back', 'multi-table-mint', 'multi-table-peach'].includes(id),
+    preserveComponents: !['multi-bookcase-front', 'multi-bookcase-back', 'multi-chair-back', 'multi-table-mint', 'multi-table-peach'].includes(id),
     enclosedKey: ['multi-sofa-front', 'multi-sofa-back', 'multi-bed-blue', 'multi-bed-lavender', 'multi-bookcase-front', 'multi-bookcase-back', 'multi-table-mint', 'multi-table-peach'].includes(id),
-    removeGreen: ['multi-sofa-front', 'multi-sofa-back', 'multi-bed-blue', 'multi-bed-lavender', 'multi-chair-front', 'multi-chair-back'].includes(id),
+    removeGreen: ['multi-sofa-front', 'multi-sofa-back', 'multi-armchair-front', 'multi-armchair-back', 'multi-bed-blue', 'multi-bed-lavender', 'multi-chair-front', 'multi-chair-back'].includes(id),
   }])),
   ...Object.fromEntries(THREE_COLUMN_ANGLE_CROP_REGIONS.concat(SINK_ANGLE_CROP_REGIONS).map(([id, img, x, y, w, h]) => [id, { img, x, y, w, h, maxSide: 500, enclosedKey: true, ...(FURNITURE_CROP_OVERRIDES[id] || {}) }])),
   ...Object.fromEntries(HOBBY_CROP_REGIONS.map(([id, x, y, w, h]) => [id, { img: 'hobby', x, y, w, h, removeEnclosedBg: true }])),
@@ -683,7 +703,7 @@ Object.assign(ASSET_CROPS,
     img, x, y, w, h, maxSide: 900, enclosedKey: true, preserveComponents: true, ...(options || {}),
   }]))
 );
-['hobby-tv-blue-front', 'hobby-computer-beige-front', 'hobby-computer-black-front', 'hobby-computer-pink', 'hobby-mannequin-pink-front'].forEach((id) => {
+['hobby-tv-blue-front', 'hobby-tv-lavender-front', 'hobby-computer-beige-front', 'hobby-computer-beige-back', 'hobby-computer-black-front', 'hobby-computer-black-back', 'hobby-computer-blue', 'hobby-computer-pink', 'hobby-mannequin-pink-front'].forEach((id) => {
   if (ASSET_CROPS[id]) ASSET_CROPS[id].preserveComponents = false;
 });
 
@@ -795,9 +815,44 @@ function processRegion(img, crop) {
     if (crop.removeGreen) {
       const greenTolerance = Number.isFinite(crop.removeGreenTolerance) ? crop.removeGreenTolerance : 10;
       const greenMinimum = Number.isFinite(crop.removeGreenMinimum) ? crop.removeGreenMinimum : 40;
+      const preserveGreenRegions = (crop.preserveGreenRegions || []).map((region) => ({
+        minX: Math.floor(region.x * sw), maxX: Math.ceil((region.x + region.w) * sw),
+        minY: Math.floor(region.y * sh), maxY: Math.ceil((region.y + region.h) * sh),
+      }));
       for (let p = 0; p < sw * sh; p++) {
         const i = p * 4;
-        if (px[i + 3] && px[i + 1] > px[i] + greenTolerance && px[i + 1] > px[i + 2] + greenTolerance && px[i + 1] > greenMinimum) px[i + 3] = 0;
+        if (!px[i + 3]) continue;
+        const red = px[i], green = px[i + 1], blue = px[i + 2];
+        const colorMin = Math.min(red, green, blue);
+        const colorMax = Math.max(red, green, blue);
+        if (crop.preserveNearWhite && colorMin >= 160 && colorMax - colorMin <= 80) continue;
+        const x = p % sw, y = Math.floor(p / sw);
+        const isGreenEyePixel = preserveGreenRegions.some((region) =>
+          x >= region.minX && x < region.maxX && y >= region.minY && y < region.maxY);
+        if (isGreenEyePixel) continue;
+        if (green > red + greenTolerance && green > blue + greenTolerance && green > greenMinimum) {
+          px[i + 3] = 0;
+        } else if (crop.despillGreen && green > red + 8 && green > blue + 8) {
+          px[i + 1] = Math.max(red, blue);
+        }
+      }
+    }
+    if (crop.removeMagenta) {
+      const magentaTolerance = Number.isFinite(crop.removeMagentaTolerance) ? crop.removeMagentaTolerance : 35;
+      for (let p = 0; p < sw * sh; p++) {
+        const i = p * 4;
+        if (!px[i + 3]) continue;
+        if (distBg(i) < magentaTolerance) {
+          px[i + 3] = 0;
+          continue;
+        }
+        if (crop.despillMagenta) {
+          const red = px[i], green = px[i + 1], blue = px[i + 2];
+          if (red > green + 20 && blue > green + 20) {
+            px[i] = green;
+            px[i + 2] = green;
+          }
+        }
       }
     }
     if (crop.darkShadowMask) {
@@ -1027,42 +1082,71 @@ function processRegion(img, crop) {
   }
 }
 
+// Sheets are decoded a few at a time: loading every sheet at once spikes memory
+// and can kill the page on phones.
+const ASSET_LOAD_CONCURRENCY = 3;
+
+// Handles one finished sheet: cuts its crops and repaints the screens that use it.
+function cutAssetSheet(key, im) {
+  if (key === 'room') {
+    // the room backdrop is trimmed to the room itself so it can be
+    // drawn much larger; the grid calibration is auto-converted to
+    // the trimmed frame via the crop meta attached to the canvas
+    ASSETS.room = processRegion(im, { x: 0, y: 0, w: 1, h: 1, maxSide: 800, removeGreen: true, removeGreenTolerance: 0, removeGreenMinimum: 10 });
+  } else {
+    Object.entries(ASSET_CROPS).forEach(([sid, crop]) => {
+      if (crop.img === key) ASSETS[sid] = processRegion(im, crop);
+    });
+  }
+  if (key === 'developerOhNoFace' && window.weeklyHabitStreaks &&
+      typeof window.weeklyHabitStreaks.refreshCurfewImage === 'function') {
+    window.weeklyHabitStreaks.refreshCurfewImage();
+  }
+  if ((key.startsWith('avatarSkin') || key.startsWith('avatarFace')) &&
+      typeof drawProfileAvatar === 'function') drawProfileAvatar();
+  if ((key === 'moodFrame' || key.startsWith('moodFace') || key.startsWith('furnitureBg')) && typeof drawMoodPortrait === 'function') drawMoodPortrait();
+  if ((key === 'hobby' || key.startsWith('careerHobby') || key === 'multiFurniture' || key === 'floorCarpet' ||
+      key.startsWith('pet') || key.startsWith('furniture') || key.startsWith('wall') || key === 'sewingMachines') && typeof S !== 'undefined' && S) {
+    if (currentScreen === 'shop' && typeof renderShop === 'function') renderShop();
+    if (currentScreen === 'decorate' && typeof renderDecorPanel === 'function') renderDecorPanel();
+  }
+  if ((['handbag', 'dressChef', 'dressDamsel'].includes(key) || key.startsWith('hair') || key.startsWith('rare')) &&
+      typeof S !== 'undefined' && S) {
+    if (typeof drawProfileAvatar === 'function') drawProfileAvatar();
+    if (currentScreen === 'shop' && typeof renderShop === 'function') renderShop();
+    if (currentScreen === 'dressup' && typeof renderDressItems === 'function') renderDressItems();
+  }
+  if ((key === 'cleaningRoomIcons' || key === 'cleaningUtilityIcons') && window.cleaningTasks) {
+    window.cleaningTasks.refreshIcons();
+  }
+}
+
 function loadAssets() {
-  Object.entries(ASSET_FILES).forEach(([key, url]) => {
-    const im = new Image();
-    im.onload = () => {
-      if (key === 'room') {
-        // the room backdrop is trimmed to the room itself so it can be
-        // drawn much larger; the grid calibration is auto-converted to
-        // the trimmed frame via the crop meta attached to the canvas
-        ASSETS.room = processRegion(im, { x: 0, y: 0, w: 1, h: 1, maxSide: 800, removeGreen: true, removeGreenTolerance: 0, removeGreenMinimum: 10 });
-      } else {
-        Object.entries(ASSET_CROPS).forEach(([sid, crop]) => {
-          if (crop.img === key) ASSETS[sid] = processRegion(im, crop);
-        });
-      }
-      console.log('[assets] cut out:', key,
-        Object.keys(ASSETS).filter((k) => ASSETS[k])
-          .map((k) => k + ' ' + ASSETS[k].width + 'x' + ASSETS[k].height).join(', ') || '(none)');
-      if ((key.startsWith('avatarSkin') || key.startsWith('avatarFace')) &&
-          typeof drawProfileAvatar === 'function') drawProfileAvatar();
-      if ((key === 'moodFrame' || key.startsWith('moodFace') || key.startsWith('furnitureBg')) && typeof drawMoodPortrait === 'function') drawMoodPortrait();
-      if ((key === 'hobby' || key.startsWith('careerHobby') || key === 'multiFurniture' || key === 'floorCarpet' ||
-          key.startsWith('pet') || key.startsWith('furniture') || key.startsWith('wall') || key === 'sewingMachines') && typeof S !== 'undefined' && S) {
-        if (currentScreen === 'shop' && typeof renderShop === 'function') renderShop();
-        if (currentScreen === 'decorate' && typeof renderDecorPanel === 'function') renderDecorPanel();
-      }
-      if ((['handbag', 'dressChef', 'dressDamsel'].includes(key) || key.startsWith('hair') || key.startsWith('rare')) &&
-          typeof S !== 'undefined' && S) {
-        if (typeof drawProfileAvatar === 'function') drawProfileAvatar();
-        if (currentScreen === 'shop' && typeof renderShop === 'function') renderShop();
-        if (currentScreen === 'dressup' && typeof renderDressItems === 'function') renderDressItems();
-      }
-      if ((key === 'cleaningRoomIcons' || key === 'cleaningUtilityIcons') && window.cleaningTasks) {
-        window.cleaningTasks.refreshIcons();
-      }
-    };
-    im.onerror = () => { /* fallback hand-drawn art stays in use */ };
-    im.src = url;
-  });
+  const pending = Object.entries(ASSET_FILES);
+  let nextIndex = 0;
+  let loading = 0;
+
+  const startNext = () => {
+    while (loading < ASSET_LOAD_CONCURRENCY && nextIndex < pending.length) {
+      const [key, url] = pending[nextIndex++];
+      loading += 1;
+      const im = new Image();
+      const release = () => {
+        loading -= 1;
+        // decode the next sheet on a later frame so the page can paint first
+        setTimeout(startNext, 0);
+      };
+      im.onload = () => {
+        try {
+          cutAssetSheet(key, im);
+        } finally {
+          release();
+        }
+      };
+      im.onerror = release;
+      im.src = url;
+    }
+  };
+
+  startNext();
 }

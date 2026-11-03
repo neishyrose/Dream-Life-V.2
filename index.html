@@ -4,9 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>My Dream Life</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -53,6 +50,7 @@
         <div id="uname"></div>
         <div id="ujob"></div>
       </div>
+      <canvas id="multiplier-coin-badge" class="multiplier-coin-avatar-badge hidden" width="96" height="96" role="img" aria-label="2× coin multiplier active"></canvas>
     </div>
     <div class="energybox">
       <div class="energylbl">Energy</div>
@@ -67,24 +65,26 @@
   </header>
   <nav id="screen-nav" aria-label="Game screens">
     <button id="roomtab" class="screen-tab on" type="button">Room</button>
+    <button id="weekly-streak-button" class="screen-tab" type="button">Streaks</button>
     <button id="tasktab" class="screen-tab" type="button">Tasks</button>
     <button id="shoptab" class="screen-tab" type="button">Shop</button>
     <button id="decortab" class="screen-tab" type="button">Decorate</button>
     <button id="profiletab" class="screen-tab" type="button">Profile</button>
   </nav>
+  <div id="screen-nav-scroll" aria-hidden="true"><div id="screen-nav-scroll-thumb"></div></div>
   <section id="roomscreen">
     <div id="roomwrap">
       <canvas id="roomcv"></canvas>
       <button id="roomup" class="room-floor-control room-floor-up" type="button">↑ 500</button>
       <button id="roomdown" class="room-floor-control room-floor-down hidden" type="button">↓</button>
+      <div id="decor-room-actions" class="hidden">
+        <button id="rotateFurniture" type="button" disabled>Rotate 90°</button>
+        <button id="storeFurniture" type="button" disabled>Put in storage</button>
+      </div>
     </div>
     <div id="decoratepanel" class="hidden">
       <div class="decorate-heading">
-        <div><strong>Room layout</strong><small>Select an item, then tap a free floor or wall grid square. Rotate furniture in 90° steps; clocks flip L/R.</small></div>
-        <div class="decorate-buttons">
-          <button id="rotateFurniture" type="button" disabled>Rotate 90°</button>
-          <button id="storeFurniture" type="button" disabled>Put in storage</button>
-        </div>
+        <div><strong>Room layout</strong></div>
       </div>
       <div id="decoritems"></div>
       <section class="decorate-surface-section" aria-label="Room flooring">
@@ -99,6 +99,11 @@
       </div>
     </div>
     <div id="needs"></div>
+  </section>
+  <section id="streaksscreen" class="hidden" aria-label="Weekly habit streak screen">
+    <section id="weekly-streak-page" class="hidden" aria-label="Weekly habit streak">
+      <div id="weekly-streak-content"></div>
+    </section>
   </section>
   <section id="tasksscreen" class="hidden">
     <div id="workview" class="hidden" aria-live="polite">
@@ -119,6 +124,8 @@
     <nav class="task-category-tabs" aria-label="Task categories">
       <button id="personal-task-category" class="task-category-tab on" type="button" aria-pressed="true">My Tasks</button>
       <button id="cleaning-task-category" class="task-category-tab" type="button" aria-pressed="false">Cleaning</button>
+      <button id="pets-task-category" class="task-category-tab" type="button" aria-pressed="false">Pets</button>
+      <button id="friends-task-category" class="task-category-tab" type="button" aria-pressed="false">Friends</button>
     </nav>
     <div id="task-status-controls" class="task-controls task-status-controls">
       <label for="taskstatusfilter">Status</label>
@@ -133,6 +140,15 @@
         <label for="folderfilter">Folder</label>
         <select id="folderfilter"><option value="*">All folders</option></select>
         <button id="addfolder" type="button">+ Folder</button>
+      </div>
+      <div class="task-controls task-energy-filter-controls">
+        <label for="taskenergyfilter">Energy</label>
+        <select id="taskenergyfilter">
+          <option value="*">All levels</option>
+          <option value="1">Low</option>
+          <option value="2">Medium</option>
+          <option value="3">High</option>
+        </select>
       </div>
       <form id="folderform" class="inline-form hidden">
         <label for="foldername">New folder name</label>
@@ -198,6 +214,50 @@
         <div id="cleaning-task-list" class="cleaning-task-list"></div>
       </div>
     </section>
+    <section id="pets-task-view" class="cleaning-task-view hidden" aria-live="polite">
+      <div id="pets-setup-view" class="hidden"></div>
+      <div id="pets-dashboard-view" class="hidden">
+        <div class="cleaning-dashboard-heading">
+          <div><h3>Pet Care</h3><p>Recurring chores for your pets.</p></div>
+          <div class="cleaning-dashboard-actions">
+            <button id="pets-add-task" type="button" aria-label="Add pet care task">+ Task</button>
+            <button id="pets-filter-toggle" type="button" aria-expanded="false">Filter</button>
+            <button id="pets-edit-setup" type="button">Edit pets</button>
+          </div>
+        </div>
+        <div id="pets-filter-panel" class="cleaning-filter-panel hidden">
+          <div><strong>Status</strong><div id="pets-status-filters" class="cleaning-energy-filters"></div></div>
+          <div><strong>Pet</strong><div id="pets-pet-filters" class="cleaning-room-filters"></div></div>
+          <div><strong>Energy</strong><div id="pets-energy-filters" class="cleaning-energy-filters"></div></div>
+        </div>
+        <div id="pets-task-form" class="cleaning-task-form hidden"></div>
+        <div id="pets-task-list" class="cleaning-task-list"></div>
+      </div>
+    </section>
+    <section id="friends-task-view" class="cleaning-task-view hidden" aria-live="polite">
+      <div class="cleaning-dashboard-heading">
+        <div><h3>Friends</h3><p>Thoughtful plans help friendships grow.</p></div>
+        <div class="cleaning-dashboard-actions friend-dashboard-actions">
+          <div class="friend-sort-control">
+            <button id="friends-sort-toggle" type="button" aria-expanded="false" aria-controls="friends-sort-menu">Sort By</button>
+            <div id="friends-sort-menu" class="friend-sort-menu hidden" role="group" aria-label="Sort friends">
+              <button type="button" data-friend-sort="name" aria-pressed="true">A-Z</button>
+              <button type="button" data-friend-sort="friendship" aria-pressed="false">Friendship level</button>
+              <button type="button" data-friend-sort="group" aria-pressed="false">Friend group</button>
+            </div>
+          </div>
+          <label id="friends-group-filter-control" class="friend-group-filter-control hidden">
+            <span>Friend group</span>
+            <select id="friends-group-filter" aria-label="Show a friend group">
+              <option value="*">All groups</option>
+            </select>
+          </label>
+          <button id="friends-add-contact" type="button" aria-label="Add a friend">+ Friend</button>
+        </div>
+      </div>
+      <div id="friends-contact-form" class="hidden"></div>
+      <div id="friends-list" class="friend-list"></div>
+    </section>
   </section>
   <section id="shopscreen" class="hidden">
     <div class="shop-heading">
@@ -215,6 +275,7 @@
       <button class="shop-category" data-shop-category="walls-floors" type="button">Walls &amp; Floors</button>
       <button class="shop-category" data-shop-category="wishlist" type="button">Wishlist <span id="wishlistcount">0</span>/5</button>
     </nav>
+    <div id="shopcats-scroll" aria-hidden="true"><div id="shopcats-scroll-thumb"></div></div>
     <nav id="clothing-subcats" class="clothing-subcats hidden" aria-label="Clothing subcategories">
       <button class="clothing-subcat on" data-clothing-subcategory="tops" type="button">Tops</button>
       <button class="clothing-subcat" data-clothing-subcategory="bottoms" type="button">Bottoms</button>
@@ -249,10 +310,10 @@
       <div id="streakrewards"></div>
     </section>
     <section id="multiplier-coin-panel" class="profile-panel">
-      <div class="profile-section-heading"><div><h3>Multiplier Coins</h3><p>Redeem one per day to double medium-task and work earnings for the day.</p></div></div>
+      <div class="profile-section-heading"><div><h3>Multiplier Coins</h3><p>Use a coin to double all coin earnings today, including earnings already collected, through midnight.</p></div></div>
       <div class="multiplier-coin-balance"><span aria-hidden="true">✦</span> Stored coins: <strong id="multipliercoinbalance">0</strong></div>
       <p id="multiplier-coin-status" class="profile-muted" aria-live="polite"></p>
-      <button id="redeemmultiplier" class="profile-action" type="button">Redeem a daily boost</button>
+      <button id="redeemmultiplier" class="profile-action" type="button">Use coin</button>
     </section>
     <section class="profile-panel gift-panel">
       <div class="profile-section-heading"><div><h3>Redeem a Gift</h3><p>Have a special code?</p></div></div>
@@ -275,11 +336,23 @@
       <div class="dressup-heading"><h2>Style Avatar</h2><p>Browse owned hair, clothing, and backgrounds.</p></div>
       <button id="dresssave" class="primary" type="button">Save</button>
     </div>
-    <div class="dressup-avatar-frame"><canvas id="dresscanvas" width="320" height="480"></canvas></div>
+    <div class="dressup-avatar-frame">
+      <canvas id="dresscanvas" width="320" height="480"></canvas>
+      <div id="eye-color-picker" class="eye-color-picker hidden" role="group" aria-label="Eye colour">
+        <strong>Eye colour</strong>
+        <div id="eye-color-options" class="eye-color-options">
+          <button class="eye-color-option" type="button" data-eye-color="darkBrown" aria-label="Dark Brown eyes" aria-pressed="true"><span class="eye-color-swatch" style="background-color: #5a382b"></span><span>Dark Brown</span></button>
+          <button class="eye-color-option" type="button" data-eye-color="lightBrown" aria-label="Light Brown eyes" aria-pressed="false"><span class="eye-color-swatch" style="background-color: #a66a3f"></span><span>Light Brown</span></button>
+          <button class="eye-color-option" type="button" data-eye-color="blue" aria-label="Blue eyes" aria-pressed="false"><span class="eye-color-swatch" style="background-color: #4389d1"></span><span>Blue</span></button>
+          <button class="eye-color-option" type="button" data-eye-color="green" aria-label="Green eyes" aria-pressed="false"><span class="eye-color-swatch" style="background-color: #4c9a57"></span><span>Green</span></button>
+        </div>
+      </div>
+    </div>
     <div class="dressup-fit-controls"><button id="top-tuck-toggle" class="hidden" type="button">Untuck Top</button></div>
     <nav id="dresscategories" aria-label="Dress-up categories">
       <button class="dress-category on" data-dress-category="hair" type="button">Hair</button>
       <button class="dress-category" data-dress-category="skin" type="button">Skin</button>
+      <button class="dress-category" data-dress-category="makeup" type="button">Makeup</button>
       <button class="dress-category" data-dress-category="tops" type="button">Tops</button>
       <button class="dress-category" data-dress-category="bottoms" type="button">Bottoms</button>
       <button class="dress-category" data-dress-category="dresses" type="button">Dresses</button>
@@ -294,6 +367,89 @@
 
 <div id="popupback" class="hidden">
   <div id="popup"></div>
+</div>
+
+<div id="multiplier-coin-offer-backdrop" class="hidden">
+  <section id="multiplier-coin-offer-dialog" role="dialog" aria-modal="true" aria-labelledby="multiplier-coin-offer-title" aria-describedby="multiplier-coin-offer-copy">
+    <canvas id="multiplier-coin-offer-animation" width="240" height="214" role="img" aria-label="Animated 2× multiplier coin"></canvas>
+    <h2 id="multiplier-coin-offer-title">Multiplier Coin Earned!</h2>
+    <p id="multiplier-coin-offer-copy">Congratulations! You've earned a multiplier coin. Use it now to double today's rewards, or stash it away for another day.</p>
+    <div class="multiplier-coin-offer-actions">
+      <button id="multiplier-coin-offer-use" class="primary" type="button">Use</button>
+      <button id="multiplier-coin-offer-stash" type="button">Stash</button>
+    </div>
+  </section>
+</div>
+<video id="multiplier-coin-offer-video" class="hidden" src="./assets/2X coin Multiplier.mp4" muted loop playsinline preload="auto"></video>
+<img id="weekly-streak-icons-source" class="hidden" src="./assets/Icons for Streak Goals 1-6.JPG" alt="">
+<video id="weekly-streak-breath-video" class="hidden" src="./assets/Box Breath Animation.mp4" muted loop playsinline preload="auto"></video>
+
+<div id="weekly-streak-gift-backdrop" class="hidden" role="dialog" aria-modal="true" aria-labelledby="weekly-streak-gift-title">
+  <section class="weekly-streak-modal-card">
+    <canvas id="weekly-streak-gift-canvas" class="weekly-streak-gift-image" width="260" height="200" role="img" aria-label="Gift box opening"></canvas>
+    <h2 id="weekly-streak-gift-title">Daily goal complete!</h2>
+    <p id="weekly-streak-gift-copy"></p>
+    <button id="weekly-streak-gift-close" class="primary" type="button">Open gift box</button>
+  </section>
+</div>
+<video id="weekly-streak-gift-video" class="hidden" src="./assets/Gift Box Opening.mp4" muted playsinline preload="auto"></video>
+<div id="weekly-streak-curfew-backdrop" class="hidden" role="dialog" aria-modal="true" aria-labelledby="weekly-streak-curfew-title">
+  <section class="weekly-streak-modal-card">
+    <div class="weekly-streak-curfew-layout">
+      <canvas id="weekly-streak-curfew-image" width="180" height="180" role="img" aria-label="Developer reacting with an oh no expression"></canvas>
+      <div class="weekly-streak-curfew-copy">
+        <h2 id="weekly-streak-curfew-title">Curfew missed</h2>
+        <p>Oh no! You broke your digital curfew! It's not too late to get your streak back. Keep going!</p>
+      </div>
+    </div>
+    <button id="weekly-streak-curfew-close" class="primary" type="button">Ok!</button>
+  </section>
+</div>
+<div id="weekly-streak-breath-backdrop" class="hidden" role="dialog" aria-modal="true" aria-labelledby="weekly-streak-breath-title">
+  <section class="weekly-streak-modal-card weekly-streak-breath-card">
+    <h2 id="weekly-streak-breath-title">Box breathing</h2>
+    <canvas id="weekly-streak-breath-canvas" width="320" height="320" role="img" aria-label="Looping box breathing animation"></canvas>
+    <p id="weekly-streak-breath-countdown" aria-live="polite">03:00</p>
+    <p id="weekly-streak-breath-status">Breathe along with the square.</p>
+    <div class="weekly-streak-modal-actions">
+      <button id="weekly-streak-breath-cancel" type="button">Cancel</button>
+      <button id="weekly-streak-breath-done" class="primary" type="button" disabled>Done</button>
+    </div>
+  </section>
+</div>
+<div id="weekly-streak-steps-backdrop" class="hidden" role="dialog" aria-modal="true" aria-labelledby="weekly-streak-steps-title">
+  <section class="weekly-streak-modal-card">
+    <h2 id="weekly-streak-steps-title">Please note</h2>
+    <p>This app will not count your steps automatically. Use another app or device to keep track and input your steps at the end of the day.</p>
+    <button id="weekly-streak-steps-close" class="primary" type="button">I understand</button>
+  </section>
+</div>
+<div id="weekly-streak-change-backdrop" class="hidden" role="dialog" aria-modal="true" aria-labelledby="weekly-streak-change-title">
+  <section class="weekly-streak-modal-card">
+    <h2 id="weekly-streak-change-title">Are you sure you want to change goals?</h2>
+    <div class="weekly-streak-modal-actions">
+      <button id="weekly-streak-change-yes" class="primary" type="button">Yes</button>
+      <button id="weekly-streak-change-no" type="button">No</button>
+    </div>
+  </section>
+</div>
+
+<div id="jeans-colour-backdrop" class="hidden" role="dialog" aria-modal="true" aria-labelledby="jeans-colour-title">
+  <section class="jeans-colour-card">
+    <h2 id="jeans-colour-title">Choose a colour</h2>
+    <div id="jeans-colour-options"></div>
+    <button id="jeans-colour-close" type="button">Cancel</button>
+  </section>
+</div>
+
+<div id="work-payout-backdrop" class="hidden">
+  <section id="work-payout-dialog" role="dialog" aria-modal="true" aria-labelledby="work-payout-title">
+    <h2 id="work-payout-title">Congrats! You earned 0 coins!</h2>
+    <div id="work-paycheck" class="work-paycheck" role="img" aria-label="Paycheck">
+      <img id="work-paycheck-image" src="./assets/Paycheck.JPG" alt="">
+    </div>
+    <button id="work-payout-button" class="primary" type="button">Collect</button>
+  </section>
 </div>
 
 <div id="creation-showcase" class="hidden" role="dialog" aria-modal="true" aria-labelledby="creation-title">
@@ -317,6 +473,9 @@
 
 <script src="data.js"></script>
 <script src="cleaning.js"></script>
+<script src="pets.js"></script>
+<script src="friends.js"></script>
 <script src="game.js"></script>
+<script src="weekly-streaks.js"></script>
 </body>
 </html>
