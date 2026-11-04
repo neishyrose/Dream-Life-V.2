@@ -124,6 +124,8 @@
           record.status = 'complete';
           record.completedAt = Date.now();
           record.giftPending = true;
+          if (typeof grantPlayerXP === 'function') grantPlayerXP(10);
+          if (typeof updateUI === 'function') updateUI();
         } else {
           record.status = 'missed';
         }
@@ -607,7 +609,8 @@
         mark.classList.add('is-cross');
         mark.setAttribute('aria-label', 'Missed');
       } else {
-        mark.textContent = status === 'locked' ? 'Locked' : status === 'not-started' ? '—' : '';
+        mark.textContent = status === 'not-started' ? '—' : '';
+        if (status === 'locked') mark.setAttribute('aria-label', 'Future day');
       }
       card.append(dayNumber, mark);
       if (status === 'complete' || status === 'missed') {
@@ -640,7 +643,8 @@
     const note = document.createElement('p');
     note.className = 'weekly-streak-note';
     note.textContent = 'Complete your daily goal in today’s box. Future days unlock as the week goes on.';
-    root.append(heading, description, progress, board, note);
+    if (goal.type === 'water') root.append(heading, progress, board, note);
+    else root.append(heading, description, progress, board, note);
   }
 
   function appendText(parent, text, className) {
@@ -765,6 +769,8 @@
     record.status = 'complete';
     record.completedAt = Date.now();
     record.giftPending = true;
+    if (typeof grantPlayerXP === 'function') grantPlayerXP(10);
+    if (typeof updateUI === 'function') updateUI();
     saveState();
     renderPage();
     showPendingGift();
@@ -1151,6 +1157,19 @@
     if (state()) processTransitions(true);
   }
 
-  window.weeklyHabitStreaks = { init, isOpen: () => pageOpen, close: closePage, refreshCurfewImage: drawCurfewFailureImage };
+  window.weeklyHabitStreaks = {
+    init,
+    isOpen: () => pageOpen,
+    close: closePage,
+    refreshCurfewImage: drawCurfewFailureImage,
+    showCollectionGift(completedSets) {
+      closeGiftModal();
+      const count = Math.max(0, Math.floor(Number(completedSets) || 0));
+      $('#weekly-streak-gift-title').textContent = 'Collection set complete!';
+      $('#weekly-streak-gift-copy').textContent = 'Congratulations! You\'ve completed ' + count + ' sets! A collection prize will be added later.';
+      $('#weekly-streak-gift-backdrop').classList.remove('hidden');
+      startGiftAnimation();
+    },
+  };
   init();
 })();

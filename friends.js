@@ -513,9 +513,12 @@
       friend.starsUpdatedAt = now;
       task.completed = true;
       task.completedAt = now;
+      const playerXP = [0, 5, 10, 20][task.energy] || 5;
+      if (context && typeof context.grantPlayerXP === 'function') context.grantPlayerXP(playerXP);
+      if (context && typeof context.updateUI === 'function') context.updateUI();
       save();
-      toast(awarded ? '+' + awarded + ' friendship stars for ' + friend.name + '.' :
-        'Friendship stars are full right now; task completed.');
+      toast((awarded ? '+' + awarded + ' friendship stars for ' + friend.name + '.' :
+        'Friendship stars are full right now; task completed.') + ' +' + playerXP + ' XP');
       render();
     });
     card.append(description, complete);

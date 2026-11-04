@@ -65,6 +65,8 @@
   </header>
   <nav id="screen-nav" aria-label="Game screens">
     <button id="roomtab" class="screen-tab on" type="button">Room</button>
+    <button id="dressuptab" class="screen-tab" type="button">Dress Up</button>
+    <button id="collectiontab" class="screen-tab" type="button">Collection</button>
     <button id="weekly-streak-button" class="screen-tab" type="button">Streaks</button>
     <button id="tasktab" class="screen-tab" type="button">Tasks</button>
     <button id="shoptab" class="screen-tab" type="button">Shop</button>
@@ -155,6 +157,7 @@
         <input id="foldername" maxlength="32" required>
         <div class="taskform-actions">
           <button class="primary" type="submit">Create folder</button>
+          <button id="folder-add-pet" type="button">Add Pet</button>
           <button id="foldercancel" type="button">Cancel</button>
         </div>
       </form>
@@ -293,11 +296,10 @@
         <h2 id="profile-name"></h2>
         <p id="profile-career"></p>
         <span id="unlimitedbadge" class="unlimited-badge hidden">Unlimited funds unlocked</span>
-        <button id="dressupbutton" class="profile-action" type="button">Dress Up</button>
       </div>
     </div>
     <section class="profile-panel">
-      <div class="profile-section-heading"><div><h3>Hobby Skills</h3><p>Skill bars appear once you earn XP.</p></div></div>
+      <div class="profile-section-heading"><div><h3>Hobby Skills</h3></div></div>
       <div id="skilllist"></div>
     </section>
     <section class="profile-panel">
@@ -333,35 +335,23 @@
   <section id="dressupscreen" class="hidden">
     <div class="dressup-top">
       <button id="dresscancel" type="button">Cancel</button>
-      <div class="dressup-heading"><h2>Style Avatar</h2><p>Browse owned hair, clothing, and backgrounds.</p></div>
       <button id="dresssave" class="primary" type="button">Save</button>
     </div>
     <div class="dressup-avatar-frame">
       <canvas id="dresscanvas" width="320" height="480"></canvas>
-      <div id="eye-color-picker" class="eye-color-picker hidden" role="group" aria-label="Eye colour">
-        <strong>Eye colour</strong>
-        <div id="eye-color-options" class="eye-color-options">
-          <button class="eye-color-option" type="button" data-eye-color="darkBrown" aria-label="Dark Brown eyes" aria-pressed="true"><span class="eye-color-swatch" style="background-color: #5a382b"></span><span>Dark Brown</span></button>
-          <button class="eye-color-option" type="button" data-eye-color="lightBrown" aria-label="Light Brown eyes" aria-pressed="false"><span class="eye-color-swatch" style="background-color: #a66a3f"></span><span>Light Brown</span></button>
-          <button class="eye-color-option" type="button" data-eye-color="blue" aria-label="Blue eyes" aria-pressed="false"><span class="eye-color-swatch" style="background-color: #4389d1"></span><span>Blue</span></button>
-          <button class="eye-color-option" type="button" data-eye-color="green" aria-label="Green eyes" aria-pressed="false"><span class="eye-color-swatch" style="background-color: #4c9a57"></span><span>Green</span></button>
-        </div>
-      </div>
+      <button id="onboarding-save-avatar" class="primary onboarding-save-avatar hidden" type="button">Save Avatar</button>
     </div>
     <div class="dressup-fit-controls"><button id="top-tuck-toggle" class="hidden" type="button">Untuck Top</button></div>
-    <nav id="dresscategories" aria-label="Dress-up categories">
-      <button class="dress-category on" data-dress-category="hair" type="button">Hair</button>
-      <button class="dress-category" data-dress-category="skin" type="button">Skin</button>
-      <button class="dress-category" data-dress-category="makeup" type="button">Makeup</button>
-      <button class="dress-category" data-dress-category="tops" type="button">Tops</button>
-      <button class="dress-category" data-dress-category="bottoms" type="button">Bottoms</button>
-      <button class="dress-category" data-dress-category="dresses" type="button">Dresses</button>
-      <button class="dress-category" data-dress-category="shoes" type="button">Shoes</button>
-      <button class="dress-category" data-dress-category="accessories" type="button">Accessories</button>
-      <button class="dress-category" data-dress-category="backgrounds" type="button">Backgrounds</button>
-    </nav>
+    <nav id="dresscategories" aria-label="Dress-up categories"></nav>
     <div class="dressup-item-heading"><strong id="dresscategorytitle">Hair</strong><button id="dressreset" type="button">Reset</button></div>
     <div id="dressitems"></div>
+  </section>
+  <section id="collectionscreen" class="hidden">
+    <div class="collection-heading">
+      <div><h2>Collection</h2></div>
+      <div id="collection-progress" class="collection-progress" aria-live="polite"></div>
+    </div>
+    <div id="collection-grid" class="collection-grid"></div>
   </section>
 </div>
 

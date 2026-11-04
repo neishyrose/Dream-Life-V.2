@@ -112,7 +112,8 @@
     }
     setup.tasks = setup.tasks.filter((task) => setup.petIds.includes(task.petId));
     setup.taskIds = setup.tasks.filter((task) => task.templateId).map((task) => task.templateId);
-    setup.complete = !!setup.complete && setup.petIds.length > 0;
+    setup.noPets = !!setup.noPets;
+    setup.complete = !!setup.complete && (setup.petIds.length > 0 || setup.noPets);
     setup.modelVersion = 1;
     return setup;
   }
@@ -241,8 +242,16 @@
     copy.className = 'cleaning-setup-copy';
     copy.textContent = wizardStep === 'pets'
       ? 'Select the pets you care for. You can change this later.'
-      : 'Choose the chores you want to add to your task list.';
+      : 'Choose the chores you want to add to your task list. You can edit the details of the tasks later.';
     card.append(indicator, heading, copy);
+    if (wizardStep === 'pets') {
+      const noPetsButton = document.createElement('button');
+      noPetsButton.type = 'button';
+      noPetsButton.className = 'pet-no-pets-button';
+      noPetsButton.textContent = "I don't own any pets";
+      noPetsButton.addEventListener('click', finishNoPets);
+      card.appendChild(noPetsButton);
+    }
     const actions = document.createElement('div');
     actions.className = 'cleaning-wizard-actions';
 
@@ -362,6 +371,18 @@
     }, template.petId);
   }
 
+  function finishNoPets() {
+    const setup = currentSetup();
+    if (!setup) return;
+    setup.noPets = true;
+    setup.complete = true;
+    setup.modelVersion = 1;
+    editingSetup = false;
+    wizardStep = '';
+    if (context.save) context.save();
+    if (context.onNoPets) context.onNoPets();
+  }
+
   function finishSetup() {
     const setup = currentSetup();
     if (!setup) return;
@@ -376,6 +397,7 @@
     setup.petIds = draftPetIds.slice();
     setup.tasks = recurringTasks.concat(customTasks);
     setup.taskIds = recurringTasks.map((task) => task.templateId);
+    setup.noPets = false;
     setup.complete = true;
     setup.modelVersion = 1;
     editingSetup = false;

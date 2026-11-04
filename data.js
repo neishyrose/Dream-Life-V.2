@@ -278,9 +278,6 @@ const ASSET_FILES = {
   rareCelestialBed: 'assets/Furniture/Rare Furniture/Celestial Bed.jpg',
   rareCelestialClock: 'assets/Furniture/Rare Furniture/Celestial Clock.JPG',
   rareLargeStrawberryRug: 'assets/Furniture/Rare Furniture/Large Strawberry Rug.JPG',
-  rareMagicalMermaidCloset: 'assets/Furniture/Rare Furniture/Magical Mermaid Closet .JPG',
-  rareMermaidCupboardFront: 'assets/Furniture/Rare Furniture/Mermaid Cupboard Front.JPG',
-  rareMermaidCupboardBack: 'assets/Furniture/Rare Furniture/Mermaid cupboard back.JPG',
   rareMermaidFurniture: 'assets/Furniture/Rare Furniture/Mermaid furni 1.JPG',
   rareSmallBearStrawberryRugs: 'assets/Furniture/Rare Furniture/Small Bear and strawberry rug.JPG',
   rareStrawberryBearCouch: 'assets/Furniture/Rare Furniture/Strawberry and Bear couch.jpg',
@@ -308,10 +305,8 @@ const ASSET_FILES = {
   hairSideFringePonytail: 'assets/Hair/Hair Side Fringe Ponytail.jpg',
   hairBraidedUpdo: 'assets/Hair/Hair braided updo.jpg',
   hairBlueBunPinkBow: 'assets/Hair/Blue Bun with Pink Bow Hairstyle.jpg',
-  hairSideBraid: 'assets/Hair/Side Braid Hairstyle.jpg',
   hairSpaceBuns: 'assets/Hair/Space Buns.jpg',
   hairHalfUpdo: 'assets/Hair/Half Updo 1.jpg',
-  hairCornrows: 'assets/Hair/Hairstyle Cornrows.jpg',
   hairCornrowUpdo: 'assets/Hair/Hairstyles Cornrow updo.jpg',
   purpleBeret: 'assets/Clothes/Purple Beret.jpg',
   purpleChokerSet: 'assets/Clothes/Purple Choker Necklace Set.jpg',
@@ -327,6 +322,11 @@ const ASSET_FILES = {
   clothTshirtStrawberry: 'assets/Clothes/Basic clothes/Tops Loose Tshirt Strawberry.jpg',
   clothTshirtBlue: 'assets/Clothes/Basic clothes/Tops Tshirt Loose Blue.jpg',
   clothOmbreDress: 'assets/Clothes/Rare Finds Clothing/Dress Purple pink Ombre Rare.jpg',
+  card1MushroomBag: 'assets/Card Outfits/Mushroom Outfit Collection 1 Bag.jpg',
+  card1MushroomOveralls: 'assets/Card Outfits/Mushroom Outfit Collection 1 Dress (Overalls).jpg',
+  card1MushroomHair: 'assets/Card Outfits/Mushroom Outfit Collection 1 Hair.jpg',
+  card1MushroomHat: 'assets/Card Outfits/Mushroom Outfit Collection 1 Hat.jpg',
+  card1MushroomShoes: 'assets/Card Outfits/Mushroom Outfit Collection 1 Shoes.jpg',
   petCatBlack: 'assets/Black Cat.JPG',
   petCatBrown: 'assets/Brown Cat.JPG',
   petCatWhite: 'assets/White Cat.JPG',
@@ -505,12 +505,12 @@ const ASSET_CROPS = {
   'avatar-face-green-bored': { img: 'avatarFaceGreenBored', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, removeMagenta: true, removeMagentaTolerance: 120, despillMagenta: true, preserveBounds: true, preserveComponents: true, avatarFrame: true },
   'avatar-face-green-sad': { img: 'avatarFaceGreenSad', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, removeMagenta: true, removeMagentaTolerance: 120, despillMagenta: true, preserveBounds: true, preserveComponents: true, avatarFrame: true },
   'avatar-face-happy-all-skins': { img: 'avatarFaceHappyAllSkins', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, removeGreen: true, despillGreen: true, removeGreenTolerance: 30, removeGreenMinimum: 110, preserveNearWhite: true, preserveBounds: true, preserveComponents: true, avatarFrame: true },
-  'avatar-hand-lightest': { img: 'avatarHandLightest', x: 0, y: 0, w: 1, h: 1, maxSide: 700, removeGreen: true, removeGreenTolerance: 5, preserveBounds: true, preserveComponents: true, avatarFrame: true, fadeRight: { from: 0.80, to: 0.86 } },
-  'avatar-hand-tan': { img: 'avatarHandTan', x: 0, y: 0, w: 1, h: 1, maxSide: 700, removeGreen: true, removeGreenTolerance: 5, preserveBounds: true, preserveComponents: true, avatarFrame: true, fadeRight: { from: 0.80, to: 0.86 } },
-  'avatar-hand-black': { img: 'avatarHandBlack', x: 0, y: 0, w: 1, h: 1, maxSide: 700, removeGreen: true, removeGreenTolerance: 5, preserveBounds: true, preserveComponents: true, avatarFrame: true, fadeRight: { from: 0.80, to: 0.86 } },
-  'avatar-hand-darkest': { img: 'avatarHandDarkest', x: 0, y: 0, w: 1, h: 1, maxSide: 700, removeGreen: true, removeGreenTolerance: 5, preserveBounds: true, preserveComponents: true, avatarFrame: true, fadeRight: { from: 0.80, to: 0.86 } },
+  'avatar-hand-lightest': { img: 'avatarHandLightest', x: 0, y: 0, w: 1, h: 1, maxSide: 700, removeGreen: true, removeGreenTolerance: 5, preserveBounds: true, preserveComponents: false, avatarFrame: true, fadeRight: { from: 0.80, to: 0.86 } },
+  'avatar-hand-tan': { img: 'avatarHandTan', x: 0, y: 0, w: 1, h: 1, maxSide: 700, removeGreen: true, removeGreenTolerance: 5, preserveBounds: true, preserveComponents: false, avatarFrame: true, fadeRight: { from: 0.80, to: 0.86 } },
+  'avatar-hand-black': { img: 'avatarHandBlack', x: 0, y: 0, w: 1, h: 1, maxSide: 700, removeGreen: true, removeGreenTolerance: 5, preserveBounds: true, preserveComponents: false, avatarFrame: true, fadeRight: { from: 0.80, to: 0.86 } },
+  'avatar-hand-darkest': { img: 'avatarHandDarkest', x: 0, y: 0, w: 1, h: 1, maxSide: 700, removeGreen: true, removeGreenTolerance: 5, preserveBounds: true, preserveComponents: false, avatarFrame: true, fadeRight: { from: 0.80, to: 0.86 } },
   'cloth-sunshine-handbag': { img: 'handbag', x: 0, y: 0, w: 1, h: 1, maxSide: 700, preserveBounds: true, removeEnclosedBg: true, removeEnclosedBgAnyColor: true, enclosedBgTolerance: 28 },
-  'hair-black-bob': { img: 'hairBlackBob', x: 0, y: 0, w: 1, h: 1, maxSide: 700, preserveBounds: true, enclosedKey: true, removeGreen: true },
+  'hair-black-bob': { img: 'hairBlackBob', x: 0, y: 0, w: 1, h: 1, maxSide: 700, preserveBounds: true, enclosedKey: true, removeGreen: true, repairHairGaps: true, repairHairGapMaxArea: 4000 },
   'hair-black-pixie': { img: 'hairBlackPixie', x: 0, y: 0, w: 1, h: 1, maxSide: 700, preserveBounds: true, enclosedKey: true, removeGreen: true },
   'hair-brown-curls': { img: 'hairBrownCurls', x: 0, y: 0, w: 1, h: 1, maxSide: 700, preserveBounds: true, enclosedKey: true, removeGreen: true },
   'hair-natural-red': { img: 'hairNaturalRed', x: 0, y: 0, w: 1, h: 1, maxSide: 700, preserveBounds: true, enclosedKey: true, removeGreen: true },
@@ -518,10 +518,8 @@ const ASSET_CROPS = {
   'hair-braided-updo': { img: 'hairBraidedUpdo', x: 0, y: 0, w: 1, h: 1, maxSide: 700, preserveBounds: true, enclosedKey: true, removeGreen: true },
   'hair-long': { img: 'hairBun', x: 0, y: 0, w: 1, h: 1, maxSide: 700, preserveBounds: true, enclosedKey: true, removeGreen: true },
   'hair-blue-bun-pink-bow': { img: 'hairBlueBunPinkBow', x: 0, y: 0, w: 1, h: 1, maxSide: 700, preserveBounds: true, enclosedKey: true, removeGreen: true },
-  'hair-side-braid': { img: 'hairSideBraid', x: 0, y: 0, w: 1, h: 1, maxSide: 700, preserveBounds: true, enclosedKey: true, removeGreen: true },
   'hair-space-buns': { img: 'hairSpaceBuns', x: 0, y: 0, w: 1, h: 1, maxSide: 700, preserveBounds: true, enclosedKey: true },
   'hair-half-updo': { img: 'hairHalfUpdo', x: 0, y: 0, w: 1, h: 1, maxSide: 700, preserveBounds: true, enclosedKey: true, removeGreen: true },
-  'hair-cornrows': { img: 'hairCornrows', x: 0, y: 0, w: 1, h: 1, maxSide: 700, preserveBounds: true, enclosedKey: true, removeGreen: true },
   'hair-cornrow-updo': { img: 'hairCornrowUpdo', x: 0, y: 0, w: 1, h: 1, maxSide: 700, preserveBounds: true, enclosedKey: true, removeGreen: true },
   'cloth-purple-beret': { img: 'purpleBeret', x: 0, y: 0, w: 1, h: 1, maxSide: 700, preserveBounds: true, enclosedKey: true },
   'cloth-purple-choker-set': { img: 'purpleChokerSet', x: 0, y: 0, w: 1, h: 1, maxSide: 700, preserveBounds: true, enclosedKey: true, removeGreen: true },
@@ -539,6 +537,11 @@ const ASSET_CROPS = {
   'cloth-tshirt-strawberry': { img: 'clothTshirtStrawberry', x: 0, y: 0, w: 1, h: 1, maxSide: 700, enclosedKey: true, enclosedKeyTolerance: 120, removeGreen: true, removeGreenTolerance: 35, removeGreenMinimum: 110, preserveBounds: true, preserveComponents: false, largestComponentOnly: true, avatarFrame: true, frameHeight: 700 },
   'cloth-tshirt-blue': { img: 'clothTshirtBlue', x: 0, y: 0, w: 1, h: 1, maxSide: 700, enclosedKey: true, enclosedKeyTolerance: 120, removeGreen: true, removeGreenTolerance: 80, removeGreenMinimum: 180, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
   'cloth-ombre-dress': { img: 'clothOmbreDress', x: 0, y: 0, w: 1, h: 1, maxSide: 700, enclosedKey: true, enclosedKeyTolerance: 120, removeGreen: true, removeGreenTolerance: 5, removeGreenMinimum: 25, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  'card1-mushroom-bag': { img: 'card1MushroomBag', x: 0, y: 0, w: 1, h: 1, maxSide: 700, enclosedKey: true, enclosedKeyTolerance: 120, removeGreen: true, despillGreen: true, removeGreenTolerance: 80, removeGreenMinimum: 180, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  'card1-mushroom-overalls': { img: 'card1MushroomOveralls', x: 0, y: 0, w: 1, h: 1, maxSide: 700, enclosedKey: true, enclosedKeyTolerance: 120, removeGreen: true, despillGreen: true, removeGreenTolerance: 80, removeGreenMinimum: 180, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  'card1-mushroom-hair': { img: 'card1MushroomHair', x: 0, y: 0, w: 1, h: 1, maxSide: 700, enclosedKey: true, enclosedKeyTolerance: 120, removeGreen: true, despillGreen: true, removeGreenTolerance: 80, removeGreenMinimum: 180, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  'card1-mushroom-hat': { img: 'card1MushroomHat', x: 0, y: 0, w: 1, h: 1, maxSide: 700, enclosedKey: true, enclosedKeyTolerance: 120, removeGreen: true, despillGreen: true, removeGreenTolerance: 80, removeGreenMinimum: 180, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  'card1-mushroom-shoes': { img: 'card1MushroomShoes', x: 0, y: 0, w: 1, h: 1, maxSide: 700, enclosedKey: true, enclosedKeyTolerance: 120, removeGreen: true, despillGreen: true, removeGreenTolerance: 80, removeGreenMinimum: 180, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
   ...Object.fromEntries(MULTI_FURNITURE_CROP_REGIONS.map(([id, x, y, w, h]) => [id, {
     img: 'multiFurniture', x, y, w, h, maxSide: 500,
     preserveComponents: !['multi-bookcase-front', 'multi-bookcase-back', 'multi-chair-back', 'multi-table-mint', 'multi-table-peach'].includes(id),
@@ -670,10 +673,6 @@ const RARE_FURNITURE_CROP_REGIONS = [
   ['rarefind-rug-large-strawberry', 'rareLargeStrawberryRug', 0, 0, 1, 1],
   ['rarefind-rug-bear', 'rareSmallBearStrawberryRugs', 0.02, 0.30, 0.64, 0.66, { componentAnchor: { x: 0.48, y: 0.54 }, preserveComponents: false }],
   ['rarefind-rug-strawberry', 'rareSmallBearStrawberryRugs', 0.28, 0.02, 0.68, 0.70, { componentAnchor: { x: 0.56, y: 0.54 }, preserveComponents: false }],
-  ['rarefind-wardrobe-magical-mermaid-front', 'rareMagicalMermaidCloset', 0.51, 0, 0.49, 1],
-  ['rarefind-wardrobe-magical-mermaid-back', 'rareMagicalMermaidCloset', 0, 0, 0.49, 1],
-  ['rarefind-wardrobe-mermaid-front', 'rareMermaidCupboardFront', 0, 0, 1, 1],
-  ['rarefind-wardrobe-mermaid-back', 'rareMermaidCupboardBack', 0, 0, 1, 1],
   ['rarefind-sofa-mermaid-front', 'rareMermaidFurniture', 0, 0, 0.4, 0.54],
   ['rarefind-sofa-mermaid-back', 'rareMermaidFurniture', 0, 0.53, 0.4, 0.47],
   ['rarefind-armchair-mermaid-front', 'rareMermaidFurniture', 0.4, 0, 0.3, 0.54],
@@ -921,6 +920,103 @@ function processRegion(img, crop) {
       }
     }
 
+    // Dark hair can lose pixels where the key brushes against enclosed
+    // strands, leaving clear pinholes right in the middle of the style.
+    // Repair them with the surrounding hair colour so a bob never looks
+    // chewed along the crown.
+    if (crop.repairHairGaps) {
+      const holeLimit = Number.isFinite(crop.repairHairGapMaxArea) ? crop.repairHairGapMaxArea : 600;
+      const alphaAt = (index) => px[index * 4 + 3];
+      const neighboursOf = (index) => {
+        const nx = index % sw;
+        const ny = (index - nx) / sw;
+        const list = [];
+        for (let dy = -1; dy <= 1; dy++) {
+          const y = ny + dy;
+          if (y < 0 || y >= sh) continue;
+          for (let dx = -1; dx <= 1; dx++) {
+            const x = nx + dx;
+            if (x < 0 || x >= sw || (!dx && !dy)) continue;
+            list.push(y * sw + x);
+          }
+        }
+        return list;
+      };
+      const fillPixels = (pixels) => {
+        let sr = 0, sg = 0, sb = 0, sn = 0;
+        pixels.forEach((index) => {
+          neighboursOf(index).forEach((neighbour) => {
+            if (alphaAt(neighbour) <= 12) return;
+            const i = neighbour * 4;
+            sr += px[i]; sg += px[i + 1]; sb += px[i + 2]; sn++;
+          });
+        });
+        const colour = sn ? [Math.round(sr / sn), Math.round(sg / sn), Math.round(sb / sn)] : [26, 22, 24];
+        pixels.forEach((index) => {
+          const i = index * 4;
+          px[i] = colour[0]; px[i + 1] = colour[1]; px[i + 2] = colour[2]; px[i + 3] = 255;
+        });
+      };
+      // clear pixels joined to the border are real background, not damage
+      const outside = new Uint8Array(sw * sh);
+      const queue = [];
+      const markOutside = (index) => {
+        if (outside[index] || alphaAt(index) > 12) return;
+        outside[index] = 1;
+        queue.push(index);
+      };
+      for (let x = 0; x < sw; x++) { markOutside(x); markOutside((sh - 1) * sw + x); }
+      for (let y = 0; y < sh; y++) { markOutside(y * sw); markOutside(y * sw + sw - 1); }
+      while (queue.length) {
+        const index = queue.pop();
+        const nx = index % sw;
+        const ny = (index - nx) / sw;
+        for (let dy = -1; dy <= 1; dy++) {
+          const y = ny + dy;
+          if (y < 0 || y >= sh) continue;
+          for (let dx = -1; dx <= 1; dx++) {
+            const x = nx + dx;
+            if (x < 0 || x >= sw) continue;
+            markOutside(y * sw + x);
+          }
+        }
+      }
+      // enclosed pockets smaller than the limit are keying damage
+      const seen = new Uint8Array(sw * sh);
+      for (let start = 0; start < sw * sh; start++) {
+        if (outside[start] || seen[start] || alphaAt(start) > 12) continue;
+        const pocket = [start];
+        const pocketStack = [start];
+        seen[start] = 1;
+        while (pocketStack.length) {
+          neighboursOf(pocketStack.pop()).forEach((neighbour) => {
+            if (outside[neighbour] || seen[neighbour] || alphaAt(neighbour) > 12) return;
+            seen[neighbour] = 1;
+            pocket.push(neighbour);
+            pocketStack.push(neighbour);
+          });
+        }
+        if (pocket.length <= holeLimit) fillPixels(pocket);
+      }
+      // lone clear pixels boxed in by hair on most sides
+      for (let index = 0; index < sw * sh; index++) {
+        if (alphaAt(index) > 12) continue;
+        const nx = index % sw;
+        const ny = (index - nx) / sw;
+        let solid = 0;
+        for (let dy = -1; dy <= 1; dy++) {
+          const y = ny + dy;
+          if (y < 0 || y >= sh) continue;
+          for (let dx = -1; dx <= 1; dx++) {
+            const x = nx + dx;
+            if (x < 0 || x >= sw || (!dx && !dy)) continue;
+            if (alphaAt(y * sw + x) > 12) solid++;
+          }
+        }
+        if (solid >= 5) fillPixels([index]);
+      }
+    }
+
     if (crop.fadeRight && Number.isFinite(crop.fadeRight.from) && Number.isFinite(crop.fadeRight.to)) {
       const fadeStart = Math.max(0, Math.min(sw, Math.floor(crop.fadeRight.from * sw)));
       const fadeEnd = Math.max(0, Math.min(sw, Math.ceil(crop.fadeRight.to * sw)));
@@ -1092,7 +1188,11 @@ function cutAssetSheet(key, im) {
     // the room backdrop is trimmed to the room itself so it can be
     // drawn much larger; the grid calibration is auto-converted to
     // the trimmed frame via the crop meta attached to the canvas
-    ASSETS.room = processRegion(im, { x: 0, y: 0, w: 1, h: 1, maxSide: 800, removeGreen: true, removeGreenTolerance: 0, removeGreenMinimum: 10 });
+    ASSETS.room = processRegion(im, { x: 0, y: 0, w: 1, h: 1, maxSide: 800, removeGreen: true, removeGreenTolerance: 0, removeGreenMinimum: 10 }) || im;
+    if (typeof resizeRoom === 'function' && geo) {
+      resizeRoom();
+      drawRoom();
+    }
   } else {
     Object.entries(ASSET_CROPS).forEach(([sid, crop]) => {
       if (crop.img === key) ASSETS[sid] = processRegion(im, crop);
@@ -1104,13 +1204,25 @@ function cutAssetSheet(key, im) {
   }
   if ((key.startsWith('avatarSkin') || key.startsWith('avatarFace')) &&
       typeof drawProfileAvatar === 'function') drawProfileAvatar();
+  const collectionLook = typeof S !== 'undefined' && S ? (S.look || {}) : {};
+  const collectionCardItemIds = typeof COLLECTION_CARDS !== 'undefined'
+    ? COLLECTION_CARDS.flatMap((card) => {
+      const look = card && card.look ? card.look : {};
+      return [look.hair, look.top, look.bottom, look.shoes, look.makeup]
+        .concat(Array.isArray(look.accessories) ? look.accessories : []);
+    }) : [];
+  const collectionItemIds = [collectionLook.hair, collectionLook.top, collectionLook.bottom, collectionLook.shoes, collectionLook.makeup]
+    .concat(Array.isArray(collectionLook.accessories) ? collectionLook.accessories : [], collectionCardItemIds).filter(Boolean);
+  const collectionUsesAsset = key.startsWith('avatarSkin') || key.startsWith('avatarFace') || key.startsWith('avatarHand') ||
+    collectionItemIds.some((id) => ASSET_CROPS[id] && ASSET_CROPS[id].img === key);
+  if (currentScreen === 'collection' && collectionUsesAsset && typeof renderCollectionScreen === 'function') renderCollectionScreen();
   if ((key === 'moodFrame' || key.startsWith('moodFace') || key.startsWith('furnitureBg')) && typeof drawMoodPortrait === 'function') drawMoodPortrait();
   if ((key === 'hobby' || key.startsWith('careerHobby') || key === 'multiFurniture' || key === 'floorCarpet' ||
       key.startsWith('pet') || key.startsWith('furniture') || key.startsWith('wall') || key === 'sewingMachines') && typeof S !== 'undefined' && S) {
     if (currentScreen === 'shop' && typeof renderShop === 'function') renderShop();
     if (currentScreen === 'decorate' && typeof renderDecorPanel === 'function') renderDecorPanel();
   }
-  if ((['handbag', 'dressChef', 'dressDamsel'].includes(key) || key.startsWith('hair') || key.startsWith('rare')) &&
+  if ((['handbag', 'dressChef', 'dressDamsel'].includes(key) || key.startsWith('hair') || key.startsWith('rare') || key.startsWith('card1Mushroom')) &&
       typeof S !== 'undefined' && S) {
     if (typeof drawProfileAvatar === 'function') drawProfileAvatar();
     if (currentScreen === 'shop' && typeof renderShop === 'function') renderShop();

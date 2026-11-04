@@ -101,7 +101,13 @@ const SHOP_CLOTHING_ITEMS = [
   { id: 'cloth-tshirt-strawberry', name: 'Loose Fitting T-Shirt (Strawberry)', category: 'clothing', clothingSubcategory: 'tops', price: 70, rarity: 'Basic', icon: '▮', desc: 'A loose tee with a sweet strawberry print.', shopHidden: true },
   { id: 'cloth-tshirt-blue', name: 'Loose Fitting T-Shirt (Blue)', category: 'clothing', clothingSubcategory: 'tops', price: 70, rarity: 'Basic', icon: '▮', desc: 'A comfy blue tee for everyday wear.', shopHidden: true },
   { id: 'cloth-black-strappy-heels', name: 'Black Strappy Heels', category: 'clothing', clothingSubcategory: 'shoes', price: 130, rarity: 'Basic', icon: '▮', desc: 'Sleek black heels with delicate straps.' },
-  { id: 'cloth-ombre-dress', name: 'Purple-Pink Ombre Dress', category: 'clothing', clothingSubcategory: 'dresses', price: 320, rarity: 'Rare', icon: '♕', desc: 'A flowing dress that fades from purple to pink.' }
+  { id: 'cloth-sneakers', name: 'Basic Sneakers', category: 'clothing', clothingSubcategory: 'shoes', price: 0, rarity: 'Basic', icon: '▮', desc: 'Simple everyday sneakers in one colour.', starterOnly: true },
+  { id: 'cloth-ombre-dress', name: 'Purple-Pink Ombre Dress', category: 'clothing', clothingSubcategory: 'dresses', price: 320, rarity: 'Rare', icon: '♕', desc: 'A flowing dress that fades from purple to pink.' },
+  { id: 'card1-mushroom-bag', name: 'Mushroom Backpack', category: 'clothing', clothingSubcategory: 'accessories', price: 90, rarity: 'Basic', icon: '♧', desc: 'A tiny red mushroom backpack with a warm brown base.' },
+  { id: 'card1-mushroom-overalls', name: 'Mushroom Overalls', category: 'clothing', clothingSubcategory: 'dresses', price: 220, rarity: 'Basic', icon: '▤', desc: 'Cozy mushroom-red sleeves with sturdy brown overalls.' },
+  { id: 'card1-mushroom-hair', name: 'Mushroom Outfit Hair', category: 'hair', price: 160, rarity: 'Basic', icon: '〰', desc: 'Soft auburn hair styled for the mushroom outfit.' },
+  { id: 'card1-mushroom-hat', name: 'Mushroom Cap', category: 'clothing', clothingSubcategory: 'accessories', price: 100, rarity: 'Basic', icon: '♧', desc: 'A spotted red mushroom cap with a soft brim.' },
+  { id: 'card1-mushroom-shoes', name: 'Mushroom Boots', category: 'clothing', clothingSubcategory: 'shoes', price: 130, rarity: 'Basic', icon: '▮', desc: 'Comfy brown boots to finish the mushroom look.' }
 ];
 const SHOP_ADDITIONAL_FURNITURE_ITEMS = [
   { id: 'angle-oven-peony', name: 'Peony Oven', category: 'furniture', price: 220, rarity: 'Basic', icon: '▤', desc: 'A rosy oven for cooking up something lovely.' },
@@ -167,6 +173,8 @@ const CLOTHING_FULL_FRAME_IDS = [
   'cloth-purple-tiara', 'cloth-chef-outfit', 'cloth-damsel-dress', 'cloth-ombre-dress',
   'cloth-jeans-dark', 'cloth-jeans-light', 'cloth-jeans-black', 'cloth-jeans-low',
   'cloth-tshirt-pink', 'cloth-tshirt-strawberry', 'cloth-tshirt-blue', 'cloth-black-strappy-heels',
+  'card1-mushroom-bag', 'card1-mushroom-overalls', 'card1-mushroom-hair',
+  'card1-mushroom-hat', 'card1-mushroom-shoes',
 ];
 // Layer masks use avatar-frame coordinates; arms stay behind clothing, while
 // exposed hands are redrawn above it and sleeve areas are restored afterward.
@@ -185,6 +193,7 @@ const CLOTHING_HAND_LAYER_MASKS = {
   'rare-dress': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
   'cloth-peach-gingham-dress': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
   'cloth-chef-outfit': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
+  'card1-mushroom-overalls': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
 };
 const SHOP_BASE_ITEMS = BASIC_FURNITURE_ITEMS.concat(SHOP_ADDITIONAL_FURNITURE_ITEMS, [
   { id: 'hair-black-bob', name: 'Black Bob', category: 'hair', price: 80, rarity: 'Basic', icon: '♧', desc: 'A sleek dark bob with soft, layered bangs.' },
@@ -195,11 +204,15 @@ const SHOP_BASE_ITEMS = BASIC_FURNITURE_ITEMS.concat(SHOP_ADDITIONAL_FURNITURE_I
   { id: 'hair-braided-updo', name: 'Braided Updo', category: 'hair', price: 110, rarity: 'Basic', icon: '✦', desc: 'A graceful braided updo with loose tendrils.' },
   { id: 'hair-long', name: 'Messy Brown Bun', category: 'hair', price: 80, rarity: 'Basic', icon: '〰', desc: 'A relaxed brown bun with face-framing pieces.' },
   { id: 'hair-blue-bun-pink-bow', name: 'Blue Bun with Pink Bow', category: 'hair', price: 105, rarity: 'Basic', icon: '♡', desc: 'A playful blue bun finished with a pink bow.' },
-  { id: 'hair-side-braid', name: 'Side Braid', category: 'hair', price: 90, rarity: 'Basic', icon: '〰', desc: 'A pretty side braid in warm brown hair.' },
   { id: 'hair-space-buns', name: 'Space Buns', category: 'hair', price: 110, rarity: 'Basic', icon: '✦', desc: 'A playful pair of soft space buns.' },
   { id: 'hair-half-updo', name: 'Half Updo 1', category: 'hair', price: 100, rarity: 'Basic', icon: '✦', desc: 'A soft half-up style with loose face-framing waves.' },
-  { id: 'hair-cornrows', name: 'Cornrows', category: 'hair', price: 95, rarity: 'Basic', icon: '〰', desc: 'Neat cornrows running back across the scalp.' },
   { id: 'hair-cornrow-updo', name: 'Cornrow Updo', category: 'hair', price: 120, rarity: 'Level 2', icon: '✧', desc: 'Cornrows gathered into a sculpted updo.' },
+  // Starter hair: one bob shape recoloured four ways for the sign-up dress up.
+  // Dedicated art can replace the sprites later without changing these ids.
+  { id: 'hair-starter-black', name: 'Hair · Black', category: 'hair', price: 0, rarity: 'Basic', icon: '〰', desc: 'Your starter hairstyle in black.', starterOnly: true, tintOf: 'hair-black-bob', tintColour: '#241b18' },
+  { id: 'hair-starter-brown', name: 'Hair · Chestnut Brown', category: 'hair', price: 0, rarity: 'Basic', icon: '〰', desc: 'Your starter hairstyle in chestnut brown.', starterOnly: true, tintOf: 'hair-black-bob', tintColour: '#6a4128' },
+  { id: 'hair-starter-blonde', name: 'Hair · Blonde', category: 'hair', price: 0, rarity: 'Basic', icon: '〰', desc: 'Your starter hairstyle in blonde.', starterOnly: true, tintOf: 'hair-black-bob', tintColour: '#d3b378' },
+  { id: 'hair-starter-auburn', name: 'Hair · Auburn', category: 'hair', price: 0, rarity: 'Basic', icon: '〰', desc: 'Your starter hairstyle in auburn.', starterOnly: true, tintOf: 'hair-black-bob', tintColour: '#8c3a24' },
   { id: 'makeup-blush', name: 'Rosy Cheek Blush', category: 'makeup', price: 30, rarity: 'Basic', icon: '♡', desc: 'A soft, natural rosy glow.' },
 
   { id: 'makeup-freckles', name: 'Starry Freckles', category: 'makeup', price: 45, rarity: 'Basic', icon: '✦', desc: 'Tiny stars scattered across your cheeks.' },
@@ -222,6 +235,43 @@ const SHOP_BASE_ITEMS = BASIC_FURNITURE_ITEMS.concat(SHOP_ADDITIONAL_FURNITURE_I
   { id: 'pet-decor-tower-blue', name: 'Blue Cat Tower', category: 'pets', price: 275, rarity: 'Basic', icon: '♧', desc: 'A tall tower with a hideaway, perches, and a dangling toy.' },
   { id: 'pet-decor-tower-green', name: 'Green Cat Tower', category: 'pets', price: 275, rarity: 'Basic', icon: '♧', desc: 'A leafy tower with a hideaway, perches, and a dangling toy.' },
 ]).concat(SHOP_HOBBY_ITEMS, SHOP_ADDITIONAL_HOBBY_ITEMS, SHOP_CLOTHING_ITEMS, SHOP_BACKGROUND_ITEMS);
+
+// Every basic hairstyle also comes in three extra colourways, sold as one
+// shop item with a colour chooser (like the jeans and tees). The art is
+// tinted from the base hairstyle at draw time, so no extra image files are
+// needed; dedicated sprites can replace these ids later.
+const HAIR_TINT_COLOURS = [
+  { key: 'chestnut', label: 'Chestnut', hex: '#6a4128' },
+  { key: 'honey', label: 'Blonde', hex: '#d3b378' },
+  { key: 'auburn', label: 'Auburn', hex: '#a8452b' },
+];
+const BASIC_HAIR_STYLE_IDS = [
+  'hair-black-bob', 'hair-black-pixie', 'hair-brown-curls', 'hair-natural-red',
+  'hair-side-fringe-ponytail', 'hair-braided-updo', 'hair-long', 'hair-half-updo',
+];
+BASIC_HAIR_STYLE_IDS.forEach((baseId) => {
+  const base = SHOP_BASE_ITEMS.find((item) => item.id === baseId);
+  if (!base) return;
+  base.variantsLabel = 'colour';
+  base.variants = [[baseId, 'Original']].concat(
+    HAIR_TINT_COLOURS.map((colour) => [baseId + '-' + colour.key, colour.label]),
+  );
+  base.desc = base.name + ' in your choice of colour.';
+  HAIR_TINT_COLOURS.forEach((colour) => {
+    SHOP_BASE_ITEMS.push({
+      id: baseId + '-' + colour.key,
+      name: base.name + ' (' + colour.label + ')',
+      category: 'hair',
+      price: base.price,
+      rarity: 'Basic',
+      icon: base.icon,
+      desc: base.name + ' in ' + colour.label.toLowerCase() + '.',
+      tintOf: baseId,
+      tintColour: colour.hex,
+      shopHidden: true,
+    });
+  });
+});
 const SHOP_RARE_ITEMS = [
   { id: 'rare-makeup', name: 'Celestial Makeup Set', category: 'makeup', price: 220, rarity: 'Unique', icon: '✧', desc: 'A glimmering eye and cheek palette.' },
   { id: 'rare-lip', name: 'Berry Glow Lip Tint', category: 'makeup', price: 165, rarity: 'Rare', icon: '♡', desc: 'A deeper rosy tint for special occasions.' },
@@ -234,8 +284,6 @@ const SHOP_RARE_ITEMS = [
   { id: 'rarefind-bed-strawberry', name: 'Strawberry Bed', category: 'furniture', price: 650, rarity: 'Rare', icon: '▱', desc: 'A rosy bed decorated with sweet strawberries.' },
   { id: 'rarefind-bed-teddy', name: 'Teddy Bear Bed', category: 'furniture', price: 650, rarity: 'Rare', icon: '▱', desc: 'A cuddly bed with teddy-bear details.' },
   { id: 'rarefind-bed-vintage-strawberry', name: 'Vintage Strawberry Bed', category: 'furniture', price: 700, rarity: 'Rare', icon: '▱', desc: 'A vintage wooden bed with berry-red trim.' },
-  { id: 'rarefind-wardrobe-magical-mermaid', name: 'Magical Mermaid Closet', category: 'furniture', price: 700, rarity: 'Rare', icon: '▤', desc: 'A shimmering closet filled with mermaid magic.' },
-  { id: 'rarefind-wardrobe-mermaid', name: 'Mermaid Cupboard', category: 'furniture', price: 650, rarity: 'Rare', icon: '▤', desc: 'A sea-green cupboard decorated with coral.' },
   { id: 'rarefind-sofa-strawberry', name: 'Strawberry Sofa', category: 'furniture', price: 550, rarity: 'Rare', icon: '▰', desc: 'A rosy sofa topped with strawberry cushions.' },
   { id: 'rarefind-sofa-bear', name: 'Teddy Bear Sofa', category: 'furniture', price: 550, rarity: 'Rare', icon: '▰', desc: 'A cozy sofa with soft teddy-bear details.' },
   { id: 'rarefind-sofa-mermaid', name: 'Mermaid Sofa', category: 'furniture', price: 550, rarity: 'Rare', icon: '▰', desc: 'A shell-shaped seat from a magical lagoon.' },
@@ -298,6 +346,42 @@ const EYE_COLOR_FACE_IDS = {
   },
 };
 const SHARED_HAPPY_FACE_ID = 'avatar-face-happy-all-skins';
+
+// Sign-up dress up. Four starter hair colours share one base bob sprite.
+const STARTER_HAIR_IDS = ['hair-starter-black', 'hair-starter-brown', 'hair-starter-blonde', 'hair-starter-auburn'];
+const STARTER_DRESS_ITEMS = {
+  hair: STARTER_HAIR_IDS,
+  tops: ['cloth-tshirt-pink', 'cloth-tshirt-strawberry', 'cloth-tshirt-blue'],
+  bottoms: ['cloth-jeans-dark', 'cloth-jeans-light', 'cloth-jeans-black'],
+  shoes: ['cloth-sneakers'],
+};
+const DRESS_CATEGORY_NAV = {
+  regular: [
+    ['hair', 'Hair'], ['makeup', 'Makeup'], ['tops', 'Tops'], ['bottoms', 'Bottoms'],
+    ['dresses', 'Dresses'], ['shoes', 'Shoes'], ['accessories', 'Accessories'], ['backgrounds', 'Backgrounds'],
+  ],
+  onboarding: [
+    ['hair', 'Hair'], ['skin', 'Skin'], ['eyes', 'Eyes'], ['tops', 'Tops'], ['bottoms', 'Bottoms'], ['shoes', 'Shoes'],
+  ],
+};
+const COLLECTION_CARD_COUNT = 50;
+const COLLECTION_CARDS_PER_LEVEL = 5;
+const COLLECTION_CARD_LEVEL_COUNT = COLLECTION_CARD_COUNT / COLLECTION_CARDS_PER_LEVEL;
+const COLLECTION_CARDS = Array.from({ length: COLLECTION_CARD_COUNT }, (_, index) => ({
+  id: index + 1,
+  level: Math.floor(index / COLLECTION_CARDS_PER_LEVEL) + 1,
+  pieceIds: index === 0 ? [
+    'card1-mushroom-bag', 'card1-mushroom-overalls', 'card1-mushroom-hair',
+    'card1-mushroom-hat', 'card1-mushroom-shoes',
+  ] : [],
+  look: index === 0 ? {
+    hair: 'card1-mushroom-hair',
+    top: 'card1-mushroom-overalls',
+    bottom: 'card1-mushroom-overalls',
+    shoes: 'card1-mushroom-shoes',
+    accessories: ['card1-mushroom-hat', 'card1-mushroom-bag'],
+  } : null,
+}));
 const FURNITURE_ANGLE_ART = {
   'hobby-bookcase': { front: 'multi-bookcase-front', back: 'multi-bookcase-back' },
   'angle-sofa': { front: 'multi-sofa-front', back: 'multi-sofa-back' },
@@ -343,8 +427,6 @@ const FURNITURE_ANGLE_ART = {
   'rarefind-bed-strawberry': { front: 'rarefind-bed-strawberry-front', back: 'rarefind-bed-strawberry-back' },
   'rarefind-bed-teddy': { front: 'rarefind-bed-teddy-front', back: 'rarefind-bed-teddy-back' },
   'rarefind-bed-vintage-strawberry': { front: 'rarefind-bed-vintage-strawberry-front', back: 'rarefind-bed-vintage-strawberry-back' },
-  'rarefind-wardrobe-magical-mermaid': { front: 'rarefind-wardrobe-magical-mermaid-front', back: 'rarefind-wardrobe-magical-mermaid-back' },
-  'rarefind-wardrobe-mermaid': { front: 'rarefind-wardrobe-mermaid-front', back: 'rarefind-wardrobe-mermaid-back' },
   'rarefind-sofa-strawberry': { front: 'rarefind-sofa-strawberry-front', back: 'rarefind-sofa-strawberry-back' },
   'rarefind-sofa-bear': { front: 'rarefind-sofa-bear-front', back: 'rarefind-sofa-bear-back' },
   'rarefind-sofa-mermaid': { front: 'rarefind-sofa-mermaid-front', back: 'rarefind-sofa-mermaid-back' },
@@ -392,6 +474,9 @@ const RETIRED_HAIR_IDS = [
   'hair-brown-ponytail', 'hair-pony', 'hair-bob', 'hair-blue-bun-bow', 'hair-blue-bob-star', 'hair-bow-pigtails', 'hair-pixie',
   'hair-pink-ponytails', 'hair-ash-blonde', 'hair-bow-buns',
   'rare-hair-aurora', 'rare-hair-curls', 'rare-hair-bows',
+  'hair-cornrows', 'hair-side-braid',
+  'hair-blue-bun-pink-bow-chestnut', 'hair-blue-bun-pink-bow-honey', 'hair-blue-bun-pink-bow-auburn',
+  'hair-space-buns-chestnut', 'hair-space-buns-honey', 'hair-space-buns-auburn',
 ];
 const RETIRED_FLOOR_IDS = ['floor-blush-plank', 'floor-lavender', 'floor-mint-checker', 'floor-honey-herringbone', 'floor-rose-brick', 'floor-plank', 'floor-stone'];
 const RETIRED_WALL_IDS = ['wall-pink-stripe', 'wall-blue-floral', 'wall-wood-panel', 'wall-rose-brick', 'wall-yellow-gingham'];
@@ -407,7 +492,7 @@ const RETIRED_FURNITURE_PREFIXES = [
 const RETIRED_FURNITURE_IDS = [
   'bed', 'fridge', 'stove', 'basic-window-pink', 'rare-sofa', 'rare-loveseat', 'rare-vanity', 'rare-swing',
   'pet-fish', 'rare-fish-tank', 'rarefind-bed-mermaid', 'rarefind-bookcase-mermaid',
-  'angle-sofa-garden', 'hobby-sketching',
+  'angle-sofa-garden', 'hobby-sketching', 'rarefind-wardrobe-mermaid',
 ];
 function isRetiredFurnitureId(id) {
   return typeof id === 'string' && (RETIRED_FURNITURE_IDS.includes(id) ||
@@ -431,7 +516,6 @@ const FURNITURE_SIZES = {
   'rarefind-rug-large-strawberry': [3, 4], 'rarefind-rug-bear': [2, 3], 'rarefind-rug-strawberry': [2, 3],
   'rarefind-sofa-strawberry': [3, 1], 'rarefind-sofa-bear': [3, 1], 'rarefind-sofa-mermaid': [3, 1],
   'rarefind-armchair-mermaid': [1, 1], 'rarefind-dresser-mermaid': [2, 1],
-  'rarefind-wardrobe-magical-mermaid': [2, 1], 'rarefind-wardrobe-mermaid': [2, 1],
   'rare-swing': [1, 1], 'rare-loveseat': [2, 1],
   'hobby-sewing': [2, 1], 'hobby-bookcase': [2, 1],
   'hobby-dumbbells': [1, 1], 'hobby-yoga-mat': [2, 1], 'hobby-microphone': [1, 1],
@@ -693,6 +777,7 @@ let multiplierCoinAnimationFrame = 0;
 let isPreviewSession = false;
 let profileDressCategory = 'hair';
 let profileDressMode = false;
+let onboardingDressUp = false;
 let dressPreviewLook = null;
 let dressPreviewBackgroundId = null;
 let activeTaskCategory = 'personal';
@@ -782,13 +867,20 @@ function normalizeState() {
     S.playerXP -= playerXPRequirement(S.playerLevel);
     S.playerLevel++;
   }
+  const savedCollectionLevel = Math.max(1, Math.floor(Number(S.collectionUnlockedLevel) || 1));
+  S.collectionUnlockedLevel = Math.min(COLLECTION_CARD_LEVEL_COUNT,
+    Math.max(savedCollectionLevel, Math.min(COLLECTION_CARD_LEVEL_COUNT, S.playerLevel)));
+  S.collectionCompletedCards = Array.isArray(S.collectionCompletedCards)
+    ? Array.from(new Set(S.collectionCompletedCards.map(Number).filter((id) =>
+      Number.isInteger(id) && id >= 1 && id <= COLLECTION_CARD_COUNT))) : [];
   S.look = S.look && typeof S.look === 'object' ? S.look : {};
+  if (typeof S.onboardingComplete !== 'boolean') S.onboardingComplete = true;
   ['hair', 'top', 'bottom', 'shoes', 'makeup'].forEach((slot) => { if (!S.look[slot]) S.look[slot] = ''; });
   const savedAccessories = Array.isArray(S.look.accessories) ? S.look.accessories.slice() : [];
   if (typeof S.look.accessory === 'string' && S.look.accessory) savedAccessories.push(S.look.accessory);
   S.look.accessories = Array.from(new Set(savedAccessories.filter((id) => typeof id === 'string' && id)));
   delete S.look.accessory;
-  if (typeof S.look.topTucked !== 'boolean') S.look.topTucked = true;
+  if (typeof S.look.topTucked !== 'boolean') S.look.topTucked = false;
   if (!SKIN_TONE_OPTIONS.some((option) => option.id === S.look.skinTone)) S.look.skinTone = 'lightest';
   if (!EYE_COLOR_OPTIONS.some((option) => option.id === S.look.eyeColor)) S.look.eyeColor = DEFAULT_EYE_COLOR_ID;
   if (RETIRED_HAIR_IDS.includes(S.look.hair)) S.look.hair = '';
@@ -1060,6 +1152,7 @@ function normalizeState() {
       coins: Math.max(0, Math.floor(Number(S.pendingWorkPayout.coins))),
       baseCoins: Math.max(0, Number(S.pendingWorkPayout.baseCoins) || Number(S.pendingWorkPayout.coins) || 0),
       coinAwards: Array.isArray(S.pendingWorkPayout.coinAwards) ? S.pendingWorkPayout.coinAwards : [],
+      xp: Math.max(0, Math.floor(Number(S.pendingWorkPayout.xp) || 0)),
     } : null;
 }
 function save() {
@@ -1127,10 +1220,13 @@ function initAuth() {
       careerXP: 0,
       playerLevel: 1,
       playerXP: 0,
+       collectionUnlockedLevel: 1,
+       collectionCompletedCards: [],
       unlimitedMoney: false,
+      onboardingComplete: false,
       rareFurnitureShopUnlocked: false,
       skills: {},
-      look: { hair: '', top: '', bottom: '', shoes: '', makeup: '', accessories: [], topTucked: true, skinTone: 'lightest', eyeColor: DEFAULT_EYE_COLOR_ID },
+      look: { hair: '', top: '', bottom: '', shoes: '', makeup: '', accessories: [], topTucked: false, skinTone: 'lightest', eyeColor: DEFAULT_EYE_COLOR_ID },
       taskStreak: { count: 0, lastDay: '', startDay: '', claimed: [] },
       work: null,
       taskFolders: ['General'],
@@ -1165,9 +1261,11 @@ function startPreviewSession() {
     careerXP: 0,
     playerLevel: 1,
     playerXP: 0,
+       collectionUnlockedLevel: 1,
+       collectionCompletedCards: [],
     unlimitedMoney: false,
     skills: {},
-    look: { hair: '', top: '', bottom: '', shoes: '', makeup: '', accessories: [], topTucked: true, skinTone: 'lightest', eyeColor: DEFAULT_EYE_COLOR_ID },
+    look: { hair: '', top: '', bottom: '', shoes: '', makeup: '', accessories: [], topTucked: false, skinTone: 'lightest', eyeColor: DEFAULT_EYE_COLOR_ID },
     taskStreak: { count: 0, lastDay: '', startDay: '', claimed: [] },
     work: null,
     taskFolders: ['General'],
@@ -1217,6 +1315,7 @@ function enterApp() {
   if (geo) drawRoom();
   lastFrame = performance.now();
   raf = requestAnimationFrame(loop);
+  if (S.onboardingComplete === false) startOnboardingDressUp();
 }
 
 function careerName() {
@@ -1352,7 +1451,7 @@ function showScreen(screen) {
     renderAvatarBackground();
     drawProfileAvatar();
   }
-  currentScreen = ['tasks', 'shop', 'decorate', 'profile', 'dressup', 'streaks'].includes(screen) ? screen : 'room';
+  currentScreen = ['tasks', 'shop', 'decorate', 'profile', 'dressup', 'collection', 'streaks'].includes(screen) ? screen : 'room';
   const onRoom = currentScreen === 'room' || currentScreen === 'decorate';
   const roomWasHidden = $('#roomscreen').classList.contains('hidden');
   $('#topbar').classList.toggle('hidden', currentScreen === 'dressup');
@@ -1361,6 +1460,7 @@ function showScreen(screen) {
   $('#shopscreen').classList.toggle('hidden', currentScreen !== 'shop');
   $('#profilescreen').classList.toggle('hidden', currentScreen !== 'profile');
   $('#dressupscreen').classList.toggle('hidden', currentScreen !== 'dressup');
+  $('#collectionscreen').classList.toggle('hidden', currentScreen !== 'collection');
   $('#streaksscreen').classList.toggle('hidden', currentScreen !== 'streaks');
   $('#needs').classList.toggle('hidden', currentScreen === 'decorate');
   $('#decoratepanel').classList.toggle('hidden', currentScreen !== 'decorate');
@@ -1371,7 +1471,9 @@ function showScreen(screen) {
   $('#tasktab').classList.toggle('on', currentScreen === 'tasks');
   $('#shoptab').classList.toggle('on', currentScreen === 'shop');
   $('#decortab').classList.toggle('on', currentScreen === 'decorate');
-  $('#profiletab').classList.toggle('on', currentScreen === 'profile' || currentScreen === 'dressup');
+  $('#profiletab').classList.toggle('on', currentScreen === 'profile');
+  $('#dressuptab').classList.toggle('on', currentScreen === 'dressup');
+  $('#collectiontab').classList.toggle('on', currentScreen === 'collection');
   $('#roomtab').disabled = !!(S && S.work);
   renderRoomControls();
   if (onRoom && roomWasHidden) resizeRoom();
@@ -1396,7 +1498,12 @@ function initProfile() {
     showScreen('profile');
     renderProfile();
   };
-  $('#dressupbutton').onclick = () => {
+  $('#collectiontab').onclick = () => {
+    showScreen('collection');
+    renderCollectionScreen();
+  };
+  $('#dressuptab').onclick = () => {
+    if (!S || profileDressMode) return;
     profileDressMode = true;
     dressPreviewLook = { ...S.look };
     dressPreviewBackgroundId = S.avatarBackgroundId || '';
@@ -1406,25 +1513,23 @@ function initProfile() {
     renderDressItems();
   };
   $('#dresscancel').onclick = cancelDressUp;
-  $('#dresssave').onclick = saveDressUp;
+  $('#dresssave').onclick = () => {
+    if (onboardingDressUp) finishOnboardingAvatar();
+    else saveDressUp();
+  };
+  $('#onboarding-save-avatar').onclick = () => finishOnboardingAvatar();
   $('#top-tuck-toggle').onclick = toggleTopTuck;
   $('#creationhome').onclick = closeCreationShowcase;
   $('#creationshare').onclick = shareCreation;
-  document.querySelectorAll('.dress-category').forEach((button) => {
-    button.onclick = () => {
+  const dressCategories = $('#dresscategories');
+  if (dressCategories) {
+    dressCategories.addEventListener('click', (event) => {
+      const button = event.target instanceof Element ? event.target.closest('.dress-category') : null;
+      if (!button || !button.dataset.dressCategory) return;
       profileDressCategory = button.dataset.dressCategory;
       renderDressItems();
-    };
-  });
-  $('#eye-color-options').addEventListener('click', (event) => {
-    const button = event.target instanceof Element ? event.target.closest('[data-eye-color]') : null;
-    const option = button && EYE_COLOR_OPTIONS.find((item) => item.id === button.dataset.eyeColor);
-    if (!option || !profileDressMode || !S) return;
-    const look = dressPreviewLook || (dressPreviewLook = { ...S.look });
-    look.eyeColor = option.id;
-    drawProfileAvatar();
-    renderDressItems();
-  });
+    });
+  }
   $('#dressreset').onclick = resetDressCategory;
   $('#redeemgift').onclick = () => {
     $('#giftform').classList.toggle('hidden');
@@ -1617,7 +1722,6 @@ function renderProfile() {
   $('#profile-name').textContent = S.name;
   $('#profile-career').textContent = careerName();
   $('#unlimitedbadge').classList.toggle('hidden', !S.unlimitedMoney);
-  $('#dressupbutton').textContent = 'Dress Up';
   renderActiveGiftCodes();
   drawProfileAvatar();
   renderDressItems();
@@ -1627,6 +1731,153 @@ function renderProfile() {
 }
 
 function currentAvatarLook() { return dressPreviewLook || (S && S.look) || {}; }
+
+function collectionUnlockedCardCount() {
+  if (!S) return 0;
+  return Math.min(COLLECTION_CARD_COUNT,
+    Math.max(1, Math.floor(Number(S.collectionUnlockedLevel) || 1)) * COLLECTION_CARDS_PER_LEVEL);
+}
+
+function collectionCardIsComplete(card) {
+  if (!S || !card) return false;
+  if (S.collectionCompletedCards.includes(card.id)) return true;
+  if (card.id > collectionUnlockedCardCount()) return false;
+  const pieces = Array.isArray(card.pieceIds) ? card.pieceIds : [];
+  return pieces.length > 0 && pieces.every((itemId) => S.inventory.includes(itemId));
+}
+
+function checkCollectionCardCompletions() {
+  if (!S) return 0;
+  const unlockedCount = collectionUnlockedCardCount();
+  const completed = new Set(S.collectionCompletedCards);
+  const newlyCompleted = [];
+  COLLECTION_CARDS.forEach((card) => {
+    if (card.id > unlockedCount || completed.has(card.id) || !card.pieceIds.length) return;
+    if (card.pieceIds.every((itemId) => S.inventory.includes(itemId))) {
+      completed.add(card.id);
+      newlyCompleted.push(card.id);
+    }
+  });
+  if (!newlyCompleted.length) return 0;
+  S.collectionCompletedCards = Array.from(completed).sort((left, right) => left - right);
+  grantPlayerXP(newlyCompleted.length * 25);
+  save();
+  if (window.weeklyHabitStreaks && typeof window.weeklyHabitStreaks.showCollectionGift === 'function') {
+    window.weeklyHabitStreaks.showCollectionGift(S.collectionCompletedCards.length);
+  }
+  return newlyCompleted.length;
+}
+
+function drawCollectionCardAvatar(canvas, card, isComplete) {
+  if (!canvas || !S) return;
+  const savedPreviewLook = dressPreviewLook;
+  dressPreviewLook = card.look && typeof card.look === 'object'
+    ? { ...S.look, ...card.look } : { ...S.look };
+  drawAvatarPreview(canvas, 'neutral');
+  dressPreviewLook = savedPreviewLook;
+  if (isComplete) return;
+  const context = canvas.getContext('2d');
+  if (!context) return;
+  context.save();
+  context.globalCompositeOperation = 'source-in';
+  context.fillStyle = '#5d526b';
+  context.fillRect(0, 0, canvas.width, canvas.height);
+  context.restore();
+}
+
+function drawCollectionPieceThumbnail(canvas, itemId, owned) {
+  if (!canvas) return;
+  drawStorageThumbnail(canvas, { catalogId: itemId });
+  if (owned) return;
+  const context = canvas.getContext('2d', { willReadFrequently: true });
+  if (!context) return;
+  const image = context.getImageData(0, 0, canvas.width, canvas.height);
+  const pixels = image.data;
+  for (let offset = 0; offset < pixels.length; offset += 4) {
+    const backgroundDistance = Math.abs(pixels[offset] - 245) +
+      Math.abs(pixels[offset + 1] - 239) + Math.abs(pixels[offset + 2] - 235);
+    if (backgroundDistance < 40) {
+      pixels[offset + 3] = 0;
+    } else {
+      pixels[offset] = 93;
+      pixels[offset + 1] = 82;
+      pixels[offset + 2] = 107;
+    }
+  }
+  context.putImageData(image, 0, 0);
+}
+
+function renderCollectionScreen() {
+  if (!S) return;
+  checkCollectionCardCompletions();
+  const grid = $('#collection-grid');
+  const summary = $('#collection-progress');
+  if (!grid) return;
+  const unlockedCount = collectionUnlockedCardCount();
+  const completedIds = new Set(S.collectionCompletedCards);
+  if (summary) summary.textContent = completedIds.size + ' / ' + COLLECTION_CARD_COUNT +
+    ' sets complete · ' + unlockedCount + ' / ' + COLLECTION_CARD_COUNT + ' cards unlocked';
+  grid.innerHTML = '';
+  COLLECTION_CARDS.forEach((card) => {
+    const unlocked = card.id <= unlockedCount;
+    const complete = collectionCardIsComplete(card);
+    const pieces = Array.isArray(card.pieceIds) ? card.pieceIds : [];
+    const ownedPieces = pieces.filter((itemId) => S.inventory.includes(itemId)).length;
+    const article = document.createElement('article');
+    article.className = 'collection-card' + (unlocked ? '' : ' locked') + (complete ? ' complete' : '');
+    const heading = document.createElement('div');
+    heading.className = 'collection-card-header';
+    const name = document.createElement('strong');
+    name.textContent = 'Card ' + String(card.id).padStart(2, '0');
+    const level = document.createElement('small');
+    level.textContent = 'Level ' + card.level;
+    heading.append(name, level);
+    const art = document.createElement('div');
+    art.className = 'collection-card-art';
+    const avatar = document.createElement('canvas');
+    avatar.className = 'collection-card-avatar';
+    avatar.width = 144;
+    avatar.height = 184;
+    avatar.setAttribute('role', 'img');
+    avatar.setAttribute('aria-label', complete ? 'Completed collection avatar' : 'Silhouette collection avatar');
+    drawCollectionCardAvatar(avatar, card, complete);
+    art.appendChild(avatar);
+    if (!unlocked) {
+      const lock = document.createElement('div');
+      lock.className = 'collection-card-lock';
+      lock.textContent = 'Unlocks at Player Level ' + card.level;
+      art.appendChild(lock);
+    }
+    const status = document.createElement('div');
+    status.className = 'collection-card-status';
+    status.textContent = !unlocked ? 'Locked' : complete
+      ? 'Set complete — full colour unlocked!'
+      : pieces.length ? ownedPieces + ' / ' + pieces.length + ' outfit pieces collected'
+        : 'Outfit pieces will be added later';
+    article.append(heading, art, status);
+    if (unlocked && pieces.length) {
+      const pieceGrid = document.createElement('div');
+      pieceGrid.className = 'collection-card-pieces';
+      pieces.forEach((itemId) => {
+        const item = shopItemById(itemId);
+        const owned = S.inventory.includes(itemId);
+        const piece = document.createElement('div');
+        piece.className = 'collection-piece' + (owned ? ' owned' : ' missing');
+        const thumbnail = document.createElement('canvas');
+        thumbnail.className = 'collection-piece-canvas';
+        thumbnail.width = 48;
+        thumbnail.height = 56;
+        thumbnail.setAttribute('role', 'img');
+        thumbnail.setAttribute('aria-label', item ? item.name : itemId);
+        drawCollectionPieceThumbnail(thumbnail, itemId, owned);
+        piece.appendChild(thumbnail);
+        pieceGrid.appendChild(piece);
+      });
+      article.appendChild(pieceGrid);
+    }
+    grid.appendChild(article);
+  });
+}
 
 function skinToneOption(lookOverride) {
   const look = lookOverride || currentAvatarLook();
@@ -1661,9 +1912,9 @@ function profileAvatarLook(lookOverride) {
   const skinTone = skinToneOption(look);
   const hairStyles = {
     'hair-long': 'long',
-    'hair-blue-bun-pink-bow': 'buns', 'hair-side-braid': 'ponytail',
+    'hair-blue-bun-pink-bow': 'buns',
     'hair-space-buns': 'buns', 'hair-half-updo': 'long', 'rare-headband': 'bob',
-    'hair-cornrows': 'bob', 'hair-cornrow-updo': 'buns',
+    'hair-cornrow-updo': 'buns',
   };
   const topStyles = {
     'cloth-tee': ['tee', '#f7a8c4'], 'cloth-sunny-tee': ['tee', '#f9e08c'],
@@ -1717,7 +1968,7 @@ function renderTopTuckControl() {
   const button = $('#top-tuck-toggle');
   if (!button) return;
   const look = dressPreviewLook || (S && S.look) || {};
-  const available = profileDressMode && profileDressCategory === 'tops' && canToggleTopTuck(look);
+  const available = !onboardingDressUp && profileDressMode && profileDressCategory === 'tops' && canToggleTopTuck(look);
   button.classList.toggle('hidden', !available);
   button.textContent = look.topTucked === false ? 'Tuck Top' : 'Untuck Top';
 }
@@ -1777,6 +2028,98 @@ function clothingCanvasFrame(x, y, w, h, look) {
   return { x: x - meta.mx * frameW, y: y - meta.my * frameH, w: frameW, h: frameH };
 }
 
+function hexToRgbChannels(hex) {
+  const value = String(hex || '').replace('#', '');
+  const full = value.length === 3 ? value.split('').map((c) => c + c).join('') : value;
+  const int = parseInt(full, 16);
+  return [(int >> 16) & 255, (int >> 8) & 255, int & 255];
+}
+
+// Recolours a hair sprite while keeping the original strand shading, so one
+// bob drawing can serve every starter colour.
+function tintHairSprite(source, colour) {
+  if (!source || !source.width || !source.height) return null;
+  const width = source.width, height = source.height;
+  const out = document.createElement('canvas');
+  out.width = width;
+  out.height = height;
+  const ctx = out.getContext('2d', { willReadFrequently: true });
+  if (!ctx) return null;
+  ctx.drawImage(source, 0, 0);
+  const image = ctx.getImageData(0, 0, width, height);
+  const px = image.data;
+  let minLum = 255, maxLum = 0;
+  for (let p = 0; p < width * height; p++) {
+    const i = p * 4;
+    if (px[i + 3] <= 12) continue;
+    const lum = 0.3 * px[i] + 0.6 * px[i + 1] + 0.1 * px[i + 2];
+    if (lum < minLum) minLum = lum;
+    if (lum > maxLum) maxLum = lum;
+  }
+  if (!(maxLum > minLum)) { minLum = 0; maxLum = 255; }
+  const target = hexToRgbChannels(colour);
+  const shadow = target.map((channel) => Math.round(channel * 0.55));
+  const highlight = target.map((channel) => Math.round(Math.min(255, channel * 1.18 + 26)));
+  for (let p = 0; p < width * height; p++) {
+    const i = p * 4;
+    if (px[i + 3] <= 12) continue;
+    const lum = 0.3 * px[i] + 0.6 * px[i + 1] + 0.1 * px[i + 2];
+    const shade = (lum - minLum) / (maxLum - minLum);
+    px[i] = Math.round(shadow[0] + (highlight[0] - shadow[0]) * shade);
+    px[i + 1] = Math.round(shadow[1] + (highlight[1] - shadow[1]) * shade);
+    px[i + 2] = Math.round(shadow[2] + (highlight[2] - shadow[2]) * shade);
+  }
+  ctx.putImageData(image, 0, 0);
+  if (source._cropMeta) out._cropMeta = { ...source._cropMeta };
+  return out;
+}
+
+function ensureStarterHairSprites() {
+  return STARTER_HAIR_IDS.every((id) => !!hairSpriteFor(id));
+}
+
+// Resolves a hair id to artwork, tinting the base hairstyle on first use for
+// the shop colourways and the sign-up starters.
+function hairSpriteFor(id) {
+  if (!id) return null;
+  if (ASSETS[id]) return ASSETS[id];
+  const item = shopItemById(id);
+  if (!item || !item.tintOf || !item.tintColour) return null;
+  const base = ASSETS[item.tintOf];
+  if (!base) return null;
+  const sprite = tintHairSprite(base, item.tintColour);
+  if (sprite) ASSETS[id] = sprite;
+  return sprite;
+}
+
+const HAIR_THUMB_CACHE = new Map();
+
+// Small tinted copy for shop and inventory thumbnails, so browsing thirty
+// colourways never keeps thirty full-size canvases in memory.
+function hairThumbSpriteFor(id) {
+  if (!id) return null;
+  if (ASSETS[id]) return ASSETS[id];
+  const item = shopItemById(id);
+  if (!item || !item.tintOf || !item.tintColour) return ASSETS[id] || null;
+  if (HAIR_THUMB_CACHE.has(id)) return HAIR_THUMB_CACHE.get(id);
+  const base = ASSETS[item.tintOf];
+  if (!base) return null;
+  const scale = Math.min(1, 260 / Math.max(base.width, base.height));
+  if (scale >= 1) {
+    const full = hairSpriteFor(id);
+    if (full) HAIR_THUMB_CACHE.set(id, full);
+    return full;
+  }
+  const small = document.createElement('canvas');
+  small.width = Math.max(1, Math.round(base.width * scale));
+  small.height = Math.max(1, Math.round(base.height * scale));
+  small.getContext('2d').drawImage(base, 0, 0, small.width, small.height);
+  if (base._cropMeta) small._cropMeta = { ...base._cropMeta };
+  const tinted = tintHairSprite(small, item.tintColour);
+  if (tinted) HAIR_THUMB_CACHE.set(id, tinted);
+  return tinted;
+}
+
 function drawPreviewAppearance(ctx, x, y, w, h, lookOverride, faceExpression = 'neutral') {
   const look = lookOverride || currentAvatarLook();
   const clothingFrame = clothingCanvasFrame(x, y, w, h, look);
@@ -1819,7 +2162,6 @@ function drawPreviewAppearance(ctx, x, y, w, h, lookOverride, faceExpression = '
     }
   };
   const armArt = ASSETS['avatar-hand-' + skinToneOption(look).id];
-  if (armArt) drawFittedClothing(ctx, armArt, clothingFrame.x, clothingFrame.y, clothingFrame.w, clothingFrame.h);
   if (look.shoes) {
     const shoeBox = CLOTHING_FULL_FRAME_IDS.includes(look.shoes)
       ? [clothingFrame.x, clothingFrame.y, clothingFrame.w, clothingFrame.h]
@@ -1899,9 +2241,16 @@ function drawPreviewAppearance(ctx, x, y, w, h, lookOverride, faceExpression = '
   };
   accessories.filter((id) => id === 'cloth-purple-choker-set').forEach(drawAccessory);
 
-  const hairArt = look.hair && ASSETS[look.hair];
-  if (hairArt) drawFittedClothing(ctx, hairArt, clothingFrame.x, clothingFrame.y, clothingFrame.w, clothingFrame.h);
-  else if (look.hair) drawPreviewHair(ctx, x, y, w, h, look.hair);
+  const hairArt = hairSpriteFor(look.hair);
+  if (hairArt) {
+    // Hair art is painted, not pixel art: the avatar canvas turns smoothing
+    // off, which makes nearest-neighbour downscaling drop thin strands and
+    // leave clear specks in the hairstyle. Smooth this one layer.
+    const smoothing = ctx.imageSmoothingEnabled;
+    ctx.imageSmoothingEnabled = true;
+    drawFittedClothing(ctx, hairArt, clothingFrame.x, clothingFrame.y, clothingFrame.w, clothingFrame.h);
+    ctx.imageSmoothingEnabled = smoothing;
+  } else if (look.hair) drawPreviewHair(ctx, x, y, w, h, look.hair);
 
   if (look.makeup) {
     ctx.fillStyle = '#d879a8';
@@ -1983,7 +2332,8 @@ function equippedItem(item, look) {
 }
 
 function applyDressItem(item) {
-  if (!S.inventory.includes(item.id) || !profileDressMode) return;
+  if (!S || !profileDressMode) return;
+  if (!onboardingDressUp && !S.inventory.includes(item.id)) return;
   const look = dressPreviewLook || (dressPreviewLook = { ...S.look });
   if (item.category === 'backgrounds') {
     dressPreviewBackgroundId = dressPreviewBackgroundId === item.id ? '' : item.id;
@@ -2013,7 +2363,7 @@ function applyDressItem(item) {
 }
 
 function cancelDressUp() {
-  if (!S) return;
+  if (!S || onboardingDressUp) return;
   profileDressMode = false;
   dressPreviewLook = null;
   dressPreviewBackgroundId = null;
@@ -2126,6 +2476,190 @@ async function shareCreation() {
   downloadCreationJpeg(blob);
 }
 
+function dressItemButton(item) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  const isEquipped = equippedItem(item);
+  button.className = 'dress-item' + (isEquipped ? ' equipped' : '') + (item.category === 'backgrounds' ? ' background-item' : '');
+  button.setAttribute('aria-label', (item.category === 'backgrounds' ? isEquipped ? 'Remove ' : 'Apply ' : isEquipped ? 'Remove ' : 'Wear ') + item.name);
+  const thumbnail = document.createElement('canvas');
+  thumbnail.className = 'dress-item-image';
+  thumbnail.width = 96;
+  thumbnail.height = 112;
+  drawStorageThumbnail(thumbnail, { catalogId: item.id });
+  const name = document.createElement('span');
+  name.className = 'dress-item-name';
+  name.textContent = item.name;
+  const status = document.createElement('small');
+  status.className = 'dress-item-status';
+  status.textContent = item.category === 'backgrounds' ? isEquipped ? 'Applied' : 'Owned' : isEquipped ? 'Wearing' : 'Owned';
+  button.append(thumbnail, name, status);
+  button.onclick = () => applyDressItem(item);
+  return button;
+}
+
+function renderSkinToneChoices() {
+  const list = $('#dressitems');
+  if (!list) return;
+  const look = dressPreviewLook || (dressPreviewLook = { ...S.look });
+  SKIN_TONE_OPTIONS.forEach((option) => {
+    const selected = look.skinTone === option.id;
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'skin-tone-choice' + (selected ? ' selected' : '');
+    button.setAttribute('aria-label', 'Set skin colour to ' + option.name);
+    button.setAttribute('aria-pressed', String(selected));
+    const swatch = document.createElement('span');
+    swatch.className = 'skin-tone-swatch';
+    swatch.style.backgroundColor = option.swatch;
+    const label = document.createElement('span');
+    label.className = 'skin-tone-label';
+    label.textContent = option.name;
+    button.append(swatch, label);
+    button.onclick = () => {
+      look.skinTone = option.id;
+      if (!profileDressMode) save();
+      drawProfileAvatar();
+      renderDressItems();
+    };
+    list.appendChild(button);
+  });
+}
+
+function renderEyeColourChoices() {
+  const list = $('#dressitems');
+  if (!list) return;
+  const look = dressPreviewLook || (dressPreviewLook = { ...S.look });
+  EYE_COLOR_OPTIONS.forEach((option) => {
+    const selected = look.eyeColor === option.id;
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'skin-tone-choice' + (selected ? ' selected' : '');
+    button.setAttribute('aria-label', 'Set eye colour to ' + option.name);
+    button.setAttribute('aria-pressed', String(selected));
+    const swatch = document.createElement('span');
+    swatch.className = 'skin-tone-swatch';
+    swatch.style.backgroundColor = option.swatch;
+    const label = document.createElement('span');
+    label.className = 'skin-tone-label';
+    label.textContent = option.name;
+    button.append(swatch, label);
+    button.onclick = () => {
+      look.eyeColor = option.id;
+      drawProfileAvatar();
+      renderDressItems();
+    };
+    list.appendChild(button);
+  });
+}
+
+function renderOnboardingDressItems() {
+  const list = $('#dressitems');
+  if (!list || !S) return;
+  const titles = {
+    hair: 'Hair', skin: 'Skin Colour', eyes: 'Eye Colour',
+    tops: 'Tops', bottoms: 'Bottoms', shoes: 'Shoes',
+  };
+  $('#dresscategorytitle').textContent = titles[profileDressCategory] || 'Your Avatar';
+  if (profileDressCategory === 'skin') { renderSkinToneChoices(); return; }
+  if (profileDressCategory === 'eyes') { renderEyeColourChoices(); return; }
+  const items = (STARTER_DRESS_ITEMS[profileDressCategory] || [])
+    .map((id) => shopItemById(id)).filter(Boolean);
+  if (!items.length) {
+    const empty = document.createElement('p');
+    empty.className = 'dress-empty';
+    empty.textContent = 'These options are on their way.';
+    list.appendChild(empty);
+    return;
+  }
+  items.forEach((item) => list.appendChild(dressItemButton(item)));
+}
+
+function renderDressCategoryNav() {
+  const nav = $('#dresscategories');
+  if (!nav) return;
+  const categories = onboardingDressUp ? DRESS_CATEGORY_NAV.onboarding : DRESS_CATEGORY_NAV.regular;
+  const signature = (onboardingDressUp ? 'onboarding:' : 'regular:') + categories.map(([id]) => id).join(',');
+  if (nav.dataset.signature !== signature) {
+    nav.innerHTML = '';
+    categories.forEach(([id, label]) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'dress-category';
+      button.dataset.dressCategory = id;
+      button.textContent = label;
+      nav.appendChild(button);
+    });
+    nav.dataset.signature = signature;
+  }
+  if (!categories.some(([id]) => id === profileDressCategory)) profileDressCategory = categories[0][0];
+  nav.querySelectorAll('.dress-category').forEach((button) => {
+    button.classList.toggle('on', button.dataset.dressCategory === profileDressCategory);
+  });
+}
+
+function applyDressUpChrome() {
+  const saveButton = $('#dresssave');
+  const floatingSave = $('#onboarding-save-avatar');
+  const cancelButton = $('#dresscancel');
+  const resetButton = $('#dressreset');
+  const tuckButton = $('#top-tuck-toggle');
+  if (saveButton) {
+    saveButton.textContent = 'Save';
+    saveButton.classList.toggle('hidden', onboardingDressUp);
+  }
+  if (floatingSave) floatingSave.classList.toggle('hidden', !onboardingDressUp);
+  if (cancelButton) cancelButton.classList.toggle('hidden', onboardingDressUp);
+  if (resetButton) resetButton.classList.toggle('hidden', onboardingDressUp);
+  if (tuckButton && onboardingDressUp) tuckButton.classList.add('hidden');
+  const app = $('#app');
+  if (app) app.classList.toggle('onboarding', onboardingDressUp);
+  renderDressCategoryNav();
+}
+
+function startOnboardingDressUp() {
+  if (!S) return;
+  onboardingDressUp = true;
+  profileDressMode = true;
+  profileDressCategory = 'hair';
+  dressPreviewLook = { ...S.look };
+  dressPreviewBackgroundId = S.avatarBackgroundId || '';
+  ensureStarterHairSprites();
+  showScreen('dressup');
+  applyDressUpChrome();
+  renderAvatarBackground();
+  drawProfileAvatar();
+  renderDressItems();
+}
+
+function finishOnboardingAvatar() {
+  if (!S) return;
+  const look = dressPreviewLook || S.look;
+  const missing = ['hair', 'top', 'bottom', 'shoes'].filter((slot) => !look[slot]);
+  if (missing.length) {
+    const labels = { hair: 'a hairstyle', top: 'a top', bottom: 'jeans', shoes: 'shoes' };
+    toast('Choose ' + missing.map((slot) => labels[slot]).join(', ') + ' to save your avatar');
+    return;
+  }
+  S.look = {
+    ...look,
+    accessories: Array.isArray(look.accessories) ? look.accessories.slice() : [],
+    topTucked: typeof look.topTucked === 'boolean' ? look.topTucked : false,
+  };
+  S.inventory = Array.from(new Set([S.look.hair, S.look.top, S.look.bottom, S.look.shoes].filter(Boolean)));
+  S.onboardingComplete = true;
+  onboardingDressUp = false;
+  profileDressMode = false;
+  dressPreviewLook = null;
+  dressPreviewBackgroundId = null;
+  applyDressUpChrome();
+  save();
+  renderAvatarBackground();
+  drawProfileAvatar();
+  showScreen('room');
+  toast('Avatar saved');
+}
+
 function previewDressItem(item) {
   const look = dressPreviewLook || (dressPreviewLook = { ...S.look });
   const slot = dressItemSlot(item);
@@ -2145,86 +2679,29 @@ function previewDressItem(item) {
 }
 
 function renderDressItems() {
+  renderDressCategoryNav();
   renderTopTuckControl();
   if (!S || !$('#dressitems')) return;
   const list = $('#dressitems');
   list.innerHTML = '';
-  const eyePicker = $('#eye-color-picker');
-  const look = profileDressMode ? (dressPreviewLook || (dressPreviewLook = { ...S.look })) : S.look;
-  if (eyePicker) {
-    eyePicker.classList.toggle('hidden', profileDressCategory !== 'makeup');
-    eyePicker.querySelectorAll('[data-eye-color]').forEach((button) => {
-      const selected = button.dataset.eyeColor === eyeColorOption(look).id;
-      button.classList.toggle('selected', selected);
-      button.setAttribute('aria-pressed', String(selected));
-    });
-  }
-  document.querySelectorAll('.dress-category').forEach((button) => {
-    button.classList.toggle('on', button.dataset.dressCategory === profileDressCategory);
-  });
-  const titles = { hair: 'Hair', skin: 'Skin Colour', makeup: 'Makeup', tops: 'Tops', bottoms: 'Bottoms', dresses: 'Dresses', shoes: 'Shoes', accessories: 'Accessories', backgrounds: 'Backgrounds' };
-  $('#dresscategorytitle').textContent = titles[profileDressCategory] || 'Clothing';
-  if (profileDressCategory === 'skin') {
-    const look = profileDressMode ? (dressPreviewLook || (dressPreviewLook = { ...S.look })) : S.look;
-    SKIN_TONE_OPTIONS.forEach((option) => {
-      const selected = look.skinTone === option.id;
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'skin-tone-choice' + (selected ? ' selected' : '');
-      button.setAttribute('aria-label', 'Set skin colour to ' + option.name);
-      button.setAttribute('aria-pressed', String(selected));
-      const swatch = document.createElement('span');
-      swatch.className = 'skin-tone-swatch';
-      swatch.style.backgroundColor = option.swatch;
-      const label = document.createElement('span');
-      label.className = 'skin-tone-label';
-      label.textContent = option.name;
-      button.append(swatch, label);
-      button.onclick = () => {
-        const draftLook = profileDressMode ? (dressPreviewLook || (dressPreviewLook = { ...S.look })) : S.look;
-        draftLook.skinTone = option.id;
-        if (!profileDressMode) save();
-        drawProfileAvatar();
-        renderDressItems();
-      };
-      list.appendChild(button);
-    });
+  if (onboardingDressUp) {
+    renderOnboardingDressItems();
     return;
   }
+  const titles = { hair: 'Hair', makeup: 'Makeup', tops: 'Tops', bottoms: 'Bottoms', dresses: 'Dresses', shoes: 'Shoes', accessories: 'Accessories', backgrounds: 'Backgrounds' };
+  $('#dresscategorytitle').textContent = titles[profileDressCategory] || 'Clothing';
   const items = SHOP_BASE_ITEMS.concat(SHOP_RARE_ITEMS).filter((item) =>
     S.inventory.includes(item.id) && dressCategoryFor(item) === profileDressCategory);
   if (!items.length) {
     const empty = document.createElement('p');
     empty.className = 'dress-empty';
-    empty.textContent = profileDressCategory === 'makeup'
-      ? 'Choose an eye colour above. Owned makeup items will appear here.'
-      : ['tops', 'bottoms', 'dresses', 'shoes'].includes(profileDressCategory)
-        ? 'Clothing items will appear here when the new clothing collection is ready.'
-        : 'No owned items in this category yet. Visit the Shop to find something you love.';
+    empty.textContent = ['tops', 'bottoms', 'dresses', 'shoes'].includes(profileDressCategory)
+      ? 'Clothing items will appear here when the new clothing collection is ready.'
+      : 'No owned items in this category yet. Visit the Shop to find something you love.';
     list.appendChild(empty);
     return;
   }
-  items.forEach((item) => {
-    const button = document.createElement('button');
-    button.type = 'button';
-    const isEquipped = equippedItem(item);
-    button.className = 'dress-item' + (isEquipped ? ' equipped' : '') + (item.category === 'backgrounds' ? ' background-item' : '');
-    button.setAttribute('aria-label', (item.category === 'backgrounds' ? isEquipped ? 'Remove ' : 'Apply ' : isEquipped ? 'Remove ' : 'Wear ') + item.name);
-    const thumbnail = document.createElement('canvas');
-    thumbnail.className = 'dress-item-image';
-    thumbnail.width = 96;
-    thumbnail.height = 112;
-    drawStorageThumbnail(thumbnail, { catalogId: item.id });
-    const name = document.createElement('span');
-    name.className = 'dress-item-name';
-    name.textContent = item.name;
-    const status = document.createElement('small');
-    status.className = 'dress-item-status';
-    status.textContent = item.category === 'backgrounds' ? isEquipped ? 'Applied' : 'Owned' : isEquipped ? 'Wearing' : 'Owned';
-    button.append(thumbnail, name, status);
-    button.onclick = () => applyDressItem(item);
-    list.appendChild(button);
-  });
+  items.forEach((item) => list.appendChild(dressItemButton(item)));
 }
 
 function resetDressCategory() {
@@ -2235,7 +2712,7 @@ function resetDressCategory() {
   else if (profileDressCategory === 'tops') {
     if (look.top && look.top === look.bottom) look.bottom = '';
     look.top = '';
-    look.topTucked = true;
+    look.topTucked = false;
   } else if (profileDressCategory === 'bottoms') look.bottom = '';
   else if (profileDressCategory === 'dresses') {
     if (look.top && look.top === look.bottom) { look.top = ''; look.bottom = ''; }
@@ -2258,13 +2735,7 @@ function renderSkillBars() {
   box.innerHTML = '';
   const earned = PROFILE_SKILLS.map(([id, name]) => ({ id, name, xp: Math.max(0, Number(S.skills[id]) || 0) }))
     .filter((skill) => skill.xp > 0);
-  if (!earned.length) {
-    const empty = document.createElement('p');
-    empty.className = 'profile-muted skill-empty';
-    empty.textContent = 'Hobby skill bars will appear here after you earn XP.';
-    box.appendChild(empty);
-    return;
-  }
+  if (!earned.length) return;
   earned.forEach((skill) => {
     const level = Math.floor(skill.xp / 100) + 1;
     const progress = skill.xp % 100;
@@ -2431,9 +2902,12 @@ function grantPlayerXP(amount) {
     levelsGained++;
   }
   if (levelsGained) {
+    S.collectionUnlockedLevel = Math.min(COLLECTION_CARD_LEVEL_COUNT,
+      Math.max(Number(S.collectionUnlockedLevel) || 1, S.playerLevel));
     playLevelUpSound();
     showPlayerLevelUpNotification(S.playerLevel);
     if (currentScreen === 'shop') renderShop();
+    if (currentScreen === 'collection') renderCollectionScreen();
   }
   return levelsGained;
 }
@@ -2647,20 +3121,15 @@ function drawStorageThumbnail(canvas, entry) {
   g.clearRect(0, 0, w, h);
   g.fillStyle = '#F5EFEB';
   g.fillRect(0, 0, w, h);
+  if (String(entry.catalogId || '').startsWith('hair-starter-')) ensureStarterHairSprites();
   const item = shopItemById(entry.catalogId);
-  const sprite = furnitureAngleArt(entry.catalogId, 0, ASSETS[entry.catalogId]);
+  const sprite = furnitureAngleArt(entry.catalogId, 0, hairThumbSpriteFor(entry.catalogId) || ASSETS[entry.catalogId]);
   if (sprite) {
     const crop = item && (['clothing', 'hair'].includes(item.category) || item.category === 'floor' || PET_ANIMAL_IDS.includes(entry.catalogId)) && sprite._cropMeta ? sprite._cropMeta : null;
     let sx = crop ? Math.round(crop.mx * sprite.width) : 0;
     let sy = crop ? Math.round(crop.my * sprite.height) : 0;
     let sourceW = crop ? Math.max(1, Math.round(crop.mw * sprite.width)) : sprite.width;
     let sourceH = crop ? Math.max(1, Math.round(crop.mh * sprite.height)) : sprite.height;
-    if (entry.catalogId === 'hair-side-braid') {
-      sx = Math.round(sprite.width * 0.28);
-      sy = Math.round(sprite.height * 0.04);
-      sourceW = Math.round(sprite.width * 0.46);
-      sourceH = Math.round(sprite.height * 0.39);
-    }
     if (item && item.category === 'furniture') {
       const bounds = storageThumbnailBounds(sprite);
       if (bounds) {
@@ -2672,8 +3141,7 @@ function drawStorageThumbnail(canvas, entry) {
     }
     const verticalOffset = Number(entry.verticalOffset) || 0;
     const scale = Math.min((w - 8) / sourceW, (h - 6 - verticalOffset * 2) / sourceH);
-    const zoom = entry.catalogId === 'hair-side-braid' ? 1.25 : 1;
-    const drawW = sourceW * scale * zoom, drawH = sourceH * scale * zoom;
+    const drawW = sourceW * scale, drawH = sourceH * scale;
     g.drawImage(sprite, sx, sy, sourceW, sourceH,
       (w - drawW) / 2, (h - drawH) / 2 + verticalOffset, drawW, drawH);
     return;
@@ -3267,6 +3735,9 @@ function revokeCleaningStepRewards(energyLevel, stepCount, steps) {
 }
 
 function setTaskCategory(category) {
+  const petsHidden = !!(S && S.petSetup && S.petSetup.noPets);
+  $('#pets-task-category').classList.toggle('hidden', petsHidden);
+  if (petsHidden && category === 'pets') category = 'personal';
   if (!['personal', 'cleaning', 'pets', 'friends'].includes(category)) category = 'personal';
   activeTaskCategory = category;
   const cleaning = category === 'cleaning';
@@ -3333,8 +3804,9 @@ function initTasks() {
       return reward;
     },
     revokeTaskReward: revokeTaskRewards,
+    onNoPets: () => setTaskCategory('personal'),
   });
-  window.friendTasks.init({ getState: () => S, save, toast });
+  window.friendTasks.init({ getState: () => S, save, toast, grantPlayerXP, updateUI });
   $('#addtask').onclick = () => {
     $('#folderform').classList.add('hidden');
     fillFolderSelects();
@@ -3348,6 +3820,17 @@ function initTasks() {
     if (!$('#folderform').classList.contains('hidden')) $('#foldername').focus();
   };
   $('#foldercancel').onclick = () => $('#folderform').classList.add('hidden');
+  $('#folder-add-pet').onclick = () => {
+    $('#folderform').classList.add('hidden');
+    const hadNoPets = !!(S && S.petSetup && S.petSetup.noPets);
+    if (hadNoPets) {
+      S.petSetup.noPets = false;
+      S.petSetup.complete = false;
+      save();
+    }
+    setTaskCategory('pets');
+    if (!hadNoPets && S && S.petSetup && S.petSetup.complete) window.petTasks.open(true);
+  };
   $('#taskrepeat').onchange = () => $('#repeatoptions').classList.toggle('hidden', !$('#taskrepeat').checked);
   $('#folderfilter').onchange = renderTasks;
   $('#taskstatusfilter').onchange = renderTasks;
@@ -3443,7 +3926,7 @@ function taskEnergyIndicator(level) {
 }
 
 function taskRewardAmounts(energyLevel) {
-  return [[15, 12, 15], [30, 20, 30], [50, 20, 50]][energyLevel - 1] || [15, 12, 15];
+  return [[15, 12, 10], [30, 20, 10], [50, 20, 10]][energyLevel - 1] || [15, 12, 10];
 }
 
 function taskSubtaskCoinReward(task, subtaskIndex) {
@@ -4194,13 +4677,14 @@ function initShop() {
 
 function shopItemHasImage(item) {
   if (!item) return false;
+  if (item.tintOf) return !!ASSET_CROPS[item.tintOf];
   const angles = FURNITURE_ANGLE_ART[item.id];
   return !!ASSET_CROPS[item.id] || !!(angles &&
     (ASSET_CROPS[angles.front] || ASSET_CROPS[angles.back]));
 }
 
 function shopItemCanBeListed(item) {
-  return !!item && !item.shopHidden && shopItemHasImage(item);
+  return !!item && !item.shopHidden && !item.starterOnly && shopItemHasImage(item);
 }
 
 function currentRareStock(now) {
@@ -4540,6 +5024,7 @@ function purchaseShopItem(id) {
   S.wishlist = S.wishlist.filter((entry) => entry.id !== item.id);
   playShopPurchaseSound();
   save();
+  checkCollectionCardCompletions();
   updateUI();
   renderShop();
   toast('Added to your collection');
@@ -4819,6 +5304,13 @@ function resizeRoom() {
 }
 
 window.addEventListener('resize', resizeRoom);
+if (typeof ResizeObserver !== 'undefined') {
+  const roomWrapObserver = new ResizeObserver(() => {
+    resizeRoom();
+    if (geo) drawRoom();
+  });
+  roomWrapObserver.observe($('#roomwrap'));
+}
 
 function xAt(gx, gy) {
   if (geo.cal) return geo.W * (geo.cal.tx + (gx - gy) * geo.cal.htw);
@@ -6379,7 +6871,7 @@ initScreenNavScroll();
 document.addEventListener('click', (event) => {
   const target = event.target;
   const button = target instanceof Element
-    ? target.closest('.authtabs button, .screen-tab, .shop-category, .clothing-subcat, .dress-category, #dressupbutton, #addtask')
+    ? target.closest('.authtabs button, .screen-tab, .shop-category, .clothing-subcat, .dress-category, #addtask, #onboarding-save-avatar')
     : null;
   if (button) playMenuButtonSound(button);
 });
@@ -6568,16 +7060,16 @@ function canProgressTask(energyLevel) {
 
 function taskRewardAmounts(energyLevel) {
   const level = Math.max(1, Math.min(3, Math.floor(Number(energyLevel) || 1)));
-  if (level === 1) return [0, 2, 0, 0];
-  if (level === 2) return [10, 0, 0, 0];
-  return [0, 0, 0, 1];
+  if (level === 1) return [0, 2, 10, 0];
+  if (level === 2) return [10, 0, 10, 0];
+  return [0, 0, 10, 1];
 }
 
 function taskRewardSummary(energyLevel, subtaskCount) {
   const level = Math.max(1, Math.min(3, Math.floor(Number(energyLevel) || 1)));
-  if (level === 1) return '+2 energy';
-  if (level === 2) return '+10 coins' + (subtaskCount ? ' split across ' + subtaskCount + ' subtasks' : '');
-  return '+1 multiplier coin';
+  if (level === 1) return '+2 energy · +10 XP';
+  if (level === 2) return '+10 coins' + (subtaskCount ? ' split across ' + subtaskCount + ' subtasks' : '') + ' · +10 XP';
+  return '+1 multiplier coin · +10 XP';
 }
 
 function taskSubtaskCoinReward(task, subtaskIndex) {
@@ -6750,9 +7242,11 @@ function revokeCleaningStepRewards(energyLevel, stepCount, steps) {
 function grantSkillXP(skillId, amount) {
   if (!S || !skillId || !Number.isFinite(amount) || amount <= 0) return 0;
   const currentXP = Math.max(0, Number(S.skills[skillId]) || 0);
+  const previousLevel = careerSkillLevel(skillId);
   const earnedXP = amount;
   S.skills[skillId] = currentXP + earnedXP;
-  grantPlayerXP(earnedXP);
+  const levelsGained = Math.max(0, careerSkillLevel(skillId) - previousLevel);
+  if (levelsGained) grantPlayerXP(levelsGained * 20);
   return earnedXP;
 }
 
@@ -6765,13 +7259,7 @@ function renderSkillBars() {
   box.innerHTML = '';
   const earned = PROFILE_SKILLS.map(([id, name]) => ({ id, name, xp: Math.min(400, Math.max(0, Number(S.skills[id]) || 0)) }))
     .filter((skill) => skill.xp > 0);
-  if (!earned.length) {
-    const empty = document.createElement('p');
-    empty.className = 'profile-muted skill-empty';
-    empty.textContent = 'Hobby skill bars will appear here after you earn XP.';
-    box.appendChild(empty);
-    return;
-  }
+  if (!earned.length) return;
   earned.forEach((skill) => {
     const level = Math.max(1, Math.min(5, Math.floor(skill.xp / 100) + 1));
     const maxed = skill.xp >= 400;
@@ -6799,12 +7287,15 @@ function doHobbyAction(item, id) {
   const energyCost = 4;
   if (!S || (!S.unlimitedEnergy && S.energy < energyCost)) { toast('Not enough energy!'); return; }
   if (!S.unlimitedEnergy) S.energy = Math.max(0, S.energy - energyCost);
+  const previousSkillLevel = careerSkillLevel(item.skillId);
   const earnedXP = grantSkillXP(item.skillId, 25);
+  const playerXPEarned = Math.max(0, careerSkillLevel(item.skillId) - previousSkillLevel) * 20;
   showAvatarThought('fun');
   closePopup();
   updateUI();
   save();
-  toast('+' + earnedXP + ' ' + item.skillName + ' skill XP');
+  toast('+' + earnedXP + ' ' + item.skillName + ' skill XP' +
+    (playerXPEarned ? ' and +' + playerXPEarned + ' player XP' : ''));
 }
 
 function doAction(action, id) {
@@ -6819,8 +7310,11 @@ function doAction(action, id) {
   }
   if (action.skillId) {
     const skillXP = Number.isFinite(action.xp) ? Math.max(0, action.xp) : 25;
+    const previousSkillLevel = careerSkillLevel(action.skillId);
     const earnedXP = grantSkillXP(action.skillId, skillXP);
-    if (earnedXP) changes.push('+' + earnedXP + ' ' + (action.skillName || action.skillId) + ' skill XP');
+    const playerXPEarned = Math.max(0, careerSkillLevel(action.skillId) - previousSkillLevel) * 20;
+    if (earnedXP) changes.push('+' + earnedXP + ' ' + (action.skillName || action.skillId) + ' skill XP' +
+      (playerXPEarned ? ' and +' + playerXPEarned + ' player XP' : ''));
   }
   showAvatarThought(action.skillId === 'cooking' ? 'cooking' : (action.need || 'fun'));
   closePopup();
@@ -6839,6 +7333,14 @@ function roomItemInteraction(item) {
     label, cost: skillId ? (need ? 6 : 4) : 2, need, amt: 50,
     ...(skillId ? { skillId, skillName, xp: 25 } : {}),
   });
+  if (/dresser|wardrobe|closet/.test(searchText)) {
+    return {
+      name: itemName,
+      desc: 'Use this furniture to change your outfit.',
+      hobby: null,
+      actions: [{ label: 'Change Outfit', cost: 0, screen: 'dressup' }],
+    };
+  }
   if (OBJ[catalogId]) return { ...OBJ[catalogId], hobby: null };
   const careerActions = careerObjectPracticeActions(catalogId, searchText);
   if (careerActions) return { name: itemName, desc: 'Practice here to build your career skills.', hobby: null, actions: careerActions };
@@ -6934,6 +7436,11 @@ function openPopup(id) {
       (action.cost ? '<span class="pcost">-' + action.cost + ' energy</span>' : '<span class="pcost">&nbsp;</span>');
     button.onclick = () => {
       if (action.disabled) { toast(action.note); return; }
+      if (action.screen === 'dressup') {
+        closePopup();
+        $('#dressuptab').click();
+        return;
+      }
       if (hobby) doHobbyAction(hobby, id);
       else doAction(action, id);
     };
@@ -6999,11 +7506,14 @@ function completeWork(leaveEarly) {
   const endedByTimer = Date.now() >= work.endsAt;
   const leftEarly = !!leaveEarly && !endedByTimer;
   advanceCareer(wholeMinutes);
+  const xpEarned = wholeMinutes;
+  grantPlayerXP(xpEarned);
   S.work = null;
   S.pendingWorkPayout = {
     coins: earned,
     baseCoins: coinAward.baseCoins,
     coinAwards: coinAward.baseCoins > 0 ? [coinAward] : [],
+    xp: xpEarned,
   };
   currentScreen = 'room';
   save();
@@ -7017,10 +7527,12 @@ function showWorkPayout() {
   const backdrop = $('#work-payout-backdrop');
   if (!payout || !backdrop || !backdrop.classList.contains('hidden')) return;
   const coins = Math.max(0, Math.floor(Number(payout.coins) || 0));
+  const xp = Math.max(0, Math.floor(Number(payout.xp) || 0));
   const paycheck = $('#work-paycheck');
   const button = $('#work-payout-button');
   const previousAmount = paycheck.querySelector('.work-paycheck-amount');
-  $('#work-payout-title').textContent = 'Congrats! You earned ' + coins + ' coins!';
+  $('#work-payout-title').textContent = 'Congrats! You earned ' + coins + ' coins' +
+    (xp ? ' and ' + xp + ' Player XP' : '') + '!';
   paycheck.classList.remove('is-pressed', 'collected');
   if (previousAmount) previousAmount.remove();
   paycheck.setAttribute('aria-label', 'Paycheck');
@@ -7131,7 +7643,6 @@ function renderProfile() {
   $('#profile-name').textContent = S.name;
   $('#profile-career').textContent = careerName();
   $('#unlimitedbadge').classList.toggle('hidden', !S.unlimitedMoney);
-  $('#dressupbutton').textContent = 'Dress Up';
   renderActiveGiftCodes();
   drawProfileAvatar();
   renderDressItems();
@@ -7173,6 +7684,9 @@ const DEFAULT_GAME_SETTINGS = { soundEffects: 70, music: 50, haptics: true };
 let settingsAudioBus = null;
 let settingsAudioBusContext = null;
 let musicPlayer = null;
+let musicAudioSource = null;
+let musicAudioGain = null;
+let musicAudioContext = null;
 let musicPlaybackUnlocked = false;
 let activeMusicTrack = '';
 
@@ -7209,9 +7723,39 @@ function soundEffectsOutput(context) {
 }
 
 function refreshSoundEffectsVolume() {
-  if (!settingsAudioBus || !settingsAudioBusContext || settingsAudioBusContext.state === 'closed') return;
+  if (!settingsAudioBusContext || settingsAudioBusContext.state === 'closed') return;
+  if (!settingsAudioBus) {
+    soundEffectsOutput(settingsAudioBusContext);
+    return;
+  }
   settingsAudioBus.gain.setTargetAtTime(getGameSettings().soundEffects / 100,
     settingsAudioBusContext.currentTime, 0.025);
+}
+
+function applyMusicVolume(volume) {
+  if (!musicPlayer) return;
+  const AudioContextType = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContextType) {
+    musicPlayer.volume = volume / 100;
+    return;
+  }
+  try {
+    if (!coinAudioContext || coinAudioContext.state === 'closed') {
+      if (musicAudioSource) return;
+      coinAudioContext = new AudioContextType();
+    }
+    if (!musicAudioSource) {
+      musicAudioContext = coinAudioContext;
+      musicAudioSource = musicAudioContext.createMediaElementSource(musicPlayer);
+      musicAudioGain = musicAudioContext.createGain();
+      musicAudioSource.connect(musicAudioGain);
+      musicAudioGain.connect(musicAudioContext.destination);
+    }
+    musicPlayer.volume = 1;
+    musicAudioGain.gain.setTargetAtTime(volume / 100, musicAudioContext.currentTime, 0.025);
+  } catch (error) {
+    if (!musicAudioSource) musicPlayer.volume = volume / 100;
+  }
 }
 
 function syncMusicForState() {
@@ -7226,7 +7770,7 @@ function syncMusicForState() {
     return;
   }
   const volume = getGameSettings().music;
-  musicPlayer.volume = volume / 100;
+  applyMusicVolume(volume);
   if (volume <= 0) {
     musicPlayer.pause();
     activeMusicTrack = '';
@@ -7248,8 +7792,8 @@ function syncMusicForState() {
 }
 
 function unlockMusicPlayback() {
-  if (musicPlaybackUnlocked) return;
   musicPlaybackUnlocked = true;
+  if (coinAudioContext && coinAudioContext.state === 'suspended') coinAudioContext.resume().catch(() => {});
   syncMusicForState();
 }
 
@@ -7276,6 +7820,15 @@ function initSettings() {
       '<label class="settings-slider" for="settings-music"><span><span>Music</span><output id="settings-music-value" for="settings-music">50%</output></span><input id="settings-music" type="range" min="0" max="100" step="5" value="50"></label>' +
       '<label class="settings-haptics" for="settings-haptics"><span>Haptic Feedback</span><input id="settings-haptics" type="checkbox" checked></label>' +
     '</div>' +
+    '<button id="settings-report-bug" class="settings-report-button" type="button">Report Bug</button>' +
+    '<form id="settings-bug-report-form" class="settings-bug-report-form hidden" action="https://formspree.io/f/mzeeyeqw" method="POST">' +
+      '<label for="settings-bug-report-message">Please let us know what&#39;s wrong</label>' +
+      '<input type="hidden" name="_subject" value="My Dream Life bug report">' +
+      '<input type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" class="settings-bug-report-gotcha">' +
+      '<textarea id="settings-bug-report-message" name="message" rows="4" maxlength="2000" placeholder="Please let us know what&#39;s wrong" required></textarea>' +
+      '<p id="settings-bug-report-status" class="settings-bug-report-status" role="status" aria-live="polite"></p>' +
+      '<div class="settings-bug-report-actions"><button id="settings-bug-report-submit" class="primary" type="submit">Submit</button><button id="settings-bug-report-cancel" type="button">Cancel</button></div>' +
+    '</form>' +
     '<button id="settings-logout" type="button">Log Out</button>' +
   '</section>';
   document.body.appendChild(backdrop);
@@ -7283,6 +7836,10 @@ function initSettings() {
   const sfxInput = $('#settings-sfx');
   const musicInput = $('#settings-music');
   const hapticsInput = $('#settings-haptics');
+  const bugReportForm = $('#settings-bug-report-form');
+  const bugReportMessage = $('#settings-bug-report-message');
+  const bugReportStatus = $('#settings-bug-report-status');
+  const bugReportSubmit = $('#settings-bug-report-submit');
   const syncControls = () => {
     const settings = getGameSettings();
     sfxInput.value = String(settings.soundEffects);
@@ -7321,6 +7878,53 @@ function initSettings() {
   });
   backdrop.addEventListener('click', (event) => {
     if (event.target === backdrop) closeSettings();
+  });
+  $('#settings-report-bug').addEventListener('click', () => {
+    bugReportForm.classList.remove('hidden');
+    bugReportStatus.textContent = '';
+    bugReportMessage.focus({ preventScroll: true });
+  });
+  $('#settings-bug-report-cancel').addEventListener('click', () => {
+    bugReportForm.reset();
+    bugReportStatus.textContent = '';
+    bugReportForm.classList.add('hidden');
+  });
+  bugReportForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const message = bugReportMessage.value.trim();
+    if (!message) {
+      bugReportStatus.textContent = 'Please enter a message before submitting.';
+      bugReportMessage.focus({ preventScroll: true });
+      return;
+    }
+    bugReportMessage.value = message;
+    bugReportSubmit.disabled = true;
+    bugReportForm.setAttribute('aria-busy', 'true');
+    bugReportStatus.textContent = 'Sending your report...';
+    try {
+      const response = await fetch(bugReportForm.action, {
+        method: 'POST',
+        headers: { Accept: 'application/json' },
+        body: new FormData(bugReportForm),
+      });
+      let payload = null;
+      try { payload = await response.json(); } catch (parseError) { payload = null; }
+      if (!response.ok) {
+        const detail = payload && Array.isArray(payload.errors) && payload.errors.length
+          ? payload.errors.map((item) => item.message).filter(Boolean).join(' ')
+          : '';
+        throw new Error(detail || ('Formspree returned HTTP ' + response.status));
+      }
+      bugReportForm.reset();
+      bugReportStatus.textContent = 'Thanks — your bug report has been sent.';
+    } catch (error) {
+      bugReportStatus.textContent = error && error.message && error.message !== 'Failed to fetch'
+        ? 'Could not send your report: ' + error.message
+        : 'Could not send your report. Check your connection and try again.';
+    } finally {
+      bugReportForm.removeAttribute('aria-busy');
+      bugReportSubmit.disabled = false;
+    }
   });
   sfxInput.addEventListener('input', () => updateVolume('soundEffects', sfxInput, $('#settings-sfx-value')));
   musicInput.addEventListener('input', () => updateVolume('music', musicInput, $('#settings-music-value')));
