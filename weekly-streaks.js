@@ -6,7 +6,7 @@
     { id: 'steps', name: 'Increase your daily steps', type: 'steps', task: 'Reach your step count goal.', target: 6000 },
     { id: 'water', name: 'Drink more water', type: 'water', task: 'Drink your daily water goal.', target: 8, unit: 'glasses' },
     { id: 'curfew', name: 'Set a Digital Curfew', type: 'curfew', task: 'Keep your phone away after curfew.', curfewTime: '22:00' },
-    { id: 'breathwork', name: 'Practise 3 Minutes of Daily Breathwork', type: 'breathwork', task: 'Complete 3 minutes of box breathing.' },
+    { id: 'breathwork', name: 'Practise 3 Minutes of Daily Breathwork', type: 'breathwork', task: 'Complete 3 minutes of heart breathing.' },
     { id: 'protein', name: 'Eat more protein', type: 'protein', task: 'Reach your daily protein goal.', target: 100 },
     { id: 'gratitude', name: 'End the Day with Daily Gratitude', type: 'gratitude', task: 'Write three things you are thankful for.' },
   ];
@@ -558,7 +558,7 @@
     return ({
       count: 'Complete your daily number goal.', write: 'Write your daily response.', check: 'Complete this goal today.',
       steps: 'Reach your step count goal.', water: 'Drink your daily water goal.', curfew: 'Keep your phone away after curfew.',
-      breathwork: 'Complete 3 minutes of box breathing.', protein: 'Reach your daily protein goal.', gratitude: 'Write three things you are thankful for.',
+      breathwork: 'Complete 3 minutes of heart breathing.', protein: 'Reach your daily protein goal.', gratitude: 'Write three things you are thankful for.',
     })[type] || 'Complete your daily goal.';
   }
 
@@ -1015,7 +1015,10 @@
     }
     const paint = () => {
       if (backdrop.classList.contains('hidden')) { breathAnimation = 0; return; }
-      if (video && video.readyState >= 2 && typeof drawKeyedMultiplierCoin === 'function') drawKeyedMultiplierCoin(video, $('#weekly-streak-breath-canvas'));
+      if (video && video.readyState >= 2) {
+        if (typeof drawVideoFrame === 'function') drawVideoFrame(video, $('#weekly-streak-breath-canvas'));
+        else if (typeof drawKeyedMultiplierCoin === 'function') drawKeyedMultiplierCoin(video, $('#weekly-streak-breath-canvas'));
+      }
       breathAnimation = requestAnimationFrame(paint);
     };
     breathAnimation = requestAnimationFrame(paint);
@@ -1035,7 +1038,7 @@
     $('#weekly-streak-breath-countdown').textContent = minutes + ':' + seconds;
     const done = $('#weekly-streak-breath-done');
     done.disabled = remaining > 0;
-    $('#weekly-streak-breath-status').textContent = remaining > 0 ? 'Breathe along with the square.' : 'Three minutes complete. Press Done to finish your goal.';
+    $('#weekly-streak-breath-status').textContent = remaining > 0 ? 'Breathe along with the heart.' : 'Three minutes complete. Press Done to finish your goal.';
     if (remaining === 0) {
       const video = $('#weekly-streak-breath-video');
       if (video) video.pause();
