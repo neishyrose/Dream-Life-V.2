@@ -85,19 +85,25 @@
       </div>
     </div>
     <div id="decoratepanel" class="hidden">
-      <div class="decorate-heading">
-        <div><strong>Room layout</strong></div>
+      <nav id="decor-tabs" class="decor-tabs" aria-label="Decorate sections">
+        <button type="button" class="decor-tab on" data-decor-tab="room">Room layout</button>
+        <button type="button" class="decor-tab" data-decor-tab="surfaces">Walls &amp; Floors</button>
+      </nav>
+      <div id="decor-pane-room">
+        <div class="decorate-heading">
+          <div><strong>Room layout</strong></div>
+        </div>
+        <div id="decoritems"></div>
+        <p id="decorstatus">Select furniture to begin decorating.</p>
+        <div class="storage-section">
+          <div class="storage-heading"><strong>Storage</strong><small>Sorted by category · tap an item to place it</small></div>
+          <div id="storageitems"></div>
+        </div>
+        <button id="finishDecorating" class="primary" type="button">Done</button>
       </div>
-      <div id="decoritems"></div>
-      <section class="decorate-surface-section" aria-label="Room flooring">
-        <strong class="decorate-surface-title">Flooring</strong>
+      <div id="decor-pane-surfaces" class="hidden">
+        <strong class="decorate-surface-title">Walls &amp; Floors</strong>
         <div id="decor-surfaces"></div>
-      </section>
-      <p id="decorstatus">Select furniture to begin decorating.</p>
-      <button id="finishDecorating" class="primary" type="button">Done</button>
-      <div class="storage-section">
-        <div class="storage-heading"><strong>Storage</strong><small>Sorted by category · tap an item to place it</small></div>
-        <div id="storageitems"></div>
       </div>
     </div>
     <div id="needs"></div>
@@ -275,7 +281,6 @@
       <button class="shop-category" data-shop-category="clothing" type="button">Clothing</button>
       <button class="shop-category" data-shop-category="hair-makeup" type="button">Hair &amp; Makeup</button>
       <button class="shop-category" data-shop-category="pets" type="button">Pets</button>
-      <button class="shop-category" data-shop-category="walls-floors" type="button">Walls &amp; Floors</button>
       <button class="shop-category" data-shop-category="wishlist" type="button">Wishlist <span id="wishlistcount">0</span>/5</button>
     </nav>
     <div id="shopcats-scroll" aria-hidden="true"><div id="shopcats-scroll-thumb"></div></div>
@@ -375,6 +380,16 @@
     <div id="cardviewer-pieces" class="cardviewer-pieces"></div>
   </section>
 </div>
+
+<div id="cardprize-backdrop" class="hidden" role="dialog" aria-modal="true" aria-labelledby="cardprize-title">
+  <section class="cardprize-card">
+    <canvas id="cardprize-stage" class="cardprize-stage" width="360" height="470" role="img" aria-label="Prize box opening"></canvas>
+    <h2 id="cardprize-title">Card complete!</h2>
+    <p id="cardprize-copy" class="profile-muted"></p>
+    <button id="cardprize-collect" class="primary hidden" type="button">Collect</button>
+  </section>
+</div>
+<video id="cardprize-video" class="hidden" src="./assets/Gift Box Opening.mp4" muted playsinline preload="auto"></video>
 
 <div id="popupback" class="hidden">
   <div id="popup"></div>

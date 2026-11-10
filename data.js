@@ -303,6 +303,9 @@ const ASSET_FILES = {
   popstarOutfitBoots: 'assets/Clothes/Career Unlockables/Popstar outfit 1 Boots.jpg',
   popstarOutfitHair: 'assets/Clothes/Career Unlockables/Popstar outfit 1 Hair.jpg',
   dressDamsel: 'assets/Clothes/Level 2 Clothing/Damsel Dress.jpg',
+  dressCream: 'assets/Clothes/Level 2 Clothing/Cream Dress.PNG',
+  dressRuffle: 'assets/Clothes/Level 2 Clothing/Vintage ruffle dress.PNG',
+  topWhiteLace: 'assets/Clothes/Level 2 Clothing/White lace Undershirt.PNG',
   clothJeansDark: 'assets/Clothes/Basic clothes/High waisted Jeans Dark Blue.jpg',
   clothJeansLight: 'assets/Clothes/Basic clothes/Pants High Waisted Jeans Light Blue.jpg',
   clothJeansBlack: 'assets/Clothes/Basic clothes/Pants High waisted Jeans Black.jpg',
@@ -317,14 +320,30 @@ const ASSET_FILES = {
   card1MushroomBag: 'assets/Card Outfits/Mushroom Outfit Collection 1 Bag.jpg',
   card1MushroomOveralls: 'assets/Card Outfits/Mushroom Outfit Collection 1 Dress (Overalls).jpg',
   card1MushroomHair: 'assets/Card Outfits/Mushroom Outfit Collection 1 Hair.jpg',
-  card1MushroomHat: 'assets/Card Outfits/Mushroom Outfit Collection 1 Hat.jpg',
+  card1MushroomHairHat: 'assets/Card Outfits/Card 1 Mushroom hair.png',
   card1MushroomShoes: 'assets/Card Outfits/Card 1 Mushroom shoes.jpg',
   card2FroggyHair: 'assets/Card Outfits/Card 2 Froggy Outfit Hair.jpg',
-  card2FroggyHat: 'assets/Card Outfits/Card 2 Froggy Outfit Hat.jpg',
-  card2FroggyJacket: 'assets/Card Outfits/Card 2 Froggy Outfit Jacket.jpg',
+  card2FroggyHat: 'assets/Card Outfits/Card 2 froggy hat.png',
+  card2FroggyJacket: 'assets/Card Outfits/Card_2_Froggy_Outfit_Jacket.PNG',
   card2FroggyShirt: 'assets/Card Outfits/Card outfit 2 Froggy Tshirt.jpg',
   card2FroggyPants: 'assets/Card Outfits/Card 2 Froggy Outfit Pants.jpg',
   card2FroggyBoots: 'assets/Card Outfits/Card 2 Froggy Outfit Boots.jpg',
+  card2FroggyBagThumb: 'assets/Card Outfits/Card 2 froggy bag full for thumbnail image.png',
+  card2FroggyBagFront: 'assets/Card Outfits/Card 2 froggy outfit bag front part.png',
+  card2FroggyBagBack: 'assets/Card Outfits/Card 2 froggy bag back part.png',
+  card2FroggyEffect: 'assets/Card Outfits/Froggy card 2 prize effect.png',
+  card3ButterflyDress: 'assets/Card Outfits/Card 3 Butterfly Dress.png',
+  card3ButterflySunglasses: 'assets/Card Outfits/Card 3 Butterfly Sunglasses.png',
+  card3ButterflyBagThumb: 'assets/Card Outfits/Butterfly bag for thumbnail.png',
+  card3ButterflyBagFront: 'assets/Card Outfits/Card 3 butter fly purse front.png',
+  card3ButterflyBagBack: 'assets/Card Outfits/Card 3 Butterfly bag back strap.png',
+  card3ButterflyBoots: 'assets/Card Outfits/Card 3 butterfly boots.png',
+  card3ButterflyHair: 'assets/Card Outfits/Outfit 3 butterfly hair.png',
+  card3ButterflyEarrings: 'assets/Card Outfits/Outfit 3 butterfly earrings .png',
+  card4BeeHair: 'assets/Card Outfits/Card 4 bee hair.png',
+  card4BeeJumper: 'assets/Card Outfits/Card 4 bee jumper.png',
+  card4BeeStockings: 'assets/Card Outfits/Card 4 bee outfit stockingss.png',
+  card4BeeSkirt: 'assets/Card Outfits/Card 4 bee skirt.png',
   cardFrame: 'assets/Card Frame.JPG',
   cardFrameIncomplete: 'assets/Card Frame Incomplete.JPG',
   petCatBlack: 'assets/Black Cat.JPG',
@@ -338,7 +357,8 @@ const ASSET_FILES = {
   petFurniBlue: 'assets/Furniture/Pet furni Blue.jpg',
   petCatTowerBlue: 'assets/Furniture/Cat tower blue.jpg',
   petCatTowerGreen: 'assets/Furniture/Green Cat Tower.jpg',
-  floorCarpet: 'assets/Carpeted Flooring.jpg',
+  defaultWall: 'assets/Walls and Floors/Wall - Brick - Transparent.png',
+  defaultFloor: 'assets/Walls and Floors/Floor - Wood Planks - Transparent.png',
   room: 'assets/Basic Room.jpg',
   cleaningRoomIcons: 'assets/Room Icons.JPG',
   cleaningUtilityIcons: 'assets/Icons 2.JPG',
@@ -519,13 +539,19 @@ const ASSET_CROPS = {
   'cloth-purple-tiara': { img: 'purpleTiara', x: 0, y: 0, w: 1, h: 1, maxSide: 700, preserveBounds: true, enclosedKey: true, avatarFrame: true },
   'cloth-chef-outfit': { img: 'dressChef', x: 0, y: 0, w: 1, h: 1, maxSide: 700, enclosedKey: true, enclosedKeyTolerance: 120, preserveBounds: true, preserveComponents: true, avatarFrame: true },
   'cloth-damsel-dress': { img: 'dressDamsel', x: 0, y: 0, w: 1, h: 1, maxSide: 700, enclosedKey: true, enclosedKeyTolerance: 120, removeGreen: true, removeGreenTolerance: 5, removeGreenMinimum: 25, preserveBounds: true, preserveComponents: true, avatarFrame: true },
+  // Full-frame dress and top art on the same 738 x 1600 canvas as the avatar.
+  // The screen key left a pale green rim on the outlines, so these also run a
+  // green de-spill plus an outer-edge fringe cleanup.
+  'cloth-cream-dress': { img: 'dressCream', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, removeGreen: true, removeGreenTolerance: 15, removeGreenMinimum: 60, despillGreen: true, edgeGreenCleanup: true, edgeGreenKeyStrength: 200, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  'cloth-vintage-ruffle-dress': { img: 'dressRuffle', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, removeGreen: true, removeGreenTolerance: 15, removeGreenMinimum: 60, despillGreen: true, edgeGreenCleanup: true, edgeGreenKeyStrength: 200, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  'cloth-white-lace-undershirt': { img: 'topWhiteLace', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, removeGreen: true, removeGreenTolerance: 15, removeGreenMinimum: 60, despillGreen: true, edgeGreenCleanup: true, edgeGreenKeyStrength: 200, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
   // Keep the original 323x700 avatar frame so each garment stays aligned to the body.
   // Key only strongly bright green; pale blue and other garment colours remain intact.
   'cloth-jeans-dark': { img: 'clothJeansDark', x: 0, y: 0, w: 1, h: 1, maxSide: 700, enclosedKey: true, enclosedKeyTolerance: 120, removeGreen: true, removeGreenTolerance: 80, removeGreenMinimum: 180, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
   'cloth-jeans-light': { img: 'clothJeansLight', x: 0, y: 0, w: 1, h: 1, maxSide: 700, enclosedKey: true, enclosedKeyTolerance: 120, removeGreen: true, removeGreenTolerance: 80, removeGreenMinimum: 180, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
   'cloth-jeans-black': { img: 'clothJeansBlack', x: 0, y: 0, w: 1, h: 1, maxSide: 700, enclosedKey: true, enclosedKeyTolerance: 120, removeGreen: true, removeGreenTolerance: 80, removeGreenMinimum: 180, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
   'cloth-jeans-low': { img: 'clothJeansLow', x: 0, y: 0, w: 1, h: 1, maxSide: 700, enclosedKey: true, enclosedKeyTolerance: 120, removeGreen: true, removeGreenTolerance: 80, removeGreenMinimum: 180, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
-  'cloth-tshirt-pink': { img: 'clothTshirtPink', x: 0, y: 0, w: 1, h: 1, maxSide: 700, enclosedKey: true, enclosedKeyTolerance: 120, removeGreen: true, removeGreenTolerance: 80, removeGreenMinimum: 180, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  'cloth-tshirt-pink': { img: 'clothTshirtPink', x: 0, y: 0, w: 1, h: 1, maxSide: 700, enclosedKey: true, enclosedKeyTolerance: 120, removeGreen: true, removeGreenTolerance: 80, removeGreenMinimum: 180, trimToMainBounds: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
   'cloth-tshirt-strawberry': { img: 'clothTshirtStrawberry', x: 0, y: 0, w: 1, h: 1, maxSide: 700, enclosedKey: true, enclosedKeyTolerance: 120, removeGreen: true, removeGreenTolerance: 35, removeGreenMinimum: 110, preserveBounds: true, preserveComponents: false, largestComponentOnly: true, avatarFrame: true, frameHeight: 700 },
   'cloth-tshirt-blue': { img: 'clothTshirtBlue', x: 0, y: 0, w: 1, h: 1, maxSide: 700, enclosedKey: true, enclosedKeyTolerance: 120, removeGreen: true, removeGreenTolerance: 80, removeGreenMinimum: 180, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
   'cloth-sneakers-blue': { img: 'clothSneakersBlue', x: 0, y: 0, w: 1, h: 1, maxSide: 700, enclosedKey: true, enclosedKeyTolerance: 120, removeGreen: true, removeGreenTolerance: 80, removeGreenMinimum: 180, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
@@ -538,14 +564,46 @@ const ASSET_CROPS = {
   'card1-mushroom-bag': { img: 'card1MushroomBag', x: 0, y: 0, w: 1, h: 1, maxSide: 700, enclosedKey: true, enclosedKeyTolerance: 120, removeGreen: true, despillGreen: true, removeGreenTolerance: 80, removeGreenMinimum: 180, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
   'card1-mushroom-overalls': { img: 'card1MushroomOveralls', x: 0, y: 0, w: 1, h: 1, maxSide: 700, enclosedKey: true, enclosedKeyTolerance: 120, removeGreen: true, despillGreen: true, removeGreenTolerance: 80, removeGreenMinimum: 180, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
   'card1-mushroom-hair': { img: 'card1MushroomHair', x: 0, y: 0, w: 1, h: 1, maxSide: 700, enclosedKey: true, enclosedKeyTolerance: 120, removeGreen: true, despillGreen: true, removeGreenTolerance: 80, removeGreenMinimum: 180, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
-  'card1-mushroom-hat': { img: 'card1MushroomHat', x: 0, y: 0, w: 1, h: 1, maxSide: 700, enclosedKey: true, enclosedKeyTolerance: 120, removeGreen: true, despillGreen: true, removeGreenTolerance: 80, removeGreenMinimum: 180, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  // Cap and hair in one transparent picture, uploaded as a full avatar frame.
+  'card1-mushroom-hair-hat': { img: 'card1MushroomHairHat', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, removeGreen: true, removeGreenTolerance: 15, removeGreenMinimum: 60, despillGreen: true, trimToMainBounds: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
   'card1-mushroom-shoes': { img: 'card1MushroomShoes', x: 0, y: 0, w: 1, h: 1, maxSide: 700, enclosedKey: true, enclosedKeyTolerance: 120, removeGreen: true, despillGreen: true, removeGreenTolerance: 80, removeGreenMinimum: 180, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
   // Froggy pieces: the pants art is shot on a green screen, the rest on magenta.
   'card2-froggy-pants': { img: 'card2FroggyPants', x: 0, y: 0, w: 1, h: 1, maxSide: 700, enclosedKey: true, enclosedKeyTolerance: 120, removeGreen: true, despillGreen: true, removeGreenTolerance: 80, removeGreenMinimum: 180, removeStrongMagenta: true, trimToMainBounds: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
   'card2-froggy-hair': { img: 'card2FroggyHair', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, removeMagenta: true, removeMagentaTolerance: 120, despillMagenta: true, trimToMainBounds: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
-  'card2-froggy-hat': { img: 'card2FroggyHat', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, removeMagenta: true, removeMagentaTolerance: 120, despillMagenta: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  // Cap and green bob in one transparent picture, like the mushroom hairstyle.
+  // The neon screen passes stay on their default so the green cap itself is safe;
+  // the magenta cleanup matches the art the hat and hair came from.
+  'card2-froggy-hair-hat': { img: 'card2FroggyHat', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, removeMagenta: true, removeMagentaTolerance: 120, despillMagenta: true, trimToMainBounds: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  // Card 3: butterfly set, full avatar frames with transparent backgrounds.
+  'card3-butterfly-dress': { img: 'card3ButterflyDress', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, trimToMainBounds: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  'card3-butterfly-sunglasses': { img: 'card3ButterflySunglasses', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, trimToMainBounds: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  // Butterfly bag: thumbnail art for every tile, front/back halves on the doll,
+  // built the same way as the froggy bag.
+  'card3-butterfly-bag': { img: 'card3ButterflyBagThumb', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, removeStrongMagenta: true, preserveBounds: true, preserveComponents: true },
+  'card3-butterfly-bag-front': { img: 'card3ButterflyBagFront', x: 0, y: 0, w: 1, h: 1, maxSide: 900, skipBackgroundRemoval: true, removeStrongMagenta: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  'card3-butterfly-bag-back': { img: 'card3ButterflyBagBack', x: 0, y: 0, w: 1, h: 1, maxSide: 900, skipBackgroundRemoval: true, removeStrongMagenta: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  'card3-butterfly-boots': { img: 'card3ButterflyBoots', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, trimToMainBounds: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  'card3-butterfly-hair': { img: 'card3ButterflyHair', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, trimToMainBounds: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  // The earrings art holds both sides; the doll draw splits it down the middle.
+  'card3-butterfly-earrings': { img: 'card3ButterflyEarrings', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, trimToMainBounds: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  // Card 4: bee outfit pieces, full avatar frames with transparent backgrounds.
+  'card4-bee-hair': { img: 'card4BeeHair', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, removeStrongMagenta: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  'card4-bee-jumper': { img: 'card4BeeJumper', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, removeStrongMagenta: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  'card4-bee-stockings': { img: 'card4BeeStockings', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, removeStrongMagenta: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  'card4-bee-skirt': { img: 'card4BeeSkirt', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, removeStrongMagenta: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  // Froggy bag: the combined picture is for thumbnails; the front and back
+  // parts are halves of the same avatar frame so they line up on the doll.
+  'card2-froggy-bag': { img: 'card2FroggyBagThumb', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, removeStrongMagenta: true, preserveBounds: true, preserveComponents: true },
+  // The bag parts are painted line art, so they skip the hue-key and
+  // stray-pixel cleanups (they would nibble at thin outlines) and only lose
+  // unmistakable magenta screen pixels.
+  'card2-froggy-bag-front': { img: 'card2FroggyBagFront', x: 0, y: 0, w: 1, h: 1, maxSide: 900, skipBackgroundRemoval: true, removeStrongMagenta: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  'card2-froggy-bag-back': { img: 'card2FroggyBagBack', x: 0, y: 0, w: 1, h: 1, maxSide: 900, skipBackgroundRemoval: true, removeStrongMagenta: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  // Card 2 prize aura: only the unmistakable magenta body shape is keyed out,
+  // so the soft glow around it survives.
+  'effect-froggy': { img: 'card2FroggyEffect', x: 0, y: 0, w: 1, h: 1, maxSide: 900, skipBackgroundRemoval: true, removeStrongMagenta: true, removeStrongMagentaTolerance: 50, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
   'card2-froggy-shirt': { img: 'card2FroggyShirt', x: 0, y: 0, w: 1, h: 1, maxSide: 700, enclosedKey: true, enclosedKeyTolerance: 120, removeGreen: true, despillGreen: true, removeGreenTolerance: 80, removeGreenMinimum: 180, removeStrongMagenta: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
-  'card2-froggy-jacket': { img: 'card2FroggyJacket', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, removeMagenta: true, removeMagentaTolerance: 120, despillMagenta: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, avatarFrameOffsetY: -0.004286, frameHeight: 700 },
+  'card2-froggy-jacket': { img: 'card2FroggyJacket', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, trimToMainBounds: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
   'card2-froggy-boots': { img: 'card2FroggyBoots', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, removeMagenta: true, removeMagentaTolerance: 120, despillMagenta: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
   ...Object.fromEntries(MULTI_FURNITURE_CROP_REGIONS.map(([id, x, y, w, h]) => [id, {
     img: 'multiFurniture', x, y, w, h, maxSide: 500,
@@ -555,7 +613,17 @@ const ASSET_CROPS = {
   }])),
   ...Object.fromEntries(THREE_COLUMN_ANGLE_CROP_REGIONS.concat(SINK_ANGLE_CROP_REGIONS).map(([id, img, x, y, w, h]) => [id, { img, x, y, w, h, maxSide: 500, enclosedKey: true, ...(FURNITURE_CROP_OVERRIDES[id] || {}) }])),
   ...Object.fromEntries(HOBBY_CROP_REGIONS.map(([id, x, y, w, h]) => [id, { img: 'hobby', x, y, w, h, removeEnclosedBg: true }])),
-  'floor-carpet': { img: 'floorCarpet', x: 0, y: 0, w: 1, h: 1, maxSide: 800, removeGreen: true, preserveBounds: true, preserveComponents: true },
+  // Default wall and floor art. Both pictures are transparent cut-outs on the
+  // same canvas, drawn by width and pinned to the bottom of the room canvas so
+  // the floor meets the wall's bottom lines.
+  'wall-default': {
+    img: 'defaultWall', x: 0, y: 0, w: 1, h: 1, maxSide: 1400,
+    skipBackgroundRemoval: true, preserveBounds: true, preserveComponents: true,
+  },
+  'floor-default': {
+    img: 'defaultFloor', x: 0, y: 0, w: 1, h: 1, maxSide: 1400,
+    skipBackgroundRemoval: true, preserveBounds: true, preserveComponents: true,
+  },
   'pet-decor-tree-classic-front': { img: 'petFurniClassic', x: 0.04, y: 0, w: 0.52, h: 0.94, maxSide: 700, enclosedKey: true, preserveBounds: true, preserveComponents: true },
   'pet-decor-tree-classic-back': { img: 'petFurniClassic', x: 0.03, y: 0.30, w: 0.37, h: 0.62, maxSide: 600, enclosedKey: true, preserveBounds: true, preserveComponents: true },
   'pet-decor-bed-classic': { img: 'petFurniClassic', x: 0.52, y: 0.08, w: 0.47, h: 0.43, maxSide: 600, enclosedKey: true, preserveBounds: true, preserveComponents: false },
@@ -629,6 +697,33 @@ Object.entries(FACE_SKIN_PREFIXES).forEach(([skin, skinPrefix]) => {
   });
 });
 
+// Rustic starter furniture: the bed, bookcase, sink and fridge each ship as
+// separate front and back images instead of a multi-angle sheet.
+const RUSTIC_FURNITURE_ART = [
+  ['angle-bed-timber-front', 'Bed - Front.png'],
+  ['angle-bed-timber-back', 'Bed - Back.png'],
+  ['angle-bookcase-rusty-front', 'Bookshelf - Rusty - Front.png'],
+  ['angle-bookcase-rusty-back', 'Bookshelf - Rusty - Back.png'],
+  ['angle-bookcase-restored-front', 'Bookshelf - Restored - Front.png'],
+  ['angle-bookcase-restored-back', 'Bookshelf - Restored - Back.png'],
+  ['angle-fridge-rusty-front', 'Fridge - Rusty - Front.png'],
+  ['angle-fridge-rusty-back', 'Fridge - Rusty - Back.png'],
+  ['angle-fridge-restored-front', 'Fridge - Restored - Front.png'],
+  ['angle-fridge-restored-back', 'Fridge - Restored - Back.png'],
+  ['angle-sink-rusty-front', 'Sink - Rusty - Front.png'],
+  ['angle-sink-rusty-back', 'Sink - Rusty - Back.png'],
+  ['angle-sink-restored-front', 'Sink - Restored - Front.png'],
+  ['angle-sink-restored-back', 'Sink - Restored - Back.png'],
+];
+RUSTIC_FURNITURE_ART.forEach(([assetId, fileName]) => {
+  const assetKey = assetId.replace(/-/g, '_');
+  ASSET_FILES[assetKey] = 'assets/Furniture/' + fileName;
+  ASSET_CROPS[assetId] = {
+    img: assetKey, x: 0, y: 0, w: 1, h: 1, maxSide: 900,
+    skipBackgroundRemoval: true, preserveComponents: true,
+  };
+});
+
 ASSET_FILES.furnitureOvens = 'assets/Furniture/Ovens 1.JPG';
 ASSET_FILES.furnitureLamps = 'assets/Furniture/Lamps 1.JPG';
 ASSET_FILES.furnitureTreadmills = 'assets/Hobby Items/Treadmills 1.JPG';
@@ -654,25 +749,6 @@ ASSET_FILES.furnitureBgVet = 'assets/Backgrounds/Background Vet.JPG';
 ASSET_FILES.furnitureBgVlogging = 'assets/Backgrounds/Background Vlogging.JPG';
 ASSET_FILES.furnitureBgWritersRoom = 'assets/Backgrounds/Background Writers Room.JPG';
 ASSET_FILES.furnitureBgSewingShop = 'assets/Backgrounds/Sewing Shop.JPG';
-ASSET_FILES.wallPinkBrick = 'assets/Walls and Floors/Brick Wall Option 1.jpg';
-ASSET_FILES.wallBlueBricks = 'assets/Walls and Floors/Wallpaper Blue Bricks.JPG';
-ASSET_FILES.wallBluePaint = 'assets/Walls and Floors/Wallpaper Blue Paint .JPG';
-ASSET_FILES.wallPinkStriped = 'assets/Walls and Floors/Wallpaper Pink Striped.JPG';
-ASSET_FILES.wallDarkBlue = 'assets/Walls and Floors/Wallpaper dark blue.JPG';
-ASSET_FILES.wallGrannyFloral = 'assets/Walls and Floors/Wallpaper granny floral.JPG';
-ASSET_FILES.wallStarsClouds = 'assets/Walls and Floors/Wallpaper stars and clouds.JPG';
-ASSET_FILES.wallVintage = 'assets/Walls and Floors/Wallpaper Vintage .JPG';
-ASSET_FILES.wallPurpleStriped = 'assets/Walls and Floors/Wallpaper purple striped.JPG';
-ASSET_FILES.wallVintage2 = 'assets/Walls and Floors/Wallpaper vintage 2.JPG';
-const WALLPAPER_CROP_REGIONS = [
-  ['wall-brick-pink', 'wallPinkBrick'], ['wall-brick-blue', 'wallBlueBricks'],
-  ['wall-paint-blue', 'wallBluePaint'], ['wall-stripes-pink', 'wallPinkStriped'],
-  ['wall-deep-blue', 'wallDarkBlue'], ['wall-granny-floral', 'wallGrannyFloral'],
-  ['wall-stars-clouds', 'wallStarsClouds'],
-  ['wall-vintage', 'wallVintage'],
-  ['wall-stripes-purple', 'wallPurpleStriped'],
-  ['wall-vintage-2', 'wallVintage2'],
-];
 
 const ADDITIONAL_ANGLE_REGION_ITEMS = [
   ['angle-oven-peony', 'furnitureOvens', 0.015, 0.305, 0.015, 0.305],
@@ -755,16 +831,28 @@ Object.assign(ASSET_CROPS,
   Object.fromEntries(LAMP_CROP_REGIONS.map(([id, img, x, w]) => [id, { img, x, y: 0, w, h: 1, maxSide: 600, enclosedKey: true }])),
   Object.fromEntries(EASEL_CROP_REGIONS.map(([id, img, x, w]) => [id, { img, x, y: 0, w, h: 1, maxSide: 600, enclosedKey: true }])),
   Object.fromEntries(BACKGROUND_CROP_REGIONS.map(([id, img]) => [id, { img, x: 0, y: 0, w: 1, h: 1, maxSide: 900, preserveBounds: true, preserveComponents: true, skipBackgroundRemoval: true }])),
-  Object.fromEntries(WALLPAPER_CROP_REGIONS.map(([id, img]) => [id, {
-    img, x: 0, y: 0, w: 1, h: 1, maxSide: 900, preserveBounds: true, preserveComponents: true,
-    enclosedKey: true, enclosedKeyTolerance: 320, removeGreen: true, removeGreenMinimum: 10,
-  }])),
   Object.fromEntries(RARE_FURNITURE_CROP_REGIONS.map(([id, img, x, y, w, h, options]) => [id, {
     img, x, y, w, h, maxSide: 900, enclosedKey: true, preserveComponents: true, ...(options || {}),
   }]))
 );
 ['hobby-tv-blue-front', 'hobby-tv-lavender-front', 'hobby-computer-beige-front', 'hobby-computer-beige-back', 'hobby-computer-black-front', 'hobby-computer-black-back', 'hobby-computer-blue', 'hobby-computer-pink', 'hobby-mannequin-pink-front'].forEach((id) => {
   if (ASSET_CROPS[id]) ASSET_CROPS[id].preserveComponents = false;
+});
+
+// Art that is genuinely neon green or magenta (and photo backgrounds full of
+// foliage) is exempt from the default screen key; everything else gets it.
+['pet-decor-tower-green', 'pet-decor-tower-blue', 'hobby-green-screen-front', 'hobby-green-screen-back'].forEach((id) => {
+  if (ASSET_CROPS[id]) ASSET_CROPS[id].skipNeonScreenKey = true;
+});
+BACKGROUND_CROP_REGIONS.forEach(([id]) => {
+  if (ASSET_CROPS[id]) ASSET_CROPS[id].skipNeonScreenKey = true;
+});
+// Furniture and hobby sheets are photographs of real painted props (ivy ovens,
+// woodland treadmills, green cat trees), so they keep their own colours.
+Object.values(ASSET_CROPS).forEach((crop) => {
+  if (typeof crop.img === 'string' && /^(furniture|multi|pet|hobby|careerHobby|rareFurniture)/i.test(crop.img)) {
+    crop.skipNeonScreenKey = true;
+  }
 });
 
 const ASSETS = { bed: null, fridge: null, stove: null };
@@ -1027,10 +1115,18 @@ function processRegion(img, crop) {
     // this crop, so a green iris or a pink lip on a magenta sheet is left alone.
     const greenIsScreen = !crop.screenFloodKey || detectedScreenHue === 'green';
     const magentaIsScreen = !crop.screenFloodKey || detectedScreenHue === 'magenta';
+    // Screen colours are keyed out of every picture by default, so any newly
+    // uploaded art is cleaned without extra setup. A crop can opt out (art that
+    // really is neon green or magenta) with skipNeonScreenKey, or switch a
+    // single colour off by setting its removeNeon flag to false.
+    const removeNeonGreen = crop.removeNeonGreen === undefined
+      ? !crop.skipNeonScreenKey : !!crop.removeNeonGreen;
+    const removeNeonMagenta = crop.removeNeonMagenta === undefined
+      ? !crop.skipNeonScreenKey : !!crop.removeNeonMagenta;
     // Bright green screen can show up without a detectable border colour (a
     // transparent PNG with green still baked in, say). Erase pixels that are
     // unmistakably neon: high green with red and blue well below it.
-    if (crop.removeNeonGreen && greenIsScreen) {
+    if (removeNeonGreen && greenIsScreen) {
       const minGreen = Number.isFinite(crop.neonGreenMinimum) ? crop.neonGreenMinimum : 160;
       const minStrength = Number.isFinite(crop.neonGreenStrength) ? crop.neonGreenStrength : 120;
       for (let p = 0; p < sw * sh; p++) {
@@ -1041,7 +1137,7 @@ function processRegion(img, crop) {
       }
     }
     // Same for a magenta screen: high red and blue together, green well below.
-    if (crop.removeNeonMagenta && magentaIsScreen) {
+    if (removeNeonMagenta && magentaIsScreen) {
       const minSide = Number.isFinite(crop.neonMagentaMinimum) ? crop.neonMagentaMinimum : 150;
       const minStrength = Number.isFinite(crop.neonMagentaStrength) ? crop.neonMagentaStrength : 150;
       for (let p = 0; p < sw * sh; p++) {
@@ -1531,10 +1627,10 @@ function cutAssetSheet(key, im) {
   const collectionCardItemIds = typeof COLLECTION_CARDS !== 'undefined'
     ? COLLECTION_CARDS.flatMap((card) => {
       const look = card && card.look ? card.look : {};
-      return [look.hair, look.top, look.outerwear, look.bottom, look.shoes, look.makeup]
+      return [look.hair, look.top, look.dress, look.outerwear, look.bottom, look.shoes, look.makeup, look.effect]
         .concat(Array.isArray(look.accessories) ? look.accessories : []);
     }) : [];
-  const collectionItemIds = [collectionLook.hair, collectionLook.top, collectionLook.outerwear, collectionLook.bottom, collectionLook.shoes, collectionLook.makeup]
+  const collectionItemIds = [collectionLook.hair, collectionLook.top, collectionLook.dress, collectionLook.outerwear, collectionLook.bottom, collectionLook.shoes, collectionLook.makeup, collectionLook.effect]
     .concat(Array.isArray(collectionLook.accessories) ? collectionLook.accessories : [], collectionCardItemIds).filter(Boolean);
   const collectionUsesAsset = key.startsWith('avatarSkin') || key.startsWith('avatarFace') || key.startsWith('avatarHand') ||
     collectionItemIds.some((id) => ASSET_CROPS[id] && ASSET_CROPS[id].img === key);
@@ -1542,16 +1638,18 @@ function cutAssetSheet(key, im) {
   if ((key === 'cardFrame' || key === 'cardFrameIncomplete') && currentScreen === 'collection' &&
       typeof renderCollectionScreen === 'function') renderCollectionScreen();
   if ((key === 'moodFrame' || key.startsWith('moodFace') || key.startsWith('furnitureBg')) && typeof drawMoodPortrait === 'function') drawMoodPortrait();
-  if ((key === 'hobby' || key.startsWith('careerHobby') || key === 'multiFurniture' || key === 'floorCarpet' ||
-      key.startsWith('pet') || key.startsWith('furniture') || key.startsWith('wall') || key === 'sewingMachines') && typeof S !== 'undefined' && S) {
+  if ((key === 'hobby' || key.startsWith('careerHobby') || key === 'multiFurniture' ||
+      key.startsWith('floor_') || key.startsWith('pet') || key.startsWith('furniture') || key.startsWith('wall') || key === 'sewingMachines') && typeof S !== 'undefined' && S) {
     if (currentScreen === 'shop' && typeof renderShop === 'function') renderShop();
     if (currentScreen === 'decorate' && typeof renderDecorPanel === 'function') renderDecorPanel();
   }
-  if ((['handbag', 'dressChef', 'dressDamsel'].includes(key) || key.startsWith('hair') || key.startsWith('rare') || key.startsWith('card1Mushroom')) &&
+  if ((['handbag', 'dressChef', 'dressDamsel', 'dressCream', 'dressRuffle', 'topWhiteLace'].includes(key) || key.startsWith('hair') || key.startsWith('rare') || key.startsWith('card1Mushroom') ||
+      key.startsWith('card2Froggy') || key.startsWith('card3Butterfly') || key.startsWith('card4Bee')) &&
       typeof S !== 'undefined' && S) {
     if (typeof drawProfileAvatar === 'function') drawProfileAvatar();
     if (currentScreen === 'shop' && typeof renderShop === 'function') renderShop();
     if (currentScreen === 'dressup' && typeof renderDressItems === 'function') renderDressItems();
+    if (currentScreen === 'room' && typeof drawRoom === 'function') drawRoom();
   }
   if ((key === 'cleaningRoomIcons' || key === 'cleaningUtilityIcons') && window.cleaningTasks) {
     window.cleaningTasks.refreshIcons();
