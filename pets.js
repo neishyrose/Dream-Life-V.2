@@ -92,6 +92,7 @@
       delegated: !!task.delegated,
       rewarded: !!task.rewarded,
       rewardSnapshot: task.rewardSnapshot && typeof task.rewardSnapshot === 'object' ? task.rewardSnapshot : null,
+      goalCategory: typeof resolvedGoalCategory === 'function' ? resolvedGoalCategory(task, 'pets') : 'social',
     };
   }
 
@@ -618,6 +619,11 @@
     });
     energySelect.value = String(existing ? existing.energy : 1);
     energyLabelElement.appendChild(energySelect);
+    const goalLabelElement = document.createElement('label');
+    goalLabelElement.className = 'cleaning-edit-field';
+    goalLabelElement.textContent = 'Mood bar';
+    const goalSelect = makeGoalBarSelect(existing && existing.goalCategory, 'pets', existing ? existing.title : '');
+    goalLabelElement.appendChild(goalSelect);
     const frequencyLabel = document.createElement('label');
     frequencyLabel.className = 'cleaning-edit-field';
     frequencyLabel.textContent = 'Frequency';
@@ -635,7 +641,7 @@
     frequencySelect.appendChild(customOption);
     frequencySelect.value = existing ? (isStandard ? existing.frequency : '__custom__') : 'Daily';
     frequencyLabel.appendChild(frequencySelect);
-    settings.append(energyLabelElement, frequencyLabel);
+    settings.append(energyLabelElement, goalLabelElement, frequencyLabel);
     form.appendChild(settings);
 
     const customFrequency = document.createElement('div');
@@ -709,6 +715,7 @@
         petId,
         title,
         energy: Number(energySelect.value),
+        goalCategory: goalSelect.value,
         frequency,
         intervalMs,
         completed: existing && existing.completed,
