@@ -84,7 +84,9 @@
       isCustom: !!task.isCustom || !template,
       petId,
       title: typeof task.title === 'string' && task.title.trim() ? task.title.trim() : (template ? template.title : 'Pet care task'),
-      energy: Number.isFinite(task.energy) ? Math.max(1, Math.min(3, Math.floor(task.energy))) : (template ? template.energy : 1),
+      energy: typeof taskEnergyTag === 'function'
+        ? taskEnergyTag(task.energy != null && task.energy !== '' ? task.energy : (template ? template.energy : 'low'))
+        : (Number.isFinite(task.energy) ? task.energy : (template ? template.energy : 1)),
       frequency,
       intervalMs,
       completed,
@@ -168,7 +170,7 @@
   }
 
   function appendEnergy(parent, level) {
-    const energy = Math.max(1, Math.min(3, Number(level) || 1));
+    const energy = typeof taskEnergyRank === 'function' ? taskEnergyRank(level) : Math.max(1, Math.min(3, Number(level) || 1));
     const bolts = document.createElement('span');
     bolts.className = 'cleaning-energy cleaning-energy-' + energy;
     bolts.textContent = Array(energy).fill('⚡').join('');
@@ -360,7 +362,9 @@
       templateId: template.id,
       petId: template.petId,
       title: previous && previous.title ? previous.title : template.title,
-      energy: previous && Number.isFinite(previous.energy) ? previous.energy : template.energy,
+      energy: typeof taskEnergyTag === 'function'
+        ? taskEnergyTag(previous && previous.energy != null && previous.energy !== '' ? previous.energy : template.energy)
+        : (previous && Number.isFinite(previous.energy) ? previous.energy : template.energy),
       frequency: previous && previous.frequency ? previous.frequency : template.frequency,
       intervalMs: previous && Number.isFinite(previous.intervalMs) && previous.intervalMs > 0 ? previous.intervalMs : template.intervalMs,
       completed: previous && previous.completed,
@@ -472,7 +476,7 @@
     energyRoot.appendChild(makeFilterButton('All', filterEnergy === '*', () => {
       filterEnergy = '*'; renderDashboard();
     }));
-    [['Low', '1'], ['Medium', '2'], ['High', '3']].forEach(([label, value]) => {
+    [['Low', 'low'], ['Medium', 'medium'], ['High', 'high']].forEach(([label, value]) => {
       energyRoot.appendChild(makeFilterButton(label, filterEnergy === value, () => {
         filterEnergy = value; renderDashboard();
       }));
@@ -611,13 +615,13 @@
     energyLabelElement.className = 'cleaning-edit-field';
     energyLabelElement.textContent = 'Energy level';
     const energySelect = document.createElement('select');
-    [['1', 'Low'], ['2', 'Medium'], ['3', 'High']].forEach(([value, label]) => {
+    [['low', 'Low'], ['medium', 'Medium'], ['high', 'High']].forEach(([value, label]) => {
       const option = document.createElement('option');
       option.value = value;
       option.textContent = label;
       energySelect.appendChild(option);
     });
-    energySelect.value = String(existing ? existing.energy : 1);
+    energySelect.value = typeof taskEnergyTag === 'function' ? taskEnergyTag(existing ? existing.energy : 'low') : 'low';
     energyLabelElement.appendChild(energySelect);
     const goalLabelElement = document.createElement('label');
     goalLabelElement.className = 'cleaning-edit-field';
@@ -714,7 +718,7 @@
         isCustom: !keepTemplate,
         petId,
         title,
-        energy: Number(energySelect.value),
+        energy: typeof taskEnergyTag === 'function' ? taskEnergyTag(energySelect.value) : energySelect.value,
         goalCategory: goalSelect.value,
         frequency,
         intervalMs,
@@ -883,7 +887,7 @@
     const tasks = setup.tasks.filter((task) => {
       const done = isTaskComplete(task, now);
       return (filterPetId === '*' || task.petId === filterPetId) &&
-        (filterEnergy === '*' || String(task.energy) === filterEnergy) &&
+        (filterEnergy === '*' || (typeof taskEnergyTag === 'function' ? taskEnergyTag(task.energy) : String(task.energy)) === filterEnergy) &&
         (filterStatus === '*' || (filterStatus === 'completed') === done);
     });
     tasks.sort((a, b) => {

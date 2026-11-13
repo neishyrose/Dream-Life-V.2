@@ -43,12 +43,12 @@
 <div id="app" class="hidden">
   <header id="topbar">
     <div class="who">
-      <div class="avatar-portrait-stack energy-look-okay" data-energy-look="okay">
+      <div class="avatar-portrait-stack energy-look-medium" data-energy-look="medium">
         <canvas id="moodportrait" width="256" height="256" role="img" aria-label="Avatar portrait"></canvas>
-        <!-- ART SLOT energy-look-low-robe: draw a sleepy robe overlay and set it as the background of [data-asset-slot="energy-look-low-robe"] (see style.css). -->
-        <div class="energy-look-art" data-asset-slot="energy-look-low-robe" aria-hidden="true"></div>
-        <!-- ART SLOT energy-look-full-sparkle: draw sparkles and set them as the background of [data-asset-slot="energy-look-full-sparkle"]. -->
-        <div class="energy-look-sparkle" data-asset-slot="energy-look-full-sparkle" aria-hidden="true"><span>✦</span><span>✧</span><span>✦</span></div>
+        <!-- ART SLOT energy-look-low-robe: assets/energy/look-low-robe.png. The CSS shawl shows until that file is drawn. -->
+        <div class="energy-look-art" data-asset-slot="energy-look-low-robe" data-asset-path="assets/energy/look-low-robe.png" aria-hidden="true"></div>
+        <!-- ART SLOT energy-look-high-sparkle: assets/energy/look-high-sparkle.png. The CSS sparkles show until that file is drawn. -->
+        <div class="energy-look-sparkle" data-asset-slot="energy-look-high-sparkle" data-asset-path="assets/energy/look-high-sparkle.png" aria-hidden="true"><span>✦</span><span>✧</span><span>✦</span></div>
         <p id="avatar-thought" class="avatar-thought hidden" role="status" aria-live="polite"></p>
       </div>
       <div class="who-details">
@@ -159,9 +159,9 @@
         <label for="taskenergyfilter">Energy</label>
         <select id="taskenergyfilter">
           <option value="*">All levels</option>
-          <option value="1">Low</option>
-          <option value="2">Medium</option>
-          <option value="3">High</option>
+          <option value="low">Low</option>
+          <option value="medium">Medium</option>
+          <option value="high">High</option>
         </select>
       </div>
       <form id="folderform" class="inline-form hidden">
@@ -179,9 +179,9 @@
         <div class="taskform-grid">
           <label>Energy
             <select id="taskenergy" aria-label="Energy tag">
-              <option value="1">Low</option>
-              <option value="2">Medium</option>
-              <option value="3">High</option>
+              <option value="low">Low</option>
+              <option value="medium">Medium</option>
+              <option value="high">High</option>
             </select>
           </label>
           <label>Mood bar

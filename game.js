@@ -1187,8 +1187,8 @@ function normalizeState() {
   S.friends = Array.isArray(S.friends) ? S.friends : [];
   S.tasks.forEach((task) => {
     if (!task || typeof task !== 'object') return;
-    const savedLevel = Number.isFinite(task.energyLevel) ? task.energyLevel : task.difficulty;
-    task.energyLevel = Math.max(1, Math.min(3, Math.floor(Number(savedLevel) || 1)));
+    const savedLevel = task.energyLevel != null && task.energyLevel !== '' ? task.energyLevel : task.difficulty;
+    task.energyLevel = taskEnergyTag(savedLevel);
     task.delegated = !!task.delegated;
     const subtasks = Array.isArray(task.subtasks) ? task.subtasks : [];
     subtasks.forEach((step) => {
@@ -5093,7 +5093,7 @@ function initTasks() {
     e.preventDefault();
     const title = $('#tasktitle').value.trim();
     if (!title) return;
-    const energyLevel = Number($('#taskenergy').value);
+    const energyLevel = taskEnergyTag($('#taskenergy').value);
     const folder = $('#taskfolder').value || S.taskFolders[0] || 'General';
     const repeating = $('#taskrepeat').checked;
     const count = Math.max(1, Math.min(365, Number($('#repeatvalue').value) || 1));
@@ -5158,12 +5158,13 @@ function taskIsDone(task, now) {
 }
 
 function taskEnergyIndicator(level) {
-  const energy = Math.max(1, Math.min(3, Math.floor(Number(level) || 1)));
+  const energy = taskEnergyRank(level);
+  const name = energyLevelLabel(level);
   const indicator = document.createElement('span');
   indicator.className = 'cleaning-energy cleaning-energy-' + energy;
   indicator.textContent = Array(energy).fill('⚡').join('');
   indicator.setAttribute('role', 'img');
-  indicator.setAttribute('aria-label', energy + ' energy level');
+  indicator.setAttribute('aria-label', name + ' energy');
   return indicator;
 }
 
@@ -5343,7 +5344,7 @@ function renderTasks() {
   const tasks = S.tasks.filter((task) => {
     const done = taskIsDone(task, now);
     return (folder === '*' || task.folder === folder) &&
-      (energyFilter === '*' || String(task.energyLevel) === energyFilter) &&
+      (energyFilter === '*' || taskEnergyTag(task.energyLevel) === energyFilter) &&
       (status === '*' || (status === 'completed') === done);
   });
   tasks.sort((a, b) => comparePlanTasks('personal:' + a.id, taskIsDone(a, now), 'personal:' + b.id, taskIsDone(b, now)));
@@ -5399,15 +5400,15 @@ function renderTasks() {
     energyLabel.append('Energy');
     const energySelect = document.createElement('select');
     energySelect.setAttribute('aria-label', 'Energy tag');
-    [['1', 'Low'], ['2', 'Medium'], ['3', 'High']].forEach(([value, label]) => {
+    [['low', 'Low'], ['medium', 'Medium'], ['high', 'High']].forEach(([value, label]) => {
       const option = document.createElement('option');
       option.value = value;
       option.textContent = label;
       energySelect.appendChild(option);
     });
-    energySelect.value = String(clampTaskEnergy(task.energyLevel));
+    energySelect.value = taskEnergyTag(task.energyLevel);
     energySelect.addEventListener('change', () => {
-      task.energyLevel = clampTaskEnergy(energySelect.value);
+      task.energyLevel = taskEnergyTag(energySelect.value);
       save();
       renderTasks();
     });
@@ -5447,7 +5448,7 @@ function renderTasks() {
         subcheck.disabled = done || !!subtask.completed;
         subcheck.onchange = () => completeSubtask(task.id, subtask.id, subcheck);
         const text = document.createElement('span');
-        text.textContent = subtask.title + (Number(task.energyLevel) === 2
+        text.textContent = subtask.title + (taskEnergyRank(task.energyLevel) === 2
           ? ' · +' + taskSubtaskCoinReward(task, index) + ' coins' : '');
         row.append(subcheck, text);
         steps.appendChild(row);
@@ -6375,14 +6376,14 @@ function applyEnergyLook() {
   const stack = document.querySelector('.avatar-portrait-stack');
   if (!stack) return;
   const level = S && S.energyCheckIn && S.energyCheckIn.level;
-  const look = level === 'low' || level === 'full' ? level : 'okay';
+  const look = level === 'low' || level === 'high' ? level : 'medium';
   stack.dataset.energyLook = look;
-  stack.classList.remove('energy-look-low', 'energy-look-okay', 'energy-look-full');
+  stack.classList.remove('energy-look-low', 'energy-look-medium', 'energy-look-high', 'energy-look-okay', 'energy-look-full');
   stack.classList.add('energy-look-' + look);
   const robe = stack.querySelector('[data-asset-slot="energy-look-low-robe"]');
-  const sparkle = stack.querySelector('[data-asset-slot="energy-look-full-sparkle"]');
+  const sparkle = stack.querySelector('[data-asset-slot="energy-look-high-sparkle"]');
   if (robe) robe.hidden = look !== 'low';
-  if (sparkle) sparkle.hidden = look !== 'full';
+  if (sparkle) sparkle.hidden = look !== 'high';
 }
 
 function renderDayPlanBanner() {
@@ -6400,7 +6401,7 @@ function renderDayPlanBanner() {
     banner.textContent = '';
     return;
   }
-  const labels = { low: 'Low', okay: 'Okay', full: 'Full' };
+  const labels = { low: 'Low', medium: 'Medium', high: 'High' };
   const plan = Array.isArray(day.plan) ? day.plan : [];
   const done = plan.filter((item) => (day.completedKeys || []).includes(item.key)).length;
   banner.classList.remove('hidden');
@@ -6433,8 +6434,8 @@ function energyChoiceBlurb(level) {
   const spec = LIFE_BALANCE.energyPlan[level];
   if (!spec) return '';
   if (level === 'low') return 'A soft day. About ' + spec.min + ' to ' + spec.max + ' gentle tasks.';
-  if (level === 'okay') return 'A steady day. About ' + spec.min + ' to ' + spec.max + ' tasks.';
-  return 'A full day. ' + spec.min + ' or more tasks, if you want them.';
+  if (level === 'medium') return 'A steady day. About ' + spec.min + ' to ' + spec.max + ' tasks.';
+  return 'A high-energy day. ' + spec.min + ' or more tasks, if you want them.';
 }
 
 function showEnergyCheckIn() {
@@ -6456,11 +6457,11 @@ function showEnergyCheckIn() {
   const choices = document.createElement('div');
   choices.className = 'energy-checkin-choices';
   const options = [
-    ['low', 'Low', 'energy-checkin-icon-low'],
-    ['okay', 'Okay', 'energy-checkin-icon-okay'],
-    ['full', 'Full', 'energy-checkin-icon-full'],
+    ['low', 'Low', 'energy-checkin-icon-low', 'assets/energy/check-in-low.png'],
+    ['medium', 'Medium', 'energy-checkin-icon-medium', 'assets/energy/check-in-medium.png'],
+    ['high', 'High', 'energy-checkin-icon-high', 'assets/energy/check-in-high.png'],
   ];
-  options.forEach(([level, label, slot]) => {
+  options.forEach(([level, label, slot, path]) => {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'energy-checkin-choice';
@@ -6468,6 +6469,7 @@ function showEnergyCheckIn() {
     const icon = document.createElement('span');
     icon.className = 'energy-slot-icon energy-slot-icon-' + level;
     icon.dataset.assetSlot = slot;
+    icon.dataset.assetPath = path;
     icon.setAttribute('aria-hidden', 'true');
     const name = document.createElement('strong');
     name.textContent = label;
@@ -8476,7 +8478,7 @@ function canProgressTask() {
 }
 
 function taskRewardAmounts(energyLevel) {
-  const level = Math.max(1, Math.min(3, Math.floor(Number(energyLevel) || 1)));
+  const level = taskEnergyRank(energyLevel);
   const row = LIFE_BALANCE.rewards[level] || LIFE_BALANCE.rewards[1];
   return [row.coins, row.energy, row.xp, row.multiplierChance];
 }
@@ -8750,7 +8752,7 @@ function doHobbyAction(item, id) {
 
 function grantStandardRealTask(task, source) {
   const subject = task && typeof task === 'object' ? task : { energyLevel: 1, goalCategory: 'social' };
-  subject.energyLevel = subject.energyLevel || subject.energy || 1;
+  subject.energyLevel = taskEnergyTag(subject.energyLevel || subject.energy || 'low');
   subject.goalCategory = resolvedGoalCategory(subject, 'friends');
   const scale = lockPayoutScale(subject);
   const reward = grantTaskReward(subject.energyLevel, undefined, true, scale);

@@ -130,13 +130,13 @@ const LIFE_BALANCE = {
   welcomeCoins: 30,
 
   // Morning energy check-in. Once per wake-up day, after the bars reset.
-  // Low is a short gentle list, Okay a steady one, Full a full plate
+  // Low is a short gentle list, Medium a steady one, High a long one
   // (at least 6, and more when that many matching tasks are waiting, up to max).
-  // taskEnergy is the tag the plan prefers: 1 low, 2 medium, 3 high.
+  // taskEnergy is the tag the plan prefers: low, medium, or high.
   energyPlan: {
-    low: { min: 2, max: 3, taskEnergy: 1 },
-    okay: { min: 4, max: 5, taskEnergy: 2 },
-    full: { min: 6, max: 8, taskEnergy: 3 },
+    low: { min: 2, max: 3, taskEnergy: 'low' },
+    medium: { min: 4, max: 5, taskEnergy: 'medium' },
+    high: { min: 6, max: 8, taskEnergy: 'high' },
   },
 
   // Same gift whatever the morning energy was. Paid once per wake-day.
@@ -249,12 +249,40 @@ function freshEnergyCheckIn(day) {
   };
 }
 
-const ENERGY_CHECK_LEVELS = ['low', 'okay', 'full'];
+const ENERGY_CHECK_LEVELS = ['low', 'medium', 'high'];
 
-function clampTaskEnergy(value) {
+// Older mornings stored okay and full. Tasks may store those words or the
+// numbers 1, 2 and 3. Everything loads as low, medium, or high.
+function taskEnergyTag(value) {
+  const text = String(value == null ? '' : value).trim().toLowerCase();
+  if (text === 'medium' || text === 'okay' || text === '2') return 'medium';
+  if (text === 'high' || text === 'full' || text === '3') return 'high';
+  if (text === 'low' || text === '1') return 'low';
   const number = Math.floor(Number(value));
-  if (!Number.isFinite(number)) return 1;
-  return Math.max(1, Math.min(3, number));
+  if (number === 2) return 'medium';
+  if (number >= 3) return 'high';
+  return 'low';
+}
+
+function taskEnergyRank(value) {
+  const tag = taskEnergyTag(value);
+  if (tag === 'high') return 3;
+  if (tag === 'medium') return 2;
+  return 1;
+}
+
+function migrateDayEnergyLevel(value) {
+  if (value === 'okay') return 'medium';
+  if (value === 'full') return 'high';
+  if (value === 'low' || value === 'medium' || value === 'high') return value;
+  return '';
+}
+
+function energyLevelLabel(value) {
+  const tag = migrateDayEnergyLevel(value) || taskEnergyTag(value);
+  if (tag === 'high') return 'High';
+  if (tag === 'medium') return 'Medium';
+  return 'Low';
 }
 
 function roundBalance(value) {
@@ -394,8 +422,8 @@ function migrateGoalSave() {
   // goalsDay is left alone when it is missing, so this first morning keeps
   // the converted bars instead of wiping them as a reset.
   ensureGoalDay();
+  migrateEnergyNames();
   ensureEnergyCheckIn();
-  ensureTaskEnergyTags();
 }
 
 function ensureRewardLedger() {
@@ -422,28 +450,40 @@ function ensureRestToken(date = new Date()) {
 }
 
 // Old tasks with no energy tag become Low. Built-in cleaning, pet and friend
-// tasks already carry a sensible 1, 2 or 3 on their templates, and that value
-// is kept. Nothing else on the task is touched.
+// tasks already carry a sensible low, medium, or high tag (older saves used
+// 1, 2, 3, or the words okay and full). Nothing else on the task is touched.
 function ensureTaskEnergyTags() {
   if (!S) return;
   (Array.isArray(S.tasks) ? S.tasks : []).forEach((task) => {
     if (!task || typeof task !== 'object') return;
-    const saved = Number.isFinite(Number(task.energyLevel)) ? task.energyLevel : task.difficulty;
-    task.energyLevel = clampTaskEnergy(saved);
+    const saved = task.energyLevel != null && task.energyLevel !== '' ? task.energyLevel : task.difficulty;
+    task.energyLevel = taskEnergyTag(saved);
   });
   const cleaning = S.cleaningSetup && S.cleaningSetup.tasks;
   (Array.isArray(cleaning) ? cleaning : []).forEach((task) => {
-    if (task && typeof task === 'object') task.energy = clampTaskEnergy(Number.isFinite(Number(task.energy)) ? task.energy : 1);
+    if (task && typeof task === 'object') task.energy = taskEnergyTag(task.energy);
   });
   const pets = S.petSetup && S.petSetup.tasks;
   (Array.isArray(pets) ? pets : []).forEach((task) => {
-    if (task && typeof task === 'object') task.energy = clampTaskEnergy(Number.isFinite(Number(task.energy)) ? task.energy : 1);
+    if (task && typeof task === 'object') task.energy = taskEnergyTag(task.energy);
   });
   (Array.isArray(S.friends) ? S.friends : []).forEach((friend) => {
     (friend && Array.isArray(friend.tasks) ? friend.tasks : []).forEach((task) => {
-      if (task && typeof task === 'object') task.energy = clampTaskEnergy(Number.isFinite(Number(task.energy)) ? task.energy : 1);
+      if (task && typeof task === 'object') task.energy = taskEnergyTag(task.energy);
     });
   });
+}
+
+function migrateEnergyNames() {
+  if (!S) return;
+  if (S.energyCheckIn && typeof S.energyCheckIn === 'object' && !Array.isArray(S.energyCheckIn)) {
+    S.energyCheckIn.level = migrateDayEnergyLevel(S.energyCheckIn.level);
+  }
+  (Array.isArray(S.dayHistory) ? S.dayHistory : []).forEach((entry) => {
+    if (!entry || typeof entry !== 'object' || typeof entry.energy !== 'string') return;
+    entry.energy = migrateDayEnergyLevel(entry.energy);
+  });
+  ensureTaskEnergyTags();
 }
 
 function ensureEnergyCheckIn() {
@@ -458,7 +498,8 @@ function ensureEnergyCheckIn() {
     else S.energyCheckIn = freshEnergyCheckIn(today);
   }
   const day = S.energyCheckIn;
-  day.level = ENERGY_CHECK_LEVELS.includes(day.level) ? day.level : '';
+  day.level = migrateDayEnergyLevel(day.level);
+  if (!ENERGY_CHECK_LEVELS.includes(day.level)) day.level = '';
   day.plan = (Array.isArray(day.plan) ? day.plan : []).filter((item) => item && typeof item.key === 'string' && item.key);
   day.plan.forEach((item) => {
     const kind = String(item.key).split(':')[0];
@@ -520,7 +561,7 @@ function listOpenPlanTasks(now) {
       key: 'personal:' + task.id,
       kind: 'personal',
       id: task.id,
-      energy: clampTaskEnergy(task.energyLevel),
+      energy: taskEnergyTag(task.energyLevel),
       category: resolvedGoalCategory(task, 'personal'),
     });
   });
@@ -532,7 +573,7 @@ function listOpenPlanTasks(now) {
       key: 'cleaning:' + task.id,
       kind: 'cleaning',
       id: task.id,
-      energy: clampTaskEnergy(task.energy),
+      energy: taskEnergyTag(task.energy),
       category: resolvedGoalCategory(task, 'cleaning'),
     });
   });
@@ -544,7 +585,7 @@ function listOpenPlanTasks(now) {
       key: 'pets:' + task.id,
       kind: 'pets',
       id: task.id,
-      energy: clampTaskEnergy(task.energy),
+      energy: taskEnergyTag(task.energy),
       category: resolvedGoalCategory(task, 'pets'),
     });
   });
@@ -557,7 +598,7 @@ function listOpenPlanTasks(now) {
         kind: 'friends',
         id: task.id,
         friendId: friend.id,
-        energy: clampTaskEnergy(task.energy),
+        energy: taskEnergyTag(task.energy),
         category: resolvedGoalCategory(task, 'friends'),
       });
     });
@@ -605,10 +646,11 @@ function suggestEnergyPlan(level) {
   const spec = LIFE_BALANCE.energyPlan[level];
   if (!spec || !S) return [];
   const open = listOpenPlanTasks();
-  const taskEnergy = clampTaskEnergy(spec.taskEnergy);
-  const matching = open.filter((item) => item.energy === taskEnergy);
-  const rest = open.filter((item) => item.energy !== taskEnergy).sort((a, b) =>
-    Math.abs(a.energy - taskEnergy) - Math.abs(b.energy - taskEnergy) || a.energy - b.energy);
+  const taskEnergy = taskEnergyTag(spec.taskEnergy);
+  const taskRank = taskEnergyRank(taskEnergy);
+  const matching = open.filter((item) => taskEnergyTag(item.energy) === taskEnergy);
+  const rest = open.filter((item) => taskEnergyTag(item.energy) !== taskEnergy).sort((a, b) =>
+    Math.abs(taskEnergyRank(a.energy) - taskRank) - Math.abs(taskEnergyRank(b.energy) - taskRank) || taskEnergyRank(a.energy) - taskEnergyRank(b.energy));
   const pool = matching.concat(rest);
   const min = Math.max(0, Math.floor(Number(spec.min) || 0));
   const max = Math.max(min, Math.floor(Number(spec.max) || min));
@@ -777,7 +819,7 @@ function fillGoalBar(category, amount) {
 }
 
 function taskBarFill(energyLevel) {
-  const level = Math.max(1, Math.min(3, Math.floor(Number(energyLevel) || 1)));
+  const level = taskEnergyRank(energyLevel);
   return LIFE_BALANCE.barFill[level] || LIFE_BALANCE.barFill[1];
 }
 
@@ -1036,7 +1078,7 @@ function regenerateEnergy(now) {
 
 function suggestEasyTask() {
   const tasks = Array.isArray(S && S.tasks) ? S.tasks : [];
-  const easy = tasks.find((task) => task && !task.completed && (Number(task.energyLevel) || 1) === 1 && task.title);
+  const easy = tasks.find((task) => task && !task.completed && taskEnergyRank(task.energyLevel) === 1 && task.title);
   if (easy) return easy.title;
   return 'Drink a glass of water';
 }
@@ -1123,6 +1165,10 @@ window.lifeGoals = {
   considerWelcomeBack,
   suggestEnergyPlan,
   ensureEnergyCheckIn,
+  taskEnergyTag,
+  taskEnergyRank,
+  energyLevelLabel,
+  migrateDayEnergyLevel,
   isEnergyPlanned,
   toggleEnergyPlan,
   energyWelcomeMessage,

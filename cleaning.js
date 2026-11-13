@@ -314,7 +314,9 @@
       isCustom: false,
       title: previous && previous.title ? previous.title : template.title,
       roomId: previous && roomMap.has(previous.roomId) ? previous.roomId : template.roomId,
-      energy: previous && Number.isFinite(previous.energy) ? Math.max(1, Math.min(3, Math.floor(previous.energy))) : template.energy,
+      energy: typeof taskEnergyTag === 'function'
+        ? taskEnergyTag(previous && previous.energy != null && previous.energy !== '' ? previous.energy : template.energy)
+        : (previous && Number.isFinite(previous.energy) ? previous.energy : template.energy),
       frequency: previous && previous.frequency ? previous.frequency : template.frequency,
       intervalMs: previous && Number.isFinite(previous.intervalMs) && previous.intervalMs > 0 ? previous.intervalMs : template.intervalMs,
       steps,
@@ -346,7 +348,7 @@
       isCustom: true,
       title: typeof task.title === 'string' ? task.title : 'Cleaning task',
       roomId: roomMap.has(task.roomId) ? task.roomId : ROOM_OPTIONS[0].id,
-      energy: Number.isFinite(task.energy) ? Math.max(1, Math.min(3, Math.floor(task.energy))) : 1,
+      energy: typeof taskEnergyTag === 'function' ? taskEnergyTag(task.energy) : (Number.isFinite(task.energy) ? task.energy : 1),
       frequency: typeof task.frequency === 'string' && task.frequency ? task.frequency : 'Weekly',
       intervalMs: interval,
       steps,
@@ -422,7 +424,7 @@
   }
 
   function appendEnergy(parent, level) {
-    const energy = Math.max(1, Math.min(3, Number(level) || 1));
+    const energy = typeof taskEnergyRank === 'function' ? taskEnergyRank(level) : Math.max(1, Math.min(3, Number(level) || 1));
     const bolts = document.createElement('span');
     bolts.className = 'cleaning-energy cleaning-energy-' + energy;
     bolts.textContent = Array(energy).fill('⚡').join('');
@@ -669,7 +671,7 @@
     energyRoot.appendChild(makeFilterButton('All', filterEnergy === '*', () => {
       filterEnergy = '*'; renderDashboard();
     }));
-    [['Low', '1'], ['Medium', '2'], ['High', '3']].forEach(([label, value]) => {
+    [['Low', 'low'], ['Medium', 'medium'], ['High', 'high']].forEach(([label, value]) => {
       energyRoot.appendChild(makeFilterButton(label, filterEnergy === value, () => {
         filterEnergy = value; renderDashboard();
       }));
@@ -791,13 +793,13 @@
     energyLabelElement.className = 'cleaning-edit-field';
     energyLabelElement.textContent = 'Energy level';
     const energySelect = document.createElement('select');
-    [['1', 'Low'], ['2', 'Medium'], ['3', 'High']].forEach(([value, label]) => {
+    [['low', 'Low'], ['medium', 'Medium'], ['high', 'High']].forEach(([value, label]) => {
       const option = document.createElement('option');
       option.value = value;
       option.textContent = label;
       energySelect.appendChild(option);
     });
-    energySelect.value = String(existing ? existing.energy : 1);
+    energySelect.value = typeof taskEnergyTag === 'function' ? taskEnergyTag(existing ? existing.energy : 'low') : 'low';
     energyLabelElement.appendChild(energySelect);
     const goalLabelElement = document.createElement('label');
     goalLabelElement.className = 'cleaning-edit-field';
@@ -927,7 +929,7 @@
         completionRewardSnapshot: existing && existing.completionRewardSnapshot ? existing.completionRewardSnapshot : null,
         title,
         roomId: roomSelect.value,
-        energy: Number(energySelect.value),
+        energy: typeof taskEnergyTag === 'function' ? taskEnergyTag(energySelect.value) : energySelect.value,
         goalCategory: goalSelect.value,
         frequency,
         intervalMs,
@@ -1257,9 +1259,10 @@
     const reward = context.rewardAmounts ? context.rewardAmounts(task.energy) : [0, 0, 0];
     const rewardMeta = document.createElement('div');
     rewardMeta.className = 'cleaning-step-reward';
+    const energyRank = typeof taskEnergyRank === 'function' ? taskEnergyRank(task.energy) : task.energy;
     rewardMeta.textContent = task.delegated
       ? 'Delegated tasks earn no rewards.'
-      : 'Total reward: ' + (task.energy === 1 ? '+2 energy' : task.energy === 2 ? '+10 coins' : '+1 multiplier coin');
+      : 'Total reward: ' + (energyRank === 1 ? '+2 energy' : energyRank === 2 ? '+10 coins' : '+1 multiplier coin');
     card.appendChild(rewardMeta);
     card.appendChild(makeProgressControl(task, waiting));
 
@@ -1358,7 +1361,7 @@
     const tasks = setup.tasks.filter((task) => {
       const completed = Number.isFinite(task.nextAt) && task.nextAt > now;
       return (filterRoomId === '*' || task.roomId === filterRoomId) &&
-        (filterEnergy === '*' || String(task.energy) === filterEnergy) &&
+        (filterEnergy === '*' || (typeof taskEnergyTag === 'function' ? taskEnergyTag(task.energy) : String(task.energy)) === filterEnergy) &&
         (completionFilter === '*' || (completionFilter === 'completed') === completed);
     });
     if (!tasks.length) {

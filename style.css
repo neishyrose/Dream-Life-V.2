@@ -821,9 +821,10 @@ button.primary {
 .energy-checkin-choice small { font-size: 10px; line-height: 1.3; color: var(--ink-soft); font-weight: 700; }
 /* ART SLOTS for the three check-in icons. Pixel placeholders until the drawings exist.
    energy-checkin-icon-low — assets/energy/check-in-low.png
-   energy-checkin-icon-okay — assets/energy/check-in-okay.png
-   energy-checkin-icon-full — assets/energy/check-in-full.png
-   Set background-image on [data-asset-slot="energy-checkin-icon-low"] (and okay / full). */
+   energy-checkin-icon-medium — assets/energy/check-in-medium.png
+   energy-checkin-icon-high — assets/energy/check-in-high.png
+   The pixel placeholder stays until that file exists. Set background-image on
+   [data-asset-path="assets/energy/check-in-low.png"] (and medium / high) when it does. */
 .energy-slot-icon {
   width: 64px;
   height: 64px;
@@ -854,8 +855,8 @@ button.primary {
   border-bottom: 4px solid #6a5a7a;
   background: none;
 }
-.energy-slot-icon-okay::before { top: 22px; height: 8px; }
-.energy-slot-icon-okay::after {
+.energy-slot-icon-medium::before { top: 22px; height: 8px; }
+.energy-slot-icon-medium::after {
   top: 40px;
   left: 20px;
   right: 20px;
@@ -864,8 +865,8 @@ button.primary {
   border: 3px solid #6a5a7a;
   border-top: none;
 }
-.energy-slot-icon-full::before { top: 20px; height: 8px; }
-.energy-slot-icon-full::after {
+.energy-slot-icon-high::before { top: 20px; height: 8px; }
+.energy-slot-icon-high::after {
   top: 38px;
   left: 16px;
   right: 16px;
@@ -873,7 +874,7 @@ button.primary {
   background: #f2c14e;
   border: 3px solid #6a5a7a;
 }
-.energy-slot-icon-full {
+.energy-slot-icon-high {
   box-shadow: inset 0 0 0 4px #fffdfd, -8px -6px 0 #f2c14e, 56px -4px 0 #f2c14e;
 }
 .day-plan-banner {
@@ -1273,9 +1274,9 @@ button:focus-visible { outline-color: var(--deep-ocean); }
 }
 /* Character look for the morning energy check-in.
    ART SLOT energy-look-low-robe — assets/energy/look-low-robe.png
-   ART SLOT energy-look-full-sparkle — assets/energy/look-full-sparkle.png
-   When the drawings exist, set background-image on the matching slot
-   and leave the CSS placeholder (the shawl and the ✦ marks) underneath. */
+   ART SLOT energy-look-high-sparkle — assets/energy/look-high-sparkle.png
+   The shawl and the ✦ marks stay until those files exist. When a drawing
+   is ready, set it as the background-image of [data-asset-path]. */
 .energy-look-art,
 .energy-look-sparkle {
   display: none;
@@ -1310,10 +1311,10 @@ button:focus-visible { outline-color: var(--deep-ocean); }
 .energy-look-low .energy-look-art::before { left: 6px; }
 .energy-look-low .energy-look-art::after { right: 6px; }
 .energy-look-sparkle { inset: 0; }
-.energy-look-full #moodportrait {
+.energy-look-high #moodportrait {
   filter: saturate(1.22) brightness(1.06);
 }
-.energy-look-full .energy-look-sparkle { display: block; }
+.energy-look-high .energy-look-sparkle { display: block; }
 .energy-look-sparkle span {
   position: absolute;
   color: #e2b43a;
