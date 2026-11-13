@@ -1195,14 +1195,6 @@
     isOpen: () => pageOpen,
     close: closePage,
     refreshCurfewImage: drawCurfewFailureImage,
-    showCollectionGift(completedSets) {
-      closeGiftModal();
-      const count = Math.max(0, Math.floor(Number(completedSets) || 0));
-      $('#weekly-streak-gift-title').textContent = 'Collection set complete!';
-      $('#weekly-streak-gift-copy').textContent = 'Congratulations! You\'ve completed ' + count + ' sets! A collection prize will be added later.';
-      $('#weekly-streak-gift-backdrop').classList.remove('hidden');
-      startGiftAnimation();
-    },
   };
   init();
 })();

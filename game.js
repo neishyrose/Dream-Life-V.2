@@ -2204,9 +2204,8 @@ function checkCollectionCardCompletions() {
   S.collectionCompletedCards = Array.from(completed).sort((left, right) => left - right);
   grantPlayerXP(newlyCompleted.length * 25);
   save();
-  if (window.weeklyHabitStreaks && typeof window.weeklyHabitStreaks.showCollectionGift === 'function') {
-    window.weeklyHabitStreaks.showCollectionGift(S.collectionCompletedCards.length);
-  }
+  // Finishing a card opens its prize box only: the collection gift modal used to
+  // be queued behind it and popped up again once the prize was collected.
   const prizeCardId = newlyCompleted.find((cardId) => collectionCardRewardIds(cardId).length);
   if (prizeCardId) openCardPrize(prizeCardId);
   return newlyCompleted.length;
@@ -2231,10 +2230,14 @@ let cardPrizeRevealed = false;
 let cardPrizeVideo = null;
 let cardPrizeFallbackTimer = 0;
 
+// The prize box is filmed on a green screen, so every frame is keyed before it
+// is shown: the screen colour is dropped, its soft edge faded out, and the green
+// cast left on the fringe pulled back to the box's own colour. Only the area the
+// video covers is read back, which keeps the per-frame pixel work small.
 function drawCardPrizeFrame(source) {
   const stage = $('#cardprize-stage');
   if (!stage || !source) return;
-  const context = stage.getContext('2d');
+  const context = stage.getContext('2d', { willReadFrequently: true });
   if (!context) return;
   const sourceWidth = source.videoWidth || source.naturalWidth || source.width;
   const sourceHeight = source.videoHeight || source.naturalHeight || source.height;
@@ -2242,9 +2245,35 @@ function drawCardPrizeFrame(source) {
   context.clearRect(0, 0, stage.width, stage.height);
   context.imageSmoothingEnabled = true;
   const scale = Math.min(stage.width / sourceWidth, stage.height / sourceHeight);
-  const width = sourceWidth * scale;
-  const height = sourceHeight * scale;
-  context.drawImage(source, (stage.width - width) / 2, (stage.height - height) / 2, width, height);
+  const width = Math.round(sourceWidth * scale);
+  const height = Math.round(sourceHeight * scale);
+  const left = Math.round((stage.width - width) / 2);
+  const top = Math.round((stage.height - height) / 2);
+  context.drawImage(source, left, top, width, height);
+  removeGreenScreen(context, left, top, width, height);
+}
+
+function removeGreenScreen(context, left, top, width, height) {
+  let pixels;
+  try { pixels = context.getImageData(left, top, width, height); }
+  catch (error) { return; }
+  const data = pixels.data;
+  for (let index = 0; index < data.length; index += 4) {
+    const alpha = data[index + 3];
+    if (!alpha) continue;
+    const red = data[index];
+    const green = data[index + 1];
+    const blue = data[index + 2];
+    const greenExcess = Math.min(green - red, green - blue);
+    if (greenExcess > 24 && green > 65) {
+      data[index + 3] = 0;
+    } else if (greenExcess > 8 && green > 65) {
+      // Soft edge: fade it with the screen and take the green out of its colour.
+      data[index + 3] = Math.round(alpha * (1 - (greenExcess - 8) / 16));
+      data[index + 1] = Math.max(red, blue);
+    }
+  }
+  context.putImageData(pixels, left, top);
 }
 
 function drawCardPrizeReveal(cardId) {
