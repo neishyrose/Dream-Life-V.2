@@ -488,6 +488,8 @@
         task.rewarded = false;
         task.rewardSnapshot = null;
         task.nextAt = 0;
+        if (typeof releasePayoutScale === 'function') releasePayoutScale(task);
+        task.goalCredit = false;
         changed = true;
       }
     });
@@ -771,8 +773,8 @@
     }
     task.completed = true;
     task.delegated = false;
-    task.nextAt = Date.now() + task.intervalMs;
-    task.rewardSnapshot = context.rewardTask ? context.rewardTask(task.energy, checkbox) : null;
+    task.nextAt = typeof nextRepeatAt === 'function' ? nextRepeatAt(task.intervalMs) : Date.now() + task.intervalMs;
+    task.rewardSnapshot = context.rewardTask ? context.rewardTask(task.energy, checkbox, task) : null;
     task.rewarded = true;
     if (context.recordTaskStreak) context.recordTaskStreak();
     if (context.save) context.save();
@@ -786,6 +788,8 @@
     if (!task || !task.completed) return;
     if (task.rewarded && task.rewardSnapshot && context.revokeTaskReward) context.revokeTaskReward(task.rewardSnapshot);
     task.completed = false;
+    task.rewarded = false;
+    if (typeof releasePayoutIfIdle === 'function') releasePayoutIfIdle(task);
     task.delegated = false;
     task.nextAt = 0;
     task.rewarded = false;

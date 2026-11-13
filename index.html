@@ -122,7 +122,7 @@
         <div class="workprogress"><div id="workprogressfill"></div></div>
         <p id="workdetail">Your in-game self is busy at work so your real-life self can take a screen break. Go take a nap or complete some tasks and come back later to collect your coins.</p>
         <p id="workearningsdetail" class="work-earnings"></p>
-        <button id="leavework" class="leavework" type="button">Leave work early</button>
+        <button id="leavework" class="leavework" type="button">Leave focus early</button>
       </div>
     </div>
     <div class="tasks-heading">
@@ -176,6 +176,15 @@
               <option value="1">⚡</option>
               <option value="2">⚡⚡</option>
               <option value="3">⚡⚡⚡</option>
+            </select>
+          </label>
+          <label>Daily goal
+            <select id="taskgoal" aria-label="Daily goal">
+              <option value="heart" selected>Heart</option>
+              <option value="hydration">Hydration</option>
+              <option value="tidy">Tidy</option>
+              <option value="cosy">Cosy</option>
+              <option value="active">Active</option>
             </select>
           </label>
           <label>Folder
@@ -317,6 +326,12 @@
       <p id="careerprogresslabel" class="profile-muted"></p>
       <div id="careerladder"></div>
     </section>
+    <section class="profile-panel" id="wake-panel">
+      <div class="profile-section-heading"><div><h3>Daily goals</h3><p>Bars reset at your wake-up time. They only fill up, from real tasks.</p></div></div>
+      <label class="wake-time-label">Wake-up time
+        <input id="waketime" type="time" value="06:00">
+      </label>
+    </section>
     <section class="profile-panel">
       <div class="profile-section-heading"><div><h3>Streak Rewards</h3><p id="streaksummary"></p></div></div>
       <div id="streakrewards"></div>
@@ -327,7 +342,7 @@
       <p id="multiplier-coin-status" class="profile-muted" aria-live="polite"></p>
       <button id="redeemmultiplier" class="profile-action" type="button">Use coin</button>
     </section>
-    <section class="profile-panel gift-panel">
+    <section id="gift-panel" class="profile-panel gift-panel">
       <div class="profile-section-heading"><div><h3>Redeem a Gift</h3><p>Have a special code?</p></div></div>
       <button id="redeemgift" class="profile-action" type="button">Redeem Gift</button>
       <form id="giftform" class="inline-form hidden">
@@ -516,6 +531,7 @@
 <script src="cleaning.js"></script>
 <script src="pets.js"></script>
 <script src="friends.js"></script>
+<script src="life-balance.js"></script>
 <script src="game.js"></script>
 <script src="weekly-streaks.js"></script>
 </body>
