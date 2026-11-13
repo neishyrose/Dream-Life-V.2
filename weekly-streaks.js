@@ -125,6 +125,7 @@
           record.completedAt = Date.now();
           record.giftPending = true;
           if (typeof grantPlayerXP === 'function') grantPlayerXP(10);
+          syncHabitGoal(dateKey);
           if (typeof updateUI === 'function') updateUI();
         } else {
           record.status = 'missed';
@@ -655,13 +656,21 @@
     return node;
   }
 
-  function bindDayStepper(parent, record, field, min, max) {
+  function syncHabitGoal(dateKey) {
+    const streak = getStreak();
+    if (!streak || !streak.goal || !window.lifeGoals || typeof window.lifeGoals.onHabitProgress !== 'function') return;
+    const record = dayRecord(streak, dateKey, true);
+    if (record) window.lifeGoals.onHabitProgress(streak.goal, record, dateKey);
+  }
+
+  function bindDayStepper(parent, record, field, min, max, dateKey) {
     const stepper = makeNumberStepper(Number(record[field]) || min, min, max, field);
     const input = stepper.querySelector('input');
     input.addEventListener('change', () => {
       record[field] = Math.max(min, Math.min(max, Number(input.value) || min));
       input.value = String(record[field]);
       saveState();
+      if (dateKey) syncHabitGoal(dateKey);
     });
     parent.appendChild(stepper);
     return input;
@@ -676,6 +685,7 @@
         const value = Math.max(0, Math.floor(Number(input.value) || 0));
         record.value = value;
         saveState();
+        syncHabitGoal(dateKey);
         if (value >= goal.target) completeDay(dateKey);
         else { renderPage(); if (typeof toast === 'function') toast(value + ' / ' + goal.target + ' steps recorded.'); }
       });
@@ -684,7 +694,7 @@
     }
     if (goal.type === 'water') {
       const waterStatus = appendText(parent, 'Water: ' + (Number(record.value) || 0) + ' / ' + goal.target + ' ' + goal.unit);
-      const waterInput = bindDayStepper(parent, record, 'value', 0, 100);
+      const waterInput = bindDayStepper(parent, record, 'value', 0, 100, dateKey);
       waterInput.addEventListener('change', () => { waterStatus.textContent = 'Water: ' + (Number(record.value) || 0) + ' / ' + goal.target + ' ' + goal.unit; });
       const done = document.createElement('button'); done.type = 'button'; done.textContent = 'Done for the day';
       done.addEventListener('click', () => {
@@ -738,7 +748,7 @@
     appendText(parent, goal.task);
     if (goal.type === 'count') {
       const countStatus = appendText(parent, 'Count: ' + (Number(record.value) || 0) + ' / ' + goal.target);
-      const countInput = bindDayStepper(parent, record, 'value', 0, 999999);
+      const countInput = bindDayStepper(parent, record, 'value', 0, 999999, dateKey);
       countInput.addEventListener('change', () => { countStatus.textContent = 'Count: ' + (Number(record.value) || 0) + ' / ' + goal.target; });
       const done = document.createElement('button'); done.type = 'button'; done.textContent = 'Done for the day';
       done.addEventListener('click', () => {
@@ -770,6 +780,7 @@
     record.completedAt = Date.now();
     record.giftPending = true;
     if (typeof grantPlayerXP === 'function') grantPlayerXP(10);
+    syncHabitGoal(dateKey);
     if (typeof updateUI === 'function') updateUI();
     saveState();
     renderPage();

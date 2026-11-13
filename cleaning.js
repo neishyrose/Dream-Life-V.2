@@ -1025,7 +1025,7 @@
         step.rewarded = true;
       });
       task.progressPercent = 100;
-      task.nextAt = Date.now() + task.intervalMs;
+      task.nextAt = (typeof nextRepeatAt === 'function' ? nextRepeatAt(task.intervalMs) : Date.now() + task.intervalMs);
       task.delegated = true;
       context.save();
       renderDashboard();
@@ -1037,7 +1037,7 @@
     const unawarded = steps.filter((step) => !step.rewarded);
     if (!unawarded.length) return;
     if (context.rewardSteps) {
-      const totalReward = context.rewardSteps(task.energy, task.steps.length, unawarded.length, source) || {};
+      const totalReward = context.rewardSteps(task.energy, task.steps.length, unawarded.length, source, task) || {};
       const shares = {
         coins: Math.max(0, Number(totalReward.coins) || 0) / unawarded.length,
         energy: Math.max(0, Number(totalReward.energy) || 0) / unawarded.length,
@@ -1068,7 +1068,7 @@
   function awardCleaningTaskCompletion(task) {
     if (!task || task.completionRewarded) return;
     task.completionRewardSnapshot = context.rewardTaskComplete
-      ? context.rewardTaskComplete(task.energy) || { coins: 0, energy: 0, xp: 0, multiplierCoins: 0 }
+      ? context.rewardTaskComplete(task.energy, task) || { coins: 0, energy: 0, xp: 0, multiplierCoins: 0 }
       : { coins: 0, energy: 0, xp: 0, multiplierCoins: 0 };
     task.completionRewarded = true;
   }
@@ -1078,6 +1078,7 @@
     if (context.revokeTaskReward) context.revokeTaskReward(task.completionRewardSnapshot || {});
     task.completionRewarded = false;
     task.completionRewardSnapshot = null;
+    task.goalCredit = false;
   }
 
   function setCleaningTaskProgress(taskId, value, source) {
@@ -1112,13 +1113,14 @@
       context.revokeSteps(task.energy, task.steps.length, newlyUnchecked);
     }
     newlyUnchecked.forEach((step) => { step.rewarded = false; step.rewardSnapshot = null; });
+    if (typeof releasePayoutIfIdle === 'function') releasePayoutIfIdle(task);
     task.nextAt = 0;
     task.delegated = false;
     task.progressPercent = stepProgressPercent(task.steps);
     awardCleaningSteps(task, task.steps.filter((step) => step.completed && !step.rewarded), source);
     if (completedCount === task.steps.length) {
       awardCleaningTaskCompletion(task);
-      task.nextAt = Date.now() + task.intervalMs;
+      task.nextAt = (typeof nextRepeatAt === 'function' ? nextRepeatAt(task.intervalMs) : Date.now() + task.intervalMs);
     }
     context.save();
     renderDashboard();
@@ -1137,6 +1139,7 @@
     task.progressPercent = stepProgressPercent(task.steps);
     task.nextAt = 0;
     task.delegated = false;
+    if (typeof releasePayoutIfIdle === 'function') releasePayoutIfIdle(task);
     context.save();
     renderDashboard();
   }
@@ -1152,7 +1155,7 @@
     }
     if (!remainingSteps.length) {
       task.progressPercent = 100;
-      task.nextAt = Date.now() + task.intervalMs;
+      task.nextAt = (typeof nextRepeatAt === 'function' ? nextRepeatAt(task.intervalMs) : Date.now() + task.intervalMs);
       task.delegated = false;
       awardCleaningSteps(task, task.steps.filter((step) => !step.rewarded), checkbox);
       awardCleaningTaskCompletion(task);
@@ -1162,7 +1165,7 @@
     }
     task.steps.forEach((step) => { step.completed = true; });
     task.progressPercent = 100;
-    task.nextAt = Date.now() + task.intervalMs;
+    task.nextAt = (typeof nextRepeatAt === 'function' ? nextRepeatAt(task.intervalMs) : Date.now() + task.intervalMs);
     task.delegated = false;
     awardCleaningSteps(task, task.steps.filter((step) => !step.rewarded), checkbox);
     awardCleaningTaskCompletion(task);
@@ -1183,7 +1186,7 @@
     step.completed = true;
     task.progressPercent = stepProgressPercent(task.steps);
     if (task.steps.every((item) => item.completed)) {
-      task.nextAt = Date.now() + task.intervalMs;
+      task.nextAt = (typeof nextRepeatAt === 'function' ? nextRepeatAt(task.intervalMs) : Date.now() + task.intervalMs);
       task.delegated = false;
     }
     awardCleaningSteps(task, task.steps.filter((item) => item.completed && !item.rewarded), checkbox);
@@ -1313,6 +1316,8 @@
           step.rewarded = false;
           step.rewardSnapshot = null;
         });
+        if (typeof releasePayoutScale === 'function') releasePayoutScale(task);
+        task.goalCredit = false;
         changed = true;
       }
     });

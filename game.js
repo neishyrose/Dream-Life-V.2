@@ -16,31 +16,18 @@ const KITCHEN_COUNTER_HEIGHT = 1.83;
 // their tops stay flush with the counter surface instead of standing proud of it.
 const KITCHEN_FIXTURE_HEIGHT = 1.45;
 const ENERGY_MAX = 20;
+// Daily goals never decay. LIFE_BALANCE in life-balance.js holds the fill rates.
 const PLAYER_XP_FIRST_LEVEL_REQUIREMENT = 100;
 const PLAYER_XP_LEVEL_INCREMENT = 50;
 const PLAYER_XP_PROGRESSION_VERSION = 2;
 function playerXPRequirement(level) {
   return PLAYER_XP_FIRST_LEVEL_REQUIREMENT + (Math.max(1, Math.floor(Number(level) || 1)) - 1) * PLAYER_XP_LEVEL_INCREMENT;
 }
-const NEED_RATE = 50 / (12 * 60 * 60); // 50 mood points drain over 12 hours
-const LOW_DRAIN = 0.03;            // energy lost per second per low need
 const SKIP_LOGIN_FOR_NOW = true;
 const PREVIEW_STORAGE_KEY = 'pastel_preview_v1';
 
-const NEEDS = [
-  ['hunger', 'Hunger'],
-  ['fun', 'Fun'],
-  ['comfort', 'Comfort'],
-  ['social', 'Social'],
-  ['hygiene', 'Hygiene'],
-];
-const NEED_COLORS = {
-  hunger: '#E2A3B3',
-  fun: '#B98B68',
-  comfort: '#B49CCA',
-  social: '#88BED9',
-  hygiene: '#589E75',
-};
+const NEEDS = GOAL_BARS.map(([id, label]) => [id, label]);
+const NEED_COLORS = Object.fromEntries(GOAL_BARS.map(([id, , color]) => [id, color]));
 
 const SHOP_ROTATION_MS = 8 * 60 * 60 * 1000;
 const SHOP_WISHLIST_MS = 7 * 24 * 60 * 60 * 1000;
@@ -983,22 +970,22 @@ const ROOM_CAL = {
 const OBJ = {
   bed: {
     name: 'Cozy Bed',
-    desc: 'A soft bed with a lavender quilt — perfect for napping the day away.',
-    actions: [{ label: 'Take a nap', cost: 3, need: 'comfort', amt: 30 }],
+    desc: 'A soft bed with a lavender quilt. A nap spends energy and does not fill a daily goal.',
+    actions: [{ label: 'Take a nap', cost: 2 }],
   },
   fridge: {
     name: 'Fridge',
-    desc: 'Stocked with pastel snacks and little heart magnets.',
-    actions: [{ label: 'Grab a snack', cost: 3, need: 'hunger', amt: 25 }],
+    desc: 'Stocked with pastel snacks. A snack spends energy. Hydration fills from real water.',
+    actions: [{ label: 'Grab a snack', cost: 2 }],
   },
   stove: {
     name: 'Stove',
-    desc: 'A mint-green stove with something warm in the oven.',
-    actions: [{ label: 'Cook a meal', cost: 2, need: 'hunger', amt: 50 }],
+    desc: 'A mint-green stove. Practise cooking to build the skill. It does not fill a daily goal.',
+    actions: [{ label: 'Practise cooking', cost: 4, skillId: 'cooking', skillName: 'Cooking', xp: 25 }],
   },
   door: {
     name: 'Front Door',
-    desc: 'Choose a shift length and head out to work.',
+    desc: 'Set a focus timer and step away to do something real.',
     actions: [],
   },
 };
@@ -1058,6 +1045,7 @@ function grantCareerUnlockablesForUnlockNow() {
   S.unlockNowGrantedItems = Array.from(granted);
 }
 function normalizeState() {
+  migrateGoalSave();
   S.coins = Number.isFinite(S.coins) ? S.coins : 0;
   S.multiplierCoins = Math.max(0, Math.floor(Number(S.multiplierCoins) || 0));
   S.earningsMultiplierDay = typeof S.earningsMultiplierDay === 'string' ? S.earningsMultiplierDay : '';
@@ -1590,7 +1578,10 @@ function initAuth() {
     S = {
       name,
       career: pickedCareer,
-      needs: { hunger: 70, fun: 70, comfort: 70, social: 70, hygiene: 70 },
+      needs: { hydration: 0, tidy: 0, cosy: 0, active: 0, heart: 0 },
+      wakeMinutes: LIFE_BALANCE.defaultWakeMinutes,
+      goalsSaveVersion: LIFE_BALANCE.goalsSaveVersion,
+      dayHistory: [],
       energy: ENERGY_MAX,
       unlimitedEnergy: false,
       coins: 0,
@@ -1634,7 +1625,10 @@ function startPreviewSession() {
   S = preview && typeof preview === 'object' && !Array.isArray(preview) ? preview : {
     name: 'Guest',
     career: 'artist',
-    needs: { hunger: 70, fun: 70, comfort: 70, social: 70, hygiene: 70 },
+    needs: { hydration: 0, tidy: 0, cosy: 0, active: 0, heart: 0 },
+    wakeMinutes: LIFE_BALANCE.defaultWakeMinutes,
+    goalsSaveVersion: LIFE_BALANCE.goalsSaveVersion,
+    dayHistory: [],
     energy: ENERGY_MAX,
     unlimitedEnergy: false,
     coins: 0,
@@ -1710,14 +1704,19 @@ function careerName() {
 function buildNeeds() {
   const box = $('#needs');
   box.innerHTML = '';
+  const caption = document.createElement('p');
+  caption.className = 'goals-caption';
+  caption.textContent = 'Daily goals · they only fill up';
+  box.appendChild(caption);
   NEEDS.forEach(([key, label]) => {
     const row = document.createElement('div');
     row.className = 'need';
     row.dataset.need = key;
+    row.title = label + ' fills when you do that kind of real-life task. An empty bar means not yet.';
     row.innerHTML =
       '<span class="nlabel">' + label + '</span>' +
       '<div class="nbar"><div class="nfill" style="background:' + NEED_COLORS[key] + '"></div></div>' +
-      '<span class="nval">0</span>';
+      '<span class="nval">not yet</span>';
     box.appendChild(row);
   });
 }
@@ -1925,7 +1924,29 @@ function initProfile() {
     });
   }
   $('#dressreset').onclick = resetDressCategory;
+  const wakeInput = $('#waketime');
+  if (wakeInput) {
+    wakeInput.addEventListener('change', () => {
+      if (!S) return;
+      const parts = String(wakeInput.value || '06:00').split(':').map(Number);
+      const minutes = (parts[0] || 0) * 60 + (parts[1] || 0);
+      S.wakeMinutes = Math.max(0, Math.min(23 * 60 + 59, minutes));
+      ensureGoalDay();
+      noteGoalMorning();
+      save();
+      updateUI();
+      toast('Wake-up time saved. Daily goals reset then.');
+    });
+  }
+  const giftPanel = $('#gift-panel');
+  if (giftPanel && !LIFE_BALANCE.developerCodes) {
+    const redeem = $('#redeemgift');
+    if (redeem) redeem.classList.add('hidden');
+    const form = $('#giftform');
+    if (form) form.classList.add('hidden');
+  }
   $('#redeemgift').onclick = () => {
+    if (!LIFE_BALANCE.developerCodes) return;
     $('#giftform').classList.toggle('hidden');
     if (!$('#giftform').classList.contains('hidden')) $('#giftcode').focus();
   };
@@ -1947,6 +1968,10 @@ function initProfile() {
   });
   $('#giftform').onsubmit = (e) => {
     e.preventDefault();
+    if (!LIFE_BALANCE.developerCodes) {
+      $('#giftmessage').textContent = 'Gift codes are turned off.';
+      return;
+    }
     const code = $('#giftcode').value.trim();
     if (code.toLowerCase() === 'fillneeds') {
       NEEDS.forEach(([key]) => { S.needs[key] = 100; });
@@ -3927,10 +3952,6 @@ function careerSkillsReadyForPromotion(targetLevel) {
   return related.every((skillId) => careerSkillLevel(skillId) >= targetLevel);
 }
 
-function careerPromotionMoodChance() {
-  const mood = combinedMoodPercent();
-  return mood >= 75 ? mood / 100 : 0;
-}
 
 function careerPromotionRequirement() {
   const related = CAREER_SKILLS[S.career] || [];
@@ -3974,42 +3995,63 @@ function localDayKey(date) {
 
 function recordTaskStreak() {
   const streak = S.taskStreak;
+  if (!streak) return;
+  ensureRestToken();
   const today = localDayKey(new Date());
   if (streak.lastDay === today) return;
-  const yesterday = new Date();
-  yesterday.setDate(yesterday.getDate() - 1);
-  if (streak.lastDay === localDayKey(yesterday)) {
-    streak.count++;
+  const gap = streak.lastDay ? calendarDaysBetween(streak.lastDay, today) : 0;
+  let savedByRest = false;
+  if (!streak.lastDay || gap <= 1) {
+    if (!streak.lastDay || gap > 1) {
+      streak.count = 1;
+      streak.startDay = today;
+      streak.claimed = [];
+    } else streak.count++;
+  } else if (gap === 2 && S.restDay && S.restDay.available) {
+    S.restDay.available = false;
+    savedByRest = true;
+    streak.count = Math.max(1, Number(streak.count) || 0) + 1;
+    toast('Rest-day token used. Your streak is safe.');
   } else {
     streak.count = 1;
     streak.startDay = today;
     streak.claimed = [];
   }
   streak.lastDay = today;
-  const rewards = [{ days: 3, coins: 25, energy: 5 }, { days: 7, coins: 75, energy: 10 }, { days: 14, coins: 150, energy: 20 }];
-  rewards.forEach((reward) => {
+  if (!Array.isArray(streak.claimed)) streak.claimed = [];
+  streakMilestoneList(streak.count).forEach((reward) => {
     if (streak.count < reward.days || streak.claimed.includes(reward.days)) return;
     streak.claimed.push(reward.days);
     const coinAward = awardDailyCoins(reward.coins);
-    S.energy = S.unlimitedEnergy ? ENERGY_MAX : Math.min(ENERGY_MAX, S.energy + reward.energy);
+    if (reward.energy) S.energy = S.unlimitedEnergy ? ENERGY_MAX : Math.min(ENERGY_MAX, S.energy + reward.energy);
     toast(reward.days + '-day task streak! +' + coinAward.coins + ' coins');
   });
+  if (savedByRest) save();
 }
 
 function renderStreakProfile() {
   const streak = S.taskStreak;
-  $('#streaksummary').textContent = streak.count + ' day' + (streak.count === 1 ? '' : 's') + ' · Complete at least one task each day to keep your streak.';
+  ensureRestToken();
+  const tokenText = S.restDay && S.restDay.available
+    ? ' A rest-day token is ready and will save one missed day this week.'
+    : ' This week\'s rest-day token has been used.';
+  $('#streaksummary').textContent = streak.count + ' day' + (streak.count === 1 ? '' : 's') + ' · One real task a day keeps it going.' + tokenText;
   const box = $('#streakrewards');
   box.innerHTML = '';
-  [{ days: 3, coins: 25, energy: 5 }, { days: 7, coins: 75, energy: 10 }, { days: 14, coins: 150, energy: 20 }].forEach((reward) => {
+  const shown = LIFE_BALANCE.streakMilestones.map((reward) => ({ ...reward, repeating: false }));
+  shown.push({ ...upcomingStreakMilestone(streak.count), repeating: true });
+  shown.forEach((reward) => {
     const card = document.createElement('div');
-    card.className = 'streak-card' + (streak.claimed.includes(reward.days) ? ' claimed' : '');
+    const claimed = streak.claimed.includes(reward.days);
+    card.className = 'streak-card' + (claimed ? ' claimed' : '');
     const title = document.createElement('strong');
-    title.textContent = reward.days + '-day streak';
+    title.textContent = reward.repeating
+      ? 'Every 7 days after 14 · day ' + reward.days
+      : reward.days + '-day streak';
     const gift = document.createElement('span');
-    gift.textContent = '+' + reward.coins + ' coins · +' + reward.energy + ' energy';
+    gift.textContent = '+' + reward.coins + ' coins' + (reward.energy ? ' · +' + reward.energy + ' energy' : '');
     const status = document.createElement('small');
-    status.textContent = streak.claimed.includes(reward.days) ? 'Claimed' : Math.min(streak.count, reward.days) + ' / ' + reward.days + ' days';
+    status.textContent = claimed ? 'Claimed' : Math.min(streak.count, reward.days) + ' / ' + reward.days + ' days';
     card.append(title, gift, status);
     box.appendChild(card);
   });
@@ -4076,18 +4118,6 @@ function revokePlayerXP(amount) {
   }
   S.playerXP = totalXP;
   if (currentScreen === 'shop') renderShop();
-}
-
-function revokeTaskRewards(reward) {
-  if (!S || !reward) return;
-  const coins = Math.max(0, Number(reward.coins) || 0);
-  const energy = Math.max(0, Number(reward.energy) || 0);
-  const xp = Math.max(0, Number(reward.xp) || 0);
-  S.coins = Math.max(0, (Number(S.coins) || 0) - coins);
-  S.energy = Math.max(0, (Number(S.energy) || 0) - energy);
-  revokePlayerXP(xp);
-  updateUI();
-  if (coins || energy || xp) toast('Task rewards removed');
 }
 
 function grantSkillXP(skillId, amount) {
@@ -4876,48 +4906,12 @@ function drawDecorGrid() {
   ctx.restore();
 }
 
-function grantCleaningRewardFraction(energyLevel, stepsAwarded, stepCount, source) {
-  if (!S || !Number.isFinite(stepCount) || stepCount < 1 || !Number.isFinite(stepsAwarded) || stepsAwarded <= 0) {
-    return { coins: 0, energy: 0, xp: 0 };
-  }
-  const reward = taskRewardAmounts(energyLevel);
-  const fraction = stepsAwarded / stepCount;
-  const coinsEarned = reward[0] * fraction;
-  const energyShare = reward[1] * fraction;
-  const xpEarned = reward[2] * fraction;
-  S.coins = (S.coins || 0) + coinsEarned;
-  const energyGained = S.unlimitedEnergy ? 0 : Math.min(energyShare, Math.max(0, ENERGY_MAX - S.energy));
-  if (S.unlimitedEnergy) S.energy = ENERGY_MAX;
-  else S.energy += energyGained;
-  grantPlayerXP(xpEarned);
-  recordTaskStreak();
-  animateTaskRewardCoins(source, coinsEarned);
-  updateUI();
-  const format = (value) => Number.isInteger(value) ? String(value) : value.toFixed(2).replace(/0+$/, '').replace(/\.$/, '');
-  toast('+' + format(coinsEarned) + ' coins · +' + format(energyShare) + ' energy · +' + format(xpEarned) + ' XP');
-  return { coins: coinsEarned, energy: energyGained, xp: xpEarned };
-}
-
 function grantCleaningStepReward(energyLevel, stepIndex, stepCount, source) {
   return grantCleaningRewardFraction(energyLevel, 1, stepCount, source);
 }
 
 function grantCleaningStepRewards(energyLevel, stepCount, stepsAwarded, source) {
   return grantCleaningRewardFraction(energyLevel, stepsAwarded, stepCount, source);
-}
-
-function revokeCleaningStepRewards(energyLevel, stepCount, steps) {
-  if (!Number.isFinite(stepCount) || stepCount < 1 || !Array.isArray(steps)) return;
-  const reward = taskRewardAmounts(energyLevel);
-  const total = steps.reduce((sum, step) => {
-    const snapshot = step.rewardSnapshot && typeof step.rewardSnapshot === 'object'
-      ? step.rewardSnapshot : null;
-    sum.coins += snapshot && Number.isFinite(snapshot.coins) ? snapshot.coins : reward[0] / stepCount;
-    sum.energy += snapshot && Number.isFinite(snapshot.energy) ? snapshot.energy : reward[1] / stepCount;
-    sum.xp += snapshot && Number.isFinite(snapshot.xp) ? snapshot.xp : reward[2] / stepCount;
-    return sum;
-  }, { coins: 0, energy: 0, xp: 0 });
-  revokeTaskRewards(total);
 }
 
 function setTaskCategory(category) {
@@ -4970,10 +4964,19 @@ function initTasks() {
     toast,
     getAsset: (id) => ASSETS[id],
     rewardStep: grantCleaningStepReward,
-    rewardSteps: grantCleaningStepRewards,
+    rewardSteps: (energyLevel, stepCount, stepsAwarded, source, task) => {
+      const scale = task ? lockPayoutScale(task) : 1;
+      return grantCleaningRewardFraction(energyLevel, stepsAwarded, stepCount, source, scale);
+    },
     revokeSteps: revokeCleaningStepRewards,
     rewardAmounts: taskRewardAmounts,
-    rewardTaskComplete: grantCleaningCompletionReward,
+    rewardTaskComplete: (energyLevel, task) => {
+      const subject = task || { energyLevel, goalCategory: 'tidy' };
+      const scale = lockPayoutScale(subject);
+      const snapshot = grantCleaningCompletionReward(energyLevel, scale);
+      noteFullTaskCompletion(subject, 'tidy', snapshot);
+      return snapshot;
+    },
     revokeTaskReward: revokeTaskRewards,
     canProgressTask,
   });
@@ -4984,8 +4987,11 @@ function initTasks() {
     canProgressTask,
     recordTaskStreak,
     updateUI,
-    rewardTask: (energyLevel, source) => {
-      const reward = grantTaskReward(energyLevel);
+    rewardTask: (energyLevel, source, task) => {
+      const subject = task || { energyLevel, goalCategory: 'heart' };
+      const scale = lockPayoutScale(subject);
+      const reward = grantTaskReward(energyLevel, undefined, true, scale);
+      noteFullTaskCompletion(subject, 'heart', reward);
       animateTaskRewardCoins(source, reward.coins);
       return reward;
     },
@@ -5048,13 +5054,19 @@ function initTasks() {
     const repeating = $('#taskrepeat').checked;
     const count = Math.max(1, Math.min(365, Number($('#repeatvalue').value) || 1));
     const unitMs = { hour: 3600000, day: 86400000, week: 604800000 }[$('#repeatunit').value];
-    const repeatMs = repeating ? count * unitMs : 0;
-    const repeatLabel = repeating ? 'Every ' + count + ' ' + $('#repeatunit').value + (count === 1 ? '' : 's') : '';
+    const repeatMs = repeating ? clampRepeatMs(count * unitMs) : 0;
+    const repeatLabel = repeating
+      ? (count * unitMs < LIFE_BALANCE.minRepeatMs
+        ? 'Every 4 hours'
+        : 'Every ' + count + ' ' + $('#repeatunit').value + (count === 1 ? '' : 's'))
+      : '';
+    const chosenGoal = goalCategory($('#taskgoal') ? $('#taskgoal').value : 'heart', 'heart');
     const subtasks = $('#tasksubtasks').value.split('\n').map((text) => text.trim()).filter(Boolean)
       .map((text) => ({ id: 'step_' + Math.random().toString(36).slice(2), title: text, completed: false, rewarded: false, rewardSnapshot: null }));
     S.tasks.unshift({
       id: 'task_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
-      title, energyLevel, folder, repeatMs, repeatLabel, completed: false, nextAt: 0, progressPercent: 0,
+      title, energyLevel, folder, repeatMs, repeatLabel, goalCategory: chosenGoal, completed: false, nextAt: 0, progressPercent: 0,
+      createdAt: Date.now(),
       completionRewarded: false, completionRewardSnapshot: null, subtasks,
     });
     $('#taskform').reset();
@@ -5109,18 +5121,6 @@ function taskEnergyIndicator(level) {
   indicator.setAttribute('role', 'img');
   indicator.setAttribute('aria-label', energy + ' energy level');
   return indicator;
-}
-
-function taskRewardAmounts(energyLevel) {
-  return [[15, 12, 10], [30, 20, 10], [50, 20, 10]][energyLevel - 1] || [15, 12, 10];
-}
-
-function taskSubtaskCoinReward(task, subtaskIndex) {
-  const subtaskCount = Array.isArray(task.subtasks) ? task.subtasks.length : 0;
-  if (!subtaskCount) return 0;
-  const totalCoins = taskRewardAmounts(task.energyLevel || 1)[0];
-  const baseCoins = Math.floor(totalCoins / subtaskCount);
-  return baseCoins + (subtaskIndex < totalCoins % subtaskCount ? 1 : 0);
 }
 
 function taskStepCountForProgress(percent, stepCount) {
@@ -5191,46 +5191,11 @@ function resetExpiredTaskCycles() {
       step.rewardSnapshot = null;
     });
     changed = true;
+    releasePayoutScale(task);
+    task.goalCredit = false;
   });
   if (changed) save();
   return changed;
-}
-
-function personalSubtaskRewardSnapshot(task, step, index) {
-  const snapshot = step.rewardSnapshot;
-  if (snapshot && typeof snapshot === 'object') {
-    return {
-      coins: Math.max(0, Number(snapshot.coins) || 0),
-      energy: Math.max(0, Number(snapshot.energy) || 0),
-      xp: Math.max(0, Number(snapshot.xp) || 0),
-    };
-  }
-  return step.rewarded
-    ? { coins: taskSubtaskCoinReward(task, index), energy: 0, xp: 0 }
-    : { coins: 0, energy: 0, xp: 0 };
-}
-
-function personalCompletionRewardSnapshot(task) {
-  const snapshot = task.completionRewardSnapshot;
-  if (snapshot && typeof snapshot === 'object') {
-    return {
-      coins: Math.max(0, Number(snapshot.coins) || 0),
-      energy: Math.max(0, Number(snapshot.energy) || 0),
-      xp: Math.max(0, Number(snapshot.xp) || 0),
-    };
-  }
-  const reward = taskRewardAmounts(task.energyLevel || 1);
-  return {
-    coins: Array.isArray(task.subtasks) && task.subtasks.length ? 0 : reward[0],
-    energy: Math.min(reward[1], Math.max(0, Number(S.energy) || 0)),
-    xp: reward[2],
-  };
-}
-
-function addRewardAmounts(total, reward) {
-  total.coins += reward.coins || 0;
-  total.energy += reward.energy || 0;
-  total.xp += reward.xp || 0;
 }
 
 function setPersonalTaskProgress(taskId, value, source) {
@@ -5273,15 +5238,20 @@ function setPersonalTaskProgress(taskId, value, source) {
       addRewardAmounts(rewardsToRevoke, personalCompletionRewardSnapshot(task));
       task.completionRewarded = false;
       task.completionRewardSnapshot = null;
+      task.goalCredit = false;
     }
     task.progressPercent = Math.round(completedCount / subtasks.length * 100);
-    if (rewardsToRevoke.coins || rewardsToRevoke.energy || rewardsToRevoke.xp || rewardsToRevoke.multiplierCoins) revokeTaskRewards(rewardsToRevoke);
+    if (rewardsToRevoke.coins || rewardsToRevoke.energy || rewardsToRevoke.xp || rewardsToRevoke.multiplierCoins || rewardsToRevoke.goalCounted) {
+      revokeTaskRewards(rewardsToRevoke);
+    }
+    releasePayoutIfIdle(task);
+    const scale = lockPayoutScale(task);
     let coinsEarned = 0;
     subtasks.forEach((step, index) => {
       if (!step.completed || step.rewarded) return;
       const coinShare = taskSubtaskCoinReward(task, index);
       step.rewarded = true;
-      step.rewardSnapshot = grantTaskReward(task.energyLevel || 1, coinShare, false);
+      step.rewardSnapshot = grantTaskReward(task.energyLevel || 1, coinShare, false, scale);
       coinsEarned += step.rewardSnapshot.coins;
     });
     if (coinsEarned) animateTaskRewardCoins(source, coinsEarned);
@@ -5296,7 +5266,9 @@ function setPersonalTaskProgress(taskId, value, source) {
       revokeTaskRewards(personalCompletionRewardSnapshot(task));
       task.completionRewarded = false;
       task.completionRewardSnapshot = null;
+      task.goalCredit = false;
     }
+    releasePayoutIfIdle(task);
     if (percent >= 100) {
       completeTask(taskId, source);
       return;
@@ -5371,7 +5343,9 @@ function renderTasks() {
     const subtaskCount = Array.isArray(task.subtasks) ? task.subtasks.length : 0;
     const rewardText = done && task.delegated
       ? 'Delegated · no rewards' : 'Reward: ' + taskRewardSummary(task.energyLevel || 1, subtaskCount);
-    meta.textContent = (task.folder || 'General') + ' · ' + rewardText +
+    meta.textContent = (task.folder || 'General') + ' · ' +
+      (NEEDS.find(([key]) => key === categoryForPersonalTask(task)) || ['heart', 'Heart'])[1] +
+      ' · ' + rewardText +
       (task.repeatMs ? ' · ' + (task.repeatLabel || 'Recurring') : '');
     card.appendChild(meta);
     card.appendChild(makeTaskProgressControl(task, taskProgressPercent(task, done), done,
@@ -5681,23 +5655,6 @@ function animateTaskRewardCoins(source, coinAmount) {
   }
 }
 
-function grantTaskReward(energyLevel, coinAmount, includeProgress = true) {
-  const reward = taskRewardAmounts(energyLevel);
-  const coinsEarned = Number.isFinite(coinAmount) ? Math.max(0, Math.floor(coinAmount)) : reward[0];
-  if (coinsEarned) S.coins = (S.coins || 0) + coinsEarned;
-  const energyGained = includeProgress ? Math.min(reward[1], ENERGY_MAX - S.energy) : 0;
-  const xpEarned = includeProgress ? reward[2] : 0;
-  if (includeProgress) {
-    S.energy += energyGained;
-    grantPlayerXP(xpEarned);
-  }
-  const messages = [];
-  if (coinsEarned) messages.push('+' + coinsEarned + ' coins');
-  if (includeProgress) messages.push('+' + energyGained + ' energy and +' + xpEarned + ' XP');
-  if (messages.length) toast(messages.join(', ') + '!');
-  return { coins: coinsEarned, energy: energyGained, xp: xpEarned };
-}
-
 function makeTaskActionButton(label, symbol, onClick, personIcon) {
   const button = document.createElement('button');
   button.type = 'button';
@@ -5768,7 +5725,7 @@ function delegateTask(id) {
     });
     task.completed = true;
     task.progressPercent = 100;
-    task.nextAt = task.repeatMs ? Date.now() + task.repeatMs : 0;
+    task.nextAt = task.repeatMs ? nextRepeatAt(task.repeatMs) : 0;
     task.completionRewarded = true;
     task.completionRewardSnapshot = { coins: 0, energy: 0, xp: 0, multiplierCoins: 0 };
     task.delegated = true;
@@ -5795,10 +5752,12 @@ function completeTask(id, checkbox) {
   task.completed = true;
   task.delegated = false;
   task.progressPercent = 100;
-  if (task.repeatMs) task.nextAt = Date.now() + task.repeatMs;
+  if (task.repeatMs) task.nextAt = nextRepeatAt(task.repeatMs);
+  const scale = lockPayoutScale(task);
   const reward = task.completionRewarded
-    ? { coins: 0, energy: 0, xp: 0 }
-    : grantTaskReward(task.energyLevel || 1, subtasks.length ? 0 : undefined);
+    ? { coins: 0, energy: 0, xp: 0, multiplierCoins: 0, coinAwards: [] }
+    : grantTaskReward(task.energyLevel || 1, subtasks.length ? 0 : undefined, true, scale);
+  if (!task.completionRewarded) noteFullTaskCompletion(task, categoryForPersonalTask(task), reward);
   task.completionRewarded = true;
   task.completionRewardSnapshot = reward;
   recordTaskStreak();
@@ -5818,11 +5777,13 @@ function completeSubtask(taskId, subtaskId, checkbox) {
     return;
   }
   step.completed = true;
+  noteRealTaskTick();
   const subtasks = task.subtasks || [];
   task.progressPercent = Math.round(subtasks.filter((item) => item.completed).length / subtasks.length * 100);
   if (!step.rewarded) {
+    const scale = lockPayoutScale(task);
     const coinShare = taskSubtaskCoinReward(task, subtaskIndex);
-    step.rewardSnapshot = grantTaskReward(task.energyLevel || 1, coinShare, false);
+    step.rewardSnapshot = grantTaskReward(task.energyLevel || 1, coinShare, false, scale);
     step.rewarded = true;
     animateTaskRewardCoins(checkbox, step.rewardSnapshot.coins);
   }
@@ -6305,12 +6266,14 @@ function updateUI() {
     $('#workview').classList.add('hidden');
   }
   showScreen(currentScreen);
-  NEEDS.forEach(([key]) => {
+  NEEDS.forEach(([key, label]) => {
     const row = document.querySelector('.need[data-need="' + key + '"]');
-    const v = S.needs[key];
-    row.querySelector('.nfill').style.width = Math.max(0, v) + '%';
-    row.querySelector('.nval').textContent = Math.round(Math.max(0, v));
-    row.classList.toggle('low', v < 25);
+    if (!row || !S.needs) return;
+    const value = Math.max(0, Math.min(100, Number(S.needs[key]) || 0));
+    row.querySelector('.nfill').style.width = value + '%';
+    row.querySelector('.nval').textContent = value <= 0 ? 'not yet' : (value >= 100 ? 'done' : String(Math.round(value)));
+    row.classList.remove('low');
+    row.setAttribute('aria-label', label + (value <= 0 ? ', not yet' : ', ' + Math.round(value) + ' percent'));
   });
   drawMoodPortrait();
   renderMultiplierCoinBadge();
@@ -6321,7 +6284,7 @@ function drawMoodPortrait() {
   const canvas = $('#moodportrait');
   if (!canvas || !S) return;
   const mood = combinedMoodPercent();
-  const moodFaceExpression = mood >= 75 ? 'happy' : mood <= 25 ? 'sad' : mood <= 50 ? 'bored' : 'neutral';
+  const moodFaceExpression = mood >= 75 ? 'happy' : 'neutral';
   const look = currentAvatarLook();
   const tone = skinToneOption(look);
   const eyeColor = eyeColorOption(look);
@@ -6400,31 +6363,26 @@ function drawMoodPortrait() {
     const frameOffset = (canvas.width - frameSize) / 2;
     portrait.drawImage(frame, frameOffset, frameOffset, frameSize, frameSize);
   }
-  canvas.setAttribute('aria-label', 'Avatar mood: ' + moodFaceExpression);
+  canvas.setAttribute('aria-label', mood <= 0 ? 'Daily goals: not yet' : 'Daily goals ' + mood + ' percent');
 }
 
-/* ---------------- time decay ---------------- */
+/* ---------------- time ---------------- */
+// Bars do not drain while the game is open or closed. Energy only regenerates.
 
 function applyOffline() {
-  const dt = Math.min((Date.now() - (S.lastSeen || Date.now())) / 1000, 172800);
-  let lowCount = 0;
-  NEEDS.forEach(([key]) => {
-    S.needs[key] = Math.max(0, S.needs[key] - dt * NEED_RATE);
-    if (S.needs[key] < 25) lowCount++;
-  });
-  S.energy = S.unlimitedEnergy ? ENERGY_MAX : Math.max(0, S.energy - dt * LOW_DRAIN * lowCount);
+  considerWelcomeBack();
+  regenerateEnergy();
+  ensureGoalDay();
+  noteGoalMorning();
   save();
 }
 
 setInterval(() => {
   if (!S) return;
-  let lowCount = 0;
-  NEEDS.forEach(([key]) => {
-    S.needs[key] = Math.max(0, S.needs[key] - NEED_RATE);
-    if (S.needs[key] < 25) lowCount++;
-  });
+  regenerateEnergy();
+  ensureGoalDay();
+  noteGoalMorning();
   if (S.unlimitedEnergy) S.energy = ENERGY_MAX;
-  else if (lowCount) S.energy = Math.max(0, S.energy - LOW_DRAIN * lowCount);
   processWork();
   updateUI();
   refreshTaskTimers();
@@ -7885,51 +7843,6 @@ function careerObjectPracticeActions(catalogId, searchText) {
   return null;
 }
 
-function roomItemInteraction(item) {
-  const catalogId = item.catalogId || item.id;
-  const catalogItem = shopItemById(catalogId);
-  const itemName = catalogItem ? catalogItem.name : furnitureName(item);
-  const searchText = (catalogId + ' ' + itemName).toLowerCase();
-  if ((isWallMountedItem(item) && catalogId !== 'hobby-full-length-mirror') || isWalkableRug(item) || /clock|plant|window/.test(searchText)) return null;
-  if (OBJ[catalogId]) return { ...OBJ[catalogId], hobby: null };
-  const careerActions = careerObjectPracticeActions(catalogId, searchText);
-  if (careerActions) return {
-    name: itemName,
-    desc: 'Build your career skills by practicing here.',
-    hobby: null,
-    actions: careerActions,
-  };
-  if (catalogItem && catalogItem.category === 'hobby') {
-    return {
-      name: itemName,
-      desc: 'Practice here to spend ' + catalogItem.energyCost + ' energy and earn ' + catalogItem.xp + ' ' + catalogItem.skillName + ' XP.',
-      hobby: catalogItem,
-      actions: [{ label: 'Practice ' + catalogItem.skillName, cost: catalogItem.energyCost }],
-    };
-  }
-  if (bedGridSize(item)) {
-    return { name: itemName, desc: catalogItem ? catalogItem.desc : 'A cozy place to rest.', actions: [{ label: 'Take a nap', cost: 3, need: 'comfort', amt: 30 }] };
-  }
-  if (catalogId.startsWith('basic-fridge-') || catalogId.startsWith('rare-fridge-') || catalogId.startsWith('angle-fridge-')) {
-    return { name: itemName, desc: catalogItem ? catalogItem.desc : 'A stocked fridge with a tasty snack.', actions: [{ label: 'Grab a snack', cost: 3, need: 'hunger', amt: 25 }] };
-  }
-  if (catalogId.startsWith('angle-sink-')) {
-    return { name: itemName, desc: catalogItem ? catalogItem.desc : 'A lovely place to wash up and feel refreshed.', actions: [{ label: 'Wash up', cost: 2, need: 'hygiene', amt: 35 }] };
-  }
-  if (catalogId === 'stove' || catalogId.startsWith('basic-stove-') || catalogId.startsWith('basic-oven-') || catalogId.startsWith('rare-oven-') || catalogId.startsWith('angle-oven-')) {
-    return { name: itemName, desc: catalogItem ? catalogItem.desc : 'Cook something delicious.', actions: [{ label: 'Cook a meal', cost: 3, need: 'hunger', amt: 35, skillId: 'cooking', skillName: 'Cooking', xp: 5 }] };
-  }
-  if (/sofa|couch|armchair|chair|loveseat|swing/.test(searchText)) {
-    return { name: itemName, desc: catalogItem ? catalogItem.desc : 'A comfy place to sit and relax.', actions: [{ label: 'Sit and relax', cost: 2, need: 'comfort', amt: 20 }] };
-  }
-  if (catalogItem && catalogItem.category === 'pets') {
-    return { name: itemName, desc: catalogItem.desc, actions: [{ label: 'Spend time with your pet', cost: 2, need: 'social', amt: 15 }] };
-  }
-  if (catalogId === 'angle-arcade-machine') {
-    return { name: itemName, desc: catalogItem.desc, actions: [{ label: 'Play arcade games', cost: 2, need: 'fun', amt: 50 }] };
-  }
-  return { name: itemName, desc: catalogItem ? catalogItem.desc : 'Spend a little time using this item.', actions: [{ label: 'Enjoy this item', cost: 2, need: 'fun', amt: 12 }] };
-}
 
 function requestRoomInteraction(id) {
   if (!S || S.work) return;
@@ -7939,52 +7852,6 @@ function requestRoomInteraction(id) {
   openPopup(id);
 }
 
-function openPopup(id) {
-  $('#popup').classList.remove('floor-purchase-confirm');
-  $('#popupback').classList.remove('floor-purchase-back');
-  const roomItem = getRoomItems().find((item) => item.id === id);
-  const interaction = roomItem ? roomItemInteraction(roomItem) : OBJ[id] ? { ...OBJ[id], hobby: null } : null;
-  if (!interaction || (S && S.work)) return;
-  const hobby = interaction.hobby;
-  const name = roomItem ? 'Choose an action' : interaction.name;
-  const desc = interaction.desc;
-  const actions = interaction.actions;
-  const pop = $('#popup');
-  pop.innerHTML = '<h3>' + name + '</h3><p class="pdesc">' + desc + '</p><div class="pactions"></div>';
-  const row = pop.querySelector('.pactions');
-  if (id === 'door') {
-    const shifts = [30, 60, 120, 180];
-    shifts.forEach((minutes) => {
-      const rate = 2 + Math.max(0, (S.careerLevel || 1) - 1);
-      const b = document.createElement('button');
-      b.className = 'pact';
-      b.innerHTML = '<span>' + (minutes < 60 ? minutes + ' minutes' : (minutes / 60) + ' hour' + (minutes > 60 ? 's' : '')) + '</span>' +
-        '<span class="pcost">Earn up to ' + (minutes * rate) + ' coins</span>';
-      b.onclick = () => startWork(minutes);
-      row.appendChild(b);
-    });
-  }
-  interaction.actions.forEach((action) => {
-    const button = document.createElement('button');
-    button.className = 'pact';
-    button.innerHTML = '<span>' + action.label + '</span>' +
-      (action.restore ? '<span class="pcost">-' + action.coins + ' coins</span>'
-        : action.cost ? '<span class="pcost">-' + action.cost + ' energy</span>' : '<span class="pcost">&nbsp;</span>');
-    button.onclick = () => {
-      if (action.restore) { restoreRoomItem(roomItem ? roomItem.id : id); return; }
-      if (action.disabled) { toast(action.note); return; }
-      if (hobby) doHobbyAction(hobby, id);
-      else doAction(action, id);
-    };
-    row.appendChild(button);
-  });
-  const close = document.createElement('button');
-  close.className = 'pclose';
-  close.textContent = 'Close';
-  close.onclick = closePopup;
-  pop.appendChild(close);
-  $('#popupback').classList.remove('hidden');
-}
 
 function closePopup() {
   $('#popupback').classList.add('hidden');
@@ -8019,55 +7886,6 @@ function restoreRoomItem(id) {
 }
 $('#popupback').addEventListener('click', (e) => { if (e.target === $('#popupback')) closePopup(); });
 
-function startWork(durationMinutes) {
-  if (!S || S.work) return;
-  const startedAt = Date.now();
-  S.work = {
-    startedAt,
-    endsAt: startedAt + durationMinutes * 60 * 1000,
-    durationMinutes,
-  };
-  closePopup();
-  updateUI();
-  renderWorkView(startedAt);
-  save();
-  toast('Your shift has started. Have a good day!');
-}
-
-function renderWorkView(now) {
-  const work = S && S.work;
-  if (!work) return;
-  $('#workview').classList.remove('hidden');
-  $('#worktitle').textContent = careerName() + ' shift';
-  const remaining = Math.max(0, work.endsAt - now);
-  const seconds = Math.ceil(remaining / 1000);
-  const hours = Math.floor(seconds / 3600);
-  const minutes = Math.floor((seconds % 3600) / 60);
-  const secs = seconds % 60;
-  $('#workcountdown').textContent = hours
-    ? hours + ':' + String(minutes).padStart(2, '0') + ':' + String(secs).padStart(2, '0')
-    : String(minutes).padStart(2, '0') + ':' + String(secs).padStart(2, '0');
-  const elapsed = Math.max(0, Math.min(work.durationMinutes * 60000, now - work.startedAt));
-  $('#workprogressfill').style.width = (elapsed / (work.durationMinutes * 60000) * 100) + '%';
-  const coinsPerMinute = 2 + Math.max(0, (S.careerLevel || 1) - 1);
-  $('#workdetail').textContent = 'Complete the shift for up to ' + (work.durationMinutes * coinsPerMinute) +
-    ' coins (' + coinsPerMinute + ' per minute). Leaving early pays half.';
-}
-
-function completeWork(leaveEarly) {
-  if (!S || !S.work) return 0;
-  const work = S.work;
-  const elapsedMinutes = Math.min(work.durationMinutes, Math.max(0, (Date.now() - work.startedAt) / 60000));
-  const coinsPerMinute = 2 + Math.max(0, (S.careerLevel || 1) - 1);
-  const earned = Math.floor((leaveEarly ? elapsedMinutes * 0.5 : work.durationMinutes) * coinsPerMinute);
-  S.coins = (S.coins || 0) + earned;
-  advanceCareer(leaveEarly ? Math.floor(elapsedMinutes) : work.durationMinutes);
-  S.work = null;
-  currentScreen = 'room';
-  save();
-  toast(leaveEarly ? 'You left early and earned ' + earned + ' coins.' : 'Shift complete! You earned ' + earned + ' coins.');
-  return earned;
-}
 
 function processWork(silent) {
   if (!S) return;
@@ -8087,38 +7905,6 @@ $('#leavework').addEventListener('click', () => {
   updateUI();
 });
 
-function doHobbyAction(item, id) {
-  if (!S || (!S.unlimitedEnergy && S.energy < item.energyCost)) { toast('Not enough energy!'); return; }
-  if (!S.unlimitedEnergy) S.energy = Math.max(0, S.energy - item.energyCost);
-  grantSkillXP(item.skillId, item.xp);
-  const funGained = ROOM_MUSIC_SKILL_IDS.includes(item.skillId) ? 20 : 0;
-  if (funGained) S.needs.fun = Math.min(100, S.needs.fun + funGained);
-  showAvatarThought(funGained ? 'music' : 'fun');
-  closePopup();
-  updateUI();
-  save();
-  toast('+' + item.xp + ' ' + item.skillName + ' skill XP and +' + item.xp + ' player XP' + (funGained ? ' and +' + funGained + ' Fun!' : '!'));
-}
-
-function doAction(a, id) {
-  if (!S || (!S.unlimitedEnergy && S.energy < a.cost)) { toast('Not enough energy!'); return; }
-  if (!S.unlimitedEnergy) S.energy = Math.max(0, S.energy - a.cost);
-  const changes = [];
-  if (a.need && Number.isFinite(a.amt)) {
-    S.needs[a.need] = Math.min(100, S.needs[a.need] + a.amt);
-    const label = NEEDS.find((need) => need[0] === a.need);
-    if (label) changes.push('+' + a.amt + ' ' + label[1]);
-  }
-  if (a.skillId && Number.isFinite(a.xp)) {
-    grantSkillXP(a.skillId, a.xp);
-    changes.push('+' + a.xp + ' ' + (a.skillName || a.skillId) + ' skill XP and +' + a.xp + ' player XP');
-  }
-  showAvatarThought(a.skillId === 'cooking' ? 'cooking' : (a.need || 'fun'));
-  closePopup();
-  updateUI();
-  save();
-  toast(changes.join(' and ') + '!');
-}
 
 /* ---------------- toasts ---------------- */
 
@@ -8397,49 +8183,60 @@ function combinedMoodValue() {
 }
 
 function careerPromotionMoodChance() {
-  const mood = combinedMoodValue();
-  return mood >= 75 ? mood / 100 : 0;
+  // Daily goals are not a mood, and an empty morning must not block a promotion.
+  return 1;
 }
 
-function canProgressTask(energyLevel) {
-  if (Number(energyLevel) < 2 || combinedMoodValue() >= 15) return true;
-  toast('Medium- and high-energy tasks need at least 15% combined mood.');
-  return false;
+function canProgressTask() {
+  return true;
 }
 
 function taskRewardAmounts(energyLevel) {
   const level = Math.max(1, Math.min(3, Math.floor(Number(energyLevel) || 1)));
-  if (level === 1) return [0, 2, 10, 0];
-  if (level === 2) return [10, 0, 10, 0];
-  return [0, 0, 10, 1];
+  const row = LIFE_BALANCE.rewards[level] || LIFE_BALANCE.rewards[1];
+  return [row.coins, row.energy, row.xp, row.multiplierChance];
 }
 
 function taskRewardSummary(energyLevel, subtaskCount) {
-  const level = Math.max(1, Math.min(3, Math.floor(Number(energyLevel) || 1)));
-  if (level === 1) return '+2 energy · +10 XP';
-  if (level === 2) return '+10 coins' + (subtaskCount ? ' split across ' + subtaskCount + ' subtasks' : '') + ' · +10 XP';
-  return '+1 multiplier coin · +10 XP';
+  const reward = taskRewardAmounts(energyLevel);
+  const parts = [];
+  if (reward[0]) parts.push('+' + reward[0] + ' coins' + (subtaskCount ? ' split across ' + subtaskCount + ' subtasks' : ''));
+  if (reward[1]) parts.push('+' + reward[1] + ' energy');
+  if (reward[2]) parts.push('+' + reward[2] + ' XP');
+  if (reward[3]) parts.push(Math.round(reward[3] * 100) + '% chance of a multiplier coin');
+  return parts.join(' · ');
 }
 
 function taskSubtaskCoinReward(task, subtaskIndex) {
   const subtaskCount = Array.isArray(task.subtasks) ? task.subtasks.length : 0;
-  if (!subtaskCount || Number(task.energyLevel) !== 2) return 0;
-  const totalCoins = taskRewardAmounts(task.energyLevel)[0];
+  if (!subtaskCount) return 0;
+  const scale = Number.isFinite(Number(task.payoutScale)) ? Number(task.payoutScale) : 1;
+  const totalCoins = roundBalance(taskRewardAmounts(task.energyLevel || 1)[0] * scale);
+  if (!totalCoins) return 0;
   const baseCoins = Math.floor(totalCoins / subtaskCount);
   return baseCoins + (subtaskIndex < totalCoins % subtaskCount ? 1 : 0);
 }
 
+function copyRewardSnapshot(snapshot) {
+  return {
+    coins: Math.max(0, Number(snapshot.coins) || 0),
+    energy: Math.max(0, Number(snapshot.energy) || 0),
+    xp: Math.max(0, Number(snapshot.xp) || 0),
+    multiplierCoins: Math.max(0, Number(snapshot.multiplierCoins) || 0),
+    coinAwards: Array.isArray(snapshot.coinAwards) ? snapshot.coinAwards : [],
+    goalCounted: !!snapshot.goalCounted,
+    goalCategory: snapshot.goalCategory || '',
+    goalDay: snapshot.goalDay || '',
+    barFilled: Math.max(0, Number(snapshot.barFilled) || 0),
+    comboTasks: !!snapshot.comboTasks,
+    comboVariety: !!snapshot.comboVariety,
+    surprise: !!snapshot.surprise,
+  };
+}
+
 function personalSubtaskRewardSnapshot(task, step, index) {
   const snapshot = step.rewardSnapshot;
-  if (snapshot && typeof snapshot === 'object') {
-    return {
-      coins: Math.max(0, Number(snapshot.coins) || 0),
-      energy: Math.max(0, Number(snapshot.energy) || 0),
-      xp: Math.max(0, Number(snapshot.xp) || 0),
-      multiplierCoins: Math.max(0, Number(snapshot.multiplierCoins) || 0),
-      coinAwards: Array.isArray(snapshot.coinAwards) ? snapshot.coinAwards : [],
-    };
-  }
+  if (snapshot && typeof snapshot === 'object') return copyRewardSnapshot(snapshot);
   return step.rewarded
     ? { coins: taskSubtaskCoinReward(task, index), energy: 0, xp: 0, multiplierCoins: 0, coinAwards: [] }
     : { coins: 0, energy: 0, xp: 0, multiplierCoins: 0, coinAwards: [] };
@@ -8447,21 +8244,14 @@ function personalSubtaskRewardSnapshot(task, step, index) {
 
 function personalCompletionRewardSnapshot(task) {
   const snapshot = task.completionRewardSnapshot;
-  if (snapshot && typeof snapshot === 'object') {
-    return {
-      coins: Math.max(0, Number(snapshot.coins) || 0),
-      energy: Math.max(0, Number(snapshot.energy) || 0),
-      xp: Math.max(0, Number(snapshot.xp) || 0),
-      multiplierCoins: Math.max(0, Number(snapshot.multiplierCoins) || 0),
-      coinAwards: Array.isArray(snapshot.coinAwards) ? snapshot.coinAwards : [],
-    };
-  }
+  if (snapshot && typeof snapshot === 'object') return copyRewardSnapshot(snapshot);
   const reward = taskRewardAmounts(task.energyLevel || 1);
+  const scale = Number.isFinite(Number(task.payoutScale)) ? Number(task.payoutScale) : 1;
   return {
-    coins: Array.isArray(task.subtasks) && task.subtasks.length ? 0 : reward[0],
-    energy: Math.min(reward[1], Math.max(0, Number(S.energy) || 0)),
-    xp: reward[2],
-    multiplierCoins: reward[3] || 0,
+    coins: Array.isArray(task.subtasks) && task.subtasks.length ? 0 : roundBalance(reward[0] * scale),
+    energy: roundBalance(reward[1] * scale),
+    xp: roundBalance(reward[2] * scale),
+    multiplierCoins: 0,
     coinAwards: [],
   };
 }
@@ -8473,30 +8263,44 @@ function addRewardAmounts(total, reward) {
   total.multiplierCoins = (Number(total.multiplierCoins) || 0) + (Number(reward.multiplierCoins) || 0);
   total.coinAwards = (Array.isArray(total.coinAwards) ? total.coinAwards : [])
     .concat(Array.isArray(reward.coinAwards) ? reward.coinAwards : []);
+  if (reward && reward.goalCounted) {
+    total.goalCounted = true;
+    total.goalCategory = reward.goalCategory || total.goalCategory || '';
+    total.goalDay = reward.goalDay || total.goalDay || '';
+    total.barFilled = (Number(total.barFilled) || 0) + (Number(reward.barFilled) || 0);
+    total.comboTasks = !!(total.comboTasks || reward.comboTasks);
+    total.comboVariety = !!(total.comboVariety || reward.comboVariety);
+    total.surprise = !!(total.surprise || reward.surprise);
+  }
 }
 
-function grantTaskReward(energyLevel, coinAmount, includeProgress = true) {
+function grantTaskReward(energyLevel, coinAmount, includeProgress = true, scale = 1) {
   const reward = taskRewardAmounts(energyLevel);
-  const baseCoins = Number.isFinite(coinAmount) ? Math.max(0, coinAmount) : reward[0];
-  const coinAward = awardDailyCoins(baseCoins);
+  const payout = scale > 0 ? scale : 0;
+  const baseCoins = Number.isFinite(coinAmount) ? Math.max(0, coinAmount) : roundBalance(reward[0] * payout);
+  const coinAward = baseCoins ? awardDailyCoins(baseCoins) : { coins: 0, baseCoins: 0 };
   const coinsEarned = coinAward.coins;
   let energyGained = 0;
   let xpEarned = 0;
   let multiplierCoinsEarned = 0;
-  if (includeProgress) {
+  if (includeProgress && payout > 0) {
+    const energyShare = roundBalance(reward[1] * payout);
     if (S.unlimitedEnergy) S.energy = ENERGY_MAX;
     else {
-      energyGained = Math.min(reward[1], Math.max(0, ENERGY_MAX - (Number(S.energy) || 0)));
+      energyGained = Math.min(energyShare, Math.max(0, ENERGY_MAX - (Number(S.energy) || 0)));
       S.energy = Math.min(ENERGY_MAX, (Number(S.energy) || 0) + energyGained);
     }
-    xpEarned = reward[2];
+    xpEarned = roundBalance(reward[2] * payout);
     if (xpEarned) grantPlayerXP(xpEarned);
-    multiplierCoinsEarned = reward[3] || 0;
-    if (multiplierCoinsEarned) queueMultiplierCoinOffer(multiplierCoinsEarned);
+    if (reward[3] && Math.random() < reward[3]) {
+      multiplierCoinsEarned = 1;
+      queueMultiplierCoinOffer(1);
+    }
   }
   const messages = [];
   if (coinsEarned) messages.push('+' + coinsEarned + ' coins');
   if (energyGained) messages.push('+' + energyGained + ' energy');
+  if (xpEarned) messages.push('+' + xpEarned + ' XP');
   if (messages.length) toast(messages.join(' · '));
   return {
     coins: coinsEarned,
@@ -8510,6 +8314,7 @@ function grantTaskReward(energyLevel, coinAmount, includeProgress = true) {
 
 function revokeTaskRewards(reward) {
   if (!S || !reward) return;
+  revokeGoalCompletion(reward);
   const coins = Math.max(0, Number(reward.coins) || 0);
   const energy = Math.max(0, Number(reward.energy) || 0);
   const xp = Math.max(0, Number(reward.xp) || 0);
@@ -8539,35 +8344,45 @@ function revokeTaskRewards(reward) {
   if (coins || energy || xp || multiplierCoins) toast('Task rewards removed');
 }
 
-function grantCleaningRewardFraction(energyLevel, stepsAwarded, stepCount, source) {
+function grantCleaningRewardFraction(energyLevel, stepsAwarded, stepCount, source, scale = 1) {
   if (!S || !Number.isFinite(stepCount) || stepCount < 1 || !Number.isFinite(stepsAwarded) || stepsAwarded <= 0) {
     return { coins: 0, baseCoins: 0, coinAwards: [], energy: 0, xp: 0, multiplierCoins: 0 };
   }
   const reward = taskRewardAmounts(energyLevel);
-  const fraction = Math.min(1, stepsAwarded / stepCount);
-  const coinAward = awardDailyCoins(reward[0] * fraction);
+  const payout = scale > 0 ? scale : 0;
+  const fraction = Math.min(1, stepsAwarded / stepCount) * payout;
+  const baseCoins = roundBalance(reward[0] * fraction);
+  const coinAward = baseCoins ? awardDailyCoins(baseCoins) : { coins: 0, baseCoins: 0 };
   const coinsEarned = coinAward.coins;
-  const energyShare = reward[1] * fraction;
+  const energyShare = roundBalance(reward[1] * fraction);
+  const xpEarned = roundBalance(reward[2] * fraction);
   const energyGained = S.unlimitedEnergy ? 0 : Math.min(energyShare, Math.max(0, ENERGY_MAX - (Number(S.energy) || 0)));
   if (S.unlimitedEnergy) S.energy = ENERGY_MAX;
   else S.energy = Math.min(ENERGY_MAX, (Number(S.energy) || 0) + energyGained);
+  if (xpEarned) grantPlayerXP(xpEarned);
   recordTaskStreak();
+  noteRealTaskTick();
   animateTaskRewardCoins(source, coinsEarned);
   updateUI();
   const format = (value) => Number.isInteger(value) ? String(value) : value.toFixed(2).replace(/0+$/, '').replace(/\.$/, '');
-  if (coinsEarned || energyGained) toast('+' + format(coinsEarned) + ' coins · +' + format(energyGained) + ' energy');
+  const messages = [];
+  if (coinsEarned) messages.push('+' + format(coinsEarned) + ' coins');
+  if (energyGained) messages.push('+' + format(energyGained) + ' energy');
+  if (xpEarned) messages.push('+' + format(xpEarned) + ' XP');
+  if (messages.length) toast(messages.join(' · '));
   return {
     coins: coinsEarned,
     baseCoins: coinAward.baseCoins,
-    coinAwards: coinAward.baseCoins > 0 ? [coinAward] : [],
+    coinAwards: baseCoins > 0 ? [coinAward] : [],
     energy: energyGained,
-    xp: 0,
+    xp: xpEarned,
     multiplierCoins: 0,
   };
 }
 
-function grantCleaningCompletionReward(energyLevel) {
-  const multiplierCoins = taskRewardAmounts(energyLevel)[3] || 0;
+function grantCleaningCompletionReward(energyLevel, scale = 1) {
+  const chance = taskRewardAmounts(energyLevel)[3] || 0;
+  const multiplierCoins = scale > 0 && chance && Math.random() < chance ? 1 : 0;
   if (multiplierCoins) queueMultiplierCoinOffer(multiplierCoins);
   updateUI();
   return { coins: 0, baseCoins: 0, coinAwards: [], energy: 0, xp: 0, multiplierCoins };
@@ -8647,29 +8462,37 @@ function doHobbyAction(item, id) {
     (playerXPEarned ? ' and +' + playerXPEarned + ' player XP' : ''));
 }
 
+function grantStandardRealTask(task, source) {
+  const subject = task && typeof task === 'object' ? task : { energyLevel: 1, goalCategory: 'heart' };
+  subject.energyLevel = subject.energyLevel || subject.energy || 1;
+  if (!subject.goalCategory) subject.goalCategory = 'heart';
+  const scale = lockPayoutScale(subject);
+  const reward = grantTaskReward(subject.energyLevel, undefined, true, scale);
+  noteFullTaskCompletion(subject, subject.goalCategory, reward);
+  recordTaskStreak();
+  if (source && reward.coins) animateTaskRewardCoins(source, reward.coins);
+  return reward;
+}
+
 function doAction(action, id) {
-  if (!S || (!S.unlimitedEnergy && S.energy < action.cost)) { toast('Not enough energy!'); return; }
-  if (!S.unlimitedEnergy) S.energy = Math.max(0, S.energy - action.cost);
+  if (!S || (!S.unlimitedEnergy && action.cost && S.energy < action.cost)) { toast('Not enough energy!'); return; }
+  if (!S.unlimitedEnergy && action.cost) S.energy = Math.max(0, S.energy - action.cost);
   const changes = [];
-  if (action.need && Number.isFinite(action.amt)) {
-    const amount = Math.max(0, Number(action.amt) || 0);
-    S.needs[action.need] = Math.min(100, (Number(S.needs[action.need]) || 0) + amount);
-    const label = NEEDS.find((need) => need[0] === action.need);
-    if (label) changes.push('+' + amount + ' ' + label[1]);
-  }
   if (action.skillId) {
-    const skillXP = Number.isFinite(action.xp) ? Math.max(0, action.xp) : 25;
+    const skillXP = Number.isFinite(action.xp) ? Math.max(0, action.xp) : LIFE_BALANCE.hobbySkillXp;
     const previousSkillLevel = careerSkillLevel(action.skillId);
     const earnedXP = grantSkillXP(action.skillId, skillXP);
     const playerXPEarned = Math.max(0, careerSkillLevel(action.skillId) - previousSkillLevel) * 20;
     if (earnedXP) changes.push('+' + earnedXP + ' ' + (action.skillName || action.skillId) + ' skill XP' +
       (playerXPEarned ? ' and +' + playerXPEarned + ' player XP' : ''));
   }
-  showAvatarThought(action.skillId === 'cooking' ? 'cooking' : (action.need || 'fun'));
+  showAvatarThought(action.skillId === 'cooking' ? 'cooking' : 'fun');
   closePopup();
   updateUI();
   save();
-  toast(changes.length ? changes.join(' and ') + '!' : 'You enjoyed using the item.');
+  toast(changes.length
+    ? changes.join(' and ') + '!'
+    : 'A cosy moment in your room. Daily goals fill when you do the real-life task.');
 }
 
 function roomItemInteraction(item) {
@@ -8693,9 +8516,9 @@ function baseRoomItemInteraction(item) {
   const itemName = catalogItem ? catalogItem.name : furnitureName(item);
   const searchText = (catalogId + ' ' + itemName).toLowerCase();
   if ((isWallMountedItem(item) && catalogId !== 'hobby-full-length-mirror') || isWalkableRug(item) || /clock|plant|window/.test(searchText)) return null;
-  const ordinary = (label, need, skillId, skillName) => ({
-    label, cost: skillId ? (need ? 6 : 4) : 2, need, amt: 50,
-    ...(skillId ? { skillId, skillName, xp: 25 } : {}),
+  const ordinary = (label) => ({ label, cost: LIFE_BALANCE.roomActionEnergyCost });
+  const practice = (label, skillId, skillName) => ({
+    label, cost: LIFE_BALANCE.hobbyEnergyCost, skillId, skillName, xp: LIFE_BALANCE.hobbySkillXp,
   });
   if (/dresser|wardrobe|closet/.test(searchText)) {
     return {
@@ -8716,20 +8539,54 @@ function baseRoomItemInteraction(item) {
       actions: [{ label: 'Practice ' + catalogItem.skillName, cost: 4 }],
     };
   }
-  if (bedGridSize(item)) return { name: itemName, desc: catalogItem ? catalogItem.desc : 'A cozy place to rest.', hobby: null, actions: [ordinary('Take a nap', 'comfort')] };
-  if (/fridge/.test(searchText)) return { name: itemName, desc: catalogItem ? catalogItem.desc : 'A stocked fridge with a tasty snack.', hobby: null, actions: [ordinary('Grab a snack', 'hunger')] };
-  if (/sink/.test(searchText)) return { name: itemName, desc: catalogItem ? catalogItem.desc : 'A lovely place to wash up and feel refreshed.', hobby: null, actions: [ordinary('Wash up', 'hygiene')] };
-  if (catalogId === 'stove' || /stove|oven/.test(searchText)) return {
-    name: itemName, desc: catalogItem ? catalogItem.desc : 'Cook something delicious.', hobby: null,
-    actions: [
-      ordinary('Cook a meal', 'hunger'),
-      { label: 'Practise Cooking Techniques', cost: 6, need: 'hunger', amt: 50, skillId: 'cooking', skillName: 'Cooking', xp: 15 },
-    ],
+  if (bedGridSize(item)) return {
+    name: itemName,
+    desc: 'A nap here spends a little energy. It does not fill Cosy — that comes from real rest, breathwork, or keeping curfew.',
+    hobby: null,
+    actions: [ordinary('Take a nap')],
   };
-  if (/sofa|couch|armchair|chair|loveseat|swing/.test(searchText)) return { name: itemName, desc: catalogItem ? catalogItem.desc : 'A comfy place to sit and relax.', hobby: null, actions: [ordinary('Sit and relax', 'comfort')] };
-  if (catalogItem && catalogItem.category === 'pets') return { name: itemName, desc: catalogItem.desc, hobby: null, actions: [ordinary('Spend time with your pet', 'social')] };
-  if (catalogId === 'angle-arcade-machine') return { name: itemName, desc: catalogItem.desc, hobby: null, actions: [ordinary('Play arcade games', 'fun')] };
-  return { name: itemName, desc: catalogItem ? catalogItem.desc : 'Spend a little time using this item.', hobby: null, actions: [ordinary('Enjoy this item', 'fun')] };
+  if (/fridge/.test(searchText)) return {
+    name: itemName,
+    desc: 'A snack in the game spends a little energy. Hydration fills when you drink water in real life.',
+    hobby: null,
+    actions: [ordinary('Grab a snack')],
+  };
+  if (/sink/.test(searchText)) return {
+    name: itemName,
+    desc: 'Wash up in the room for a little energy. Tidy fills when you do a real cleaning task.',
+    hobby: null,
+    actions: [ordinary('Wash up')],
+  };
+  if (catalogId === 'stove' || /stove|oven/.test(searchText)) return {
+    name: itemName,
+    desc: 'Cooking practice spends energy and builds the skill. It does not fill a daily goal.',
+    hobby: null,
+    actions: [practice('Practise cooking', 'cooking', 'Cooking')],
+  };
+  if (/sofa|couch|armchair|chair|loveseat|swing/.test(searchText)) return {
+    name: itemName,
+    desc: 'Sit for a moment. Cosy fills from real rest, breathwork, or curfew.',
+    hobby: null,
+    actions: [ordinary('Sit and relax')],
+  };
+  if (catalogItem && catalogItem.category === 'pets') return {
+    name: itemName,
+    desc: catalogItem.desc + ' Heart fills when you do a real pet, friend, or personal task.',
+    hobby: null,
+    actions: [ordinary('Spend a quiet moment')],
+  };
+  if (catalogId === 'angle-arcade-machine') return {
+    name: itemName,
+    desc: 'A quick game spends a little energy. Active fills when you log real steps.',
+    hobby: null,
+    actions: [ordinary('Play arcade games')],
+  };
+  return {
+    name: itemName,
+    desc: (catalogItem ? catalogItem.desc + ' ' : '') + 'Using this spends a little energy. Daily goals fill from real-life tasks.',
+    hobby: null,
+    actions: [ordinary('Spend a moment here')],
+  };
 }
 
 function openPopup(id) {
@@ -8746,13 +8603,13 @@ function openPopup(id) {
     const form = document.createElement('form');
     form.className = 'work-shift-form';
     const minutesLabel = document.createElement('label');
-    minutesLabel.textContent = 'Shift length (minutes)';
+    minutesLabel.textContent = 'Focus length (minutes)';
     const minutesInput = document.createElement('input');
     minutesInput.type = 'number';
-    minutesInput.min = '1';
-    minutesInput.max = '1440';
+    minutesInput.min = String(LIFE_BALANCE.shiftMinMinutes);
+    minutesInput.max = String(LIFE_BALANCE.shiftMaxMinutes);
     minutesInput.step = '1';
-    minutesInput.value = '30';
+    minutesInput.value = String(LIFE_BALANCE.shiftMinMinutes);
     minutesInput.required = true;
     minutesLabel.appendChild(minutesInput);
     const alarmLabel = document.createElement('label');
@@ -8778,14 +8635,19 @@ function openPopup(id) {
     estimate.className = 'profile-muted';
     const updateEstimate = () => {
       const minutes = Math.max(0, Math.floor(Number(minutesInput.value) || 0));
-      estimate.textContent = 'Earn 1 coin per minute · up to ' + (minutes * (earningsMultiplierActive() ? 2 : 1)) + ' coins for this shift.';
+      const base = Math.round(minutes * LIFE_BALANCE.shiftCoinsPerMinute);
+      const boosted = Math.round(base * LIFE_BALANCE.shiftTaskBonus);
+      const mult = earningsMultiplierActive() ? 2 : 1;
+      estimate.textContent = '0.5 coins and 0.5 XP per minute · about ' + Math.round(base * mult) +
+        ' coins, or ' + Math.round(boosted * mult) + ' if you tick a real task. Daily focus cap is ' +
+        LIFE_BALANCE.shiftDailyCoinCap + ' coins.';
     };
     minutesInput.addEventListener('input', updateEstimate);
     updateEstimate();
     const start = document.createElement('button');
     start.type = 'submit';
     start.className = 'pact';
-    start.textContent = 'Start shift';
+    start.textContent = 'Start focus';
     form.append(minutesLabel, alarmLabel, soundLabel, estimate, start);
     form.addEventListener('submit', (event) => {
       event.preventDefault();
@@ -8818,7 +8680,10 @@ function openPopup(id) {
 function startWork(durationMinutes, alarmEnabled, alarmSound) {
   if (!S || S.work) return;
   const minutes = Math.floor(Number(durationMinutes));
-  if (!Number.isFinite(minutes) || minutes < 1 || minutes > 1440) { toast('Choose a shift length from 1 to 1440 minutes.'); return; }
+  if (!Number.isFinite(minutes) || minutes < LIFE_BALANCE.shiftMinMinutes || minutes > LIFE_BALANCE.shiftMaxMinutes) {
+    toast('Choose a focus from ' + LIFE_BALANCE.shiftMinMinutes + ' to ' + LIFE_BALANCE.shiftMaxMinutes + ' minutes.');
+    return;
+  }
   const sound = ['gentle', 'bright', 'melody'].includes(alarmSound) ? alarmSound : 'gentle';
   const enabled = !!alarmEnabled;
   const AudioContextType = window.AudioContext || window.webkitAudioContext;
@@ -8831,20 +8696,27 @@ function startWork(durationMinutes, alarmEnabled, alarmSound) {
   const startedAt = Date.now();
   S.workAlarmEnabled = enabled;
   S.workAlarmSound = sound;
-  S.work = { startedAt, endsAt: startedAt + minutes * 60 * 1000, durationMinutes: minutes, alarmEnabled: enabled, alarmSound: sound };
+  S.work = {
+    startedAt,
+    endsAt: startedAt + minutes * 60 * 1000,
+    durationMinutes: minutes,
+    alarmEnabled: enabled,
+    alarmSound: sound,
+    realTaskDuringShift: false,
+  };
   closePopup();
   updateUI();
   renderWorkView(startedAt);
   save();
-  toast('Your shift has started. Have a good day!');
+  toast('Focus started. Tick a real task while it runs for a bonus.');
 }
 
 function renderWorkView(now) {
   const work = S && S.work;
   if (!work) return;
   $('#workview').classList.remove('hidden');
-  $('#worktitle').textContent = careerName() + ' shift';
-  $('#workdetail').textContent = 'Your in-game self is busy at work so your real-life self can take a screen break. Go take a nap or complete some tasks and come back later to collect your coins.';
+  $('#worktitle').textContent = 'Focus timer';
+  $('#workdetail').textContent = 'Step away and do something real. Come back when the timer ends. Ticking a real task during the focus adds 50% coins.';
   const remaining = Math.max(0, work.endsAt - now);
   const seconds = Math.ceil(remaining / 1000);
   const hours = Math.floor(seconds / 3600);
@@ -8856,10 +8728,13 @@ function renderWorkView(now) {
   const durationMs = Math.max(1, work.durationMinutes * 60000);
   const elapsed = Math.max(0, Math.min(durationMs, now - work.startedAt));
   $('#workprogressfill').style.width = Math.min(100, elapsed / durationMs * 100) + '%';
+  const minutesSoFar = Math.floor(elapsed / 60000);
+  let baseSoFar = Math.round(minutesSoFar * LIFE_BALANCE.shiftCoinsPerMinute);
+  if (work.realTaskDuringShift) baseSoFar = Math.round(baseSoFar * LIFE_BALANCE.shiftTaskBonus);
   const boost = earningsMultiplierActive() ? 2 : 1;
-  const earnedSoFar = Math.floor(elapsed / 60000) * boost;
-  $('#workearningsdetail').textContent = 'Earnings so far: ' + earnedSoFar + ' coins · 1 coin per minute' +
-    (boost === 2 ? ' · daily boost active (2×)' : '') + (work.alarmEnabled ? ' · alarm on' : ' · alarm off');
+  $('#workearningsdetail').textContent = 'About ' + Math.round(baseSoFar * boost) + ' coins so far · 0.5 coins and 0.5 XP per minute' +
+    (work.realTaskDuringShift ? ' · real-task bonus on' : ' · tick a real task for +50%') +
+    (boost === 2 ? ' · 2× coins today' : '') + (work.alarmEnabled ? ' · alarm on' : '');
 }
 
 function completeWork(leaveEarly) {
@@ -8867,13 +8742,19 @@ function completeWork(leaveEarly) {
   const work = S.work;
   const elapsedMinutes = Math.min(work.durationMinutes, Math.max(0, (Date.now() - work.startedAt) / 60000));
   const wholeMinutes = Math.floor(elapsedMinutes);
-  const coinAward = awardDailyCoins(wholeMinutes, false);
+  let base = Math.round(wholeMinutes * LIFE_BALANCE.shiftCoinsPerMinute);
+  if (work.realTaskDuringShift) base = Math.round(base * LIFE_BALANCE.shiftTaskBonus);
+  const ledger = ensureRewardLedger();
+  const room = Math.max(0, LIFE_BALANCE.shiftDailyCoinCap - ledger.shiftCoins);
+  const paidBase = Math.min(base, room);
+  ledger.shiftCoins += paidBase;
+  const coinAward = paidBase ? awardDailyCoins(paidBase, false) : { coins: 0, baseCoins: 0 };
   const earned = coinAward.coins;
   const endedByTimer = Date.now() >= work.endsAt;
   const leftEarly = !!leaveEarly && !endedByTimer;
   advanceCareer(wholeMinutes);
-  const xpEarned = wholeMinutes;
-  grantPlayerXP(xpEarned);
+  const xpEarned = Math.round(wholeMinutes * LIFE_BALANCE.shiftXpPerMinute);
+  if (xpEarned) grantPlayerXP(xpEarned);
   S.work = null;
   S.pendingWorkPayout = {
     coins: earned,
@@ -9043,7 +8924,7 @@ function renderMultiplierCoinPanel() {
     ? 'All coin earnings today, including future earnings through midnight, are doubled.'
     : Number(S.multiplierCoins) > 0
       ? 'Use one stored coin to double all coin earnings already earned today and all future earnings through midnight.'
-      : 'Complete a high-energy task to earn a multiplier coin.';
+      : 'Complete a high-energy task for a 25% chance of a multiplier coin.';
   if (Number(S.pendingMultiplierCoinOffers) > 0) showMultiplierCoinOffer();
 }
 
@@ -9056,6 +8937,21 @@ function renderProfile() {
   $('#profile-name').textContent = S.name;
   $('#profile-career').textContent = careerName();
   $('#unlimitedbadge').classList.toggle('hidden', !S.unlimitedMoney);
+  const wakeInput = $('#waketime');
+  if (wakeInput) {
+    const minutes = wakeMinutes();
+    wakeInput.value = String(Math.floor(minutes / 60)).padStart(2, '0') + ':' + String(minutes % 60).padStart(2, '0');
+  }
+  const giftPanel = $('#gift-panel');
+  if (giftPanel) {
+    const showEntry = !!LIFE_BALANCE.developerCodes;
+    const redeem = $('#redeemgift');
+    const form = $('#giftform');
+    if (redeem) redeem.classList.toggle('hidden', !showEntry);
+    if (!showEntry && form) form.classList.add('hidden');
+    const codesActive = !!(S.unlimitedMoney || S.unlimitedEnergy || S.unlockAllItems || S.unlockNowGiftActive || S.rareFindsGiftActive || S.fillNeedsGiftActive || S.openShopGiftActive);
+    giftPanel.classList.toggle('hidden', !showEntry && !codesActive);
+  }
   renderActiveGiftCodes();
   drawProfileAvatar();
   renderDressItems();
@@ -9067,20 +8963,20 @@ function renderProfile() {
 
 function applyBalanceCatalog() {
   SHOP_BASE_ITEMS.filter((item) => item.category === 'hobby').forEach((item) => {
-    item.energyCost = 4;
-    item.xp = 25;
+    item.energyCost = LIFE_BALANCE.hobbyEnergyCost;
+    item.xp = LIFE_BALANCE.hobbySkillXp;
   });
+  // Room objects no longer refill a daily goal. Any leftover need amounts
+  // are dropped so a snack or a nap cannot pretend to be a real task.
   Object.values(OBJ).forEach((interaction) => {
     (interaction.actions || []).forEach((action) => {
-      if (action.skillId && action.need) {
-        action.cost = 6;
-        action.amt = 50;
-      } else if (action.skillId) {
-        action.cost = 4;
-        action.xp = 25;
-      } else if (action.need) {
-        action.cost = 2;
-        action.amt = 50;
+      delete action.need;
+      delete action.amt;
+      if (action.skillId) {
+        action.cost = LIFE_BALANCE.hobbyEnergyCost;
+        action.xp = LIFE_BALANCE.hobbySkillXp;
+      } else if (action.cost) {
+        action.cost = LIFE_BALANCE.roomActionEnergyCost;
       }
     });
   });
