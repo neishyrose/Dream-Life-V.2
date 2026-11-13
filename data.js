@@ -336,17 +336,17 @@ const ASSET_FILES = {
   card2FroggyBagFront: 'assets/Card Outfits/Card 2 froggy outfit bag front part.png',
   card2FroggyBagBack: 'assets/Card Outfits/Card 2 froggy bag back part.png',
   card2FroggyEffect: 'assets/Card Outfits/Froggy card 2 prize effect.png',
-  card3ButterflyDress: 'assets/Card Outfits/Card 3 Butterfly Dress.png',
-  card3ButterflyBagThumb: 'assets/Card Outfits/Butterfly bag for thumbnail.png',
-  card3ButterflyBagFront: 'assets/Card Outfits/Card 3 butter fly purse front.png',
-  card3ButterflyBagBack: 'assets/Card Outfits/Card 3 Butterfly bag back strap.png',
-  card3ButterflyBoots: 'assets/Card Outfits/Card 3 butterfly boots.png',
-  card3ButterflyHair: 'assets/Card Outfits/Outfit 3 butterfly hair.png',
-  card3ButterflyEarrings: 'assets/Card Outfits/Outfit 3 butterfly earrings .png',
-  card4BeeHair: 'assets/Card Outfits/Bee hair update.png',
-  card4BeeJumper: 'assets/Card Outfits/Card 4 bee jumper.png',
-  card4BeeStockings: 'assets/Card Outfits/Card 4 bee outfit stockingss.png',
-  card4BeeSkirt: 'assets/Card Outfits/Card 4 bee skirt.png',
+  card6ButterflyDress: 'assets/Card Outfits/Card 6 Butterfly Dress.png',
+  card6ButterflyBagThumb: 'assets/Card Outfits/Butterfly bag for thumbnail.png',
+  card6ButterflyBagFront: 'assets/Card Outfits/Card 6 butter fly purse front.png',
+  card6ButterflyBagBack: 'assets/Card Outfits/Card 6 Butterfly bag back strap.png',
+  card6ButterflyBoots: 'assets/Card Outfits/Card 6 butterfly boots.png',
+  card6ButterflyHair: 'assets/Card Outfits/Card 6 butterfly hair.png',
+  card6ButterflyEarrings: 'assets/Card Outfits/Card 6 butterfly earrings .png',
+  card3BeeHair: 'assets/Card Outfits/Bee hair update.png',
+  card3BeeJumper: 'assets/Card Outfits/Card 3 bee jumper.png',
+  card3BeeStockings: 'assets/Card Outfits/Card 3 bee outfit stockingss.png',
+  card3BeeSkirt: 'assets/Card Outfits/Card 3 bee skirt.png',
   card4PumpkinGardenerHair: 'assets/Card Outfits/Card 4 Gardening hair.png',
   card4PumpkinGardenerHairHat: 'assets/Card Outfits/Card 4 Gardening hair with hat 2.png',
   card4PumpkinGardenerDress: 'assets/Card Outfits/Card 4 Pumpkin gardener outfit dress.png',
@@ -616,21 +616,21 @@ const ASSET_CROPS = {
   // the magenta cleanup matches the art the hat and hair came from.
   'card2-froggy-hair-hat': { img: 'card2FroggyHat', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, removeMagenta: true, removeMagentaTolerance: 120, despillMagenta: true, trimToMainBounds: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
   // Butterfly set pieces, full avatar frames with transparent backgrounds.
-  'card3-butterfly-dress': { img: 'card3ButterflyDress', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, trimToMainBounds: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  'card6-butterfly-dress': { img: 'card6ButterflyDress', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, trimToMainBounds: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
   // Butterfly bag: thumbnail art for every tile, front/back halves on the doll,
   // built the same way as the froggy bag.
-  'card3-butterfly-bag': { img: 'card3ButterflyBagThumb', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, removeStrongMagenta: true, preserveBounds: true, preserveComponents: true },
-  'card3-butterfly-bag-front': { img: 'card3ButterflyBagFront', x: 0, y: 0, w: 1, h: 1, maxSide: 900, skipBackgroundRemoval: true, removeStrongMagenta: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
-  'card3-butterfly-bag-back': { img: 'card3ButterflyBagBack', x: 0, y: 0, w: 1, h: 1, maxSide: 900, skipBackgroundRemoval: true, removeStrongMagenta: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
-  'card3-butterfly-boots': { img: 'card3ButterflyBoots', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, trimToMainBounds: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
-  'card3-butterfly-hair': { img: 'card3ButterflyHair', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, trimToMainBounds: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  'card6-butterfly-bag': { img: 'card6ButterflyBagThumb', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, removeStrongMagenta: true, preserveBounds: true, preserveComponents: true },
+  'card6-butterfly-bag-front': { img: 'card6ButterflyBagFront', x: 0, y: 0, w: 1, h: 1, maxSide: 900, skipBackgroundRemoval: true, removeStrongMagenta: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  'card6-butterfly-bag-back': { img: 'card6ButterflyBagBack', x: 0, y: 0, w: 1, h: 1, maxSide: 900, skipBackgroundRemoval: true, removeStrongMagenta: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  'card6-butterfly-boots': { img: 'card6ButterflyBoots', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, trimToMainBounds: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  'card6-butterfly-hair': { img: 'card6ButterflyHair', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, trimToMainBounds: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
   // The earrings art holds both sides; the doll draw splits it down the middle.
-  'card3-butterfly-earrings': { img: 'card3ButterflyEarrings', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, trimToMainBounds: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  'card6-butterfly-earrings': { img: 'card6ButterflyEarrings', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, trimToMainBounds: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
   // Bee outfit pieces, full avatar frames with transparent backgrounds.
-  'card4-bee-hair': { img: 'card4BeeHair', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, removeStrongMagenta: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
-  'card4-bee-jumper': { img: 'card4BeeJumper', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, removeStrongMagenta: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
-  'card4-bee-stockings': { img: 'card4BeeStockings', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, removeStrongMagenta: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
-  'card4-bee-skirt': { img: 'card4BeeSkirt', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, removeStrongMagenta: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  'card3-bee-hair': { img: 'card3BeeHair', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, removeStrongMagenta: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  'card3-bee-jumper': { img: 'card3BeeJumper', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, removeStrongMagenta: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  'card3-bee-stockings': { img: 'card3BeeStockings', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, removeStrongMagenta: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  'card3-bee-skirt': { img: 'card3BeeSkirt', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, removeStrongMagenta: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
   // Card 4 Pumpkin Gardener pieces use the new card-specific artwork.
   'card4-pumpkin-gardener-hair-hat': { img: 'card4PumpkinGardenerHairHat', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, removeStrongMagenta: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
   'card4-pumpkin-gardener-hair-no-hat': { img: 'card4PumpkinGardenerHair', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, removeStrongMagenta: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
@@ -1720,7 +1720,7 @@ function cutAssetSheet(key, im) {
     if (currentScreen === 'decorate' && typeof renderDecorPanel === 'function') renderDecorPanel();
   }
   if ((['handbag', 'dressChef', 'dressDamsel', 'dressCream', 'dressRuffle', 'topWhiteLace'].includes(key) || key.startsWith('avatarHand') || key.startsWith('level2') || key.startsWith('hair') || key.startsWith('rare') || key.startsWith('card1Mushroom') ||
-      key.startsWith('card2Froggy') || key.startsWith('card3Butterfly') || key.startsWith('card4Bee') ||
+      key.startsWith('card2Froggy') || key.startsWith('card6Butterfly') || key.startsWith('card3Bee') ||
       key.startsWith('card4PumpkinGardener') || key.startsWith('card5Scarecrow') || key.startsWith('card6')) &&
       typeof S !== 'undefined' && S) {
     if (typeof drawProfileAvatar === 'function') drawProfileAvatar();
