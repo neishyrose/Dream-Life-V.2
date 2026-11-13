@@ -883,6 +883,7 @@
       ? 'You completed all 7 days! Your weekly prize will be added when its details are ready.'
       : 'Your gift box is ready. Keep going with your habit streak!';
     $('#weekly-streak-gift-backdrop').classList.remove('hidden');
+    if (window.GameAudio) GameAudio.playGift();
     startGiftAnimation();
   }
 
@@ -980,6 +981,7 @@
     if (record.status !== 'pending' || record.reminderSent) return;
     record.reminderSent = true;
     saveState();
+    if (window.GameAudio) GameAudio.play('notify');
     const message = 'It’s almost your digital Curfew time! Take a break from the screens and sleep well tonight <3';
     if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
       try { new Notification('Digital curfew reminder', { body: message }); } catch (error) { if (typeof toast === 'function') toast(message); }
@@ -1123,6 +1125,7 @@
     if (!record || !record.breathworkStartedAt || Date.now() - record.breathworkStartedAt < BREATH_SECONDS * 1000) return;
     $('#weekly-streak-breath-backdrop').classList.add('hidden');
     stopBreathAnimation();
+    if (window.GameAudio) GameAudio.play('yoga', { volume: 0.7 });
     record.breathworkStartedAt = 0;
     completeDay(dateKey);
   }

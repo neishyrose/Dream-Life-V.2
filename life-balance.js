@@ -419,6 +419,7 @@ function noteGoalMorning() {
   if (typeof toast === 'function') {
     toast('Good morning. Yesterday is saved for your diary, and today starts at not yet.');
   }
+  if (window.GameAudio) GameAudio.play('wakeup', { musical: true, volume: 0.85 });
 }
 
 function fillGoalBar(category, amount) {
@@ -428,7 +429,12 @@ function fillGoalBar(category, amount) {
   const before = clampNeedValue(S.needs[key]);
   const after = Math.min(100, before + amount);
   S.needs[key] = after;
-  return after - before;
+  const filled = after - before;
+  if (filled > 0 && window.GameAudio) {
+    if (before < 100 && after >= 100) GameAudio.play('mood-full', { musical: true });
+    else GameAudio.play('mood-rise', { volume: 0.78 });
+  }
+  return filled;
 }
 
 function taskBarFill(energyLevel) {
@@ -462,6 +468,7 @@ function lockPayoutScale(task) {
     if (!task.payoutWarned && typeof toast === 'function') {
       task.payoutWarned = true;
       toast('This task can pay out 2 minutes after you add it. Tick it again then to collect.');
+      if (window.GameAudio) GameAudio.play('notify', { volume: 0.7 });
     }
     return 0;
   }
@@ -547,6 +554,7 @@ function noteFullTaskCompletion(task, category, snapshot) {
     snapshot.coins = (Number(snapshot.coins) || 0) + award.coins;
     snapshot.coinAwards.push(award);
     if (typeof toast === 'function') toast('Three tasks done today. +' + award.coins + ' coins');
+    if (window.GameAudio) GameAudio.play('combo', { musical: true });
   }
   let varietySurprise = false;
   if (distinct >= LIFE_BALANCE.comboCategoryCount && !goals.comboVarietyClaimed) {
@@ -559,6 +567,7 @@ function noteFullTaskCompletion(task, category, snapshot) {
       S.energy = (Number(S.energy) || 0) + energy;
     }
     snapshot.energy = (Number(snapshot.energy) || 0) + energy;
+    if (window.GameAudio) GameAudio.play('energy', { volume: 0.55, delay: 90 });
     const award = grantSurpriseCoins(ledger, true);
     varietySurprise = !!award;
     if (award) {
@@ -568,6 +577,7 @@ function noteFullTaskCompletion(task, category, snapshot) {
     if (typeof toast === 'function') {
       toast('Three kinds of care today. +' + energy + ' energy' + (award ? ' and a +' + award.coins + ' coin surprise' : ''));
     }
+    if (window.GameAudio && !snapshot.comboTasks) GameAudio.play('combo', { musical: true });
   }
   if (!varietySurprise) {
     const award = grantSurpriseCoins(ledger, false);
@@ -576,6 +586,7 @@ function noteFullTaskCompletion(task, category, snapshot) {
       snapshot.coins = (Number(snapshot.coins) || 0) + award.coins;
       snapshot.coinAwards.push(award);
       if (typeof toast === 'function') toast('A little surprise. +' + award.coins + ' coins');
+      if (window.GameAudio) GameAudio.play('surprise', { musical: true });
     }
   }
   return snapshot;
@@ -630,11 +641,13 @@ function onHabitProgress(goal, record, dateKey) {
   if (delta > 0) {
     fillGoalBar(category, delta);
     record.goalApplied = applied + delta;
+    if (goal.type === 'water' && window.GameAudio) GameAudio.play('water', { volume: 0.7 });
   }
   const today = balanceDateKey(new Date());
   if (record.status === 'complete' && dateKey === today && !record.streakNoted) {
     record.streakNoted = true;
     noteRealTaskTick();
+    if (goal.type !== 'water' && window.GameAudio) GameAudio.play('confirm', { volume: 0.8 });
     if (typeof recordTaskStreak === 'function') recordTaskStreak();
     maybeAwardWeeklyHabitBonus();
   }
@@ -650,6 +663,7 @@ function maybeAwardWeeklyHabitBonus() {
   streak.weekBonusClaimed = streak.weekStart;
   const award = awardDailyCoins(LIFE_BALANCE.weeklyHabitBonusCoins);
   if (typeof toast === 'function') toast('Weekly habit goal met. +' + award.coins + ' coins');
+  if (window.GameAudio) GameAudio.play('plan', { musical: true });
 }
 
 function regenerateEnergy(now) {
@@ -675,6 +689,7 @@ function regenerateEnergy(now) {
   S.energy += gained;
   S.energyAccruedAt = Number(S.energyAccruedAt) + points * LIFE_BALANCE.energyRegenMs;
   if (S.energy >= max) S.energyAccruedAt = now;
+  if (gained > 0 && window.GameAudio) GameAudio.play('energy', { volume: 0.5 });
   return gained;
 }
 
@@ -723,6 +738,7 @@ function showWelcomeBack(coins, suggestion) {
   backdrop.appendChild(card);
   backdrop.addEventListener('click', (event) => { if (event.target === backdrop) backdrop.remove(); });
   document.body.appendChild(backdrop);
+  if (window.GameAudio) GameAudio.play('notify');
   button.focus();
 }
 

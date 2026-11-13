@@ -484,6 +484,7 @@
         completed: false, createdAt: Date.now(), completedAt: 0,
       });
       save();
+      if (window.GameAudio) GameAudio.play('confirm', { volume: 0.75 });
       toast('Task planned for ' + friend.name + '.');
       render();
     });
@@ -526,6 +527,7 @@
       task.completedAt = now;
       let reward = null;
       if (typeof grantStandardRealTask === 'function') reward = grantStandardRealTask(task, complete);
+      if (window.GameAudio) GameAudio.playTask(task.title);
       const rewardText = reward && (reward.coins || reward.xp || reward.energy)
         ? ' +' + (reward.coins || 0) + ' coins · +' + (reward.xp || 0) + ' XP'
         : '';
@@ -545,6 +547,7 @@
       return;
     }
     try {
+      if (window.GameAudio) GameAudio.playChat();
       await navigator.share({ text: "Hey, how's your day been?" });
     } catch (error) {
       if (!error || error.name !== 'AbortError') toast('Could not open the share screen.');

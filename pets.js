@@ -784,6 +784,7 @@
     task.rewardSnapshot = context.rewardTask ? context.rewardTask(task.energy, checkbox, task) : null;
     task.rewarded = true;
     if (context.recordTaskStreak) context.recordTaskStreak();
+    if (window.GameAudio) GameAudio.play('pet');
     if (context.save) context.save();
     if (context.updateUI) context.updateUI();
     renderDashboard();
@@ -801,6 +802,7 @@
     task.nextAt = 0;
     task.rewarded = false;
     task.rewardSnapshot = null;
+    if (window.GameAudio) GameAudio.play('cancel', { volume: 0.65 });
     if (context.save) context.save();
     if (context.updateUI) context.updateUI();
     renderDashboard();
