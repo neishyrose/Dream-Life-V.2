@@ -129,6 +129,33 @@ const LIFE_BALANCE = {
   welcomeAwayMs: 3 * 24 * 60 * 60 * 1000,
   welcomeCoins: 30,
 
+  // Morning energy check-in. Once per wake-up day, after the bars reset.
+  // Low is a short gentle list, Okay a steady one, Full a full plate
+  // (at least 6, and more when that many matching tasks are waiting, up to max).
+  // taskEnergy is the tag the plan prefers: 1 low, 2 medium, 3 high.
+  energyPlan: {
+    low: { min: 2, max: 3, taskEnergy: 1 },
+    okay: { min: 4, max: 5, taskEnergy: 2 },
+    full: { min: 6, max: 8, taskEnergy: 3 },
+  },
+
+  // Same gift whatever the morning energy was. Paid once per wake-day.
+  // Unticking and ticking again does not pay them a second time.
+  planCompleteCoins: 20,
+  surprisedYourselfCoins: 12,
+
+  // On a Low day, rest tasks and Comfort tasks fill Comfort by this much extra.
+  lowDayComfortBonus: 15,
+  // A Low day can stand in for the weekly rest-day token and keep a streak safe.
+  lowDayProtectsStreak: true,
+
+  // Words that mark a task as rest, even if its mood bar is not Comfort.
+  restTaskKeywords: ['rest', 'nap', 'sleep', 'relax', 'breathe', 'breath', 'self-care', 'self care'],
+
+  // Shown once the player has chosen, and again if they open the game later that morning.
+  morningWelcome: 'Good morning. Yesterday is saved for your diary, and today starts at not yet.',
+  lowDayWelcome: 'Gentle morning. Do what you can manage, and that is plenty. Rest and comfort fill a little extra today.',
+
   // Bump this if the goal migration below needs to run again.
   // 2 is the four bars: Health, Comfort, Social, Hygiene.
   goalsSaveVersion: 2,
@@ -207,6 +234,27 @@ function emptyGoalBars() {
 
 function freshDailyGoals() {
   return { tasksDone: 0, categoryCounts: {}, comboTasksClaimed: false, comboVarietyClaimed: false };
+}
+
+function freshEnergyCheckIn(day) {
+  return {
+    day: day || wakeDayKey(),
+    level: '',
+    plan: [],
+    completedKeys: [],
+    planCompleteClaimed: false,
+    surprisedClaimed: false,
+    planCompleteCoins: 0,
+    surprisedCoins: 0,
+  };
+}
+
+const ENERGY_CHECK_LEVELS = ['low', 'okay', 'full'];
+
+function clampTaskEnergy(value) {
+  const number = Math.floor(Number(value));
+  if (!Number.isFinite(number)) return 1;
+  return Math.max(1, Math.min(3, number));
 }
 
 function roundBalance(value) {
@@ -346,6 +394,8 @@ function migrateGoalSave() {
   // goalsDay is left alone when it is missing, so this first morning keeps
   // the converted bars instead of wiping them as a reset.
   ensureGoalDay();
+  ensureEnergyCheckIn();
+  ensureTaskEnergyTags();
 }
 
 function ensureRewardLedger() {
@@ -371,6 +421,297 @@ function ensureRestToken(date = new Date()) {
   return S.restDay;
 }
 
+// Old tasks with no energy tag become Low. Built-in cleaning, pet and friend
+// tasks already carry a sensible 1, 2 or 3 on their templates, and that value
+// is kept. Nothing else on the task is touched.
+function ensureTaskEnergyTags() {
+  if (!S) return;
+  (Array.isArray(S.tasks) ? S.tasks : []).forEach((task) => {
+    if (!task || typeof task !== 'object') return;
+    const saved = Number.isFinite(Number(task.energyLevel)) ? task.energyLevel : task.difficulty;
+    task.energyLevel = clampTaskEnergy(saved);
+  });
+  const cleaning = S.cleaningSetup && S.cleaningSetup.tasks;
+  (Array.isArray(cleaning) ? cleaning : []).forEach((task) => {
+    if (task && typeof task === 'object') task.energy = clampTaskEnergy(Number.isFinite(Number(task.energy)) ? task.energy : 1);
+  });
+  const pets = S.petSetup && S.petSetup.tasks;
+  (Array.isArray(pets) ? pets : []).forEach((task) => {
+    if (task && typeof task === 'object') task.energy = clampTaskEnergy(Number.isFinite(Number(task.energy)) ? task.energy : 1);
+  });
+  (Array.isArray(S.friends) ? S.friends : []).forEach((friend) => {
+    (friend && Array.isArray(friend.tasks) ? friend.tasks : []).forEach((task) => {
+      if (task && typeof task === 'object') task.energy = clampTaskEnergy(Number.isFinite(Number(task.energy)) ? task.energy : 1);
+    });
+  });
+}
+
+function ensureEnergyCheckIn() {
+  if (!S) return null;
+  const today = wakeDayKey();
+  const current = S.energyCheckIn;
+  if (!current || typeof current !== 'object' || Array.isArray(current)) {
+    S.energyCheckIn = freshEnergyCheckIn(today);
+  } else if (current.day !== today) {
+    // Wake time moved backward during this morning. Keep the choice.
+    if (current.day > today) current.day = today;
+    else S.energyCheckIn = freshEnergyCheckIn(today);
+  }
+  const day = S.energyCheckIn;
+  day.level = ENERGY_CHECK_LEVELS.includes(day.level) ? day.level : '';
+  day.plan = (Array.isArray(day.plan) ? day.plan : []).filter((item) => item && typeof item.key === 'string' && item.key);
+  day.plan.forEach((item) => {
+    const kind = String(item.key).split(':')[0];
+    item.kind = ['personal', 'cleaning', 'pets', 'friends'].includes(item.kind) ? item.kind : kind;
+    item.id = typeof item.id === 'string' ? item.id : '';
+    if (item.kind !== 'friends') delete item.friendId;
+    else if (typeof item.friendId !== 'string') item.friendId = '';
+  });
+  day.completedKeys = (Array.isArray(day.completedKeys) ? day.completedKeys : []).filter((key) => typeof key === 'string');
+  day.planCompleteClaimed = !!day.planCompleteClaimed;
+  day.surprisedClaimed = !!day.surprisedClaimed;
+  day.planCompleteCoins = Math.max(0, Number(day.planCompleteCoins) || 0);
+  day.surprisedCoins = Math.max(0, Number(day.surprisedCoins) || 0);
+  if (!S.lowEnergyDays || typeof S.lowEnergyDays !== 'object' || Array.isArray(S.lowEnergyDays)) S.lowEnergyDays = {};
+  return day;
+}
+
+function isLowEnergyDay() {
+  const day = S && S.energyCheckIn;
+  return !!(day && day.level === 'low' && day.day === wakeDayKey());
+}
+
+function markLowEnergyDay(date = new Date()) {
+  if (!S) return;
+  if (!S.lowEnergyDays || typeof S.lowEnergyDays !== 'object' || Array.isArray(S.lowEnergyDays)) S.lowEnergyDays = {};
+  S.lowEnergyDays[balanceDateKey(date)] = true;
+  const cutoff = new Date(date.getFullYear(), date.getMonth(), date.getDate() - 45);
+  const cutoffKey = balanceDateKey(cutoff);
+  Object.keys(S.lowEnergyDays).forEach((key) => {
+    if (key < cutoffKey) delete S.lowEnergyDays[key];
+  });
+}
+
+function missedDayWasLowEnergy(lastDay, today) {
+  if (!LIFE_BALANCE.lowDayProtectsStreak) return false;
+  if (calendarDaysBetween(lastDay, today) !== 2) return false;
+  const missed = balanceParseDateKey(today);
+  if (!missed) return false;
+  missed.setDate(missed.getDate() - 1);
+  return !!(S && S.lowEnergyDays && S.lowEnergyDays[balanceDateKey(missed)]);
+}
+
+function energyWelcomeMessage() {
+  if (isLowEnergyDay()) return LIFE_BALANCE.lowDayWelcome;
+  return LIFE_BALANCE.morningWelcome;
+}
+
+function personalTaskOpen(task, now) {
+  if (!task || !task.completed) return true;
+  return !!(task.repeatMs && now >= (Number(task.nextAt) || 0));
+}
+
+function listOpenPlanTasks(now) {
+  now = now || Date.now();
+  const items = [];
+  (Array.isArray(S.tasks) ? S.tasks : []).forEach((task) => {
+    if (!task || !task.id || !personalTaskOpen(task, now)) return;
+    items.push({
+      key: 'personal:' + task.id,
+      kind: 'personal',
+      id: task.id,
+      energy: clampTaskEnergy(task.energyLevel),
+      category: resolvedGoalCategory(task, 'personal'),
+    });
+  });
+  const cleaning = S.cleaningSetup && S.cleaningSetup.tasks;
+  (Array.isArray(cleaning) ? cleaning : []).forEach((task) => {
+    if (!task || !task.id) return;
+    if (Number.isFinite(task.nextAt) && task.nextAt > now) return;
+    items.push({
+      key: 'cleaning:' + task.id,
+      kind: 'cleaning',
+      id: task.id,
+      energy: clampTaskEnergy(task.energy),
+      category: resolvedGoalCategory(task, 'cleaning'),
+    });
+  });
+  const pets = S.petSetup && S.petSetup.tasks;
+  (Array.isArray(pets) ? pets : []).forEach((task) => {
+    if (!task || !task.id) return;
+    if (task.completed && (!task.nextAt || task.nextAt > now)) return;
+    items.push({
+      key: 'pets:' + task.id,
+      kind: 'pets',
+      id: task.id,
+      energy: clampTaskEnergy(task.energy),
+      category: resolvedGoalCategory(task, 'pets'),
+    });
+  });
+  (Array.isArray(S.friends) ? S.friends : []).forEach((friend) => {
+    if (!friend || !friend.id) return;
+    (Array.isArray(friend.tasks) ? friend.tasks : []).forEach((task) => {
+      if (!task || !task.id || task.completed) return;
+      items.push({
+        key: 'friends:' + friend.id + ':' + task.id,
+        kind: 'friends',
+        id: task.id,
+        friendId: friend.id,
+        energy: clampTaskEnergy(task.energy),
+        category: resolvedGoalCategory(task, 'friends'),
+      });
+    });
+  });
+  return items;
+}
+
+function pickVariedPlan(pool, count) {
+  const picked = [];
+  const seen = new Set();
+  GOAL_IDS.forEach((category) => {
+    if (picked.length >= count) return;
+    const next = pool.find((item) => item.category === category && !seen.has(item.key));
+    if (!next) return;
+    seen.add(next.key);
+    picked.push(next);
+  });
+  pool.forEach((item) => {
+    if (picked.length >= count || seen.has(item.key)) return;
+    seen.add(item.key);
+    picked.push(item);
+  });
+  return picked;
+}
+
+function planRecordFromTask(item) {
+  const record = { key: item.key, kind: item.kind, id: item.id };
+  if (item.kind === 'friends') record.friendId = item.friendId || '';
+  return record;
+}
+
+function planRecordFromKey(key) {
+  const parts = String(key || '').split(':');
+  const kind = parts[0];
+  if (kind === 'friends') {
+    return { key: String(key), kind, friendId: parts[1] || '', id: parts.slice(2).join(':') };
+  }
+  return { key: String(key), kind: kind || 'personal', id: parts.slice(1).join(':') };
+}
+
+// Matching energy first, then the closest other tags if the gentle/steady/full
+// list would otherwise be shorter than its minimum. Unfinished only.
+// One task from each mood bar comes first, then the rest of the pool.
+function suggestEnergyPlan(level) {
+  const spec = LIFE_BALANCE.energyPlan[level];
+  if (!spec || !S) return [];
+  const open = listOpenPlanTasks();
+  const taskEnergy = clampTaskEnergy(spec.taskEnergy);
+  const matching = open.filter((item) => item.energy === taskEnergy);
+  const rest = open.filter((item) => item.energy !== taskEnergy).sort((a, b) =>
+    Math.abs(a.energy - taskEnergy) - Math.abs(b.energy - taskEnergy) || a.energy - b.energy);
+  const pool = matching.concat(rest);
+  const min = Math.max(0, Math.floor(Number(spec.min) || 0));
+  const max = Math.max(min, Math.floor(Number(spec.max) || min));
+  // Stay on the matching tag when there are enough of them. Only then
+  // borrow the closest other tags, and only up to the minimum.
+  const source = matching.length >= min ? matching : pool;
+  const count = matching.length >= min ? Math.min(max, matching.length) : Math.min(min, pool.length);
+  return pickVariedPlan(source, count).map(planRecordFromTask);
+}
+
+function isEnergyPlanned(key) {
+  const day = S && S.energyCheckIn;
+  if (!day || !Array.isArray(day.plan)) return false;
+  return day.plan.some((item) => item && item.key === key);
+}
+
+function planKeyForTask(task) {
+  if (!task || !S || !task.id) return '';
+  if (Array.isArray(S.tasks) && S.tasks.includes(task)) return 'personal:' + task.id;
+  const cleaning = S.cleaningSetup && S.cleaningSetup.tasks;
+  if (Array.isArray(cleaning) && cleaning.includes(task)) return 'cleaning:' + task.id;
+  const pets = S.petSetup && S.petSetup.tasks;
+  if (Array.isArray(pets) && pets.includes(task)) return 'pets:' + task.id;
+  const friends = Array.isArray(S.friends) ? S.friends : [];
+  for (let index = 0; index < friends.length; index++) {
+    const friend = friends[index];
+    if (friend && Array.isArray(friend.tasks) && friend.tasks.includes(task)) {
+      return 'friends:' + friend.id + ':' + task.id;
+    }
+  }
+  return '';
+}
+
+function toggleEnergyPlan(key) {
+  const day = ensureEnergyCheckIn();
+  if (!day || !day.level || !key) return false;
+  const index = day.plan.findIndex((item) => item && item.key === key);
+  if (index >= 0) day.plan.splice(index, 1);
+  else day.plan.push(planRecordFromKey(key));
+  considerPlanBonuses();
+  return true;
+}
+
+// Completed keys only grow. The two gifts are claimed once per wake-day,
+// so unticking a task and ticking it again cannot farm them.
+function considerPlanBonuses() {
+  const day = S && S.energyCheckIn;
+  if (!day || !day.level) return;
+  const planKeys = (Array.isArray(day.plan) ? day.plan : []).map((item) => item && item.key).filter(Boolean);
+  if (!planKeys.length) return;
+  const done = new Set(day.completedKeys || []);
+  const plannedDone = planKeys.filter((key) => done.has(key)).length;
+  if (!day.planCompleteClaimed && plannedDone >= planKeys.length) {
+    day.planCompleteClaimed = true;
+    if (typeof awardDailyCoins === 'function') {
+      const award = awardDailyCoins(LIFE_BALANCE.planCompleteCoins);
+      day.planCompleteCoins = award.coins;
+      if (typeof toast === 'function') toast('Plan complete. +' + award.coins + ' coins');
+    }
+  }
+  if (!day.surprisedClaimed && done.size > planKeys.length) {
+    day.surprisedClaimed = true;
+    if (typeof awardDailyCoins === 'function') {
+      const award = awardDailyCoins(LIFE_BALANCE.surprisedYourselfCoins);
+      day.surprisedCoins = award.coins;
+      if (typeof toast === 'function') toast('You surprised yourself. +' + award.coins + ' coins');
+    }
+  }
+}
+
+function noteEnergyPlanProgress(task) {
+  if (!task || task.delegated) return;
+  const day = ensureEnergyCheckIn();
+  if (!day || !day.level) return;
+  const key = planKeyForTask(task);
+  if (!key) return;
+  if (!day.completedKeys.includes(key)) day.completedKeys.push(key);
+  considerPlanBonuses();
+}
+
+function taskGetsLowDayComfort(task, category) {
+  if (category === 'comfort') return true;
+  const title = String((task && (task.title || task.name)) || '').toLowerCase();
+  const words = LIFE_BALANCE.restTaskKeywords || [];
+  return words.some((word) => word && title.includes(String(word).toLowerCase()));
+}
+
+function energyHistorySnapshot(previousKey) {
+  const day = S && S.energyCheckIn;
+  const matches = !!(day && day.day === previousKey);
+  const plan = matches && Array.isArray(day.plan) ? day.plan : [];
+  const completed = matches && Array.isArray(day.completedKeys) ? day.completedKeys : [];
+  const planKeys = plan.map((item) => item && item.key).filter(Boolean);
+  return {
+    energy: matches ? (day.level || '') : '',
+    planSize: planKeys.length,
+    planCompleted: planKeys.filter((key) => completed.includes(key)).length,
+    planComplete: !!(matches && day.planCompleteClaimed),
+    surprisedYourself: !!(matches && day.surprisedClaimed),
+    planTaskKeys: planKeys,
+  };
+}
+
 function archiveGoalDay(previousKey) {
   const bars = emptyGoalBars();
   GOAL_IDS.forEach((key) => { bars[key] = clampNeedValue(S.needs && S.needs[key]); });
@@ -382,6 +723,7 @@ function archiveGoalDay(previousKey) {
     tasksDone: Math.max(0, Math.floor(Number(goals.tasksDone) || 0)),
     categories,
     savedAt: Date.now(),
+    ...energyHistorySnapshot(previousKey),
   });
   if (S.dayHistory.length > LIFE_BALANCE.dayHistoryLimit) {
     S.dayHistory.splice(0, S.dayHistory.length - LIFE_BALANCE.dayHistoryLimit);
@@ -395,13 +737,15 @@ function ensureGoalDay() {
   if (!S.goalsDay) {
     S.goalsDay = today;
     if (!S.dailyGoals || typeof S.dailyGoals !== 'object') S.dailyGoals = freshDailyGoals();
+    if (!S.energyCheckIn || S.energyCheckIn.day !== today) S.energyCheckIn = freshEnergyCheckIn(today);
     return S.dailyGoals;
   }
   if (S.goalsDay === today) return S.dailyGoals;
   // Wake time moved backwards (the player set a later morning). Keep the
-  // bars they have already filled today.
+  // bars they have already filled today, and the energy choice too.
   if (S.goalsDay > today) {
     S.goalsDay = today;
+    if (S.energyCheckIn && S.energyCheckIn.day > today) S.energyCheckIn.day = today;
     return S.dailyGoals;
   }
   archiveGoalDay(S.goalsDay);
@@ -409,6 +753,7 @@ function ensureGoalDay() {
   S.dailyGoals = freshDailyGoals();
   S.goalsDay = today;
   S.rewardLedger = { day: today, completions: 0, surpriseCoins: 0, shiftCoins: 0 };
+  S.energyCheckIn = freshEnergyCheckIn(today);
   S.pendingGoalMorning = true;
   return S.dailyGoals;
 }
@@ -416,9 +761,9 @@ function ensureGoalDay() {
 function noteGoalMorning() {
   if (!S || !S.pendingGoalMorning) return;
   S.pendingGoalMorning = false;
-  if (typeof toast === 'function') {
-    toast('Good morning. Yesterday is saved for your diary, and today starts at not yet.');
-  }
+  const showed = typeof maybeShowEnergyCheckIn === 'function' && maybeShowEnergyCheckIn();
+  if (showed) return;
+  if (typeof toast === 'function') toast(energyWelcomeMessage());
 }
 
 function fillGoalBar(category, amount) {
@@ -523,7 +868,13 @@ function noteFullTaskCompletion(task, category, snapshot) {
   noteRealTaskTick();
   if (task && task.goalCredit && task.goalCreditDay === S.goalsDay) return snapshot;
 
-  const filled = fillGoalBar(key, taskBarFill(task && (task.energyLevel || task.energy)));
+  let filled = fillGoalBar(key, taskBarFill(task && (task.energyLevel || task.energy)));
+  let lowDayComfort = 0;
+  if (isLowEnergyDay() && taskGetsLowDayComfort(task, key)) {
+    const bonus = Math.max(0, Number(LIFE_BALANCE.lowDayComfortBonus) || 0);
+    if (key === 'comfort') filled += fillGoalBar('comfort', bonus);
+    else lowDayComfort = fillGoalBar('comfort', bonus);
+  }
   goals.tasksDone = Math.max(0, Math.floor(Number(goals.tasksDone) || 0)) + 1;
   goals.categoryCounts = goals.categoryCounts && typeof goals.categoryCounts === 'object' ? goals.categoryCounts : {};
   goals.categoryCounts[key] = (goals.categoryCounts[key] || 0) + 1;
@@ -531,11 +882,13 @@ function noteFullTaskCompletion(task, category, snapshot) {
   snapshot.goalCategory = key;
   snapshot.goalDay = S.goalsDay;
   snapshot.barFilled = filled;
+  snapshot.lowDayComfort = lowDayComfort;
   snapshot.coinAwards = Array.isArray(snapshot.coinAwards) ? snapshot.coinAwards : [];
   if (task) {
     task.goalCredit = true;
     task.goalCreditDay = S.goalsDay;
   }
+  noteEnergyPlanProgress(task);
 
   if (!(scale > 0)) return snapshot;
   const ledger = ensureRewardLedger();
@@ -595,6 +948,9 @@ function revokeGoalCompletion(snapshot) {
   }
   if (snapshot.goalDay && snapshot.goalDay === S.goalsDay && snapshot.goalCategory) {
     S.needs[snapshot.goalCategory] = Math.max(0, clampNeedValue(S.needs[snapshot.goalCategory]) - (Number(snapshot.barFilled) || 0));
+  }
+  if (snapshot.goalDay && snapshot.goalDay === S.goalsDay && snapshot.lowDayComfort && snapshot.goalCategory !== 'comfort') {
+    S.needs.comfort = Math.max(0, clampNeedValue(S.needs.comfort) - (Number(snapshot.lowDayComfort) || 0));
   }
   if (snapshot.surprise || snapshot.comboVariety) {
     const ledger = ensureRewardLedger();
@@ -718,10 +1074,14 @@ function showWelcomeBack(coins, suggestion) {
   button.type = 'button';
   button.className = 'primary';
   button.textContent = 'Lovely';
-  button.addEventListener('click', () => backdrop.remove());
+  const closeWelcome = () => {
+    backdrop.remove();
+    if (typeof maybeShowEnergyCheckIn === 'function') maybeShowEnergyCheckIn();
+  };
+  button.addEventListener('click', closeWelcome);
   card.append(title, copy, button);
   backdrop.appendChild(card);
-  backdrop.addEventListener('click', (event) => { if (event.target === backdrop) backdrop.remove(); });
+  backdrop.addEventListener('click', (event) => { if (event.target === backdrop) closeWelcome(); });
   document.body.appendChild(backdrop);
   button.focus();
 }
@@ -761,4 +1121,11 @@ window.lifeGoals = {
   migrateGoalSave,
   regenerateEnergy,
   considerWelcomeBack,
+  suggestEnergyPlan,
+  ensureEnergyCheckIn,
+  isEnergyPlanned,
+  toggleEnergyPlan,
+  energyWelcomeMessage,
+  missedDayWasLowEnergy,
+  isLowEnergyDay,
 };

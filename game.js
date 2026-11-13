@@ -1695,6 +1695,7 @@ function enterApp() {
   lastFrame = performance.now();
   raf = requestAnimationFrame(loop);
   if (S.onboardingComplete === false) startOnboardingDressUp();
+  else maybeShowEnergyCheckIn();
 }
 
 function careerName() {
@@ -3845,6 +3846,7 @@ function finishOnboardingAvatar() {
   drawProfileAvatar();
   showScreen('room');
   toast('Avatar saved');
+  maybeShowEnergyCheckIn();
 }
 
 function previewDressItem(item) {
@@ -4032,11 +4034,14 @@ function recordTaskStreak() {
       streak.startDay = today;
       streak.claimed = [];
     } else streak.count++;
-  } else if (gap === 2 && S.restDay && S.restDay.available) {
-    S.restDay.available = false;
+  } else if (gap === 2 && ((S.restDay && S.restDay.available) || missedDayWasLowEnergy(streak.lastDay, today))) {
+    const lowCovered = missedDayWasLowEnergy(streak.lastDay, today);
+    if (!lowCovered && S.restDay && S.restDay.available) S.restDay.available = false;
     savedByRest = true;
     streak.count = Math.max(1, Number(streak.count) || 0) + 1;
-    toast('Rest-day token used. Your streak is safe.');
+    toast(lowCovered
+      ? 'Your low-energy day counted as rest. Your streak is safe.'
+      : 'Rest-day token used. Your streak is safe.');
   } else {
     streak.count = 1;
     streak.startDay = today;
@@ -4060,7 +4065,10 @@ function renderStreakProfile() {
   const tokenText = S.restDay && S.restDay.available
     ? ' A rest-day token is ready and will save one missed day this week.'
     : ' This week\'s rest-day token has been used.';
-  $('#streaksummary').textContent = streak.count + ' day' + (streak.count === 1 ? '' : 's') + ' · One real task a day keeps it going.' + tokenText;
+  const lowText = isLowEnergyDay()
+    ? ' Today is a low-energy day, so a quiet day can count as rest-day protection for your streak.'
+    : '';
+  $('#streaksummary').textContent = streak.count + ' day' + (streak.count === 1 ? '' : 's') + ' · One real task a day keeps it going.' + tokenText + lowText;
   const box = $('#streakrewards');
   box.innerHTML = '';
   const shown = LIFE_BALANCE.streakMilestones.map((reward) => ({ ...reward, repeating: false }));
@@ -5338,7 +5346,7 @@ function renderTasks() {
       (energyFilter === '*' || String(task.energyLevel) === energyFilter) &&
       (status === '*' || (status === 'completed') === done);
   });
-  tasks.sort((a, b) => Number(taskIsDone(a, now)) - Number(taskIsDone(b, now)));
+  tasks.sort((a, b) => comparePlanTasks('personal:' + a.id, taskIsDone(a, now), 'personal:' + b.id, taskIsDone(b, now)));
   if (!tasks.length) {
     const empty = document.createElement('div');
     empty.className = 'task-empty';
@@ -5369,6 +5377,10 @@ function renderTasks() {
     title.textContent = task.title;
     heading.append(check, title);
     heading.appendChild(taskEnergyIndicator(task.energyLevel));
+    if (isEnergyPlanned('personal:' + task.id)) {
+      heading.appendChild(makeTodayPlanTag());
+      card.classList.add('on-today-plan');
+    }
     const delegate = makeTaskActionButton('Delegate task', '', () => delegateTask(task.id), true);
     delegate.disabled = done;
     heading.appendChild(delegate);
@@ -5382,6 +5394,25 @@ function renderTasks() {
     meta.textContent = (task.folder || 'General') + ' · ' + rewardText +
       (task.repeatMs ? ' · ' + (task.repeatLabel || 'Recurring') : '');
     card.appendChild(meta);
+    const energyLabel = document.createElement('label');
+    energyLabel.className = 'task-goal-picker';
+    energyLabel.append('Energy');
+    const energySelect = document.createElement('select');
+    energySelect.setAttribute('aria-label', 'Energy tag');
+    [['1', 'Low'], ['2', 'Medium'], ['3', 'High']].forEach(([value, label]) => {
+      const option = document.createElement('option');
+      option.value = value;
+      option.textContent = label;
+      energySelect.appendChild(option);
+    });
+    energySelect.value = String(clampTaskEnergy(task.energyLevel));
+    energySelect.addEventListener('change', () => {
+      task.energyLevel = clampTaskEnergy(energySelect.value);
+      save();
+      renderTasks();
+    });
+    energyLabel.appendChild(energySelect);
+    card.appendChild(energyLabel);
     const goalLabel = document.createElement('label');
     goalLabel.className = 'task-goal-picker';
     goalLabel.append('Mood bar');
@@ -5452,6 +5483,7 @@ function renderTasks() {
       renderTasks();
     };
     card.appendChild(addStep);
+    card.appendChild(makePlanToggle('personal:' + task.id));
     list.appendChild(card);
   });
 }
@@ -6287,6 +6319,212 @@ function tickShop() {
   }
 }
 
+function comparePlanTasks(keyA, doneA, keyB, doneB) {
+  const rank = (key, done) => {
+    const planned = typeof isEnergyPlanned === 'function' && isEnergyPlanned(key);
+    if (planned && !done) return 0;
+    if (!done) return 1;
+    if (planned) return 2;
+    return 3;
+  };
+  return rank(keyA, doneA) - rank(keyB, doneB);
+}
+
+function makeTodayPlanTag() {
+  const tag = document.createElement('span');
+  tag.className = 'today-plan-tag';
+  tag.textContent = "today's plan";
+  return tag;
+}
+
+function makePlanToggle(key) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'plan-toggle';
+  const planned = typeof isEnergyPlanned === 'function' && isEnergyPlanned(key);
+  button.textContent = planned ? 'Remove from plan' : 'Add to plan';
+  button.setAttribute('aria-pressed', planned ? 'true' : 'false');
+  button.addEventListener('click', () => {
+    if (!S || !S.energyCheckIn || !S.energyCheckIn.level) {
+      toast('Choose this morning\'s energy first.');
+      maybeShowEnergyCheckIn();
+      return;
+    }
+    toggleEnergyPlan(key);
+    save();
+    refreshOpenTaskList();
+  });
+  return button;
+}
+
+function refreshEnergySurfaces() {
+  applyEnergyLook();
+  renderDayPlanBanner();
+}
+
+function refreshOpenTaskList() {
+  refreshEnergySurfaces();
+  if (!S || typeof currentScreen === 'undefined' || currentScreen !== 'tasks') return;
+  if (activeTaskCategory === 'cleaning' && window.cleaningTasks) window.cleaningTasks.render();
+  else if (activeTaskCategory === 'pets' && window.petTasks) window.petTasks.render();
+  else if (activeTaskCategory === 'friends' && window.friendTasks) window.friendTasks.render();
+  else renderTasks();
+}
+
+function applyEnergyLook() {
+  const stack = document.querySelector('.avatar-portrait-stack');
+  if (!stack) return;
+  const level = S && S.energyCheckIn && S.energyCheckIn.level;
+  const look = level === 'low' || level === 'full' ? level : 'okay';
+  stack.dataset.energyLook = look;
+  stack.classList.remove('energy-look-low', 'energy-look-okay', 'energy-look-full');
+  stack.classList.add('energy-look-' + look);
+  const robe = stack.querySelector('[data-asset-slot="energy-look-low-robe"]');
+  const sparkle = stack.querySelector('[data-asset-slot="energy-look-full-sparkle"]');
+  if (robe) robe.hidden = look !== 'low';
+  if (sparkle) sparkle.hidden = look !== 'full';
+}
+
+function renderDayPlanBanner() {
+  const intro = document.getElementById('tasks-intro');
+  if (intro) {
+    intro.textContent = isLowEnergyDay()
+      ? LIFE_BALANCE.lowDayWelcome
+      : 'Small steps add up to a lovely life.';
+  }
+  const banner = document.getElementById('day-plan-banner');
+  if (!banner) return;
+  const day = S && S.energyCheckIn;
+  if (!day || !day.level || day.day !== wakeDayKey()) {
+    banner.classList.add('hidden');
+    banner.textContent = '';
+    return;
+  }
+  const labels = { low: 'Low', okay: 'Okay', full: 'Full' };
+  const plan = Array.isArray(day.plan) ? day.plan : [];
+  const done = plan.filter((item) => (day.completedKeys || []).includes(item.key)).length;
+  banner.classList.remove('hidden');
+  banner.replaceChildren();
+  const title = document.createElement('strong');
+  title.textContent = labels[day.level] + ' energy · today\'s plan';
+  const detail = document.createElement('p');
+  if (!plan.length) {
+    detail.textContent = 'Nothing is lined up yet. Add any task to the plan when you are ready. Every other task stays on the list.';
+  } else {
+    detail.textContent = done + ' of ' + plan.length + ' planned ' + (plan.length === 1 ? 'task' : 'tasks') +
+      ' done. Everything else is still here if you want it.';
+  }
+  banner.append(title, detail);
+  if (day.planCompleteClaimed) {
+    const note = document.createElement('p');
+    note.className = 'day-plan-bonus';
+    note.textContent = 'Plan complete. +' + (day.planCompleteCoins || LIFE_BALANCE.planCompleteCoins) + ' coins';
+    banner.appendChild(note);
+  }
+  if (day.surprisedClaimed) {
+    const note = document.createElement('p');
+    note.className = 'day-plan-bonus';
+    note.textContent = 'You surprised yourself. +' + (day.surprisedCoins || LIFE_BALANCE.surprisedYourselfCoins) + ' coins';
+    banner.appendChild(note);
+  }
+}
+
+function energyChoiceBlurb(level) {
+  const spec = LIFE_BALANCE.energyPlan[level];
+  if (!spec) return '';
+  if (level === 'low') return 'A soft day. About ' + spec.min + ' to ' + spec.max + ' gentle tasks.';
+  if (level === 'okay') return 'A steady day. About ' + spec.min + ' to ' + spec.max + ' tasks.';
+  return 'A full day. ' + spec.min + ' or more tasks, if you want them.';
+}
+
+function showEnergyCheckIn() {
+  const existing = document.getElementById('energy-checkin-backdrop');
+  if (existing) existing.remove();
+  const backdrop = document.createElement('div');
+  backdrop.id = 'energy-checkin-backdrop';
+  backdrop.className = 'energy-checkin-backdrop';
+  const card = document.createElement('section');
+  card.className = 'energy-checkin-card';
+  card.setAttribute('role', 'dialog');
+  card.setAttribute('aria-modal', 'true');
+  card.setAttribute('aria-labelledby', 'energy-checkin-title');
+  const title = document.createElement('h2');
+  title.id = 'energy-checkin-title';
+  title.textContent = 'How is your energy?';
+  const copy = document.createElement('p');
+  copy.textContent = 'Good morning. Yesterday is saved for your diary, and today starts fresh. Pick whatever fits. A quieter day is still a good day.';
+  const choices = document.createElement('div');
+  choices.className = 'energy-checkin-choices';
+  const options = [
+    ['low', 'Low', 'energy-checkin-icon-low'],
+    ['okay', 'Okay', 'energy-checkin-icon-okay'],
+    ['full', 'Full', 'energy-checkin-icon-full'],
+  ];
+  options.forEach(([level, label, slot]) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'energy-checkin-choice';
+    button.dataset.energy = level;
+    const icon = document.createElement('span');
+    icon.className = 'energy-slot-icon energy-slot-icon-' + level;
+    icon.dataset.assetSlot = slot;
+    icon.setAttribute('aria-hidden', 'true');
+    const name = document.createElement('strong');
+    name.textContent = label;
+    const hint = document.createElement('small');
+    hint.textContent = energyChoiceBlurb(level);
+    button.append(icon, name, hint);
+    button.addEventListener('click', () => chooseMorningEnergy(level));
+    choices.appendChild(button);
+  });
+  card.append(title, copy, choices);
+  backdrop.appendChild(card);
+  document.body.appendChild(backdrop);
+  const first = choices.querySelector('button');
+  if (first) first.focus();
+}
+
+function chooseMorningEnergy(level) {
+  if (!ENERGY_CHECK_LEVELS.includes(level)) return;
+  const day = ensureEnergyCheckIn();
+  day.level = level;
+  day.plan = suggestEnergyPlan(level);
+  if (level === 'low') {
+    markLowEnergyDay();
+    toast(LIFE_BALANCE.lowDayWelcome);
+  } else {
+    toast('Today\'s plan is ready. Do what you feel up to.');
+  }
+  const backdrop = document.getElementById('energy-checkin-backdrop');
+  if (backdrop) backdrop.remove();
+  save();
+  updateUI();
+  refreshOpenTaskList();
+  if (currentScreen === 'profile') renderStreakProfile();
+}
+
+function maybeShowEnergyCheckIn() {
+  if (!S || S.onboardingComplete === false) return false;
+  if (document.getElementById('welcome-back-backdrop')) return true;
+  ensureEnergyCheckIn();
+  if (S.energyCheckIn.level) return false;
+  if (document.getElementById('energy-checkin-backdrop')) return true;
+  showEnergyCheckIn();
+  return true;
+}
+
+window.lifeGoals.decoratePlanCard = function decoratePlanCard(card, key) {
+  if (!card || !key) return;
+  if (isEnergyPlanned(key)) {
+    const heading = card.querySelector('.cleaning-task-heading, .friend-task-description, .task-row');
+    if (heading && !heading.querySelector('.today-plan-tag')) heading.appendChild(makeTodayPlanTag());
+    card.classList.add('on-today-plan');
+  }
+  if (!card.querySelector('.plan-toggle')) card.appendChild(makePlanToggle(key));
+};
+window.lifeGoals.comparePlanTasks = comparePlanTasks;
+window.lifeGoals.refreshEnergySurfaces = refreshEnergySurfaces;
+
 function updateUI() {
   $('#energyfill').style.width = (S.unlimitedEnergy ? 100 : Math.max(0, (S.energy / ENERGY_MAX) * 100)) + '%';
   $('#energyval').textContent = S.unlimitedEnergy ? '∞ / ' + ENERGY_MAX : Math.round(S.energy) + ' / ' + ENERGY_MAX;
@@ -6322,6 +6560,8 @@ function updateUI() {
   drawMoodPortrait();
   renderMultiplierCoinBadge();
   renderMultiplierCoinPanel();
+  applyEnergyLook();
+  renderDayPlanBanner();
 }
 
 function drawMoodPortrait() {
@@ -8272,6 +8512,7 @@ function copyRewardSnapshot(snapshot) {
     goalCategory: snapshot.goalCategory || '',
     goalDay: snapshot.goalDay || '',
     barFilled: Math.max(0, Number(snapshot.barFilled) || 0),
+    lowDayComfort: Math.max(0, Number(snapshot.lowDayComfort) || 0),
     comboTasks: !!snapshot.comboTasks,
     comboVariety: !!snapshot.comboVariety,
     surprise: !!snapshot.surprise,
@@ -8312,6 +8553,7 @@ function addRewardAmounts(total, reward) {
     total.goalCategory = reward.goalCategory || total.goalCategory || '';
     total.goalDay = reward.goalDay || total.goalDay || '';
     total.barFilled = (Number(total.barFilled) || 0) + (Number(reward.barFilled) || 0);
+    total.lowDayComfort = (Number(total.lowDayComfort) || 0) + (Number(reward.lowDayComfort) || 0);
     total.comboTasks = !!(total.comboTasks || reward.comboTasks);
     total.comboVariety = !!(total.comboVariety || reward.comboVariety);
     total.surprise = !!(total.surprise || reward.surprise);

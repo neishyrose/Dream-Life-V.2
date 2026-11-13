@@ -861,6 +861,9 @@
         : 'Completed · Next due ' + dueDate;
       card.appendChild(next);
     }
+    if (window.lifeGoals && window.lifeGoals.decoratePlanCard) {
+      window.lifeGoals.decoratePlanCard(card, 'pets:' + task.id);
+    }
     return card;
   }
 
@@ -883,7 +886,12 @@
         (filterEnergy === '*' || String(task.energy) === filterEnergy) &&
         (filterStatus === '*' || (filterStatus === 'completed') === done);
     });
-    tasks.sort((a, b) => Number(isTaskComplete(a, now)) - Number(isTaskComplete(b, now)));
+    tasks.sort((a, b) => {
+      if (window.lifeGoals && window.lifeGoals.comparePlanTasks) {
+        return window.lifeGoals.comparePlanTasks('pets:' + a.id, isTaskComplete(a, now), 'pets:' + b.id, isTaskComplete(b, now));
+      }
+      return Number(isTaskComplete(a, now)) - Number(isTaskComplete(b, now));
+    });
     if (!tasks.length) {
       const empty = document.createElement('div');
       empty.className = 'cleaning-empty';
@@ -894,6 +902,7 @@
       return;
     }
     tasks.forEach((task) => list.appendChild(createTaskCard(task)));
+    if (window.lifeGoals && window.lifeGoals.refreshEnergySurfaces) window.lifeGoals.refreshEnergySurfaces();
   }
 
   function render() {

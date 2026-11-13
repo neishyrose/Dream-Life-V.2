@@ -1310,6 +1310,9 @@
     });
     stepDetails.append(stepSummary, steps);
     card.appendChild(stepDetails);
+    if (window.lifeGoals && window.lifeGoals.decoratePlanCard) {
+      window.lifeGoals.decoratePlanCard(card, 'cleaning:' + task.id);
+    }
     return card;
   }
 
@@ -1367,7 +1370,14 @@
       list.appendChild(empty);
       return;
     }
+    tasks.sort((a, b) => {
+      if (!window.lifeGoals || !window.lifeGoals.comparePlanTasks) return 0;
+      const now = Date.now();
+      const done = (task) => Number.isFinite(task.nextAt) && task.nextAt > now;
+      return window.lifeGoals.comparePlanTasks('cleaning:' + a.id, done(a), 'cleaning:' + b.id, done(b));
+    });
     tasks.forEach((task) => list.appendChild(createTaskCard(task)));
+    if (window.lifeGoals && window.lifeGoals.refreshEnergySurfaces) window.lifeGoals.refreshEnergySurfaces();
   }
 
   function render() {
