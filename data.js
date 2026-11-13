@@ -253,7 +253,7 @@ const ASSET_FILES = {
   avatarHandBlack: 'assets/Avatars/6c28c7b5-c782-44ff-95bf-34f849991ce4-Photoroom.png',
   avatarHandDarkest: 'assets/Avatars/49efe2e3-9ee1-4ce5-a6da-ac80cba2349c-Photoroom.png',
   developerOhNoFace: 'assets/Avatars/developers oh no face.jpg',
-  multiFurniture: 'assets/Furni Multi Angles.heic',
+  multiFurniture: 'assets/Furni Multi Angles.png',
   furnitureBeds: 'assets/Furniture/Beds 1.jpg',
   furnitureCouches: 'assets/Furniture/Couches 1.jpg',
   furnitureCounters: 'assets/Furniture/Countertops 1.jpg',
@@ -336,17 +336,17 @@ const ASSET_FILES = {
   card2FroggyBagFront: 'assets/Card Outfits/Card 2 froggy outfit bag front part.png',
   card2FroggyBagBack: 'assets/Card Outfits/Card 2 froggy bag back part.png',
   card2FroggyEffect: 'assets/Card Outfits/Froggy card 2 prize effect.png',
-  card3ButterflyDress: 'assets/Card Outfits/Card 3 Butterfly Dress.png',
-  card3ButterflyBagThumb: 'assets/Card Outfits/Butterfly bag for thumbnail.png',
-  card3ButterflyBagFront: 'assets/Card Outfits/Card 3 butter fly purse front.png',
-  card3ButterflyBagBack: 'assets/Card Outfits/Card 3 Butterfly bag back strap.png',
-  card3ButterflyBoots: 'assets/Card Outfits/Card 3 butterfly boots.png',
-  card3ButterflyHair: 'assets/Card Outfits/Outfit 3 butterfly hair.png',
-  card3ButterflyEarrings: 'assets/Card Outfits/Outfit 3 butterfly earrings .png',
-  card4BeeHair: 'assets/Card Outfits/Bee hair update.png',
-  card4BeeJumper: 'assets/Card Outfits/Card 4 bee jumper.png',
-  card4BeeStockings: 'assets/Card Outfits/Card 4 bee outfit stockingss.png',
-  card4BeeSkirt: 'assets/Card Outfits/Card 4 bee skirt.png',
+  card6ButterflyDress: 'assets/Card Outfits/Card 6 Butterfly Dress.png',
+  card6ButterflyBagThumb: 'assets/Card Outfits/Butterfly bag for thumbnail.png',
+  card6ButterflyBagFront: 'assets/Card Outfits/Card 6 butter fly purse front.png',
+  card6ButterflyBagBack: 'assets/Card Outfits/Card 6 Butterfly bag back strap.png',
+  card6ButterflyBoots: 'assets/Card Outfits/Card 6 butterfly boots.png',
+  card6ButterflyHair: 'assets/Card Outfits/Card 6 butterfly hair.png',
+  card6ButterflyEarrings: 'assets/Card Outfits/Card 6 butterfly earrings .png',
+  card3BeeHair: 'assets/Card Outfits/Bee hair update.png',
+  card3BeeJumper: 'assets/Card Outfits/Card 3 bee jumper.png',
+  card3BeeStockings: 'assets/Card Outfits/Card 3 bee outfit stockingss.png',
+  card3BeeSkirt: 'assets/Card Outfits/Card 3 bee skirt.png',
   card4PumpkinGardenerHair: 'assets/Card Outfits/Card 4 Gardening hair.png',
   card4PumpkinGardenerHairHat: 'assets/Card Outfits/Card 4 Gardening hair with hat 2.png',
   card4PumpkinGardenerDress: 'assets/Card Outfits/Card 4 Pumpkin gardener outfit dress.png',
@@ -363,13 +363,13 @@ const ASSET_FILES = {
   card5ScarecrowBagFront: 'assets/Card Outfits/Card 5 scarecrow bag front.png',
   card5ScarecrowBagBack: 'assets/Card Outfits/Card 5 Scarecrow bag strap back.png',
   card6GardenHair: 'assets/Card Outfits/Garden Hair.png',
-  card6GardeningHair: 'assets/Card Outfits/Gardening hair.png',
-  card6GardeningHairHat: 'assets/Card Outfits/Card 4 Gardening hair with hat.png',
+  card6GardeningHair: 'assets/Card Outfits/Card 4 Gardening hair.png',
+  card6GardeningHairHat: 'assets/Card Outfits/Card 4 Gardening hair with hat 2.png',
   card6GardenDress: 'assets/Card Outfits/Garden dress.png',
-  card6GardeningGlove: 'assets/Card Outfits/Gardening glove.png',
-  card6GardeningGloveThumb: 'assets/Card Outfits/Card 4 Gardening gloves thumbnail.png',
-  card6PumpkinDress: 'assets/Card Outfits/Pumpkin gardener outfit dress.png',
-  card6PumpkinBoots: 'assets/Card Outfits/Pumpkin gardener outfit boots.png',
+  card6GardeningGlove: 'assets/Card Outfits/Card 4 Gardening glove.png',
+  card6GardeningGloveThumb: 'assets/Card Outfits/Card 4 Gardening gloves thumbnail 2.png',
+  card6PumpkinDress: 'assets/Card Outfits/Card 4 Pumpkin gardener outfit dress.png',
+  card6PumpkinBoots: 'assets/Card Outfits/Card 4 Pumpkin gardener outfit boots 2.png',
   cardFrame: 'assets/Card Frame.JPG',
   cardFrameIncomplete: 'assets/Card Frame Incomplete.JPG',
   paycheck: 'assets/Paycheck.JPG',
@@ -616,21 +616,21 @@ const ASSET_CROPS = {
   // the magenta cleanup matches the art the hat and hair came from.
   'card2-froggy-hair-hat': { img: 'card2FroggyHat', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, removeMagenta: true, removeMagentaTolerance: 120, despillMagenta: true, trimToMainBounds: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
   // Butterfly set pieces, full avatar frames with transparent backgrounds.
-  'card3-butterfly-dress': { img: 'card3ButterflyDress', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, trimToMainBounds: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  'card6-butterfly-dress': { img: 'card6ButterflyDress', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, trimToMainBounds: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
   // Butterfly bag: thumbnail art for every tile, front/back halves on the doll,
   // built the same way as the froggy bag.
-  'card3-butterfly-bag': { img: 'card3ButterflyBagThumb', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, removeStrongMagenta: true, preserveBounds: true, preserveComponents: true },
-  'card3-butterfly-bag-front': { img: 'card3ButterflyBagFront', x: 0, y: 0, w: 1, h: 1, maxSide: 900, skipBackgroundRemoval: true, removeStrongMagenta: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
-  'card3-butterfly-bag-back': { img: 'card3ButterflyBagBack', x: 0, y: 0, w: 1, h: 1, maxSide: 900, skipBackgroundRemoval: true, removeStrongMagenta: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
-  'card3-butterfly-boots': { img: 'card3ButterflyBoots', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, trimToMainBounds: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
-  'card3-butterfly-hair': { img: 'card3ButterflyHair', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, trimToMainBounds: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  'card6-butterfly-bag': { img: 'card6ButterflyBagThumb', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, removeStrongMagenta: true, preserveBounds: true, preserveComponents: true },
+  'card6-butterfly-bag-front': { img: 'card6ButterflyBagFront', x: 0, y: 0, w: 1, h: 1, maxSide: 900, skipBackgroundRemoval: true, removeStrongMagenta: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  'card6-butterfly-bag-back': { img: 'card6ButterflyBagBack', x: 0, y: 0, w: 1, h: 1, maxSide: 900, skipBackgroundRemoval: true, removeStrongMagenta: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  'card6-butterfly-boots': { img: 'card6ButterflyBoots', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, trimToMainBounds: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  'card6-butterfly-hair': { img: 'card6ButterflyHair', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, trimToMainBounds: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
   // The earrings art holds both sides; the doll draw splits it down the middle.
-  'card3-butterfly-earrings': { img: 'card3ButterflyEarrings', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, trimToMainBounds: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  'card6-butterfly-earrings': { img: 'card6ButterflyEarrings', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, trimToMainBounds: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
   // Bee outfit pieces, full avatar frames with transparent backgrounds.
-  'card4-bee-hair': { img: 'card4BeeHair', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, removeStrongMagenta: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
-  'card4-bee-jumper': { img: 'card4BeeJumper', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, removeStrongMagenta: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
-  'card4-bee-stockings': { img: 'card4BeeStockings', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, removeStrongMagenta: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
-  'card4-bee-skirt': { img: 'card4BeeSkirt', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, removeStrongMagenta: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  'card3-bee-hair': { img: 'card3BeeHair', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, removeStrongMagenta: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  'card3-bee-jumper': { img: 'card3BeeJumper', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, removeStrongMagenta: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  'card3-bee-stockings': { img: 'card3BeeStockings', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, removeStrongMagenta: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  'card3-bee-skirt': { img: 'card3BeeSkirt', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, removeStrongMagenta: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
   // Card 4 Pumpkin Gardener pieces use the new card-specific artwork.
   'card4-pumpkin-gardener-hair-hat': { img: 'card4PumpkinGardenerHairHat', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, removeStrongMagenta: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
   'card4-pumpkin-gardener-hair-no-hat': { img: 'card4PumpkinGardenerHair', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, removeStrongMagenta: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
@@ -796,30 +796,30 @@ ASSET_FILES.furnitureOvens = 'assets/Furniture/Ovens 1.JPG';
 ASSET_FILES.furnitureLamps = 'assets/Furniture/Lamps 1.JPG';
 ASSET_FILES.furnitureTreadmills = 'assets/Hobby Items/Treadmills 1.JPG';
 ASSET_FILES.furnitureEasels = 'assets/Hobby Items/Easels 1.jpg';
-ASSET_FILES.furnitureBgBeach = 'assets/Backgrounds/Background Beach.JPG';
-ASSET_FILES.furnitureBgCastle = 'assets/Backgrounds/Background Castle.JPG';
-ASSET_FILES.furnitureBgOutsideCafe = 'assets/Backgrounds/Background Outside Cafe.JPG';
-ASSET_FILES.furnitureBgSunflowerField = 'assets/Backgrounds/Sunflower field background.jpg';
-ASSET_FILES.furnitureBgFroggyApartment = 'assets/Backgrounds/Frog Apartment Background.JPG';
-ASSET_FILES.furnitureBgHoneyMarket = 'assets/Backgrounds/Honey Market Background.JPG';
+ASSET_FILES.furnitureBgBeach = 'assets/Backgrounds/Background Beach.webp';
+ASSET_FILES.furnitureBgCastle = 'assets/Backgrounds/Background Castle.webp';
+ASSET_FILES.furnitureBgOutsideCafe = 'assets/Backgrounds/Background Outside Cafe.webp';
+ASSET_FILES.furnitureBgSunflowerField = 'assets/Backgrounds/Sunflower field background.webp';
+ASSET_FILES.furnitureBgFroggyApartment = 'assets/Backgrounds/Frog Apartment Background.webp';
+ASSET_FILES.furnitureBgHoneyMarket = 'assets/Backgrounds/Honey Market Background.webp';
 ASSET_FILES.furnitureBgPumpkinFarm = 'assets/Backgrounds/Pumpkin farm background.JPG';
-ASSET_FILES.furnitureBgButterflyHouse = 'assets/Backgrounds/Butterfly House Background.JPG';
-ASSET_FILES.furnitureBgWedding = 'assets/Backgrounds/Background Wedding.JPG';
-ASSET_FILES.furnitureBgInsideCafe = 'assets/Backgrounds/Background inside cafe.JPG';
-ASSET_FILES.furnitureBgArtStudio = 'assets/Backgrounds/Art Studio Background.JPG';
-ASSET_FILES.furnitureBgArtGallery = 'assets/Backgrounds/Background Art Gallery.JPG';
-ASSET_FILES.furnitureBgAudition = 'assets/Backgrounds/Background Audition stage.JPG';
-ASSET_FILES.furnitureBgBookSigning = 'assets/Backgrounds/Background Book Signing.JPG';
-ASSET_FILES.furnitureBgCafeKitchen = 'assets/Backgrounds/Background Cafe Kitchen.JPG';
-ASSET_FILES.furnitureBgCommercialKitchen = 'assets/Backgrounds/Background Commercial Kitchen.JPG';
-ASSET_FILES.furnitureBgCostumeRoom = 'assets/Backgrounds/Background Costume Room.JPG';
-ASSET_FILES.furnitureBgGym = 'assets/Backgrounds/Background Gym.JPG';
-ASSET_FILES.furnitureBgProductionRoom = 'assets/Backgrounds/Background Production Room.JPG';
-ASSET_FILES.furnitureBgRunway = 'assets/Backgrounds/Background Runway.JPG';
-ASSET_FILES.furnitureBgVet = 'assets/Backgrounds/Background Vet.JPG';
-ASSET_FILES.furnitureBgVlogging = 'assets/Backgrounds/Background Vlogging.JPG';
-ASSET_FILES.furnitureBgWritersRoom = 'assets/Backgrounds/Background Writers Room.JPG';
-ASSET_FILES.furnitureBgSewingShop = 'assets/Backgrounds/Sewing Shop.JPG';
+ASSET_FILES.furnitureBgButterflyHouse = 'assets/Backgrounds/Butterfly House Background.webp';
+ASSET_FILES.furnitureBgWedding = 'assets/Backgrounds/Background Wedding.webp';
+ASSET_FILES.furnitureBgInsideCafe = 'assets/Backgrounds/Background inside cafe.webp';
+ASSET_FILES.furnitureBgArtStudio = 'assets/Backgrounds/Art Studio Background.webp';
+ASSET_FILES.furnitureBgArtGallery = 'assets/Backgrounds/Background Art Gallery.webp';
+ASSET_FILES.furnitureBgAudition = 'assets/Backgrounds/Background Audition stage.webp';
+ASSET_FILES.furnitureBgBookSigning = 'assets/Backgrounds/Background Book Signing.webp';
+ASSET_FILES.furnitureBgCafeKitchen = 'assets/Backgrounds/Background Cafe Kitchen.webp';
+ASSET_FILES.furnitureBgCommercialKitchen = 'assets/Backgrounds/Background Commercial Kitchen.webp';
+ASSET_FILES.furnitureBgCostumeRoom = 'assets/Backgrounds/Background Costume Room.webp';
+ASSET_FILES.furnitureBgGym = 'assets/Backgrounds/Background Gym.webp';
+ASSET_FILES.furnitureBgProductionRoom = 'assets/Backgrounds/Background Production Room.webp';
+ASSET_FILES.furnitureBgRunway = 'assets/Backgrounds/Background Runway.webp';
+ASSET_FILES.furnitureBgVet = 'assets/Backgrounds/Background Vet.webp';
+ASSET_FILES.furnitureBgVlogging = 'assets/Backgrounds/Background Vlogging.webp';
+ASSET_FILES.furnitureBgWritersRoom = 'assets/Backgrounds/Background Writers Room.webp';
+ASSET_FILES.furnitureBgSewingShop = 'assets/Backgrounds/Sewing Shop.webp';
 
 const ADDITIONAL_ANGLE_REGION_ITEMS = [
   ['angle-oven-peony', 'furnitureOvens', 0.015, 0.305, 0.015, 0.305],
@@ -1720,7 +1720,7 @@ function cutAssetSheet(key, im) {
     if (currentScreen === 'decorate' && typeof renderDecorPanel === 'function') renderDecorPanel();
   }
   if ((['handbag', 'dressChef', 'dressDamsel', 'dressCream', 'dressRuffle', 'topWhiteLace'].includes(key) || key.startsWith('avatarHand') || key.startsWith('level2') || key.startsWith('hair') || key.startsWith('rare') || key.startsWith('card1Mushroom') ||
-      key.startsWith('card2Froggy') || key.startsWith('card3Butterfly') || key.startsWith('card4Bee') ||
+      key.startsWith('card2Froggy') || key.startsWith('card6Butterfly') || key.startsWith('card3Bee') ||
       key.startsWith('card4PumpkinGardener') || key.startsWith('card5Scarecrow') || key.startsWith('card6')) &&
       typeof S !== 'undefined' && S) {
     if (typeof drawProfileAvatar === 'function') drawProfileAvatar();
