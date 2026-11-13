@@ -101,6 +101,10 @@ const SHOP_CLOTHING_ITEMS = [
   { id: 'cloth-cream-dress', name: 'Cream Dress', category: 'clothing', clothingSubcategory: 'dresses', price: 260, rarity: 'Basic', icon: '♕', desc: 'A soft cream dress with a lace bodice.' },
   { id: 'cloth-vintage-ruffle-dress', name: 'Vintage Ruffle Dress', category: 'clothing', clothingSubcategory: 'dresses', price: 300, rarity: 'Basic', icon: '♕', desc: 'A vintage dress finished with cascading ruffles.' },
   { id: 'cloth-white-lace-undershirt', name: 'White Lace Undershirt', category: 'clothing', clothingSubcategory: 'tops', price: 130, rarity: 'Basic', icon: '▤', desc: 'A delicate white lace top for layering.' },
+  { id: 'cloth-purple-dress', name: 'Purple Dress', category: 'clothing', clothingSubcategory: 'dresses', price: 280, rarity: 'Level 2', icon: '♕', desc: 'A flowing lilac gown with a graceful shoulder drape.', playerLevelUnlock: 2 },
+  { id: 'cloth-pink-heels', name: 'Pink Heels', category: 'clothing', clothingSubcategory: 'shoes', price: 150, rarity: 'Level 2', icon: '▮', desc: 'Pink strappy heels to complete a dressy look.', playerLevelUnlock: 2 },
+  { id: 'cloth-orange-sunnies', name: 'Orange Sunnies', category: 'clothing', clothingSubcategory: 'accessories', price: 110, rarity: 'Level 2', icon: '♧', desc: 'Orange gradient sunglasses for sunny days.', playerLevelUnlock: 2 },
+  { id: 'cloth-green-ballet-shoes', name: 'Green Ballet Shoes', category: 'clothing', clothingSubcategory: 'shoes', price: 150, rarity: 'Level 2', icon: '▮', desc: 'Green ballet shoes with delicate ribbons.', playerLevelUnlock: 2 },
   { id: 'cloth-chef-outfit', name: 'Dress Chef Outfit', category: 'clothing', clothingSubcategory: 'dresses', price: 250, rarity: 'Basic', icon: '♨', desc: 'A complete chef look with a crisp jacket and apron.', careerUnlock: { careerId: 'chef', level: 3 }, careerReward: true, shopHidden: true },
   { id: 'cloth-popstar-bodysuit', name: 'Popstar Stage Bodysuit', category: 'clothing', clothingSubcategory: 'dresses', price: 260, rarity: 'Basic', icon: '♪', desc: 'A sparkling pink stage bodysuit that shines under the lights.', careerUnlock: { careerId: 'popstar', level: 5 }, careerReward: true, shopHidden: true },
   { id: 'cloth-popstar-boots', name: 'Popstar Stage Boots', category: 'clothing', clothingSubcategory: 'shoes', price: 140, rarity: 'Basic', icon: '▮', desc: 'Glittering white heeled boots made for the encore.', careerUnlock: { careerId: 'popstar', level: 5 }, careerReward: true, shopHidden: true },
@@ -134,15 +138,33 @@ const SHOP_CLOTHING_ITEMS = [
   { id: 'card2-froggy-boots', name: 'Froggy Boots', category: 'clothing', clothingSubcategory: 'shoes', price: 130, rarity: 'Basic', icon: '▮', desc: 'Green rain boots that splash in style.' },
   { id: 'card2-froggy-bag', name: 'Froggy Bag', category: 'clothing', clothingSubcategory: 'accessories', price: 90, rarity: 'Basic', icon: '♧', desc: 'A little froggy bag with a cross-body strap.' },
   { id: 'card3-butterfly-dress', name: 'Butterfly Dress', category: 'clothing', clothingSubcategory: 'dresses', price: 280, rarity: 'Basic', icon: '♕', desc: 'A flowing dress patterned with soft butterflies.' },
-  { id: 'card3-butterfly-sunglasses', name: 'Butterfly Sunglasses', category: 'clothing', clothingSubcategory: 'accessories', price: 110, rarity: 'Basic', icon: '♧', desc: 'Tinted sunglasses shaped like butterfly wings.' },
   { id: 'card3-butterfly-bag', name: 'Butterfly Bag', category: 'clothing', clothingSubcategory: 'accessories', price: 120, rarity: 'Basic', icon: '♧', desc: 'A little butterfly bag to finish the look.' },
   { id: 'card3-butterfly-boots', name: 'Butterfly Boots', category: 'clothing', clothingSubcategory: 'shoes', price: 140, rarity: 'Basic', icon: '▮', desc: 'Soft boots finished with butterfly details.' },
   { id: 'card3-butterfly-hair', name: 'Butterfly Hair', category: 'hair', price: 160, rarity: 'Basic', icon: '〰', desc: 'Long hair tied back with butterfly clips.' },
   { id: 'card3-butterfly-earrings', name: 'Butterfly Earrings', category: 'clothing', clothingSubcategory: 'accessories', price: 100, rarity: 'Basic', icon: '♧', desc: 'Dangling butterfly earrings for both ears.' },
   { id: 'card4-bee-hair', name: 'Bee Hair', category: 'hair', price: 160, rarity: 'Basic', icon: '〰', desc: 'Bouncy hair styled for the bee outfit.' },
   { id: 'card4-bee-jumper', name: 'Bee Jumper', category: 'clothing', clothingSubcategory: 'tops', price: 130, rarity: 'Basic', icon: '▤', desc: 'A striped bee jumper with little wings on the back.' },
-  { id: 'card4-bee-stockings', name: 'Bee Stockings', category: 'clothing', clothingSubcategory: 'bottoms', price: 100, rarity: 'Basic', icon: '▮', desc: 'Striped stockings to finish the bee look.' },
+  { id: 'card4-bee-stockings', name: 'Bee Tights', category: 'clothing', clothingSubcategory: 'tights', price: 100, rarity: 'Basic', icon: '▮', desc: 'Striped tights to finish the bee look. Worn under a skirt or trousers.' },
   { id: 'card4-bee-skirt', name: 'Bee Skirt', category: 'clothing', clothingSubcategory: 'bottoms', price: 110, rarity: 'Basic', icon: '▮', desc: 'A little striped skirt that flares out like wings.' },
+  { id: 'card4-pumpkin-gardener-hair-hat', name: 'Pumpkin Gardener Hair with Hat', category: 'hair', price: 170, rarity: 'Basic', icon: '♧', desc: 'Braided gardening hair with a sunny orange hat. Includes a hat-free style.', grants: ['card4-pumpkin-gardener-hair-no-hat'] },
+  { id: 'card4-pumpkin-gardener-hair-no-hat', name: 'Pumpkin Gardener Hair (No Hat)', category: 'hair', price: 170, rarity: 'Basic', icon: '〰', desc: 'Braided gardening hair without the hat.', shopHidden: true },
+  { id: 'card4-pumpkin-gardener-dress', name: 'Pumpkin Gardener Dress', category: 'clothing', clothingSubcategory: 'dresses', price: 280, rarity: 'Basic', icon: '♕', desc: 'An autumn orange dress with leafy details.' },
+  { id: 'card4-pumpkin-gardener-boots', name: 'Pumpkin Gardener Boots', category: 'clothing', clothingSubcategory: 'shoes', price: 145, rarity: 'Basic', icon: '▮', desc: 'Orange boots with green garden laces.' },
+  { id: 'card4-pumpkin-gardener-gloves', name: 'Gardening Gloves', category: 'clothing', clothingSubcategory: 'accessories', price: 90, rarity: 'Basic', icon: '♧', desc: 'A pair of gloves for a day in the garden.', thumbnailId: 'card4-pumpkin-gardener-gloves-thumbnail' },
+  { id: 'card5-scarecrow-hair', name: 'Scarecrow Hat and Hair', category: 'hair', price: 160, rarity: 'Basic', icon: '〰', desc: 'A wide sunflower hat with tousled dark hair. Includes a hat-free version.', grants: ['card5-scarecrow-hair-no-hat'] },
+  { id: 'card5-scarecrow-hair-no-hat', name: 'Scarecrow Hair (No Hat)', category: 'hair', price: 160, rarity: 'Basic', icon: '〰', desc: 'Tousled dark hair styled for the scarecrow outfit.', shopHidden: true },
+  { id: 'card5-scarecrow-jacket', name: 'Scarecrow Jacket', category: 'clothing', clothingSubcategory: 'tops', price: 180, rarity: 'Basic', icon: '▤', desc: 'A patched jacket for crisp autumn days.' },
+  { id: 'card5-scarecrow-pants', name: 'Scarecrow Pants', category: 'clothing', clothingSubcategory: 'bottoms', price: 140, rarity: 'Basic', icon: '▮', desc: 'Denim pants decorated with colorful patches.' },
+  { id: 'card5-scarecrow-boots', name: 'Scarecrow Boots', category: 'clothing', clothingSubcategory: 'shoes', price: 145, rarity: 'Basic', icon: '▮', desc: 'Sturdy boots made for autumn harvest days.' },
+  { id: 'card5-scarecrow-scarf', name: 'Scarecrow Scarf', category: 'clothing', clothingSubcategory: 'accessories', price: 100, rarity: 'Basic', icon: '♧', desc: 'A cozy patterned scarf for the harvest season.' },
+  { id: 'card5-scarecrow-bag', name: 'Scarecrow Bag', category: 'clothing', clothingSubcategory: 'accessories', price: 120, rarity: 'Basic', icon: '♧', desc: 'A patchwork shoulder bag with a long strap.' },
+  { id: 'card6-garden-hair', name: 'Garden Hair', category: 'hair', price: 160, rarity: 'Basic', icon: '〰', desc: 'A long garden braid decorated with tiny flowers and leaves.', shopHidden: true },
+  { id: 'card6-gardening-hair-hat', name: 'Gardening Hair with Hat', category: 'hair', price: 170, rarity: 'Basic', icon: '♧', desc: 'Braided hair with a sunny gardening hat. Includes a hat-free style.', grants: ['card6-gardening-hair-no-hat'], shopHidden: true },
+  { id: 'card6-gardening-hair-no-hat', name: 'Gardening Hair (No Hat)', category: 'hair', price: 170, rarity: 'Basic', icon: '〰', desc: 'Braided hair styled without the gardening hat.', shopHidden: true },
+  { id: 'card6-garden-dress', name: 'Garden Dress', category: 'clothing', clothingSubcategory: 'dresses', price: 280, rarity: 'Basic', icon: '♕', desc: 'A leafy green dress inspired by the garden.', shopHidden: true },
+  { id: 'card6-gardening-gloves', name: 'Gardening Gloves', category: 'clothing', clothingSubcategory: 'accessories', price: 90, rarity: 'Basic', icon: '♧', desc: 'A pair of gloves for a day in the garden.', thumbnailId: 'card6-gardening-gloves-thumbnail', shopHidden: true },
+  { id: 'card6-pumpkin-gardener-dress', name: 'Pumpkin Gardener Dress', category: 'clothing', clothingSubcategory: 'dresses', price: 280, rarity: 'Basic', icon: '♕', desc: 'An autumn orange dress with leafy details.', shopHidden: true },
+  { id: 'card6-pumpkin-gardener-boots', name: 'Pumpkin Gardener Boots', category: 'clothing', clothingSubcategory: 'shoes', price: 145, rarity: 'Basic', icon: '▮', desc: 'Orange boots with green garden laces.', shopHidden: true },
   // Collection rewards are not sold: they arrive when a card set is finished.
   { id: 'effect-froggy', name: 'Froggy Aura', category: 'effects', price: 0, rarity: 'Unique', icon: '✦', desc: 'A froggy glow that follows you around.', shopHidden: true, collectionReward: true }
 ];
@@ -198,11 +220,9 @@ const SHOP_BACKGROUND_ITEMS = [
   { id: 'background-beach', name: 'Beach', category: 'backgrounds', price: 250, rarity: 'Basic', icon: '☼', desc: 'A pastel beach at sunset.', assetKey: 'furnitureBgBeach' },
   { id: 'background-castle', name: 'Castle', category: 'backgrounds', price: 250, rarity: 'Basic', icon: '⌂', desc: 'A storybook castle beyond the hills.', assetKey: 'furnitureBgCastle' },
   { id: 'background-outside-cafe', name: 'Outside Cafe', category: 'backgrounds', price: 250, rarity: 'Basic', icon: '☕', desc: 'A charming cafe on a quiet street.', assetKey: 'furnitureBgOutsideCafe' },
-  { id: 'background-overgrown-garden', name: 'Overgrown Garden', category: 'backgrounds', price: 250, rarity: 'Basic', icon: '✿', desc: 'A winding path through a lush garden.', assetKey: 'furnitureBgOvergrownGarden' },
-  { id: 'background-sunflower-garden', name: 'Sunflower Garden', category: 'backgrounds', price: 250, rarity: 'Basic', icon: '✿', desc: 'A bright garden filled with sunflowers.', assetKey: 'furnitureBgSunflowerGarden' },
   { id: 'background-wedding', name: 'Wedding', category: 'backgrounds', price: 250, rarity: 'Basic', icon: '♡', desc: 'A flower-lined wedding aisle.', assetKey: 'furnitureBgWedding' },
   { id: 'background-inside-cafe', name: 'Inside Cafe', category: 'backgrounds', price: 250, rarity: 'Basic', icon: '☕', desc: 'A cozy cafe interior.', assetKey: 'furnitureBgInsideCafe' },
-  { id: 'background-art-class', name: 'Art Class', category: 'backgrounds', price: 250, rarity: 'Basic', icon: '✎', desc: 'A bright classroom for creative practice.', assetKey: 'furnitureBgArtClass', careerUnlock: { careerId: 'artist', level: 2 } },
+  { id: 'background-art-studio', name: 'Art Studio', category: 'backgrounds', price: 250, rarity: 'Basic', icon: '✎', desc: 'A sunlit studio with easels ready for a new canvas.', assetKey: 'furnitureBgArtStudio', careerUnlock: { careerId: 'artist', level: 2 } },
   { id: 'background-art-gallery', name: 'Art Gallery', category: 'backgrounds', price: 250, rarity: 'Basic', icon: '✦', desc: 'A gallery filled with inspiring works.', assetKey: 'furnitureBgArtGallery', careerUnlock: { careerId: 'artist', level: 4 } },
   { id: 'background-audition-room', name: 'Audition Room', category: 'backgrounds', price: 250, rarity: 'Basic', icon: '♪', desc: 'A stage where every big dream begins.', assetKey: 'furnitureBgAudition', careerUnlock: { careerId: 'popstar', level: 2 } },
   { id: 'background-book-signing', name: 'Book Shop Signing', category: 'backgrounds', price: 250, rarity: 'Basic', icon: '✎', desc: 'Meet readers at your own book signing.', assetKey: 'furnitureBgBookSigning', careerUnlock: { careerId: 'author', level: 4 } },
@@ -216,11 +236,18 @@ const SHOP_BACKGROUND_ITEMS = [
   { id: 'background-vet', name: 'Vet Background', category: 'backgrounds', price: 250, rarity: 'Basic', icon: '♡', desc: 'A welcoming room for caring for animals.', assetKey: 'furnitureBgVet', careerUnlock: { careerId: 'vet', level: 2 } },
   { id: 'background-vlogging', name: 'Vlogging', category: 'backgrounds', price: 250, rarity: 'Basic', icon: '◉', desc: 'A bright setup for sharing your life online.', assetKey: 'furnitureBgVlogging', careerUnlock: { careerId: 'fitness', level: 4 } },
   { id: 'background-writers-room', name: 'Writing Room', category: 'backgrounds', price: 250, rarity: 'Basic', icon: '✎', desc: 'A quiet room for plotting your next story.', assetKey: 'furnitureBgWritersRoom', careerUnlock: { careerId: 'author', level: 2 } },
+  // Collection prizes are not sold: each one arrives with its own card set.
+  { id: 'background-sunflower-field', name: 'Sunflower Field', category: 'backgrounds', price: 0, rarity: 'Unique', icon: '✿', desc: 'A winding path through a field of sunflowers.', assetKey: 'furnitureBgSunflowerField', shopHidden: true, collectionReward: true },
+  { id: 'background-froggy-apartment', name: 'Froggy Apartment', category: 'backgrounds', price: 0, rarity: 'Unique', icon: '✿', desc: 'A cosy little apartment with a lily-pad view.', assetKey: 'furnitureBgFroggyApartment', shopHidden: true, collectionReward: true },
+  { id: 'background-honey-market', name: 'Honey Market', category: 'backgrounds', price: 0, rarity: 'Unique', icon: '✿', desc: 'A golden market stall stacked with honey.', assetKey: 'furnitureBgHoneyMarket', shopHidden: true, collectionReward: true },
+  { id: 'background-pumpkin-farm', name: 'Pumpkin Farm', category: 'backgrounds', price: 0, rarity: 'Unique', icon: '✿', desc: 'A pumpkin patch ready for the autumn harvest.', assetKey: 'furnitureBgPumpkinFarm', shopHidden: true, collectionReward: true },
+  { id: 'background-butterfly-house', name: 'Butterfly House', category: 'backgrounds', price: 0, rarity: 'Unique', icon: '✿', desc: 'A glasshouse full of butterflies and blossoms.', assetKey: 'furnitureBgButterflyHouse', shopHidden: true, collectionReward: true },
 ];
 const CLOTHING_FULL_FRAME_IDS = [
   'cloth-sunshine-handbag', 'cloth-purple-beret', 'cloth-purple-choker-set',
   'cloth-purple-tiara', 'cloth-chef-outfit', 'cloth-damsel-dress', 'cloth-ombre-dress',
   'cloth-cream-dress', 'cloth-vintage-ruffle-dress', 'cloth-white-lace-undershirt',
+  'cloth-purple-dress', 'cloth-pink-heels', 'cloth-orange-sunnies', 'cloth-green-ballet-shoes',
   'cloth-jeans-dark', 'cloth-jeans-light', 'cloth-jeans-black', 'cloth-jeans-low',
   'cloth-tshirt-pink', 'cloth-tshirt-strawberry', 'cloth-tshirt-blue',
   'cloth-sneakers-blue', 'cloth-sneakers-pink', 'cloth-sneakers-purple',
@@ -228,9 +255,16 @@ const CLOTHING_FULL_FRAME_IDS = [
   'card1-mushroom-hair-hat', 'card1-mushroom-hair', 'card1-mushroom-shoes',
   'card2-froggy-hair-hat', 'card2-froggy-hair', 'card2-froggy-shirt', 'card2-froggy-jacket',
   'card2-froggy-pants', 'card2-froggy-boots', 'card2-froggy-bag',
-  'card3-butterfly-dress', 'card3-butterfly-sunglasses', 'card3-butterfly-bag', 'card3-butterfly-boots',
+  'card3-butterfly-dress', 'card3-butterfly-bag', 'card3-butterfly-boots',
   'card3-butterfly-hair', 'card3-butterfly-earrings',
   'card4-bee-hair', 'card4-bee-jumper', 'card4-bee-stockings', 'card4-bee-skirt',
+  'card4-pumpkin-gardener-hair-hat', 'card4-pumpkin-gardener-hair-no-hat',
+  'card4-pumpkin-gardener-dress', 'card4-pumpkin-gardener-boots', 'card4-pumpkin-gardener-gloves',
+  'card5-scarecrow-hair', 'card5-scarecrow-hair-no-hat', 'card5-scarecrow-jacket', 'card5-scarecrow-pants',
+  'card5-scarecrow-scarf', 'card5-scarecrow-bag', 'card5-scarecrow-boots',
+  'card6-garden-hair', 'card6-gardening-hair-hat', 'card6-gardening-hair-no-hat',
+  'card6-garden-dress', 'card6-gardening-gloves',
+  'card6-pumpkin-gardener-dress', 'card6-pumpkin-gardener-boots',
   'cloth-popstar-bodysuit', 'cloth-popstar-boots', 'hair-popstar',
 ];
 // Capped hairstyles are sold as one item that hands over the cap-free style
@@ -239,6 +273,9 @@ const CLOTHING_FULL_FRAME_IDS = [
 const HAIR_SWAP_PAIRS = {
   'card1-mushroom-hair-hat': 'card1-mushroom-hair',
   'card2-froggy-hair-hat': 'card2-froggy-hair',
+  'card4-pumpkin-gardener-hair-hat': 'card4-pumpkin-gardener-hair-no-hat',
+  'card5-scarecrow-hair': 'card5-scarecrow-hair-no-hat',
+  'card6-gardening-hair-hat': 'card6-gardening-hair-no-hat',
 };
 const HAIR_SWAP_EXTRAS = Object.fromEntries(Object.entries(HAIR_SWAP_PAIRS)
   .map(([cappedId, hairId]) => [hairId, cappedId]));
@@ -258,8 +295,20 @@ const CLOTHING_HAND_LAYER_MASKS = {
   'rare-robe': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
   'rare-dress': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
   'cloth-peach-gingham-dress': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
+  'cloth-damsel-dress': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
+  'cloth-cream-dress': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
+  'cloth-vintage-ruffle-dress': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
   'cloth-chef-outfit': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
   'card1-mushroom-overalls': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
+  'cloth-tshirt-pink': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
+  'cloth-tshirt-strawberry': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
+  'cloth-tshirt-blue': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
+  'cloth-white-lace-undershirt': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
+  'cloth-purple-dress': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
+  'card2-froggy-shirt': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
+  'card4-bee-jumper': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
+  'card4-pumpkin-gardener-dress': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
+  'card5-scarecrow-jacket': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
 };
 const SHOP_BASE_ITEMS = BASIC_FURNITURE_ITEMS.concat(SHOP_ADDITIONAL_FURNITURE_ITEMS, SHOP_RUSTIC_FURNITURE_ITEMS, [
   { id: 'hair-black-bob', name: 'Black Bob', category: 'hair', price: 80, rarity: 'Basic', icon: '♧', desc: 'A sleek dark bob with soft, layered bangs.' },
@@ -305,47 +354,9 @@ const SHOP_BASE_ITEMS = BASIC_FURNITURE_ITEMS.concat(SHOP_ADDITIONAL_FURNITURE_I
   { id: 'pet-decor-tower-green', name: 'Green Cat Tower', category: 'pets', price: 275, rarity: 'Basic', icon: '♧', desc: 'A leafy tower with a hideaway, perches, and a dangling toy.' },
 ]).concat(SHOP_HOBBY_ITEMS, SHOP_ADDITIONAL_HOBBY_ITEMS, SHOP_CLOTHING_ITEMS, SHOP_BACKGROUND_ITEMS);
 
-// Basic hairstyles come in extra colourways, sold as one shop item with a
-// colour chooser (like the jeans and tees). The art is tinted from the base
-// hairstyle at draw time, so no extra image files are needed; dedicated
-// sprites can replace these ids later. Blonde is only offered on the long
-// fringe style (HAIR_BLONDE_BASE_IDS).
-const HAIR_TINT_COLOURS = [
-  { key: 'chestnut', label: 'Chestnut', hex: '#6a4128' },
-  { key: 'honey', label: 'Blonde', hex: '#d3b378' },
-  { key: 'auburn', label: 'Auburn', hex: '#a8452b' },
-];
-// Blonde is only sold on the long hair with a fringe (Natural Red Waves).
-const HAIR_BLONDE_BASE_IDS = ['hair-natural-red'];
-const BASIC_HAIR_STYLE_IDS = [
-  'hair-black-bob', 'hair-black-pixie', 'hair-brown-curls', 'hair-natural-red',
-  'hair-side-fringe-ponytail', 'hair-braided-updo', 'hair-long', 'hair-half-updo',
-];
-BASIC_HAIR_STYLE_IDS.forEach((baseId) => {
-  const base = SHOP_BASE_ITEMS.find((item) => item.id === baseId);
-  if (!base) return;
-  const colours = HAIR_TINT_COLOURS.filter((colour) =>
-    colour.key !== 'honey' || HAIR_BLONDE_BASE_IDS.includes(baseId));
-  base.variantsLabel = 'colour';
-  base.variants = [[baseId, 'Original']].concat(
-    colours.map((colour) => [baseId + '-' + colour.key, colour.label]),
-  );
-  base.desc = base.name + ' in your choice of colour.';
-  colours.forEach((colour) => {
-    SHOP_BASE_ITEMS.push({
-      id: baseId + '-' + colour.key,
-      name: base.name + ' (' + colour.label + ')',
-      category: 'hair',
-      price: base.price,
-      rarity: 'Basic',
-      icon: base.icon,
-      desc: base.name + ' in ' + colour.label.toLowerCase() + '.',
-      tintOf: baseId,
-      tintColour: colour.hex,
-      shopHidden: true,
-    });
-  });
-});
+// Each basic hairstyle is sold once, in its own colour. The extra tinted
+// colourways that used to hang off these tiles are retired below, so a save
+// that owns one simply falls back to the base style.
 const SHOP_RARE_ITEMS = [
   { id: 'rare-makeup', name: 'Celestial Makeup Set', category: 'makeup', price: 220, rarity: 'Unique', icon: '✧', desc: 'A glimmering eye and cheek palette.' },
   { id: 'rare-lip', name: 'Berry Glow Lip Tint', category: 'makeup', price: 165, rarity: 'Rare', icon: '♡', desc: 'A deeper rosy tint for special occasions.' },
@@ -406,7 +417,7 @@ const STARTER_DRESS_ITEMS = {
 };
 const DRESS_CATEGORY_NAV = {
   regular: [
-    ['hair', 'Hair'], ['makeup', 'Makeup'], ['tops', 'Tops'], ['bottoms', 'Bottoms'],
+    ['hair', 'Hair'], ['makeup', 'Makeup'], ['tops', 'Tops'], ['bottoms', 'Bottoms'], ['tights', 'Tights'],
     ['outerwear', 'Outerwear'],
     ['dresses', 'Dresses'], ['shoes', 'Shoes'], ['accessories', 'Accessories'], ['effects', 'Effects'], ['backgrounds', 'Backgrounds'],
   ],
@@ -417,6 +428,21 @@ const DRESS_CATEGORY_NAV = {
 const COLLECTION_CARD_COUNT = 50;
 const COLLECTION_CARDS_PER_LEVEL = 5;
 const COLLECTION_CARD_LEVEL_COUNT = COLLECTION_CARD_COUNT / COLLECTION_CARDS_PER_LEVEL;
+const COLLECTION_CARD_LAYOUT_VERSION = 7;
+const COLLECTION_ITEM_ID_MIGRATIONS = {
+  'card6-gardening-hair-hat': 'card4-pumpkin-gardener-hair-hat',
+  'card6-gardening-hair-no-hat': 'card4-pumpkin-gardener-hair-no-hat',
+  'card6-gardening-gloves': 'card4-pumpkin-gardener-gloves',
+  'card6-pumpkin-gardener-dress': 'card4-pumpkin-gardener-dress',
+  'card6-pumpkin-gardener-boots': 'card4-pumpkin-gardener-boots',
+  // Garden Shoes were a duplicate of the Green Ballet Shoes art, so an owner of
+  // the old pair keeps the same shoes under the one id that remains.
+  'card6-garden-shoes': 'cloth-green-ballet-shoes',
+  // The Art Class backdrop was replaced by the Art Studio one under the same
+  // purchase, so an owner keeps it.
+  'background-art-class': 'background-art-studio',
+};
+const migrateCollectionItemId = (id) => COLLECTION_ITEM_ID_MIGRATIONS[id] || id;
 const COLLECTION_CARDS = Array.from({ length: COLLECTION_CARD_COUNT }, (_, index) => ({
   id: index + 1,
   level: Math.floor(index / COLLECTION_CARDS_PER_LEVEL) + 1,
@@ -427,8 +453,17 @@ const COLLECTION_CARDS = Array.from({ length: COLLECTION_CARD_COUNT }, (_, index
     'card2-froggy-hair-hat', 'card2-froggy-shirt', 'card2-froggy-jacket',
     'card2-froggy-pants', 'card2-froggy-boots', 'card2-froggy-bag',
   ] : index === 2 ? [
-    'card3-butterfly-dress', 'card3-butterfly-sunglasses',
-    'card3-butterfly-bag', 'card3-butterfly-boots',
+    'card3-butterfly-dress', 'card3-butterfly-bag', 'card3-butterfly-boots',
+    'card3-butterfly-hair', 'card3-butterfly-earrings',
+    'card4-bee-hair', 'card4-bee-jumper', 'card4-bee-stockings', 'card4-bee-skirt',
+  ] : index === 3 ? [
+    'card4-pumpkin-gardener-hair-hat', 'card4-pumpkin-gardener-dress',
+    'card4-pumpkin-gardener-boots', 'card4-pumpkin-gardener-gloves',
+  ] : index === 4 ? [
+    'card5-scarecrow-hair', 'card5-scarecrow-jacket', 'card5-scarecrow-pants',
+    'card5-scarecrow-scarf', 'card5-scarecrow-bag', 'card5-scarecrow-boots',
+  ] : index === 5 ? [
+    'card3-butterfly-dress', 'card3-butterfly-bag', 'card3-butterfly-boots',
     'card3-butterfly-hair', 'card3-butterfly-earrings',
   ] : [],
   look: index === 0 ? {
@@ -448,19 +483,55 @@ const COLLECTION_CARDS = Array.from({ length: COLLECTION_CARD_COUNT }, (_, index
     shoes: 'card2-froggy-boots',
     accessories: ['card2-froggy-bag'],
   } : index === 2 ? {
+    hair: 'card4-bee-hair',
+    dress: '',
+    top: 'card4-bee-jumper',
+    outerwear: '',
+    bottom: 'card4-bee-skirt',
+    tights: 'card4-bee-stockings',
+    shoes: '',
+    accessories: [],
+  } : index === 3 ? {
+    hair: 'card4-pumpkin-gardener-hair-hat',
+    dress: 'card4-pumpkin-gardener-dress',
+    top: '',
+    outerwear: '',
+    bottom: '',
+    shoes: 'card4-pumpkin-gardener-boots',
+    accessories: ['card4-pumpkin-gardener-gloves'],
+  } : index === 4 ? {
+    hair: 'card5-scarecrow-hair',
+    dress: '',
+    top: 'card5-scarecrow-jacket',
+    outerwear: '',
+    bottom: 'card5-scarecrow-pants',
+    shoes: 'card5-scarecrow-boots',
+    accessories: ['card5-scarecrow-scarf', 'card5-scarecrow-bag'],
+  } : index === 5 ? {
     hair: 'card3-butterfly-hair',
     dress: 'card3-butterfly-dress',
     top: '',
     outerwear: '',
     bottom: '',
     shoes: 'card3-butterfly-boots',
-    accessories: ['card3-butterfly-sunglasses', 'card3-butterfly-bag', 'card3-butterfly-earrings'],
+    accessories: ['card3-butterfly-bag', 'card3-butterfly-earrings'],
   } : null,
 }));
-// Finishing a card set hands over a collectable effect (shown in a prize box).
+// Finishing a card set hands over its prizes (shown in a prize box). A card can
+// carry more than one, so every entry is a list of catalogue ids.
 const COLLECTION_CARD_REWARDS = {
-  2: 'effect-froggy',
+  2: ['effect-froggy', 'background-froggy-apartment'],
+  3: ['background-honey-market'],
+  4: ['background-pumpkin-farm'],
+  5: ['background-sunflower-field'],
+  6: ['background-butterfly-house'],
 };
+// Older saves stored a single reward id per card, so both shapes are accepted.
+function collectionCardRewardIds(cardId) {
+  const reward = COLLECTION_CARD_REWARDS[cardId];
+  if (!reward) return [];
+  return (Array.isArray(reward) ? reward : [reward]).filter(Boolean);
+}
 const FURNITURE_ANGLE_ART = {
   'hobby-bookcase': { front: 'multi-bookcase-front', back: 'multi-bookcase-back' },
   'angle-sofa': { front: 'multi-sofa-front', back: 'multi-sofa-back' },
@@ -521,6 +592,8 @@ const FURNITURE_ANGLE_ART = {
   'pet-decor-tree-classic': { front: 'pet-decor-tree-classic-front', back: 'pet-decor-tree-classic-back' },
   'pet-decor-tree-pink': { front: 'pet-decor-tree-pink-front', back: 'pet-decor-tree-pink-back' },
   'pet-decor-tree-blue': { front: 'pet-decor-tree-blue-front', back: 'pet-decor-tree-blue-back' },
+  'pet-decor-tower-blue': { front: 'pet-decor-tower-blue', back: 'pet-decor-tower-blue' },
+  'pet-decor-tower-green': { front: 'pet-decor-tower-green', back: 'pet-decor-tower-green' },
   'hobby-tv-pink': { front: 'hobby-tv-pink-front', back: 'hobby-tv-pink-back' },
   'hobby-tv-lavender': { front: 'hobby-tv-lavender-front', back: 'hobby-tv-lavender-back' },
   'hobby-tv-blue': { front: 'hobby-tv-blue-front', back: 'hobby-tv-blue-back' },
@@ -557,6 +630,9 @@ const RETIRED_CLOTHING_IDS = [
   'cloth-pink-mary-jane-shoes', 'cloth-purple-mary-janes', 'cloth-black-strappy-heels',
   // The mushroom and froggy caps are part of their hairstyles now.
   'card1-mushroom-hat', 'card2-froggy-hat',
+  // Garden Shoes were a second copy of the Green Ballet Shoes art; the Level 2
+  // Green Ballet Shoes are the pair that stays.
+  'card6-garden-shoes',
 ];
 // Caps that became part of a hairstyle. A save that owns the cap or the
 // cap-free hair gets both styles, so nobody loses a look they paid for.
@@ -569,8 +645,16 @@ const RETIRED_HAIR_IDS = [
   'hair-pink-ponytails', 'hair-ash-blonde', 'hair-bow-buns',
   'rare-hair-aurora', 'rare-hair-curls', 'rare-hair-bows',
   'hair-cornrows', 'hair-side-braid',
-  'hair-black-bob-honey', 'hair-black-pixie-honey', 'hair-brown-curls-honey',
-  'hair-side-fringe-ponytail-honey', 'hair-braided-updo-honey', 'hair-long-honey', 'hair-half-updo-honey',
+  // Tinted colourways of the basic hairstyles are gone: every style is sold in
+  // its own colour only, and these ids no longer exist in the catalogue.
+  'hair-black-bob-chestnut', 'hair-black-bob-honey', 'hair-black-bob-auburn',
+  'hair-black-pixie-chestnut', 'hair-black-pixie-honey', 'hair-black-pixie-auburn',
+  'hair-brown-curls-chestnut', 'hair-brown-curls-honey', 'hair-brown-curls-auburn',
+  'hair-natural-red-chestnut', 'hair-natural-red-honey', 'hair-natural-red-auburn',
+  'hair-side-fringe-ponytail-chestnut', 'hair-side-fringe-ponytail-honey', 'hair-side-fringe-ponytail-auburn',
+  'hair-braided-updo-chestnut', 'hair-braided-updo-honey', 'hair-braided-updo-auburn',
+  'hair-long-chestnut', 'hair-long-honey', 'hair-long-auburn',
+  'hair-half-updo-chestnut', 'hair-half-updo-honey', 'hair-half-updo-auburn',
   'hair-blue-bun-pink-bow-chestnut', 'hair-blue-bun-pink-bow-honey', 'hair-blue-bun-pink-bow-auburn',
   'hair-space-buns-chestnut', 'hair-space-buns-honey', 'hair-space-buns-auburn',
 ];
@@ -590,7 +674,11 @@ const RETIRED_WALL_IDS = [
   'wall-lilac-wood-wainscot', 'wall-mint-white-wainscot', 'wall-mint-wood-wainscot', 'wall-red-brick',
   'wall-light-blue-brick', 'wall-weathered-wood', 'wall-rustic-planks',
 ];
-const RETIRED_BACKGROUND_IDS = ['background-sakura', 'background-city', 'background-sewing-shop-2'];
+const RETIRED_BACKGROUND_IDS = [
+  'background-sakura', 'background-city', 'background-sewing-shop-2',
+  // The two garden backdrops were replaced by the Sunflower Field prize.
+  'background-overgrown-garden', 'background-sunflower-garden',
+];
 const RETIRED_PLACEHOLDER_FURNITURE_IDS = ['furn-chair', 'furn-rug', 'furn-lamp', 'furn-plant', 'furn-table'];
 const RETIRED_FURNITURE_PREFIXES = [
   'basic-bed-', 'basic-wardrobe-', 'basic-fridge-', 'basic-oven-', 'basic-stove-',
@@ -645,7 +733,7 @@ const FURNITURE_SIZES = {
   'rarefind-armchair-mermaid': [1, 1], 'rarefind-dresser-mermaid': [2, 1],
   'rare-swing': [1, 1], 'rare-loveseat': [2, 1],
   'hobby-sewing': [2, 1], 'hobby-bookcase': [1, 2],
-  'hobby-dumbbells': [1, 1], 'hobby-yoga-mat': [2, 1], 'hobby-microphone': [1, 1],
+  'hobby-dumbbells': [1, 1], 'hobby-yoga-mat': [1, 1], 'hobby-microphone': [1, 1],
   'hobby-guitar': [1, 1], 'hobby-drum-kit': [2, 1], 'hobby-ballet-barre': [2, 1],
   'hobby-upright-piano': [1, 2], 'hobby-grand-piano': [2, 2],
   'hobby-tv-pink': [1, 3], 'hobby-tv-lavender': [1, 3], 'hobby-tv-blue': [1, 3], 'hobby-tv-console': [1, 3],
@@ -1015,24 +1103,67 @@ function normalizeState() {
   S.collectionCompletedCards = Array.isArray(S.collectionCompletedCards)
     ? Array.from(new Set(S.collectionCompletedCards.map(Number).filter((id) =>
       Number.isInteger(id) && id >= 1 && id <= COLLECTION_CARD_COUNT))) : [];
+  if ((Number(S.collectionCardLayoutVersion) || 0) < 2) {
+    // The old Card 3 was the butterfly set; Card 5's old scarecrow set is no longer a collection.
+    const completedCards = new Set(S.collectionCompletedCards);
+    if (completedCards.delete(3)) completedCards.add(4);
+    completedCards.delete(5);
+    S.collectionCompletedCards = Array.from(completedCards).sort((left, right) => left - right);
+    S.collectionCardLayoutVersion = 2;
+  }
+  if ((Number(S.collectionCardLayoutVersion) || 0) < 5) {
+    // Cards 3, 4 and 5 changed, while Card 6 was removed.
+    S.collectionCompletedCards = S.collectionCompletedCards.filter((cardId) =>
+      ![3, 4, 5, 6].includes(cardId));
+    S.collectionCardLayoutVersion = 5;
+  }
+  if ((Number(S.collectionCardLayoutVersion) || 0) < 6) {
+    // Card 6 now contains the Butterfly set, so prior completion does not carry over.
+    S.collectionCompletedCards = S.collectionCompletedCards.filter((cardId) => cardId !== 6);
+    S.collectionCardLayoutVersion = 6;
+  }
+  if ((Number(S.collectionCardLayoutVersion) || 0) < COLLECTION_CARD_LAYOUT_VERSION) {
+    // Card 5 gained boots, so prior completion does not carry over.
+    S.collectionCompletedCards = S.collectionCompletedCards.filter((cardId) => cardId !== 5);
+    S.collectionCardLayoutVersion = COLLECTION_CARD_LAYOUT_VERSION;
+  }
   S.collectionRewardsClaimed = Array.isArray(S.collectionRewardsClaimed)
     ? Array.from(new Set(S.collectionRewardsClaimed.map(Number).filter((id) =>
       Number.isInteger(id) && id >= 1 && id <= COLLECTION_CARD_COUNT))) : [];
   S.look = S.look && typeof S.look === 'object' ? S.look : {};
   if (typeof S.onboardingComplete !== 'boolean') S.onboardingComplete = true;
-  ['hair', 'top', 'dress', 'bottom', 'shoes', 'makeup', 'effect'].forEach((slot) => { if (!S.look[slot]) S.look[slot] = ''; });
+  ['hair', 'top', 'dress', 'outerwear', 'bottom', 'tights', 'shoes', 'makeup', 'effect'].forEach((slot) => { if (!S.look[slot]) S.look[slot] = ''; });
   const savedAccessories = Array.isArray(S.look.accessories) ? S.look.accessories.slice() : [];
   if (typeof S.look.accessory === 'string' && S.look.accessory) savedAccessories.push(S.look.accessory);
   S.look.accessories = Array.from(new Set(savedAccessories.filter((id) => typeof id === 'string' && id)));
   delete S.look.accessory;
+  ['hair', 'top', 'dress', 'outerwear', 'bottom', 'tights', 'shoes', 'makeup', 'effect'].forEach((slot) => {
+    S.look[slot] = migrateCollectionItemId(S.look[slot]);
+  });
+  S.look.accessories = Array.from(new Set(S.look.accessories.map(migrateCollectionItemId)));
   if (typeof S.look.topTucked !== 'boolean') S.look.topTucked = false;
   if (!SKIN_TONE_OPTIONS.some((option) => option.id === S.look.skinTone)) S.look.skinTone = 'lightest';
   if (!EYE_COLOR_OPTIONS.some((option) => option.id === S.look.eyeColor)) S.look.eyeColor = DEFAULT_EYE_COLOR_ID;
+  // A retired tinted colourway falls back to the same hairstyle in its own
+  // colour, so a player keeps the shape they picked.
+  if (RETIRED_HAIR_IDS.includes(S.look.hair)) {
+    const baseHairId = String(S.look.hair).replace(/-(chestnut|honey|auburn)$/, '');
+    if (baseHairId !== S.look.hair && shopItemById(baseHairId)) S.look.hair = baseHairId;
+  }
   if (RETIRED_HAIR_IDS.includes(S.look.hair)) S.look.hair = '';
   // A hairstyle is always worn, so an empty or retired style falls back to the
   // first starter look instead of leaving the avatar bald.
   if (!S.look.hair) S.look.hair = DEFAULT_HAIR_ID;
-  if (!Array.isArray(S.inventory)) S.inventory = [];
+  S.inventory = Array.isArray(S.inventory)
+    ? Array.from(new Set(S.inventory.map(migrateCollectionItemId))) : [];
+  const hadLegacyButterflySunglasses = S.inventory.includes('card3-butterfly-sunglasses') ||
+    S.look.accessories.includes('card3-butterfly-sunglasses');
+  if (hadLegacyButterflySunglasses) {
+    S.inventory = S.inventory.filter((id) => id !== 'card3-butterfly-sunglasses');
+    if (!S.inventory.includes('cloth-orange-sunnies')) S.inventory.push('cloth-orange-sunnies');
+    S.look.accessories = S.look.accessories.map((id) =>
+      id === 'card3-butterfly-sunglasses' ? 'cloth-orange-sunnies' : id);
+  }
   if (!S.inventory.includes(S.look.hair)) S.inventory.push(S.look.hair);
   S.taskStreak = S.taskStreak && typeof S.taskStreak === 'object' ? S.taskStreak : {};
   S.taskStreak.count = Number.isFinite(S.taskStreak.count) ? Math.max(0, S.taskStreak.count) : 0;
@@ -1107,6 +1238,11 @@ function normalizeState() {
       if (!S.inventory.includes(cappedHairId)) S.inventory.push(cappedHairId);
       if (!S.inventory.includes(hairId)) S.inventory.push(hairId);
     });
+    Object.entries(HAIR_SWAP_PAIRS).forEach(([cappedHairId, hairId]) => {
+      if (!S.inventory.includes(cappedHairId) && !S.inventory.includes(hairId)) return;
+      if (!S.inventory.includes(cappedHairId)) S.inventory.push(cappedHairId);
+      if (!S.inventory.includes(hairId)) S.inventory.push(hairId);
+    });
   }
   if (Array.isArray(S.look.accessories)) {
     const wornCaps = CAP_HAIR_SETS.filter(({ capId }) => S.look.accessories.includes(capId));
@@ -1149,15 +1285,18 @@ function normalizeState() {
     ? S.roomWallId : ROOM_DEFAULT_WALL_ID;
   S.roomFloorId = ROOM_FLOOR_IDS.includes(S.roomFloorId) && S.inventory.includes(S.roomFloorId)
     ? S.roomFloorId : ROOM_DEFAULT_FLOOR_ID;
-  const savedAvatarBackgroundId = S.avatarBackgroundId || S.roomBackgroundId || '';
+  const savedAvatarBackgroundId = migrateCollectionItemId(S.avatarBackgroundId || S.roomBackgroundId || '');
   S.avatarBackgroundId = SHOP_BACKGROUND_ITEMS.some((item) => item.id === savedAvatarBackgroundId && S.inventory.includes(item.id))
     ? savedAvatarBackgroundId : '';
   delete S.roomBackgroundId;
-  S.wishlist = Array.isArray(S.wishlist) ? S.wishlist.filter((entry) =>
-    !RETIRED_CLOTHING_IDS.includes(entry.id) && !RETIRED_HAIR_IDS.includes(entry.id) &&
-    !RETIRED_FLOOR_IDS.includes(entry.id) && !RETIRED_WALL_IDS.includes(entry.id) &&
-    !RETIRED_BACKGROUND_IDS.includes(entry.id) && !RETIRED_PLACEHOLDER_FURNITURE_IDS.includes(entry.id) &&
-    !isRetiredFurnitureId(entry.id)) : [];
+  S.wishlist = Array.isArray(S.wishlist) ? S.wishlist
+    .map((entry) => ({ ...entry, id: migrateCollectionItemId(entry.id) }))
+    .filter((entry, index, entries) => entries.findIndex((candidate) => candidate.id === entry.id) === index)
+    .filter((entry) =>
+      !RETIRED_CLOTHING_IDS.includes(entry.id) && !RETIRED_HAIR_IDS.includes(entry.id) &&
+      !RETIRED_FLOOR_IDS.includes(entry.id) && !RETIRED_WALL_IDS.includes(entry.id) &&
+      !RETIRED_BACKGROUND_IDS.includes(entry.id) && !RETIRED_PLACEHOLDER_FURNITURE_IDS.includes(entry.id) &&
+      !isRetiredFurnitureId(entry.id)) : [];
   S.storage = Array.isArray(S.storage) ? S.storage.filter((item) =>
     !RETIRED_CLOTHING_IDS.includes(item.catalogId || item.id) && !RETIRED_HAIR_IDS.includes(item.catalogId || item.id) &&
     !RETIRED_PLACEHOLDER_FURNITURE_IDS.includes(item.catalogId || item.id) && !isRetiredFurnitureId(item.catalogId || item.id)) : [];
@@ -1181,7 +1320,13 @@ function normalizeState() {
     S.look.outerwear = 'card2-froggy-jacket';
     S.look.top = '';
   }
-  ['hair', 'top', 'dress', 'outerwear', 'bottom', 'shoes', 'effect'].forEach((slot) => {
+  // The bee stockings used to take the bottom slot. They are a tights layer now,
+  // so a save wearing them keeps them on, under whatever else is worn.
+  if (S.look.bottom === 'card4-bee-stockings') {
+    S.look.tights = 'card4-bee-stockings';
+    S.look.bottom = '';
+  }
+  ['hair', 'top', 'dress', 'outerwear', 'bottom', 'tights', 'shoes', 'effect'].forEach((slot) => {
     if (RETIRED_CLOTHING_IDS.includes(S.look[slot])) S.look[slot] = '';
   });
   S.roomItems = Array.isArray(S.roomItems) ? S.roomItems.filter((item) =>
@@ -1436,7 +1581,7 @@ function initAuth() {
       onboardingComplete: false,
       rareFurnitureShopUnlocked: false,
       skills: {},
-      look: { hair: DEFAULT_HAIR_ID, top: '', dress: '', outerwear: '', bottom: '', shoes: '', makeup: '', effect: '', accessories: [], topTucked: false, skinTone: 'lightest', eyeColor: DEFAULT_EYE_COLOR_ID },
+      look: { hair: DEFAULT_HAIR_ID, top: '', dress: '', outerwear: '', bottom: '', tights: '', shoes: '', makeup: '', effect: '', accessories: [], topTucked: false, skinTone: 'lightest', eyeColor: DEFAULT_EYE_COLOR_ID },
       taskStreak: { count: 0, lastDay: '', startDay: '', claimed: [] },
       work: null,
       taskFolders: ['General'],
@@ -1478,7 +1623,7 @@ function startPreviewSession() {
       collectionRewardsClaimed: [],
     unlimitedMoney: false,
     skills: {},
-    look: { hair: DEFAULT_HAIR_ID, top: '', dress: '', outerwear: '', bottom: '', shoes: '', makeup: '', effect: '', accessories: [], topTucked: false, skinTone: 'lightest', eyeColor: DEFAULT_EYE_COLOR_ID },
+    look: { hair: DEFAULT_HAIR_ID, top: '', dress: '', outerwear: '', bottom: '', tights: '', shoes: '', makeup: '', effect: '', accessories: [], topTucked: false, skinTone: 'lightest', eyeColor: DEFAULT_EYE_COLOR_ID },
     taskStreak: { count: 0, lastDay: '', startDay: '', claimed: [] },
     work: null,
     taskFolders: ['General'],
@@ -1957,7 +2102,7 @@ function removeUnlockAllGift() {
   });
   S.unlockAllGrantedItems = [];
   if (S.look) {
-    ['hair', 'top', 'dress', 'bottom', 'shoes', 'makeup', 'effect'].forEach((slot) => {
+    ['hair', 'top', 'dress', 'bottom', 'tights', 'shoes', 'makeup', 'effect'].forEach((slot) => {
       if (removedItems.has(S.look[slot])) S.look[slot] = '';
     });
     if (!S.look.hair) S.look.hair = DEFAULT_HAIR_ID;
@@ -1993,7 +2138,7 @@ function removeUnlockNowGift() {
   });
   S.unlockNowGrantedItems = [];
   if (S.look) {
-    ['hair', 'top', 'dress', 'bottom', 'shoes', 'makeup', 'effect'].forEach((slot) => {
+    ['hair', 'top', 'dress', 'bottom', 'tights', 'shoes', 'makeup', 'effect'].forEach((slot) => {
       if (removedItems.has(S.look[slot])) S.look[slot] = '';
     });
     if (!S.look.hair) S.look.hair = DEFAULT_HAIR_ID;
@@ -2062,20 +2207,20 @@ function checkCollectionCardCompletions() {
   if (window.weeklyHabitStreaks && typeof window.weeklyHabitStreaks.showCollectionGift === 'function') {
     window.weeklyHabitStreaks.showCollectionGift(S.collectionCompletedCards.length);
   }
-  const prizeCardId = newlyCompleted.find((cardId) => COLLECTION_CARD_REWARDS[cardId]);
+  const prizeCardId = newlyCompleted.find((cardId) => collectionCardRewardIds(cardId).length);
   if (prizeCardId) openCardPrize(prizeCardId);
   return newlyCompleted.length;
 }
 
-// A finished card with a prize that has not been collected yet. This also lets
-// the prize box reopen after a reload if the player left before collecting.
+// A finished card that is still missing one of its prizes. This also lets the
+// prize box reopen after a reload if the player left before collecting, and it
+// hands over a prize added to a card that was finished before the prize existed.
 function pendingCollectionPrizeCardId() {
   if (!S || !Array.isArray(S.collectionCompletedCards)) return 0;
-  const claimed = Array.isArray(S.collectionRewardsClaimed) ? S.collectionRewardsClaimed : [];
   const card = COLLECTION_CARDS.find((entry) => {
-    const rewardId = COLLECTION_CARD_REWARDS[entry.id];
-    return !!rewardId && S.collectionCompletedCards.includes(entry.id) &&
-      !claimed.includes(entry.id) && !S.inventory.includes(rewardId);
+    const rewardIds = collectionCardRewardIds(entry.id);
+    return rewardIds.length > 0 && S.collectionCompletedCards.includes(entry.id) &&
+      rewardIds.some((rewardId) => !S.inventory.includes(rewardId));
   });
   return card ? card.id : 0;
 }
@@ -2108,22 +2253,51 @@ function drawCardPrizeReveal(cardId) {
   const context = stage.getContext('2d');
   if (!context) return;
   context.clearRect(0, 0, stage.width, stage.height);
-  const rewardId = COLLECTION_CARD_REWARDS[cardId];
-  const effect = rewardId ? ASSETS[rewardId] : null;
+  // The prize box shows one picture: the first prize of the card that has art.
+  const prizeIds = collectionCardRewardIds(cardId);
+  const prizeId = prizeIds.find((rewardId) => ASSETS[rewardId] && ASSETS[rewardId].width) || '';
+  const prizeArt = prizeId ? ASSETS[prizeId] : null;
+  const prizeItem = prizeId ? shopItemById(prizeId) : null;
   const frame = ASSETS.cardFrame;
   const pad = 10;
-  if (frame) {
-    context.imageSmoothingEnabled = true;
-    context.drawImage(frame, pad, pad, stage.width - pad * 2, stage.height - pad * 2);
+  const maxW = stage.width - pad * 2;
+  const maxH = stage.height - pad * 2;
+  context.imageSmoothingEnabled = true;
+  if (prizeArt && prizeItem && prizeItem.category === 'backgrounds') {
+    // A backdrop is framed like a picture: the gold frame keeps its own shape
+    // and the art is painted across the whole of it, cropped to fit, so the
+    // border hugs the picture instead of floating around a small thumbnail.
+    const frameAspect = frame && frame.width && frame.height
+      ? frame.width / frame.height : prizeArt.width / prizeArt.height;
+    let frameW = maxW;
+    let frameH = frameW / frameAspect;
+    if (frameH > maxH) {
+      frameH = maxH;
+      frameW = frameH * frameAspect;
+    }
+    const frameX = (stage.width - frameW) / 2;
+    const frameY = (stage.height - frameH) / 2;
+    const cover = Math.max(frameW / prizeArt.width, frameH / prizeArt.height);
+    const drawW = prizeArt.width * cover;
+    const drawH = prizeArt.height * cover;
+    context.save();
+    context.beginPath();
+    context.rect(frameX, frameY, frameW, frameH);
+    context.clip();
+    context.drawImage(prizeArt, 0, 0, prizeArt.width, prizeArt.height,
+      frameX + (frameW - drawW) / 2, frameY + (frameH - drawH) / 2, drawW, drawH);
+    context.restore();
+    if (frame) context.drawImage(frame, frameX, frameY, frameW, frameH);
+    return;
   }
-  if (effect && effect.width && effect.height) {
-    const boxW = (stage.width - pad * 2) * 0.72;
-    const boxH = (stage.height - pad * 2) * 0.72;
-    const scale = Math.min(boxW / effect.width, boxH / effect.height);
-    const width = effect.width * scale;
-    const height = effect.height * scale;
-    context.imageSmoothingEnabled = true;
-    context.drawImage(effect, (stage.width - width) / 2, (stage.height - height) / 2, width, height);
+  if (frame) context.drawImage(frame, pad, pad, maxW, maxH);
+  if (prizeArt) {
+    const boxW = maxW * 0.72;
+    const boxH = maxH * 0.72;
+    const scale = Math.min(boxW / prizeArt.width, boxH / prizeArt.height);
+    const width = prizeArt.width * scale;
+    const height = prizeArt.height * scale;
+    context.drawImage(prizeArt, (stage.width - width) / 2, (stage.height - height) / 2, width, height);
   }
 }
 
@@ -2133,7 +2307,7 @@ function clearCardPrizeFallback() {
 }
 
 function openCardPrize(cardId) {
-  if (!S || cardPrizeCardId || !COLLECTION_CARD_REWARDS[cardId]) return;
+  if (!S || cardPrizeCardId || !collectionCardRewardIds(cardId).length) return;
   const backdrop = $('#cardprize-backdrop');
   if (!backdrop) return;
   cardPrizeCardId = cardId;
@@ -2183,8 +2357,21 @@ function revealCardPrize() {
     try { cardPrizeVideo.pause(); } catch (error) {}
   }
   drawCardPrizeReveal(cardPrizeCardId);
+  const rewardItems = collectionCardRewardIds(cardPrizeCardId)
+    .map((rewardId) => shopItemById(rewardId)).filter(Boolean);
   const copy = $('#cardprize-copy');
-  if (copy) copy.textContent = 'You unlocked a new effect for Dress Up.';
+  if (copy) {
+    if (rewardItems.length === 1) {
+      const rewardItem = rewardItems[0];
+      const rewardKind = rewardItem.category === 'backgrounds' ? 'background'
+        : rewardItem.category === 'effects' ? 'effect' : 'item';
+      copy.textContent = 'You unlocked a new ' + rewardKind + ' for Dress Up.';
+    } else if (rewardItems.length > 1) {
+      copy.textContent = 'You unlocked ' + rewardItems.length + ' new prizes for Dress Up.';
+    } else {
+      copy.textContent = 'You unlocked a new prize for Dress Up.';
+    }
+  }
   const collect = $('#cardprize-collect');
   if (collect) { collect.classList.remove('hidden'); collect.focus(); }
 }
@@ -2205,11 +2392,13 @@ function closeCardPrize() {
 function collectCardPrize() {
   const cardId = cardPrizeCardId;
   if (!cardId || !S) return;
-  const rewardId = COLLECTION_CARD_REWARDS[cardId];
+  const rewardIds = collectionCardRewardIds(cardId);
   closeCardPrize();
   if (!Array.isArray(S.collectionRewardsClaimed)) S.collectionRewardsClaimed = [];
   if (!S.collectionRewardsClaimed.includes(cardId)) S.collectionRewardsClaimed.push(cardId);
-  if (rewardId && !S.inventory.includes(rewardId)) S.inventory.push(rewardId);
+  rewardIds.forEach((rewardId) => {
+    if (rewardId && !S.inventory.includes(rewardId)) S.inventory.push(rewardId);
+  });
   save();
   updateUI();
   toast('Collected');
@@ -2355,26 +2544,6 @@ function renderCollectionScreen() {
       : pieces.length ? ownedPieces + ' / ' + pieces.length + ' outfit pieces collected'
         : 'Outfit pieces will be added later';
     article.append(heading, art, status);
-    if (unlocked && pieces.length) {
-      const pieceGrid = document.createElement('div');
-      pieceGrid.className = 'collection-card-pieces';
-      pieces.forEach((itemId) => {
-        const item = shopItemById(itemId);
-        const owned = S.inventory.includes(itemId);
-        const piece = document.createElement('div');
-        piece.className = 'collection-piece' + (owned ? ' owned' : ' missing');
-        const thumbnail = document.createElement('canvas');
-        thumbnail.className = 'collection-piece-canvas';
-        thumbnail.width = 48;
-        thumbnail.height = 56;
-        thumbnail.setAttribute('role', 'img');
-        thumbnail.setAttribute('aria-label', 'Outfit piece');
-        drawCollectionPieceThumbnail(thumbnail, itemId, owned);
-        piece.appendChild(thumbnail);
-        pieceGrid.appendChild(piece);
-      });
-      article.appendChild(pieceGrid);
-    }
     grid.appendChild(article);
   });
   requestAnimationFrame(() => {
@@ -2561,7 +2730,7 @@ function avatarCharacterArt(lookOverride) {
 
 function hasEquippedLook() {
   const look = currentAvatarLook();
-  return ['hair', 'top', 'dress', 'bottom', 'shoes', 'makeup', 'effect'].some((slot) => !!look[slot]) ||
+  return ['hair', 'top', 'dress', 'bottom', 'tights', 'shoes', 'makeup', 'effect'].some((slot) => !!look[slot]) ||
     (Array.isArray(look.accessories) && look.accessories.length > 0);
 }
 
@@ -2789,7 +2958,7 @@ function ensureStarterHairSprites() {
 }
 
 // Resolves a hair id to artwork, tinting the base hairstyle on first use for
-// the shop colourways and the sign-up starters.
+// the sign-up starter colours.
 function hairSpriteFor(id) {
   if (!id) return null;
   if (ASSETS[id]) return ASSETS[id];
@@ -2804,8 +2973,8 @@ function hairSpriteFor(id) {
 
 const HAIR_THUMB_CACHE = new Map();
 
-// Small tinted copy for shop and inventory thumbnails, so browsing thirty
-// colourways never keeps thirty full-size canvases in memory.
+// Small tinted copy for shop and inventory thumbnails, so the four starter
+// colours never keep four full-size canvases in memory.
 function hairThumbSpriteFor(id) {
   if (!id) return null;
   if (ASSETS[id]) return ASSETS[id];
@@ -2835,8 +3004,8 @@ function hairThumbSpriteFor(id) {
 const HAIR_UNDER_FACE_RIGHT = 0.5;
 const HAIR_UNDER_FACE_TOP = 0.24;
 
-// Layers that sit behind the avatar's body: the collection effect and the
-// froggy bag strap. Called before the body art is painted.
+// Layers that sit behind the avatar's body: the collection effect and bag
+// straps. Called before the body art is painted.
 function drawAvatarBackdropLayers(ctx, x, y, w, h, look) {
   if (!look) return;
   const accessories = Array.isArray(look.accessories)
@@ -2852,6 +3021,7 @@ function drawAvatarBackdropLayers(ctx, x, y, w, h, look) {
   if (look.effect && ASSETS[look.effect]) drawFull(ASSETS[look.effect]);
   if (accessories.includes('card2-froggy-bag')) drawFull(ASSETS['card2-froggy-bag-back']);
   if (accessories.includes('card3-butterfly-bag')) drawFull(ASSETS['card3-butterfly-bag-back']);
+  if (accessories.includes('card5-scarecrow-bag')) drawFull(ASSETS['card5-scarecrow-bag-back']);
   ctx.imageSmoothingEnabled = smoothing;
 }
 
@@ -2863,10 +3033,12 @@ function drawPreviewAppearance(ctx, x, y, w, h, lookOverride, faceExpression = '
   const drawFullFrame = (art) => {
     if (art) drawFittedClothing(ctx, art, clothingFrame.x, clothingFrame.y, clothingFrame.w, clothingFrame.h);
   };
-  // The froggy bag's strap sits behind the body; its front pocket is painted
+  // The bags' straps sit behind the body; their front pockets are painted
   // over the clothing further down.
   const wearsFroggyBag = accessories.includes('card2-froggy-bag');
   const wearsButterflyBag = accessories.includes('card3-butterfly-bag');
+  const wearsScarecrowBag = accessories.includes('card5-scarecrow-bag');
+  const wearsScarecrowScarf = accessories.includes('card5-scarecrow-scarf');
   // The butterfly earrings sit over the hair.
   const butterflyEarrings = accessories.includes('card3-butterfly-earrings')
     ? ASSETS['card3-butterfly-earrings'] : null;
@@ -2918,6 +3090,15 @@ function drawPreviewAppearance(ctx, x, y, w, h, lookOverride, faceExpression = '
       }
     }
   };
+  // Tights cover the legs under whatever is worn over them, so they are painted
+  // before the trousers, skirt or dress.
+  const drawTights = () => {
+    if (!look.tights) return;
+    const tightsBox = CLOTHING_FULL_FRAME_IDS.includes(look.tights)
+      ? [clothingFrame.x, clothingFrame.y, clothingFrame.w, clothingFrame.h]
+      : [x + w * 0.20, y + h * 0.44, w * 0.60, h * 0.46];
+    drawFittedClothing(ctx, ASSETS[look.tights], ...tightsBox);
+  };
   const armArt = ASSETS['avatar-hand-' + skinToneOption(look).id];
   const drawShoes = () => {
     if (!look.shoes) return;
@@ -2936,6 +3117,7 @@ function drawPreviewAppearance(ctx, x, y, w, h, lookOverride, faceExpression = '
   const shoeLayer = Math.max(0, Math.min(2, Math.round(Number(look.shoeLayer) || 0)));
   // Shoes always paint over trousers, but under skirts and dresses.
   const bottomIsSkirt = !look.dress && ['cloth-skirt', 'card4-bee-skirt'].includes(look.bottom);
+  drawTights();
   if (look.topTucked !== false) {
     drawTop();
     if (!bottomIsSkirt) drawBottom();
@@ -2946,11 +3128,12 @@ function drawPreviewAppearance(ctx, x, y, w, h, lookOverride, faceExpression = '
   if (shoeLayer === 0) drawShoes();
   if (bottomIsSkirt) drawBottom();
   drawDress();
-  const activeClothingIds = [...new Set([look.top, look.dress, look.bottom].filter(Boolean))];
+  const activeClothingIds = [...new Set([look.top, look.dress, look.bottom, look.tights].filter(Boolean))];
   const activeHandLayers = activeClothingIds.map((id) => ({
     id,
     masks: CLOTHING_HAND_LAYER_MASKS[id],
-    draw: id === look.dress ? drawDress : id === look.top ? drawTop : drawBottom,
+    draw: id === look.dress ? drawDress : id === look.top ? drawTop
+      : id === look.tights ? drawTights : drawBottom,
   })).filter((layer) => layer.masks);
   const clipAvatarLayerMasks = (masks) => {
     ctx.beginPath();
@@ -3010,15 +3193,22 @@ function drawPreviewAppearance(ctx, x, y, w, h, lookOverride, faceExpression = '
   }
   if (shoeLayer === 1) drawShoes();
   // The bag's front pocket goes over every clothing layer.
-  if (wearsFroggyBag || wearsButterflyBag) {
+  if (wearsFroggyBag || wearsButterflyBag || wearsScarecrowBag) {
     const bagSmoothing = ctx.imageSmoothingEnabled;
     ctx.imageSmoothingEnabled = true;
     if (wearsFroggyBag) drawFullFrame(ASSETS['card2-froggy-bag-front']);
     if (wearsButterflyBag) drawFullFrame(ASSETS['card3-butterfly-bag-front']);
+    if (wearsScarecrowBag) drawFullFrame(ASSETS['card5-scarecrow-bag-front']);
     ctx.imageSmoothingEnabled = bagSmoothing;
+  }
+  // The scarf sits over the jacket and bag, while the face shape stays in front.
+  if (wearsScarecrowScarf) {
+    drawFullFrame(ASSETS['card5-scarecrow-scarf']);
+    if (faceArt) drawFullFrame(faceArt);
   }
   const drawAccessory = (accessoryId) => {
     if (accessoryId === 'card2-froggy-bag' || accessoryId === 'card3-butterfly-bag' ||
+        accessoryId === 'card5-scarecrow-bag' || accessoryId === 'card5-scarecrow-scarf' ||
         accessoryId === 'card3-butterfly-earrings') return;
     if (accessoryId === 'rare-earrings') {
       ctx.fillStyle = '#f2d879';
@@ -3118,7 +3308,7 @@ function dressCategoryFor(item) {
   if (item.category === 'hair') return 'hair';
   if (item.category !== 'clothing') return '';
   const subcategory = item.clothingSubcategory;
-  if (['tops', 'bottoms', 'outerwear', 'dresses', 'shoes', 'accessories'].includes(subcategory)) return subcategory;
+  if (['tops', 'bottoms', 'tights', 'outerwear', 'dresses', 'shoes', 'accessories'].includes(subcategory)) return subcategory;
   if (['cloth-sneakers', 'cloth-mint-shoes', 'cloth-high-tops', 'rare-boots'].includes(item.id)) return 'shoes';
   if (['cloth-skirt', 'cloth-shorts'].includes(item.id)) return 'bottoms';
   if (item.id === 'rare-dress' || item.id === 'cloth-jeans') return 'dresses';
@@ -3132,6 +3322,9 @@ function dressItemSlot(item) {
   if (item.category === 'effects') return 'effect';
   if (isOnePieceOutfit(item)) return 'dress';
   if (dressCategoryFor(item) === 'outerwear') return 'outerwear';
+  // Tights are a layer of their own, so they can be worn under a skirt or a
+  // pair of trousers instead of replacing them.
+  if (dressCategoryFor(item) === 'tights') return 'tights';
   if (['cloth-skirt', 'cloth-shorts'].includes(item.id) || dressCategoryFor(item) === 'bottoms') return 'bottom';
   if (['cloth-sneakers', 'cloth-mint-shoes', 'cloth-high-tops', 'rare-boots'].includes(item.id) || dressCategoryFor(item) === 'shoes') return 'shoes';
   return 'top';
@@ -3595,6 +3788,7 @@ function previewDressItem(item) {
     else { look.dress = item.id; look.bottom = ''; }
   } else {
     look[slot] = equippedItem(item, look) ? '' : item.id;
+    if (slot === 'top' && look.top === 'card4-bee-jumper') look.topTucked = false;
     // Trousers and skirts take the dress off rather than hiding under it.
     if (slot === 'bottom' && look[slot]) look.dress = '';
   }
@@ -3613,7 +3807,7 @@ function renderDressItems() {
     renderOnboardingDressItems();
     return;
   }
-  const titles = { hair: 'Hair', makeup: 'Makeup', tops: 'Tops', bottoms: 'Bottoms', outerwear: 'Outerwear', dresses: 'Dresses', shoes: 'Shoes', accessories: 'Accessories', effects: 'Effects', backgrounds: 'Backgrounds' };
+  const titles = { hair: 'Hair', makeup: 'Makeup', tops: 'Tops', bottoms: 'Bottoms', tights: 'Tights', outerwear: 'Outerwear', dresses: 'Dresses', shoes: 'Shoes', accessories: 'Accessories', effects: 'Effects', backgrounds: 'Backgrounds' };
   $('#dresscategorytitle').textContent = titles[profileDressCategory] || 'Clothing';
   const items = SHOP_BASE_ITEMS.concat(SHOP_RARE_ITEMS).filter((item) =>
     S.inventory.includes(item.id) && dressCategoryFor(item) === profileDressCategory &&
@@ -3645,6 +3839,7 @@ function resetDressCategory() {
     look.top = '';
     look.topTucked = false;
   } else if (profileDressCategory === 'bottoms') look.bottom = '';
+  else if (profileDressCategory === 'tights') look.tights = '';
   else if (profileDressCategory === 'outerwear') look.outerwear = '';
   else if (profileDressCategory === 'dresses') look.dress = '';
   else if (profileDressCategory === 'effects') look.effect = '';
@@ -4058,7 +4253,8 @@ function drawStorageThumbnail(canvas, entry) {
   g.fillStyle = '#F5EFEB';
   g.fillRect(0, 0, w, h);
   if (String(entry.catalogId || '').startsWith('hair-starter-')) ensureStarterHairSprites();
-  const sprite = furnitureAngleArt(entry.catalogId, 0, hairThumbSpriteFor(entry.catalogId) || ASSETS[entry.catalogId]);
+  const thumbnailId = item && item.thumbnailId ? item.thumbnailId : entry.catalogId;
+  const sprite = furnitureAngleArt(thumbnailId, 0, hairThumbSpriteFor(thumbnailId) || ASSETS[thumbnailId]);
   if (sprite) {
     const crop = item && (['clothing', 'hair', 'effects'].includes(item.category) || item.category === 'floor' || PET_ANIMAL_IDS.includes(entry.catalogId)) && sprite._cropMeta ? sprite._cropMeta : null;
     let sx = crop ? Math.round(crop.mx * sprite.width) : 0;
@@ -5650,7 +5846,11 @@ function shopItemHasImage(item) {
 }
 
 function shopItemCanBeListed(item) {
-  return !!item && !item.shopHidden && !item.starterOnly && shopItemHasImage(item);
+  const requiredPlayerLevel = Number(item && item.playerLevelUnlock) || 0;
+  const playerLevel = Math.max(1, Number(S && S.playerLevel) || 1);
+  return !!item && !item.shopHidden && !item.starterOnly &&
+    (!requiredPlayerLevel || playerLevel >= requiredPlayerLevel || (S && S.unlockAllItems)) &&
+    shopItemHasImage(item);
 }
 
 function currentRareStock(now) {
@@ -5975,6 +6175,11 @@ function purchaseShopItem(id) {
   if (!S) return;
   const item = shopItemById(id);
   if (!item) return;
+  const requiredPlayerLevel = Number(item.playerLevelUnlock) || 0;
+  if (requiredPlayerLevel && !S.unlockAllItems && Math.max(1, Number(S.playerLevel) || 1) < requiredPlayerLevel) {
+    toast('Unlocks at Player Level ' + requiredPlayerLevel);
+    return;
+  }
   const careerLockMessage = shopItemCareerLockMessage(item);
   if (careerLockMessage) { toast(careerLockMessage); return; }
   if (S.inventory.includes(id)) { toast('You already own this item'); return; }
@@ -6958,9 +7163,13 @@ function drawItem(it) {
   }
   if (it.sprite === 'decor') {
     const catalogItem = shopItemById(it.catalogId);
+    const isCatTower = ['pet-decor-tower-blue', 'pet-decor-tower-green'].includes(it.catalogId || it.id);
     const catalogArt = !isWalkableRug(it) && catalogItem &&
       (catalogItem.category === 'hobby' || catalogItem.category === 'furniture' || catalogItem.category === 'pets')
-      ? furnitureAngleArt(it.catalogId || it.id, rotation, ASSETS[it.catalogId]) : null;
+      ? (isCatTower
+        ? ASSETS[it.catalogId || it.id]
+        : furnitureAngleArt(it.catalogId || it.id, rotation, ASSETS[it.catalogId]))
+      : null;
     if (catalogArt) {
       const isBed = !!bedGridSize(it);
       const isMiniWardrobe = it.catalogId.startsWith('basic-wardrobe-small-');
@@ -6983,6 +7192,7 @@ function drawItem(it) {
       const isSewingDesk = it.catalogId === 'hobby-sewing' || it.catalogId.startsWith('hobby-sewing-');
       const isStandingClock = it.catalogId.startsWith('rare-standing-clock-');
       const isDumbbells = it.catalogId === 'hobby-dumbbells';
+      const isYogaMat = it.catalogId === 'hobby-yoga-mat';
       const isAppliance = isFridge || isOven;
       const isPetBowl = it.catalogId.startsWith('pet-bowl');
       const isPetScratcher = it.catalogId === 'pet-scratcher';
@@ -7006,12 +7216,12 @@ function drawItem(it) {
       const scale = kitchenSurface
         ? Math.min(kitchenSurfaceHeight / sourceH, footprintW / sourceW)
         : Math.min(maxW / sourceW, maxH / sourceH) *
-          (isPetBed(it) ? petBedRenderScale(it) : isPetBowl ? 0.55 : isPetScratcher ? 0.65 : isSewingDesk ? 0.75 : isDesk ? 0.88 : isEasel ? 0.88 : isDiningTable ? 0.7 : 1);
+          (isYogaMat ? 0.85 : isPetBed(it) ? petBedRenderScale(it) : isPetBowl ? 0.55 : isPetScratcher ? 0.65 : isSewingDesk ? 0.75 : isDesk ? 0.88 : isEasel ? 0.88 : isDiningTable ? 0.7 : 1);
       const targetW = sourceW * scale;
       const targetH = sourceH * scale;
       const bx = ax - targetW / 2, by = ayB - targetH;
       ctx.save();
-      clipFloorFurnitureToRoom(ctx);
+      if (!isCatTower) clipFloorFurnitureToRoom(ctx);
       ctx.translate(ax, ayB - targetH / 2);
       if (rotation % 2) ctx.scale(-1, 1);
       ctx.drawImage(catalogArt, sourceX, sourceY, sourceW, sourceH, -targetW / 2, -targetH / 2, targetW, targetH);
@@ -7712,7 +7922,7 @@ function openPopup(id) {
   const interaction = roomItem ? roomItemInteraction(roomItem) : OBJ[id] ? { ...OBJ[id], hobby: null } : null;
   if (!interaction || (S && S.work)) return;
   const hobby = interaction.hobby;
-  const name = interaction.name;
+  const name = roomItem ? 'Choose an action' : interaction.name;
   const desc = interaction.desc;
   const actions = interaction.actions;
   const pop = $('#popup');
@@ -8654,6 +8864,41 @@ function completeWork(leaveEarly) {
   return earned;
 }
 
+// The paycheck art is cut out of its green screen when the sheet loads, so the
+// slip is painted onto a canvas at the element's real size rather than shown as
+// a raw picture with a green field around it.
+function drawWorkPaycheck() {
+  const canvas = $('#work-paycheck-image');
+  if (!canvas) return;
+  const context = canvas.getContext('2d');
+  if (!context) return;
+  const rect = canvas.getBoundingClientRect();
+  const width = Math.max(1, Math.round(rect.width || 420));
+  const height = Math.max(1, Math.round(rect.height || 196));
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const pixelWidth = Math.round(width * dpr);
+  const pixelHeight = Math.round(height * dpr);
+  if (canvas.width !== pixelWidth) canvas.width = pixelWidth;
+  if (canvas.height !== pixelHeight) canvas.height = pixelHeight;
+  context.setTransform(dpr, 0, 0, dpr, 0, 0);
+  context.clearRect(0, 0, width, height);
+  const art = typeof ASSETS !== 'undefined' ? ASSETS.paycheck : null;
+  if (!art || !art.width || !art.height) return;
+  // The sheet keeps its own margins, so the slip itself is taken from the crop
+  // meta and fitted into the frame.
+  const meta = art._cropMeta;
+  const sourceX = meta ? Math.round(meta.mx * art.width) : 0;
+  const sourceY = meta ? Math.round(meta.my * art.height) : 0;
+  const sourceW = meta ? Math.max(1, Math.round(meta.mw * art.width)) : art.width;
+  const sourceH = meta ? Math.max(1, Math.round(meta.mh * art.height)) : art.height;
+  const scale = Math.min(width / sourceW, height / sourceH);
+  const drawWidth = sourceW * scale;
+  const drawHeight = sourceH * scale;
+  context.imageSmoothingEnabled = true;
+  context.drawImage(art, sourceX, sourceY, sourceW, sourceH,
+    (width - drawWidth) / 2, (height - drawHeight) / 2, drawWidth, drawHeight);
+}
+
 function showWorkPayout() {
   const payout = S && S.pendingWorkPayout;
   const backdrop = $('#work-payout-backdrop');
@@ -8663,15 +8908,20 @@ function showWorkPayout() {
   const paycheck = $('#work-paycheck');
   const button = $('#work-payout-button');
   const previousAmount = paycheck.querySelector('.work-paycheck-amount');
-  $('#work-payout-title').textContent = 'Congrats! You earned ' + coins + ' coins' +
-    (xp ? ' and ' + xp + ' Player XP' : '') + '!';
+  $('#work-payout-title').textContent = coins > 0
+    ? 'Congrats! You earned ' + coins + ' coins' + (xp ? ' and ' + xp + ' Player XP' : '') + '!'
+    : xp ? 'You earned ' + xp + ' Player XP!' : 'Work finished — no coins earned.';
   paycheck.classList.remove('is-pressed', 'collected');
   if (previousAmount) previousAmount.remove();
+  // Leaving work before the first full minute pays nothing, so no coin slip is
+  // handed over; the dialog only reports whatever XP was earned.
+  paycheck.classList.toggle('hidden', coins <= 0);
   paycheck.setAttribute('aria-label', 'Paycheck');
   button.disabled = false;
   button.textContent = 'Collect';
   button.dataset.phase = 'collect';
   backdrop.classList.remove('hidden');
+  if (coins > 0) drawWorkPaycheck();
 }
 
 function initWorkPayout() {
@@ -8706,16 +8956,23 @@ function initWorkPayout() {
     paycheck.classList.remove('is-pressed');
     paycheck.classList.add('collected');
     paycheck.setAttribute('aria-label', coins + ' coins earned');
-    const amount = document.createElement('span');
-    amount.className = 'work-paycheck-amount';
-    amount.textContent = '+' + coins + ' coins';
-    paycheck.appendChild(amount);
+    if (coins > 0) {
+      const amount = document.createElement('span');
+      amount.className = 'work-paycheck-amount';
+      amount.textContent = '+' + coins + ' coins';
+      paycheck.appendChild(amount);
+    }
     button.textContent = 'Done';
     button.dataset.phase = 'done';
     button.disabled = true;
     setTimeout(() => { button.disabled = false; }, coins ? 950 : 300);
     animateTaskRewardCoins(paycheck, Math.min(coins, 48));
   });
+  // Keep the slip sharp if the dialog is on screen while the phone is turned.
+  window.addEventListener('resize', () => {
+    if (!backdrop.classList.contains('hidden') && !paycheck.classList.contains('hidden')) drawWorkPaycheck();
+  });
+  drawWorkPaycheck();
 }
 
 function playWorkAlarm(soundId) {

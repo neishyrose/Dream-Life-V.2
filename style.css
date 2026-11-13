@@ -1681,12 +1681,10 @@ button:focus-visible { outline-color: var(--deep-ocean); }
 }
 #work-paycheck-image {
   position: absolute;
-  top: -29.5%;
-  left: -18%;
-  width: 136%;
-  height: 159%;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   max-width: none;
-  object-fit: fill;
   image-rendering: pixelated;
   pointer-events: none;
   user-select: none;
@@ -2236,10 +2234,6 @@ h1, h2, h3, h4, h5, h6,
 .collection-card-lock { position: absolute; inset: 0; display: grid; place-items: center; padding: 6px; background: rgba(58, 45, 68, .48); color: #fff; font-size: 9px; font-weight: 800; text-align: center; }
 .collection-card-status { min-height: 26px; padding: 5px 7px 7px; color: var(--ink-soft); font-size: 8px; line-height: 1.35; text-align: center; }
 .collection-card.complete .collection-card-status { color: #57856b; font-weight: 800; }
-.collection-card-pieces { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; padding: 0 5px 6px; }
-.collection-piece { display: grid; justify-items: center; gap: 2px; width: 42px; color: var(--ink-soft); font-size: 7px; line-height: 1.15; text-align: center; }
-.collection-piece-canvas { width: 38px; height: 44px; border: 1px solid #e5d6f0; border-radius: 5px; background: #f5efeb; image-rendering: pixelated; }
-.collection-piece-label { width: 100%; overflow-wrap: anywhere; }
 .collection-empty { grid-column: 1 / -1; margin: 0; padding: 8px 6px; color: var(--ink-soft); font-size: 9px; text-align: center; }
 #cardviewer-backdrop { position: fixed; inset: 0; z-index: 1750; display: grid; place-items: center; padding: 16px; background: rgba(28, 45, 58, .65); }
 #cardprize-backdrop { position: fixed; inset: 0; z-index: 1800; display: grid; place-items: center; padding: 16px; background: rgba(28, 45, 58, .72); }

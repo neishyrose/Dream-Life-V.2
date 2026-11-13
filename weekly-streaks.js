@@ -1004,6 +1004,34 @@
     }
   }
 
+  function drawBreathingHeart(canvas) {
+    if (!canvas) return;
+    const context = canvas.getContext('2d');
+    if (!context) return;
+    const phase = (Date.now() % 4000) / 4000;
+    const inhale = 0.5 - 0.5 * Math.cos(phase * Math.PI * 2);
+    const scale = 0.82 + inhale * 0.16;
+    context.clearRect(0, 0, canvas.width, canvas.height);
+    context.save();
+    context.translate(canvas.width / 2, canvas.height / 2);
+    context.scale(scale, scale);
+    context.beginPath();
+    context.moveTo(0, 78);
+    context.bezierCurveTo(-10, 68, -88, 18, -88, -34);
+    context.bezierCurveTo(-88, -78, -36, -88, 0, -48);
+    context.bezierCurveTo(36, -88, 88, -78, 88, -34);
+    context.bezierCurveTo(88, 18, 10, 68, 0, 78);
+    context.closePath();
+    const gradient = context.createLinearGradient(-65, -70, 65, 70);
+    gradient.addColorStop(0, '#ff9bb8');
+    gradient.addColorStop(1, '#e94f83');
+    context.fillStyle = gradient;
+    context.shadowColor = 'rgba(233, 79, 131, 0.35)';
+    context.shadowBlur = 20;
+    context.fill();
+    context.restore();
+  }
+
   function openBreathModal(dateKey) {
     const backdrop = $('#weekly-streak-breath-backdrop');
     backdrop.dataset.date = dateKey;
@@ -1018,6 +1046,8 @@
       if (video && video.readyState >= 2) {
         if (typeof drawVideoFrame === 'function') drawVideoFrame(video, $('#weekly-streak-breath-canvas'));
         else if (typeof drawKeyedMultiplierCoin === 'function') drawKeyedMultiplierCoin(video, $('#weekly-streak-breath-canvas'));
+      } else {
+        drawBreathingHeart($('#weekly-streak-breath-canvas'));
       }
       breathAnimation = requestAnimationFrame(paint);
     };
