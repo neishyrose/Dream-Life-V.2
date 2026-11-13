@@ -970,12 +970,12 @@ const ROOM_CAL = {
 const OBJ = {
   bed: {
     name: 'Cozy Bed',
-    desc: 'A soft bed with a lavender quilt. A nap spends energy and does not fill a daily goal.',
+    desc: 'A soft bed with a lavender quilt. A nap spends energy. The bars fill from real-life tasks.',
     actions: [{ label: 'Take a nap', cost: 2 }],
   },
   fridge: {
     name: 'Fridge',
-    desc: 'Stocked with pastel snacks. A snack spends energy. Hydration fills from real water.',
+    desc: 'Stocked with pastel snacks. A snack spends energy. The bars fill from real-life tasks.',
     actions: [{ label: 'Grab a snack', cost: 2 }],
   },
   stove: {
@@ -1221,6 +1221,7 @@ function normalizeState() {
       ? task.completionRewarded : !!task.completed;
     task.completionRewardSnapshot = task.completionRewardSnapshot && typeof task.completionRewardSnapshot === 'object'
       ? task.completionRewardSnapshot : null;
+    task.goalCategory = resolvedGoalCategory(task, 'personal');
     delete task.difficulty;
   });
   S.cleaningSetup = S.cleaningSetup && typeof S.cleaningSetup === 'object' ? S.cleaningSetup : {};
@@ -1578,7 +1579,7 @@ function initAuth() {
     S = {
       name,
       career: pickedCareer,
-      needs: { hydration: 0, tidy: 0, cosy: 0, active: 0, heart: 0 },
+      needs: { health: 0, comfort: 0, social: 0, hygiene: 0 },
       wakeMinutes: LIFE_BALANCE.defaultWakeMinutes,
       goalsSaveVersion: LIFE_BALANCE.goalsSaveVersion,
       dayHistory: [],
@@ -1625,7 +1626,7 @@ function startPreviewSession() {
   S = preview && typeof preview === 'object' && !Array.isArray(preview) ? preview : {
     name: 'Guest',
     career: 'artist',
-    needs: { hydration: 0, tidy: 0, cosy: 0, active: 0, heart: 0 },
+    needs: { health: 0, comfort: 0, social: 0, hygiene: 0 },
     wakeMinutes: LIFE_BALANCE.defaultWakeMinutes,
     goalsSaveVersion: LIFE_BALANCE.goalsSaveVersion,
     dayHistory: [],
@@ -1704,15 +1705,10 @@ function careerName() {
 function buildNeeds() {
   const box = $('#needs');
   box.innerHTML = '';
-  const caption = document.createElement('p');
-  caption.className = 'goals-caption';
-  caption.textContent = 'Daily goals · they only fill up';
-  box.appendChild(caption);
   NEEDS.forEach(([key, label]) => {
     const row = document.createElement('div');
     row.className = 'need';
     row.dataset.need = key;
-    row.title = label + ' fills when you do that kind of real-life task. An empty bar means not yet.';
     row.innerHTML =
       '<span class="nlabel">' + label + '</span>' +
       '<div class="nbar"><div class="nfill" style="background:' + NEED_COLORS[key] + '"></div></div>' +
@@ -5003,7 +4999,7 @@ function initTasks() {
       const subject = task || { energyLevel, goalCategory: 'tidy' };
       const scale = lockPayoutScale(subject);
       const snapshot = grantCleaningCompletionReward(energyLevel, scale);
-      noteFullTaskCompletion(subject, 'tidy', snapshot);
+      noteFullTaskCompletion(subject, resolvedGoalCategory(subject, 'cleaning'), snapshot);
       return snapshot;
     },
     revokeTaskReward: revokeTaskRewards,
@@ -5020,7 +5016,7 @@ function initTasks() {
       const subject = task || { energyLevel, goalCategory: 'heart' };
       const scale = lockPayoutScale(subject);
       const reward = grantTaskReward(energyLevel, undefined, true, scale);
-      noteFullTaskCompletion(subject, 'heart', reward);
+      noteFullTaskCompletion(subject, resolvedGoalCategory(subject, 'pets'), reward);
       animateTaskRewardCoins(source, reward.coins);
       return reward;
     },
@@ -5053,6 +5049,17 @@ function initTasks() {
     if (!hadNoPets && S && S.petSetup && S.petSetup.complete) window.petTasks.open(true);
   };
   $('#taskrepeat').onchange = () => $('#repeatoptions').classList.toggle('hidden', !$('#taskrepeat').checked);
+  const taskTitleInput = $('#tasktitle');
+  const taskGoalSelect = $('#taskgoal');
+  if (taskTitleInput && taskGoalSelect) {
+    let goalTouched = false;
+    taskGoalSelect.addEventListener('change', () => { goalTouched = true; });
+    taskTitleInput.addEventListener('input', () => {
+      if (goalTouched) return;
+      taskGoalSelect.value = defaultGoalCategory({ title: taskTitleInput.value }, 'personal');
+    });
+    $('#taskform').addEventListener('reset', () => { goalTouched = false; });
+  }
   $('#folderfilter').onchange = renderTasks;
   $('#taskstatusfilter').onchange = renderTasks;
   $('#taskenergyfilter').onchange = renderTasks;
@@ -5089,7 +5096,7 @@ function initTasks() {
         ? 'Every 4 hours'
         : 'Every ' + count + ' ' + $('#repeatunit').value + (count === 1 ? '' : 's'))
       : '';
-    const chosenGoal = goalCategory($('#taskgoal') ? $('#taskgoal').value : 'heart', 'heart');
+    const chosenGoal = goalCategory($('#taskgoal') ? $('#taskgoal').value : 'comfort', 'comfort');
     const subtasks = $('#tasksubtasks').value.split('\n').map((text) => text.trim()).filter(Boolean)
       .map((text) => ({ id: 'step_' + Math.random().toString(36).slice(2), title: text, completed: false, rewarded: false, rewardSnapshot: null }));
     S.tasks.unshift({
@@ -5372,11 +5379,19 @@ function renderTasks() {
     const subtaskCount = Array.isArray(task.subtasks) ? task.subtasks.length : 0;
     const rewardText = done && task.delegated
       ? 'Delegated · no rewards' : 'Reward: ' + taskRewardSummary(task.energyLevel || 1, subtaskCount);
-    meta.textContent = (task.folder || 'General') + ' · ' +
-      (NEEDS.find(([key]) => key === categoryForPersonalTask(task)) || ['heart', 'Heart'])[1] +
-      ' · ' + rewardText +
+    meta.textContent = (task.folder || 'General') + ' · ' + rewardText +
       (task.repeatMs ? ' · ' + (task.repeatLabel || 'Recurring') : '');
     card.appendChild(meta);
+    const goalLabel = document.createElement('label');
+    goalLabel.className = 'task-goal-picker';
+    goalLabel.append('Mood bar');
+    const goalSelect = makeGoalBarSelect(task.goalCategory, 'personal', task.title);
+    goalSelect.addEventListener('change', () => {
+      task.goalCategory = goalSelect.value;
+      save();
+    });
+    goalLabel.appendChild(goalSelect);
+    card.appendChild(goalLabel);
     card.appendChild(makeTaskProgressControl(task, taskProgressPercent(task, done), done,
       (value, slider) => setPersonalTaskProgress(task.id, value, slider), 'task-progress'));
     if (done && task.repeatMs && task.nextAt) {
@@ -8492,9 +8507,9 @@ function doHobbyAction(item, id) {
 }
 
 function grantStandardRealTask(task, source) {
-  const subject = task && typeof task === 'object' ? task : { energyLevel: 1, goalCategory: 'heart' };
+  const subject = task && typeof task === 'object' ? task : { energyLevel: 1, goalCategory: 'social' };
   subject.energyLevel = subject.energyLevel || subject.energy || 1;
-  if (!subject.goalCategory) subject.goalCategory = 'heart';
+  subject.goalCategory = resolvedGoalCategory(subject, 'friends');
   const scale = lockPayoutScale(subject);
   const reward = grantTaskReward(subject.energyLevel, undefined, true, scale);
   noteFullTaskCompletion(subject, subject.goalCategory, reward);
@@ -8570,19 +8585,19 @@ function baseRoomItemInteraction(item) {
   }
   if (bedGridSize(item)) return {
     name: itemName,
-    desc: 'A nap here spends a little energy. It does not fill Cosy — that comes from real rest, breathwork, or keeping curfew.',
+    desc: 'A nap here spends a little energy. The bars fill from real-life tasks.',
     hobby: null,
     actions: [ordinary('Take a nap')],
   };
   if (/fridge/.test(searchText)) return {
     name: itemName,
-    desc: 'A snack in the game spends a little energy. Hydration fills when you drink water in real life.',
+    desc: 'A snack in the game spends a little energy. The bars fill from real-life tasks.',
     hobby: null,
     actions: [ordinary('Grab a snack')],
   };
   if (/sink/.test(searchText)) return {
     name: itemName,
-    desc: 'Wash up in the room for a little energy. Tidy fills when you do a real cleaning task.',
+    desc: 'Wash up in the room for a little energy. The bars fill from real-life tasks.',
     hobby: null,
     actions: [ordinary('Wash up')],
   };
@@ -8594,19 +8609,19 @@ function baseRoomItemInteraction(item) {
   };
   if (/sofa|couch|armchair|chair|loveseat|swing/.test(searchText)) return {
     name: itemName,
-    desc: 'Sit for a moment. Cosy fills from real rest, breathwork, or curfew.',
+    desc: 'Sit for a moment. The bars fill from real-life tasks.',
     hobby: null,
     actions: [ordinary('Sit and relax')],
   };
   if (catalogItem && catalogItem.category === 'pets') return {
     name: itemName,
-    desc: catalogItem.desc + ' Heart fills when you do a real pet, friend, or personal task.',
+    desc: catalogItem.desc + ' The bars fill from real-life tasks.',
     hobby: null,
     actions: [ordinary('Spend a quiet moment')],
   };
   if (catalogId === 'angle-arcade-machine') return {
     name: itemName,
-    desc: 'A quick game spends a little energy. Active fills when you log real steps.',
+    desc: 'A quick game spends a little energy. The bars fill from real-life tasks.',
     hobby: null,
     actions: [ordinary('Play arcade games')],
   };

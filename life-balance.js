@@ -35,17 +35,25 @@ const LIFE_BALANCE = {
     default: 35,
   },
 
-  // Which bar a weekly habit moves. Personal tasks default to Heart and
-  // can pick another. Protein and gratitude are self-care, so they sit
-  // with Heart. There is no separate "rest" habit; a personal task marked
-  // Cosy is how rest fills that bar, along with breathwork and curfew.
+  // Which bar a weekly habit moves. A task can override this with its own
+  // saved mood bar. Gratitude sits with Comfort, next to rest and breathwork.
   habitCategories: {
-    water: 'hydration',
-    steps: 'active',
-    breathwork: 'cosy',
-    curfew: 'cosy',
-    protein: 'heart',
-    gratitude: 'heart',
+    water: 'health',
+    steps: 'health',
+    protein: 'health',
+    breathwork: 'comfort',
+    curfew: 'comfort',
+    gratitude: 'comfort',
+  },
+
+  // Personal tasks with no saved bar use the first matching words in the title.
+  // Cleaning stays Hygiene, and pet and friend tasks stay Social, unless the
+  // player picks something else.
+  taskCategoryKeywords: {
+    health: ['water', 'step', 'protein', 'meal', 'walk', 'gym', 'food', 'exercise', 'workout', 'run'],
+    comfort: ['breath', 'curfew', 'screen', 'rest', 'self-care', 'self care', 'hobby', 'gratitude', 'nap', 'sleep', 'relax'],
+    social: ['friend', 'pet', 'call', 'text', 'visit'],
+    hygiene: ['clean', 'tidy', 'shower', 'bath', 'laundry', 'hygiene', 'wash'],
   },
 
   // Coins, XP, and energy for one finished task. Subtasks split the coins
@@ -122,19 +130,34 @@ const LIFE_BALANCE = {
   welcomeCoins: 30,
 
   // Bump this if the goal migration below needs to run again.
-  goalsSaveVersion: 1,
+  // 2 is the four bars: Health, Comfort, Social, Hygiene.
+  goalsSaveVersion: 2,
 
   // Diary entries kept for a future diary screen.
   dayHistoryLimit: 45,
 };
 
 const GOAL_BARS = [
-  ['hydration', 'Hydration', '#88BED9'],
-  ['tidy', 'Tidy', '#589E75'],
-  ['cosy', 'Cosy', '#B49CCA'],
-  ['active', 'Active', '#E2A3B3'],
-  ['heart', 'Heart', '#C47C93'],
+  ['health', 'Health', '#E2A3B3'],
+  ['comfort', 'Comfort', '#B49CCA'],
+  ['social', 'Social', '#88BED9'],
+  ['hygiene', 'Hygiene', '#589E75'],
 ];
+
+// Older bars, including the first five daily goals, fold into the four above.
+const LEGACY_GOAL = {
+  hunger: 'health',
+  hydration: 'health',
+  active: 'health',
+  fun: 'comfort',
+  cosy: 'comfort',
+  comfort: 'comfort',
+  heart: 'social',
+  social: 'social',
+  tidy: 'hygiene',
+  hygiene: 'hygiene',
+  health: 'health',
+};
 
 const GOAL_IDS = GOAL_BARS.map(([id]) => id);
 
@@ -179,7 +202,7 @@ function wakeDayKey(date = new Date()) {
 }
 
 function emptyGoalBars() {
-  return { hydration: 0, tidy: 0, cosy: 0, active: 0, heart: 0 };
+  return { health: 0, comfort: 0, social: 0, hygiene: 0 };
 }
 
 function freshDailyGoals() {
@@ -192,17 +215,92 @@ function roundBalance(value) {
   return Math.round(number);
 }
 
-function goalCategory(value, fallback = 'heart') {
-  return GOAL_IDS.includes(value) ? value : fallback;
+function goalCategory(value, fallback = 'comfort') {
+  if (GOAL_IDS.includes(value)) return value;
+  if (value && LEGACY_GOAL[value]) return LEGACY_GOAL[value];
+  return fallback;
 }
 
 function categoryForHabit(goal) {
   const type = goal && goal.type;
-  return goalCategory(LIFE_BALANCE.habitCategories[type], 'heart');
+  return goalCategory(LIFE_BALANCE.habitCategories[type], 'comfort');
+}
+
+function defaultGoalCategory(task, kind) {
+  if (kind === 'cleaning') return 'hygiene';
+  if (kind === 'pets' || kind === 'friends') return 'social';
+  if (kind === 'habit') return categoryForHabit(task);
+  const title = String((task && (task.title || task.name)) || '').toLowerCase();
+  const keywords = LIFE_BALANCE.taskCategoryKeywords || {};
+  const match = ['hygiene', 'health', 'social', 'comfort'].find((id) =>
+    (keywords[id] || []).some((word) => title.includes(word)));
+  return match || 'comfort';
+}
+
+// A saved choice wins. Otherwise use the built-in default for that kind of task.
+function resolvedGoalCategory(task, kind) {
+  const saved = task && task.goalCategory;
+  if (GOAL_IDS.includes(saved)) return saved;
+  if (saved && LEGACY_GOAL[saved]) return LEGACY_GOAL[saved];
+  return defaultGoalCategory(task, kind);
 }
 
 function categoryForPersonalTask(task) {
-  return goalCategory(task && task.goalCategory, 'heart');
+  return resolvedGoalCategory(task, 'personal');
+}
+
+function foldGoalBars(source) {
+  const read = (key) => clampNeedValue(source && source[key]);
+  return {
+    health: Math.max(read('health'), read('hunger'), read('hydration'), read('active')),
+    comfort: Math.max(read('comfort'), read('cosy'), read('fun')),
+    social: Math.max(read('social'), read('heart')),
+    hygiene: Math.max(read('hygiene'), read('tidy')),
+  };
+}
+
+function foldCategoryCounts(counts) {
+  const next = {};
+  Object.entries(counts || {}).forEach(([key, count]) => {
+    const mapped = GOAL_IDS.includes(key) ? key : LEGACY_GOAL[key];
+    if (!mapped) return;
+    next[mapped] = (next[mapped] || 0) + Math.max(0, Number(count) || 0);
+  });
+  return next;
+}
+
+function assignGoalCategories() {
+  if (!S) return;
+  (Array.isArray(S.tasks) ? S.tasks : []).forEach((task) => {
+    if (task && typeof task === 'object') task.goalCategory = resolvedGoalCategory(task, 'personal');
+  });
+  const cleaning = S.cleaningSetup && S.cleaningSetup.tasks;
+  if (Array.isArray(cleaning)) cleaning.forEach((task) => {
+    if (task) task.goalCategory = resolvedGoalCategory(task, 'cleaning');
+  });
+  const pets = S.petSetup && S.petSetup.tasks;
+  if (Array.isArray(pets)) pets.forEach((task) => {
+    if (task) task.goalCategory = resolvedGoalCategory(task, 'pets');
+  });
+  (Array.isArray(S.friends) ? S.friends : []).forEach((friend) => {
+    (friend && Array.isArray(friend.tasks) ? friend.tasks : []).forEach((task) => {
+      if (task) task.goalCategory = resolvedGoalCategory(task, 'friends');
+    });
+  });
+}
+
+function makeGoalBarSelect(value, kind, title) {
+  const select = document.createElement('select');
+  select.className = 'goal-bar-select';
+  select.setAttribute('aria-label', 'Mood bar');
+  GOAL_BARS.forEach(([id, label]) => {
+    const option = document.createElement('option');
+    option.value = id;
+    option.textContent = label;
+    select.appendChild(option);
+  });
+  select.value = resolvedGoalCategory({ goalCategory: value, title: title || '' }, kind || 'personal');
+  return select;
 }
 
 function clampNeedValue(value) {
@@ -221,31 +319,28 @@ function ensureGoalShape() {
   if (!S.dailyGoals || typeof S.dailyGoals !== 'object') S.dailyGoals = freshDailyGoals();
 }
 
-// Old saves stored draining mood bars (hunger, fun, comfort, social, hygiene).
-// Fold them into the new daily bars with Math.max so the update never
-// empties or lowers a bar the player had already filled.
+// Old saves used hunger, fun, comfort, social and hygiene. The first daily-goal
+// version used hydration, tidy, cosy, active and heart. Both fold into the
+// four bars, keeping the higher number when several land on one bar.
 function migrateGoalSave() {
   if (!S) return;
   const version = Number(S.goalsSaveVersion) || 0;
-  if (version >= LIFE_BALANCE.goalsSaveVersion) {
-    ensureGoalShape();
-    ensureRewardLedger();
-    ensureRestToken();
-    ensureGoalDay();
-    return;
+  if (version < LIFE_BALANCE.goalsSaveVersion) {
+    S.needs = foldGoalBars(S.needs);
+    S.dayHistory = (Array.isArray(S.dayHistory) ? S.dayHistory : []).map((entry) => {
+      if (!entry || typeof entry !== 'object') return entry;
+      const categories = Array.isArray(entry.categories)
+        ? Array.from(new Set(entry.categories.map((key) => GOAL_IDS.includes(key) ? key : LEGACY_GOAL[key]).filter(Boolean)))
+        : [];
+      return { ...entry, bars: foldGoalBars(entry.bars), categories };
+    });
+    if (S.dailyGoals && typeof S.dailyGoals === 'object') {
+      S.dailyGoals.categoryCounts = foldCategoryCounts(S.dailyGoals.categoryCounts);
+    }
+    assignGoalCategories();
+    S.goalsSaveVersion = LIFE_BALANCE.goalsSaveVersion;
   }
-  const old = S.needs && typeof S.needs === 'object' ? S.needs : {};
-  const read = (key) => clampNeedValue(old[key]);
-  S.needs = {
-    hydration: Math.max(read('hydration'), read('hunger')),
-    tidy: Math.max(read('tidy'), read('hygiene')),
-    cosy: Math.max(read('cosy'), read('comfort')),
-    active: Math.max(read('active'), read('fun')),
-    heart: Math.max(read('heart'), read('social')),
-  };
-  S.goalsSaveVersion = LIFE_BALANCE.goalsSaveVersion;
-  if (!Array.isArray(S.dayHistory)) S.dayHistory = [];
-  if (!Number.isFinite(Number(S.wakeMinutes))) S.wakeMinutes = LIFE_BALANCE.defaultWakeMinutes;
+  ensureGoalShape();
   ensureRewardLedger();
   ensureRestToken();
   // goalsDay is left alone when it is missing, so this first morning keeps

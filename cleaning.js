@@ -322,6 +322,9 @@
       rewardStepCount: template.steps.length,
       nextAt: previous && Number.isFinite(previous.nextAt) ? previous.nextAt : 0,
       delegated: !!(previous && previous.delegated),
+      goalCategory: typeof resolvedGoalCategory === 'function'
+        ? resolvedGoalCategory({ goalCategory: previous && previous.goalCategory, title: previous && previous.title ? previous.title : template.title }, 'cleaning')
+        : 'hygiene',
       completionRewarded: !!(previous && previous.completionRewarded),
       completionRewardSnapshot: previous && previous.completionRewardSnapshot && typeof previous.completionRewardSnapshot === 'object'
         ? previous.completionRewardSnapshot : null,
@@ -354,6 +357,9 @@
       completionRewarded: !!task.completionRewarded,
       completionRewardSnapshot: task.completionRewardSnapshot && typeof task.completionRewardSnapshot === 'object'
         ? task.completionRewardSnapshot : null,
+      goalCategory: typeof resolvedGoalCategory === 'function'
+        ? resolvedGoalCategory(task, 'cleaning')
+        : 'hygiene',
     };
   }
 
@@ -793,7 +799,12 @@
     });
     energySelect.value = String(existing ? existing.energy : 1);
     energyLabelElement.appendChild(energySelect);
-    settings.append(roomLabelElement, energyLabelElement);
+    const goalLabelElement = document.createElement('label');
+    goalLabelElement.className = 'cleaning-edit-field';
+    goalLabelElement.textContent = 'Mood bar';
+    const goalSelect = makeGoalBarSelect(existing && existing.goalCategory, 'cleaning', existing ? existing.title : '');
+    goalLabelElement.appendChild(goalSelect);
+    settings.append(roomLabelElement, energyLabelElement, goalLabelElement);
     form.appendChild(settings);
 
     const frequencyLabel = document.createElement('label');
@@ -917,6 +928,7 @@
         title,
         roomId: roomSelect.value,
         energy: Number(energySelect.value),
+        goalCategory: goalSelect.value,
         frequency,
         intervalMs,
         rewardStepCount: texts.length,
