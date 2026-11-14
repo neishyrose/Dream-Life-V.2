@@ -8184,8 +8184,13 @@ function initScreenNavScroll() {
 
 /* ---------------- interface background themes ----------------
    Add a pattern by putting an image in assets/themes/ and appending one
-   entry to INTERFACE_THEMES. speed is pixels per second; Hearts travels
-   one tile height (342px) in about 25 seconds.
+   entry to INTERFACE_THEMES. speed is the file's tile height divided by
+   the seconds one repeat should take (Hearts: one displayed tile every
+   25 seconds). tileWidth and tileHeight are the file size.
+   Hearts is two staggered columns per tile, so columnsPerTile 2 and
+   columnsAcross 4 draw the tile at half the screen width. That puts about
+   four heart columns across a phone. A flat quarter of the file (94px)
+   would pack about eight columns, because the tile is already two columns.
    Choose where it shows by editing THEME_SCREENS. Known screen ids:
      menu      log in / sign up
      room      main room (pattern sits around the scene art and panels)
@@ -8206,6 +8211,9 @@ const INTERFACE_THEMES = [
     image: 'assets/themes/hearts.png',
     tileWidth: 376,
     tileHeight: 342,
+    columnsPerTile: 2,
+    columnsAcross: 4,
+    smooth: true,
     speed: 342 / 25,
   },
 ];
@@ -8249,6 +8257,18 @@ function rememberInterfaceTheme() {
   interfaceThemeSession = interfaceThemeChoice();
 }
 
+function themeDisplaySize(theme) {
+  const fileW = theme.tileWidth;
+  const fileH = theme.tileHeight;
+  if (!(theme.columnsAcross > 0) || !(theme.columnsPerTile > 0) || !(fileW > 0) || !(fileH > 0)) {
+    return { width: fileW, height: fileH };
+  }
+  const screenW = Math.max(1, document.documentElement.clientWidth || window.innerWidth || fileW);
+  const width = Math.max(1, Math.round(screenW * theme.columnsPerTile / theme.columnsAcross));
+  const height = Math.max(1, Math.round(width * fileH / fileW));
+  return { width: width, height: height };
+}
+
 function applyInterfaceTheme() {
   const sheet = document.getElementById('theme-sheet');
   if (!sheet) return;
@@ -8262,11 +8282,12 @@ function applyInterfaceTheme() {
     sheet.style.animationPlayState = 'paused';
     return;
   }
-  const visualKey = theme.id + '|' + theme.tileWidth + 'x' + theme.tileHeight + '|' + theme.speed;
+  const display = themeDisplaySize(theme);
+  const visualKey = theme.id + '|' + display.width + 'x' + display.height + '|' + theme.speed;
   if (visualKey !== interfaceThemeVisualKey) {
     interfaceThemeVisualKey = visualKey;
-    const steps = Math.max(1, Math.round(theme.tileHeight));
-    const seconds = Math.round((theme.tileHeight / theme.speed) * 1000) / 1000;
+    const steps = Math.max(1, display.height);
+    const seconds = theme.speed > 0 ? Math.round((theme.tileHeight / theme.speed) * 1000) / 1000 : 25;
     // The end position is a whole number of pixels, and steps() holds each
     // pixel, so the repeat cannot shimmer between pixels.
     let keyframes = document.getElementById('theme-scroll-style');
@@ -8277,8 +8298,9 @@ function applyInterfaceTheme() {
     }
     keyframes.textContent = '@keyframes theme-scroll{from{transform:translate3d(0,0,0)}to{transform:translate3d(0,-' + steps + 'px,0)}}';
     sheet.style.setProperty('--theme-image', 'url("' + theme.image.replace(/"/g, '%22') + '")');
-    sheet.style.setProperty('--theme-tile-w', theme.tileWidth + 'px');
-    sheet.style.setProperty('--theme-tile-h', theme.tileHeight + 'px');
+    sheet.style.setProperty('--theme-tile-w', display.width + 'px');
+    sheet.style.setProperty('--theme-tile-h', display.height + 'px');
+    sheet.style.imageRendering = theme.smooth ? 'auto' : 'pixelated';
     sheet.style.animation = 'theme-scroll ' + seconds + 's steps(' + steps + ') infinite';
   }
   const moving = !!choice.movingBackground && !document.hidden;
@@ -8319,6 +8341,7 @@ function buildInterfaceThemePicker(picker) {
 }
 
 applyInterfaceTheme();
+window.addEventListener('resize', applyInterfaceTheme);
 initAuth();
 initTasks();
 initShop();

@@ -2583,8 +2583,8 @@ body.theme-on #theme-layer { display: block; }
   background-repeat: repeat !important;
   background-position: 0 0 !important;
   background-size: var(--theme-tile-w) var(--theme-tile-h) !important;
-  image-rendering: crisp-edges;
-  image-rendering: pixelated;
+  /* Smooth the downscale. Nearest-neighbour makes a reduced heart tile uneven. */
+  image-rendering: auto;
   transform: translate3d(0, 0, 0);
   will-change: transform;
 }
