@@ -231,6 +231,53 @@ function drawAvatar(ctx, ax, ayBottom, u, look) {
    trimmed to its bounding box. Missing images are skipped, with
    hand-drawn pixel sprites used as a fallback where applicable.
    ------------------------------------------------------------ */
+/* ------------------------------------------------------------
+   Wall and floor coverings. Every one is a single transparent
+   cut-out on the same canvas, so each is loaded whole (no keying
+   and no trimming) and drawn by width against the room canvas.
+   The catalogue id and the file name differ only in shape.
+   ------------------------------------------------------------ */
+const ROOM_SURFACE_SOURCES = {
+  'wall-default': 'Wall - Brick - Transparent.png',
+  'wall-night-sky': 'Wall - Night Sky - Transparent.png',
+  'wall-rose-garden-arch': 'Wall - Rose Garden Arch - Transparent.png',
+  'wall-scandinavian-black': 'Wall - Scandinavian Black - Transparent.png',
+  'wall-scandinavian-blue': 'Wall - Scandinavian Blue - Transparent.png',
+  'wall-scandinavian-green': 'Wall - Scandinavian Green - Transparent.png',
+  'wall-scandinavian-pink': 'Wall - Scandinavian Pink - Transparent.png',
+  'wall-scandinavian-purple': 'Wall - Scandinavian Purple - Transparent.png',
+  'wall-scandinavian-red': 'Wall - Scandinavian Red - Transparent.png',
+  'wall-scandinavian-white': 'Wall - Scandinavian White - Transparent.png',
+  'wall-scandinavian-yellow': 'Wall - Scandinavian Yellow - Transparent.png',
+  'floor-default': 'Floor - Wood Planks - Transparent.png',
+  'floor-blue-checker': 'Floor - Blue Checker - Transparent.png',
+  'floor-blue-shag-rug': 'Floor - Blue Shag Rug - Transparent.png',
+  'floor-charcoal': 'Floor - Charcoal - Transparent.png',
+  'floor-charcoal-shag-rug': 'Floor - Charcoal Shag Rug - Transparent.png',
+  'floor-cream-carpet': 'Floor - Cream Carpet - Transparent.png',
+  'floor-cream-checker': 'Floor - Cream Checker - Transparent.png',
+  'floor-dark-wood-planks': 'Floor - Dark Wood Planks - Transparent.png',
+  'floor-dusty-rose-carpet': 'Floor - Dusty Rose Carpet - Transparent.png',
+  'floor-green-checker': 'Floor - Green Checker - Transparent.png',
+  'floor-green-grass-path': 'Floor - Green Grass Path - Transparent.png',
+  'floor-grey-checker': 'Floor - Grey Checker - Transparent.png',
+  'floor-light-wood-planks': 'Floor - Light Wood Planks - Transparent.png',
+  'floor-pink-fur-rug': 'Floor - Pink Fur Rug - Transparent.png',
+  'floor-rose-checker': 'Floor - Rose Checker - Transparent.png',
+  'floor-rose-fur-rug': 'Floor - Rose Fur Rug - Transparent.png',
+  'floor-scandinavian-green': 'Floor - Scandinavian Green - Transparent.png',
+  'floor-scandinavian-red': 'Floor - Scandinavian Red - Transparent.png',
+  'floor-white-wood-planks': 'Floor - White Wood Planks - Transparent.png',
+};
+// floor-blue-checker -> floorBlueChecker, the key its picture loads under.
+const roomSurfaceImageKey = (id) => id.replace(/-([a-z0-9])/g, (_, letter) => letter.toUpperCase());
+const ROOM_SURFACE_FILES = Object.fromEntries(Object.entries(ROOM_SURFACE_SOURCES)
+  .map(([id, file]) => [roomSurfaceImageKey(id), 'assets/Walls and Floors/' + file]));
+// Wall and floor pictures are full-canvas art, so keeping every one decoded would
+// cost far more memory than the whole rest of the game. They are cut on demand
+// instead: loadAssets skips these keys and game.js fetches the one in use.
+const ROOM_SURFACE_IMAGE_KEYS = new Set(Object.keys(ROOM_SURFACE_FILES));
+
 const ASSET_FILES = {
   moodFrame: 'assets/IMG_0691.png',
   avatarSkinLightest: 'assets/Avatars/Final avatar lightest skin .png',
@@ -365,8 +412,7 @@ const ASSET_FILES = {
   petFurniBlue: 'assets/Furniture/Pet furni Blue.png',
   petCatTowerBlue: 'assets/Furniture/Cat tower blue.png',
   petCatTowerGreen: 'assets/Furniture/Green Cat Tower.png',
-  defaultWall: 'assets/Walls and Floors/Wall - Brick - Transparent.png',
-  defaultFloor: 'assets/Walls and Floors/Floor - Wood Planks - Transparent.png',
+  ...ROOM_SURFACE_FILES,
   room: 'assets/Basic Room.png',
   cleaningRoomIcons: 'assets/Room Icons.png',
   cleaningUtilityIcons: 'assets/Icons 2.png',
@@ -654,17 +700,13 @@ const ASSET_CROPS = {
   }])),
   ...Object.fromEntries(THREE_COLUMN_ANGLE_CROP_REGIONS.concat(SINK_ANGLE_CROP_REGIONS).map(([id, img, x, y, w, h]) => [id, { img, x, y, w, h, maxSide: 500, enclosedKey: true, ...(FURNITURE_CROP_OVERRIDES[id] || {}) }])),
   ...Object.fromEntries(HOBBY_CROP_REGIONS.map(([id, x, y, w, h]) => [id, { img: 'hobby', x, y, w, h, removeEnclosedBg: true }])),
-  // Default wall and floor art. Both pictures are transparent cut-outs on the
-  // same canvas, drawn by width and pinned to the bottom of the room canvas so
-  // the floor meets the wall's bottom lines.
-  'wall-default': {
-    img: 'defaultWall', x: 0, y: 0, w: 1, h: 1, maxSide: 1400,
+  // Wall and floor art. Each covering is one transparent cut-out on the same
+  // canvas, drawn by width and pinned to the bottom of the room canvas so the
+  // floor meets the wall's bottom lines. Cut on demand, never at startup.
+  ...Object.fromEntries(Object.keys(ROOM_SURFACE_SOURCES).map((id) => [id, {
+    img: roomSurfaceImageKey(id), x: 0, y: 0, w: 1, h: 1, maxSide: 1100,
     skipBackgroundRemoval: true, preserveBounds: true, preserveComponents: true,
-  },
-  'floor-default': {
-    img: 'defaultFloor', x: 0, y: 0, w: 1, h: 1, maxSide: 1400,
-    skipBackgroundRemoval: true, preserveBounds: true, preserveComponents: true,
-  },
+  }])),
   'pet-decor-tree-classic-front': { img: 'petFurniClassic', x: 0.04, y: 0, w: 0.52, h: 0.94, maxSide: 700, enclosedKey: true, preserveBounds: true, preserveComponents: true },
   'pet-decor-tree-classic-back': { img: 'petFurniClassic', x: 0.03, y: 0.30, w: 0.37, h: 0.62, maxSide: 600, enclosedKey: true, preserveBounds: true, preserveComponents: true },
   'pet-decor-bed-classic': { img: 'petFurniClassic', x: 0.52, y: 0.08, w: 0.47, h: 0.43, maxSide: 600, enclosedKey: true, preserveBounds: true, preserveComponents: false },
@@ -1859,7 +1901,9 @@ function cutAssetSheet(key, im) {
 
 function loadAssets() {
   // What the opening screen needs first, then the rest in their listed order.
+  // Wall and floor art is left out: it is cut when a room asks for it.
   const pending = Object.entries(ASSET_FILES)
+    .filter(([key]) => !ROOM_SURFACE_IMAGE_KEYS.has(key))
     .map((entry, index) => ({ entry, index, priority: assetLoadPriority(entry[0]) }))
     .sort((left, right) => left.priority - right.priority || left.index - right.index)
     .map((item) => item.entry);

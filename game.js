@@ -354,12 +354,44 @@ const SHOP_RARE_ITEMS = [
 ];
 const ROOM_DEFAULT_WALL_ID = 'wall-default';
 const ROOM_DEFAULT_FLOOR_ID = 'floor-default';
-// Default wall and floor coverings, owned from the first load and never sold.
+// Wall and floor coverings. The defaults are owned from the first load and never
+// sold; the rest are bought in the Decorate tab, except the two card 1 prizes,
+// which only arrive with that card set.
 const ROOM_WALL_ITEMS = [
   { id: 'wall-default', name: 'Default Wall', category: 'wall', price: 0, rarity: 'Basic', icon: '▤', desc: "The room's default wall.", shopHidden: true },
+  { id: 'wall-scandinavian-pink', name: 'Scandinavian Pink', category: 'wall', price: 320, rarity: 'Basic', icon: '▤', desc: 'Pale pink panelling with a soft sheen.' },
+  { id: 'wall-scandinavian-white', name: 'Scandinavian White', category: 'wall', price: 320, rarity: 'Basic', icon: '▤', desc: 'Clean white panelling that brightens any room.' },
+  { id: 'wall-scandinavian-black', name: 'Scandinavian Black', category: 'wall', price: 360, rarity: 'Basic', icon: '▤', desc: 'Moody black panelling with a matte finish.' },
+  { id: 'wall-scandinavian-blue', name: 'Scandinavian Blue', category: 'wall', price: 360, rarity: 'Basic', icon: '▤', desc: 'Cool blue panelling, calm and quiet.' },
+  { id: 'wall-scandinavian-green', name: 'Scandinavian Green', category: 'wall', price: 360, rarity: 'Basic', icon: '▤', desc: 'Soft green panelling with a garden feel.' },
+  { id: 'wall-scandinavian-purple', name: 'Scandinavian Purple', category: 'wall', price: 360, rarity: 'Basic', icon: '▤', desc: 'Lavender panelling with a dreamy tone.' },
+  { id: 'wall-scandinavian-red', name: 'Scandinavian Red', category: 'wall', price: 360, rarity: 'Basic', icon: '▤', desc: 'Warm red panelling for a cosy corner.' },
+  { id: 'wall-scandinavian-yellow', name: 'Scandinavian Yellow', category: 'wall', price: 360, rarity: 'Basic', icon: '▤', desc: 'Sunny yellow panelling that lifts the room.' },
+  { id: 'wall-night-sky', name: 'Night Sky', category: 'wall', price: 420, rarity: 'Rare', icon: '▤', desc: 'A deep blue sky scattered with stars.' },
+  // Collection prize: arrives with the card 1 mushroom set.
+  { id: 'wall-rose-garden-arch', name: 'Rose Garden Arch', category: 'wall', price: 0, rarity: 'Unique', icon: '✿', desc: 'A rose-covered archway in a moonlit garden.', shopHidden: true, collectionReward: true },
 ];
 const ROOM_FLOOR_ITEMS = [
   { id: 'floor-default', name: 'Default Floor', category: 'floor', price: 0, rarity: 'Basic', icon: '▤', desc: "The room's default floor.", shopHidden: true },
+  { id: 'floor-light-wood-planks', name: 'Light Wood Planks', category: 'floor', price: 260, rarity: 'Basic', icon: '▤', desc: 'Pale wood boards with a soft grain.' },
+  { id: 'floor-dark-wood-planks', name: 'Dark Wood Planks', category: 'floor', price: 280, rarity: 'Basic', icon: '▤', desc: 'Rich dark boards for a snug feel.' },
+  { id: 'floor-white-wood-planks', name: 'White Wood Planks', category: 'floor', price: 280, rarity: 'Basic', icon: '▤', desc: 'Whitewashed boards that keep the room airy.' },
+  { id: 'floor-charcoal', name: 'Charcoal', category: 'floor', price: 240, rarity: 'Basic', icon: '▤', desc: 'A smooth charcoal grey floor.' },
+  { id: 'floor-cream-carpet', name: 'Cream Carpet', category: 'floor', price: 300, rarity: 'Basic', icon: '▤', desc: 'Soft cream carpet underfoot.' },
+  { id: 'floor-dusty-rose-carpet', name: 'Dusty Rose Carpet', category: 'floor', price: 300, rarity: 'Basic', icon: '▤', desc: 'A blush carpet that warms the room.' },
+  { id: 'floor-scandinavian-green', name: 'Scandinavian Green', category: 'floor', price: 320, rarity: 'Basic', icon: '▤', desc: 'A soft green floor with a woven look.' },
+  { id: 'floor-scandinavian-red', name: 'Scandinavian Red', category: 'floor', price: 320, rarity: 'Basic', icon: '▤', desc: 'A warm red floor with a woven look.' },
+  { id: 'floor-grey-checker', name: 'Grey Checker', category: 'floor', price: 260, rarity: 'Basic', icon: '▤', desc: 'A neat grey chequered floor.' },
+  { id: 'floor-cream-checker', name: 'Cream Checker', category: 'floor', price: 260, rarity: 'Basic', icon: '▤', desc: 'Cream and white squares in a tidy grid.' },
+  { id: 'floor-rose-checker', name: 'Rose Checker', category: 'floor', price: 260, rarity: 'Basic', icon: '▤', desc: 'Pink chequered tiles with a sweet retro look.' },
+  { id: 'floor-blue-checker', name: 'Blue Checker', category: 'floor', price: 260, rarity: 'Basic', icon: '▤', desc: 'Blue chequered tiles, cool and crisp.' },
+  { id: 'floor-green-checker', name: 'Green Checker', category: 'floor', price: 260, rarity: 'Basic', icon: '▤', desc: 'Green chequered tiles with a fresh feel.' },
+  { id: 'floor-blue-shag-rug', name: 'Blue Shag Rug', category: 'floor', price: 340, rarity: 'Rare', icon: '▤', desc: 'A deep blue shag pile you can sink into.' },
+  { id: 'floor-charcoal-shag-rug', name: 'Charcoal Shag Rug', category: 'floor', price: 340, rarity: 'Rare', icon: '▤', desc: 'A charcoal shag pile with a plush finish.' },
+  { id: 'floor-pink-fur-rug', name: 'Pink Fur Rug', category: 'floor', price: 380, rarity: 'Rare', icon: '▤', desc: 'Fluffy pink fur, soft and a little extra.' },
+  { id: 'floor-rose-fur-rug', name: 'Rose Fur Rug', category: 'floor', price: 380, rarity: 'Rare', icon: '▤', desc: 'A rose fur rug with a deep, cosy pile.' },
+  // Collection prize: arrives with the card 1 mushroom set.
+  { id: 'floor-green-grass-path', name: 'Green Grass Path', category: 'floor', price: 0, rarity: 'Unique', icon: '✿', desc: 'A winding grass path scattered with mushrooms.', shopHidden: true, collectionReward: true },
 ];
 const ROOM_SURFACE_ITEMS = ROOM_WALL_ITEMS.concat(ROOM_FLOOR_ITEMS);
 const ROOM_WALL_IDS = ROOM_WALL_ITEMS.map((item) => item.id);
@@ -516,6 +548,7 @@ const COLLECTION_CARDS = Array.from({ length: COLLECTION_CARD_COUNT }, (_, index
 // Finishing a card set hands over its prizes (shown in a prize box). A card can
 // carry more than one, so every entry is a list of catalogue ids.
 const COLLECTION_CARD_REWARDS = {
+  1: ['wall-rose-garden-arch', 'floor-green-grass-path'],
   2: ['effect-froggy', 'background-froggy-apartment'],
   3: ['background-honey-market'],
   4: ['background-pumpkin-farm'],
@@ -704,11 +737,12 @@ function isRetiredFurnitureId(id) {
 // owned in the inventory so it can be put away, moved and restored.
 //   the door sits on the left wall around rows 2-3 (see ROOM_CAL.door)
 //   fridge just below the door, sink next to it (screen left)
-//   bookcase and bed along the screen right wall (the gy = 0 edge)
+//   bed along the screen right wall (the gy = 0 edge), head at gx 6
+//   bookcase flat on that same wall, immediately to the bed's left
 const DEFAULT_ROOM_ITEMS = [
   { id: 'placed_angle-fridge-rusty', catalogId: 'angle-fridge-rusty', sprite: 'decor', gx: 0, gy: 3, w: 1, h: 2, rotation: 0 },
   { id: 'placed_angle-sink-rusty', catalogId: 'angle-sink-rusty', sprite: 'decor', gx: 0, gy: 5, w: 1, h: 1, rotation: 0 },
-  { id: 'placed_angle-bookcase-rusty', catalogId: 'angle-bookcase-rusty', sprite: 'decor', gx: 7, gy: 0, w: 1, h: 2, rotation: 0 },
+  { id: 'placed_angle-bookcase-rusty', catalogId: 'angle-bookcase-rusty', sprite: 'decor', gx: 5, gy: 0, w: 1, h: 2, rotation: 0 },
   { id: 'placed_angle-bed-timber', catalogId: 'angle-bed-timber', sprite: 'decor', gx: 6, gy: 0, w: 1, h: 3, rotation: 0 },
 ];
 // Restoring a worn piece swaps it for the clean version of the same footprint.
@@ -1495,6 +1529,26 @@ function normalizeState() {
     }
   });
   S.roomLayoutVersion = 3;
+  // The starter bookcase used to stand past the bed's head in the far corner.
+  // It belongs flat on the same wall, to the bed's left, so a save still holding
+  // the old spot is moved once. A bookcase the player moved themselves is left
+  // where it is.
+  if (!S.roomBookcaseMoved) {
+    S.roomBookcaseMoved = true;
+    const starterBookcase = S.roomItems.find((item) =>
+      ['angle-bookcase-rusty', 'angle-bookcase-restored'].includes(item.catalogId || item.id) &&
+      item.gx === 7 && item.gy === 0 && !item.rotation);
+    if (starterBookcase) {
+      const targetFree = !S.roomItems.some((other) => other !== starterBookcase &&
+        !isWallMountedItem(other) &&
+        5 < other.gx + other.w && 5 + starterBookcase.w > other.gx &&
+        0 < other.gy + other.h && 0 + starterBookcase.h > other.gy);
+      if (targetFree) {
+        starterBookcase.gx = 5;
+        starterBookcase.gy = 0;
+      }
+    }
+  }
   const savedRoomCount = Number(S.unlockedRoomCount);
   S.unlockedRoomCount = Number.isInteger(savedRoomCount)
     ? Math.max(1, Math.min(MAX_ROOMS, savedRoomCount)) : (S.secondRoomUnlocked ? 2 : 1);
@@ -2431,6 +2485,13 @@ function openCardPrize(cardId) {
   }
   const title = $('#cardprize-title');
   if (title) title.textContent = 'Card ' + String(cardId).padStart(2, '0') + ' complete!';
+  // A wall or floor prize is cut on demand, so fetch it now and repaint the
+  // reveal if it lands after the box has already been opened.
+  collectionCardRewardIds(cardId).forEach((rewardId) => {
+    loadRoomSurface(rewardId, () => {
+      if (cardPrizeCardId && cardPrizeRevealed) drawCardPrizeReveal(cardPrizeCardId);
+    });
+  });
   const copy = $('#cardprize-copy');
   if (copy) copy.textContent = 'Open the box to see your prize.';
   const collect = $('#cardprize-collect');
@@ -2474,15 +2535,21 @@ function revealCardPrize() {
     .map((rewardId) => shopItemById(rewardId)).filter(Boolean);
   const copy = $('#cardprize-copy');
   if (copy) {
+    // Room surfaces (walls and floors) are worn by the room, not by the avatar.
+    const forRoom = rewardItems.length > 0 &&
+      rewardItems.every((rewardItem) => rewardItem.category === 'wall' || rewardItem.category === 'floor');
+    const destination = forRoom ? ' for your room' : ' for Dress Up';
     if (rewardItems.length === 1) {
       const rewardItem = rewardItems[0];
       const rewardKind = rewardItem.category === 'backgrounds' ? 'background'
-        : rewardItem.category === 'effects' ? 'effect' : 'item';
-      copy.textContent = 'You unlocked a new ' + rewardKind + ' for Dress Up.';
+        : rewardItem.category === 'effects' ? 'effect'
+          : rewardItem.category === 'wall' ? 'wall'
+            : rewardItem.category === 'floor' ? 'floor' : 'item';
+      copy.textContent = 'You unlocked a new ' + rewardKind + destination + '.';
     } else if (rewardItems.length > 1) {
-      copy.textContent = 'You unlocked ' + rewardItems.length + ' new prizes for Dress Up.';
+      copy.textContent = 'You unlocked ' + rewardItems.length + ' new prizes' + destination + '.';
     } else {
-      copy.textContent = 'You unlocked a new prize for Dress Up.';
+      copy.textContent = 'You unlocked a new prize' + destination + '.';
     }
   }
   const collect = $('#cardprize-collect');
@@ -4435,6 +4502,120 @@ function selectDecorTab(tab) {
   if (surfacePane) surfacePane.classList.toggle('hidden', decorTab !== 'surfaces');
 }
 
+// The wall and floor art is full-canvas, so it is cut when a room actually asks
+// for it rather than at startup. Each picture is kept once it has been cut, and
+// the room repaints as soon as it arrives.
+const roomSurfaceRequests = new Set();
+function loadRoomSurface(id, onReady) {
+  if (!id || typeof ASSET_CROPS === 'undefined' || !ASSET_CROPS[id]) return null;
+  if (ASSETS[id] && ASSETS[id].width) {
+    if (typeof onReady === 'function') onReady(ASSETS[id]);
+    return ASSETS[id];
+  }
+  if (roomSurfaceRequests.has(id)) return null;
+  const url = typeof ASSET_FILES !== 'undefined' ? ASSET_FILES[ASSET_CROPS[id].img] : '';
+  if (!url) return null;
+  roomSurfaceRequests.add(id);
+  const image = new Image();
+  image.decoding = 'async';
+  image.onload = () => {
+    roomSurfaceRequests.delete(id);
+    const art = processRegion(image, ASSET_CROPS[id]);
+    if (!art) return;
+    ASSETS[id] = art;
+    if (typeof onReady === 'function') onReady(art);
+    if (typeof drawRoom === 'function' && (currentScreen === 'room' || currentScreen === 'decorate')) drawRoom();
+    if (currentScreen === 'decorate') renderDecorSurfaces();
+  };
+  image.onerror = () => roomSurfaceRequests.delete(id);
+  image.src = url;
+  return null;
+}
+
+// A wall or floor picture is a whole-room canvas, far too heavy to keep decoded
+// for an 88px tile. Each one is painted into a small canvas once, one file at a
+// time, and that little canvas is what the panel draws from afterwards.
+const surfaceThumbCache = new Map();
+const surfaceThumbWaiters = new Map();
+const surfaceThumbQueue = [];
+let surfaceThumbBusy = false;
+
+function paintSurfaceThumb(canvas, art) {
+  if (!canvas || !art) return;
+  const g = canvas.getContext('2d');
+  if (!g) return;
+  const w = art.naturalWidth || art.width;
+  const h = art.naturalHeight || art.height;
+  if (!w || !h) return;
+  g.imageSmoothingEnabled = true;
+  g.clearRect(0, 0, canvas.width, canvas.height);
+  g.fillStyle = '#F5EFEB';
+  g.fillRect(0, 0, canvas.width, canvas.height);
+  const scale = Math.min(canvas.width / w, canvas.height / h);
+  g.drawImage(art, (canvas.width - w * scale) / 2, (canvas.height - h * scale) / 2, w * scale, h * scale);
+}
+
+function pumpSurfaceThumbQueue() {
+  if (surfaceThumbBusy || !surfaceThumbQueue.length) return;
+  const id = surfaceThumbQueue.shift();
+  const waiters = surfaceThumbWaiters.get(id) || [];
+  if (surfaceThumbCache.has(id)) {
+    waiters.forEach((canvas) => paintSurfaceThumb(canvas, surfaceThumbCache.get(id)));
+    surfaceThumbWaiters.delete(id);
+    pumpSurfaceThumbQueue();
+    return;
+  }
+  const crop = typeof ASSET_CROPS !== 'undefined' ? ASSET_CROPS[id] : null;
+  const url = crop && typeof ASSET_FILES !== 'undefined' ? ASSET_FILES[crop.img] : '';
+  if (!url) {
+    surfaceThumbWaiters.delete(id);
+    pumpSurfaceThumbQueue();
+    return;
+  }
+  surfaceThumbBusy = true;
+  const image = new Image();
+  image.onload = () => {
+    const small = document.createElement('canvas');
+    small.width = 88;
+    small.height = 52;
+    paintSurfaceThumb(small, image);
+    surfaceThumbCache.set(id, small);
+    (surfaceThumbWaiters.get(id) || []).forEach((canvas) => {
+      if (canvas.isConnected) paintSurfaceThumb(canvas, small);
+    });
+    surfaceThumbWaiters.delete(id);
+    surfaceThumbBusy = false;
+    pumpSurfaceThumbQueue();
+  };
+  image.onerror = () => {
+    surfaceThumbWaiters.delete(id);
+    surfaceThumbBusy = false;
+    pumpSurfaceThumbQueue();
+  };
+  image.src = url;
+}
+
+function drawSurfaceThumb(canvas, id) {
+  if (!canvas || !id) return;
+  const cached = surfaceThumbCache.get(id);
+  if (cached) { paintSurfaceThumb(canvas, cached); return; }
+  const applied = ASSETS[id];
+  if (applied && applied.width) { paintSurfaceThumb(canvas, applied); return; }
+  // Nothing small to draw yet: show the tile's own background and queue the file.
+  const g = canvas.getContext('2d');
+  if (g) {
+    g.clearRect(0, 0, canvas.width, canvas.height);
+    g.fillStyle = '#F5EFEB';
+    g.fillRect(0, 0, canvas.width, canvas.height);
+  }
+  if (!surfaceThumbWaiters.has(id)) {
+    surfaceThumbWaiters.set(id, []);
+    surfaceThumbQueue.push(id);
+  }
+  surfaceThumbWaiters.get(id).push(canvas);
+  pumpSurfaceThumbQueue();
+}
+
 function renderDecorSurfaces() {
   const root = $('#decor-surfaces');
   if (!root || !S) return;
@@ -4471,7 +4652,7 @@ function renderDecorSurfaces() {
       thumbnail.className = 'decor-surface-thumb';
       thumbnail.width = 88;
       thumbnail.height = 52;
-      drawStorageThumbnail(thumbnail, { catalogId: item.id });
+      drawSurfaceThumb(thumbnail, item.id);
       const label = document.createElement('span');
       label.textContent = owned ? (applied ? 'Applied' : '') : item.price + ' coins';
       button.appendChild(thumbnail);
@@ -6194,11 +6375,17 @@ function equipRoomSurface(id) {
   if (!S) return;
   const item = shopItemById(id);
   if (!item || !['wall', 'floor'].includes(item.category) || !S.inventory.includes(id)) return;
+  const previous = item.category === 'wall' ? S.roomWallId : S.roomFloorId;
   if (item.category === 'wall') S.roomWallId = id;
   else S.roomFloorId = id;
+  // Only the applied pair is kept cut, so a covering that was swapped out is
+  // released rather than held in memory for the rest of the session.
+  if (previous && previous !== id) delete ASSETS[previous];
+  loadRoomSurface(id);
   save();
   renderShop();
   if (currentScreen === 'decorate') renderDecorPanel();
+  drawRoom();
   toast('Surface applied');
 }
 
@@ -7043,6 +7230,9 @@ function drawRoomSurfaceArt(image) {
 function drawRoomSurfaceLayers() {
   const wallId = S && ROOM_WALL_IDS.includes(S.roomWallId) ? S.roomWallId : ROOM_DEFAULT_WALL_ID;
   const floorId = S && ROOM_FLOOR_IDS.includes(S.roomFloorId) ? S.roomFloorId : ROOM_DEFAULT_FLOOR_ID;
+  // Ask for the applied pair; the room paints again once each one is cut.
+  loadRoomSurface(floorId);
+  loadRoomSurface(wallId);
   const floor = ASSETS[floorId];
   if (floor) drawRoomSurfaceArt(floor);
   const wall = ASSETS[wallId];
