@@ -311,6 +311,12 @@
     <div id="shopgrid"></div>
   </section>
   <section id="profilescreen" class="hidden">
+    <section id="star-jar-panel" class="profile-panel">
+      <div class="profile-section-heading"><div><h3>Daily Star Jar</h3><p id="star-jar-note">It fills as your mood jars do.</p></div></div>
+      <button id="star-jar-button" class="star-jar-stage" type="button" aria-label="Daily star jar">
+        <img id="star-jar-image" alt="" src="assets/star-jar/level-0.png" draggable="false">
+      </button>
+    </section>
     <div class="profile-hero profile-panel">
       <div class="profile-avatar-column">
         <div class="profile-avatar-frame"><canvas id="profilecv" width="440" height="560"></canvas></div>
@@ -332,7 +338,7 @@
       <div id="careerladder"></div>
     </section>
     <section class="profile-panel" id="wake-panel">
-      <div class="profile-section-heading"><div><h3>Daily goals</h3><p>Bars reset at your wake-up time. They only fill up, from real tasks.</p></div></div>
+      <div class="profile-section-heading"><div><h3>Daily goals</h3><p>Jars reset at your wake-up time. They only fill up, from real tasks.</p></div></div>
       <label class="wake-time-label">Wake-up time
         <input id="waketime" type="time" value="06:00">
       </label>
