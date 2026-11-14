@@ -601,12 +601,17 @@ button.primary {
   pointer-events: none;
 }
 button.star-jar-stage {
-  display: grid;
-  place-items: end center;
-  width: min(230px, 100%);
-  height: 280px;
+  /* Level art is 280×296. Pop art is 325×446. The star bodies are the same
+     width; the pop canvas sits 8 of those pixels lower so the bottoms meet
+     (level bottom gap 1px, pop bottom gap 9px). */
+  --level-w: 200px;
+  position: relative;
+  display: block;
+  width: 100%;
+  height: calc(var(--level-w) * 446 / 280);
   margin: 0 auto;
   padding: 0;
+  overflow: hidden;
   border: 0 !important;
   border-radius: 0;
   background: transparent !important;
@@ -621,17 +626,22 @@ button.star-jar-stage:active {
   box-shadow: none !important;
 }
 .star-jar-stage img {
-  display: block;
-  width: auto;
-  height: 200px;
-  object-fit: contain;
-  object-position: center bottom;
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+  width: var(--level-w);
+  height: auto;
+  max-width: none;
   background: transparent;
   image-rendering: pixelated;
   pointer-events: none;
   user-select: none;
 }
-.star-jar-stage img.is-pop { height: 274px; }
+.star-jar-stage img.is-pop {
+  width: calc(var(--level-w) * 325 / 280);
+  bottom: calc(var(--level-w) / 280 * -8);
+}
 .profile-hero { display: flex; align-items: center; gap: 12px; }
 .profile-avatar-frame {
   flex: none;

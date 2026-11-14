@@ -9234,6 +9234,8 @@ function renderStarJar() {
   const button = $('#star-jar-button');
   if (!view || !img) return;
   if (!starJarPopTimer) {
+    // Once it has popped, the last frame stays up for the rest of the day:
+    // full glitter, cork off.
     const src = view.claimed
       ? STAR_JAR_POP_FRAMES[STAR_JAR_POP_FRAMES.length - 1]
       : 'assets/star-jar/level-' + view.level + '.png';
