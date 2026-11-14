@@ -191,7 +191,7 @@ private extension LocalGameServer {
     }
 
     private static let servableExtensions: Set<String> = [
-        "html", "htm", "css", "js", "mjs", "json", "svg",
+        "html", "htm", "css", "js", "mjs", "json", "webmanifest", "svg",
         "png", "jpg", "jpeg", "gif", "webp", "heic",
         "mp4", "m4v", "mov", "ttf", "otf", "woff", "woff2", "txt", "md"
     ]
@@ -221,6 +221,7 @@ private extension LocalGameServer {
         case "css": return "text/css; charset=utf-8"
         case "js", "mjs": return "text/javascript; charset=utf-8"
         case "json": return "application/json; charset=utf-8"
+        case "webmanifest": return "application/manifest+json; charset=utf-8"
         case "svg": return "image/svg+xml"
         case "png": return "image/png"
         case "jpg", "jpeg": return "image/jpeg"
