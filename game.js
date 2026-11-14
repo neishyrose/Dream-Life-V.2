@@ -2315,6 +2315,14 @@ function removeGreenScreen(context, left, top, width, height) {
   try { pixels = context.getImageData(left, top, width, height); }
   catch (error) { return; }
   const data = pixels.data;
+  // A still with a real alpha channel only needs the fringe pass. Video frames
+  // stay opaque, so they keep the full green-screen key below.
+  if (typeof pixelsHaveRealAlpha === 'function' && pixelsHaveRealAlpha(data) &&
+      typeof gentleChromaEdgePass === 'function') {
+    gentleChromaEdgePass(data, width, height);
+    context.putImageData(pixels, left, top);
+    return;
+  }
   for (let index = 0; index < data.length; index += 4) {
     const alpha = data[index + 3];
     if (!alpha) continue;
@@ -8218,13 +8226,19 @@ function drawKeyedMultiplierCoin(source, canvas) {
   context.drawImage(source, (canvas.width - width) / 2, (canvas.height - height) / 2, width, height);
   const pixels = context.getImageData(0, 0, canvas.width, canvas.height);
   const data = pixels.data;
-  for (let index = 0; index < data.length; index += 4) {
-    const red = data[index];
-    const green = data[index + 1];
-    const blue = data[index + 2];
-    const greenExcess = Math.min(green - red, green - blue);
-    if (greenExcess > 24 && green > 65) data[index + 3] = 0;
-    else if (greenExcess > 8 && green > 65) data[index + 3] = Math.round(data[index + 3] * (1 - (greenExcess - 8) / 16));
+  // The still is a transparent PNG. The looping video is still a green screen.
+  if (!source.videoWidth && typeof sourceImageHasRealAlpha === 'function' &&
+      sourceImageHasRealAlpha(source) && typeof gentleChromaEdgePass === 'function') {
+    gentleChromaEdgePass(data, canvas.width, canvas.height);
+  } else {
+    for (let index = 0; index < data.length; index += 4) {
+      const red = data[index];
+      const green = data[index + 1];
+      const blue = data[index + 2];
+      const greenExcess = Math.min(green - red, green - blue);
+      if (greenExcess > 24 && green > 65) data[index + 3] = 0;
+      else if (greenExcess > 8 && green > 65) data[index + 3] = Math.round(data[index + 3] * (1 - (greenExcess - 8) / 16));
+    }
   }
   context.putImageData(pixels, 0, 0);
 }
@@ -8352,7 +8366,7 @@ function initMultiplierCoinOffer() {
   if (!video || !useButton || !stashButton) return;
   multiplierCoinStillImage = new Image();
   multiplierCoinStillImage.onload = renderMultiplierCoinBadge;
-  multiplierCoinStillImage.src = './assets/2X multiplier Still image.jpg';
+  multiplierCoinStillImage.src = './assets/2X multiplier Still image.png';
   useButton.addEventListener('click', () => {
     if (!S || !(Number(S.pendingMultiplierCoinOffers) > 0) || earningsMultiplierActive()) return;
     S.pendingMultiplierCoinOffers = Math.max(0, S.pendingMultiplierCoinOffers - 1);

@@ -232,7 +232,7 @@ function drawAvatar(ctx, ax, ayBottom, u, look) {
    hand-drawn pixel sprites used as a fallback where applicable.
    ------------------------------------------------------------ */
 const ASSET_FILES = {
-  moodFrame: 'assets/IMG_0691.jpeg',
+  moodFrame: 'assets/IMG_0691.png',
   avatarSkinLightest: 'assets/Avatars/Final avatar lightest skin .png',
   avatarSkinTan: 'assets/Avatars/Final avatar tan.png',
   avatarSkinBlack: 'assets/Avatars/Final avatar black.png',
@@ -241,78 +241,78 @@ const ASSET_FILES = {
   avatarHandTan: 'assets/Avatars/35551d1d-6f4d-4ba9-bcea-bd7c7d7fea10-Photoroom.png',
   avatarHandBlack: 'assets/Avatars/6c28c7b5-c782-44ff-95bf-34f849991ce4-Photoroom.png',
   avatarHandDarkest: 'assets/Avatars/49efe2e3-9ee1-4ce5-a6da-ac80cba2349c-Photoroom.png',
-  developerOhNoFace: 'assets/Avatars/developers oh no face.jpg',
+  developerOhNoFace: 'assets/Avatars/developers oh no face.png',
   multiFurniture: 'assets/Furni Multi Angles.png',
-  furnitureBeds: 'assets/Furniture/Beds 1.jpg',
-  furnitureCouches: 'assets/Furniture/Couches 1.jpg',
-  furnitureCounters: 'assets/Furniture/Countertops 1.jpg',
-  furnitureFridges: 'assets/Furniture/Fridges 1.jpg',
-  furnitureSinks: 'assets/Furniture/Sinks 1.jpg',
-  arcadeMachineFront: 'assets/Furniture/Arcade Machine Front.JPG',
-  arcadeMachineBack: 'assets/Furniture/Arcade Machine Back.JPG',
-  rareBearClock: 'assets/Furniture/Rare Furniture/Bear Clock.JPG',
-  rareCelestialBed: 'assets/Furniture/Rare Furniture/Celestial Bed.jpg',
-  rareCelestialClock: 'assets/Furniture/Rare Furniture/Celestial Clock.JPG',
-  rareLargeStrawberryRug: 'assets/Furniture/Rare Furniture/Large Strawberry Rug.JPG',
-  rareMermaidFurniture: 'assets/Furniture/Rare Furniture/Mermaid furni 1.JPG',
-  rareSmallBearStrawberryRugs: 'assets/Furniture/Rare Furniture/Small Bear and strawberry rug.JPG',
-  rareStrawberryBearCouch: 'assets/Furniture/Rare Furniture/Strawberry and Bear couch.jpg',
-  rareStrawberryClock: 'assets/Furniture/Rare Furniture/Strawberry and cream Clock.JPG',
-  rareStrawberryBed: 'assets/Furniture/Rare Furniture/Strawberry bed.jpg',
-  rareTeddyBearBed: 'assets/Furniture/Rare Furniture/Teddy Bear bed.jpg',
-  rareVintageStrawberryBed: 'assets/Furniture/Rare Furniture/Vintage Strawberry Bed.JPG',
-  sewingMachines: 'assets/Hobby Items/Sewing Machines 1.jpg',
-  careerHobbyTelevisions: 'assets/Furniture/Hobby items/IMG_0899.jpeg',
-  careerHobbyComputers: 'assets/Furniture/Hobby items/IMG_0900.jpeg',
-  careerHobbyDraftingTables: 'assets/Furniture/Hobby items/IMG_0901.jpeg',
-  careerHobbyMirrorAndTV: 'assets/Furniture/Hobby items/IMG_0902.jpeg',
-  careerHobbyInstruments: 'assets/Furniture/Hobby items/IMG_0904.jpeg',
-  careerHobbyPianos: 'assets/Furniture/Hobby items/IMG_0905.jpeg',
-  careerHobbyMusicAndFitness: 'assets/Furniture/Hobby items/IMG_0906.jpeg',
-  careerHobbyStudio: 'assets/Furniture/Hobby items/IMG_0907.jpeg',
-  careerHobbyMannequins: 'assets/Furniture/Hobby items/IMG_0882.jpeg',
-  hobby: 'assets/IMG_0629.jpeg',
-  hairBlackBob: 'assets/Hair/Hair Black Bob.jpg',
-  hairBlackPixie: 'assets/Hair/Hair Black Pixie Cut.jpg',
-  hairBrownCurls: 'assets/Hair/Hair Brown Curls.jpg',
-  hairNaturalRed: 'assets/Hair/Hair Natural Red.jpg',
-  hairSideFringePonytail: 'assets/Hair/Hair Side Fringe Ponytail.jpg',
-  hairBraidedUpdo: 'assets/Hair/Hair braided updo.jpg',
-  hairHalfUpdo: 'assets/Hair/Half Updo 1.jpg',
-  hairCornrowUpdo: 'assets/Hair/Hairstyles Cornrow updo.jpg',
-  dressChef: 'assets/Clothes/Career Unlockables/Dress Chef Outfit.jpg',
-  popstarOutfitBodysuit: 'assets/Clothes/Career Unlockables/Popstar outfit 1 Bodysuit dress.jpg',
-  popstarOutfitBoots: 'assets/Clothes/Career Unlockables/Popstar outfit 1 Boots.jpg',
-  popstarOutfitHair: 'assets/Clothes/Career Unlockables/Popstar outfit 1 Hair.jpg',
-  dressCream: 'assets/Clothes/Level 2 Clothing/Cream Dress.PNG',
-  dressRuffle: 'assets/Clothes/Level 2 Clothing/Vintage ruffle dress.PNG',
-  topWhiteLace: 'assets/Clothes/Level 2 Clothing/White lace Undershirt.PNG',
+  furnitureBeds: 'assets/Furniture/Beds 1.png',
+  furnitureCouches: 'assets/Furniture/Couches 1.png',
+  furnitureCounters: 'assets/Furniture/Countertops 1.png',
+  furnitureFridges: 'assets/Furniture/Fridges 1.png',
+  furnitureSinks: 'assets/Furniture/Sinks 1.png',
+  arcadeMachineFront: 'assets/Furniture/Arcade Machine Front.png',
+  arcadeMachineBack: 'assets/Furniture/Arcade Machine Back.png',
+  rareBearClock: 'assets/Furniture/Rare Furniture/Bear Clock.png',
+  rareCelestialBed: 'assets/Furniture/Rare Furniture/Celestial Bed.png',
+  rareCelestialClock: 'assets/Furniture/Rare Furniture/Celestial Clock.png',
+  rareLargeStrawberryRug: 'assets/Furniture/Rare Furniture/Large Strawberry Rug.png',
+  rareMermaidFurniture: 'assets/Furniture/Rare Furniture/Mermaid furni 1.png',
+  rareSmallBearStrawberryRugs: 'assets/Furniture/Rare Furniture/Small Bear and strawberry rug.png',
+  rareStrawberryBearCouch: 'assets/Furniture/Rare Furniture/Strawberry and Bear couch.png',
+  rareStrawberryClock: 'assets/Furniture/Rare Furniture/Strawberry and cream Clock.png',
+  rareStrawberryBed: 'assets/Furniture/Rare Furniture/Strawberry bed.png',
+  rareTeddyBearBed: 'assets/Furniture/Rare Furniture/Teddy Bear bed.png',
+  rareVintageStrawberryBed: 'assets/Furniture/Rare Furniture/Vintage Strawberry Bed.png',
+  sewingMachines: 'assets/Hobby Items/Sewing Machines 1.png',
+  careerHobbyTelevisions: 'assets/Furniture/Hobby items/IMG_0899.png',
+  careerHobbyComputers: 'assets/Furniture/Hobby items/IMG_0900.png',
+  careerHobbyDraftingTables: 'assets/Furniture/Hobby items/IMG_0901.png',
+  careerHobbyMirrorAndTV: 'assets/Furniture/Hobby items/IMG_0902.png',
+  careerHobbyInstruments: 'assets/Furniture/Hobby items/IMG_0904.png',
+  careerHobbyPianos: 'assets/Furniture/Hobby items/IMG_0905.png',
+  careerHobbyMusicAndFitness: 'assets/Furniture/Hobby items/IMG_0906.png',
+  careerHobbyStudio: 'assets/Furniture/Hobby items/IMG_0907.png',
+  careerHobbyMannequins: 'assets/Furniture/Hobby items/IMG_0882.png',
+  hobby: 'assets/IMG_0629.png',
+  hairBlackBob: 'assets/Hair/Hair Black Bob.png',
+  hairBlackPixie: 'assets/Hair/Hair Black Pixie Cut.png',
+  hairBrownCurls: 'assets/Hair/Hair Brown Curls.png',
+  hairNaturalRed: 'assets/Hair/Hair Natural Red.png',
+  hairSideFringePonytail: 'assets/Hair/Hair Side Fringe Ponytail.png',
+  hairBraidedUpdo: 'assets/Hair/Hair braided updo.png',
+  hairHalfUpdo: 'assets/Hair/Half Updo 1.png',
+  hairCornrowUpdo: 'assets/Hair/Hairstyles Cornrow updo.png',
+  dressChef: 'assets/Clothes/Career Unlockables/Dress Chef Outfit.png',
+  popstarOutfitBodysuit: 'assets/Clothes/Career Unlockables/Popstar outfit 1 Bodysuit dress.png',
+  popstarOutfitBoots: 'assets/Clothes/Career Unlockables/Popstar outfit 1 Boots.png',
+  popstarOutfitHair: 'assets/Clothes/Career Unlockables/Popstar outfit 1 Hair.png',
+  dressCream: 'assets/Clothes/Level 2 Clothing/Cream Dress.png',
+  dressRuffle: 'assets/Clothes/Level 2 Clothing/Vintage ruffle dress.png',
+  topWhiteLace: 'assets/Clothes/Level 2 Clothing/White lace Undershirt.png',
   level2OrangeSunnies: 'assets/Card Outfits/Orange sunnies accessories.png',
   level2PinkHeels: 'assets/Clothes/Level 2 Clothing/Pink heels shoes.png',
   level2PurpleDress: 'assets/Clothes/Level 2 Clothing/Purple dress for level 2 .png',
   level2GreenBalletShoes: 'assets/Card Outfits/Green ballet shoes.png',
-  clothJeansDark: 'assets/Clothes/Basic clothes/High waisted Jeans Dark Blue.jpg',
-  clothJeansLight: 'assets/Clothes/Basic clothes/Pants High Waisted Jeans Light Blue.jpg',
-  clothJeansBlack: 'assets/Clothes/Basic clothes/Pants High waisted Jeans Black.jpg',
-  clothJeansLow: 'assets/Clothes/Basic clothes/Pants Low Waisted Jeans.jpg',
-  clothTshirtPink: 'assets/Clothes/Basic clothes/Loose tshirt pink.jpg',
-  clothTshirtStrawberry: 'assets/Clothes/Basic clothes/Tops Loose Tshirt Strawberry.jpg',
-  clothTshirtBlue: 'assets/Clothes/Basic clothes/Tops Tshirt Loose Blue.jpg',
-  clothSneakersBlue: 'assets/Clothes/Basic clothes/Basic Sneakers Blue.jpg',
-  clothSneakersPink: 'assets/Clothes/Basic clothes/Basic Sneakers Pink.jpg',
-  clothSneakersPurple: 'assets/Clothes/Basic clothes/Basic Sneakers Purple.jpg',
-  clothOmbreDress: 'assets/Clothes/Rare Finds Clothing/Dress Purple pink Ombre Rare.jpg',
-  card1MushroomBag: 'assets/Card Outfits/Mushroom Outfit Collection 1 Bag.jpg',
-  card1MushroomOveralls: 'assets/Card Outfits/Mushroom Outfit Collection 1 Dress (Overalls).jpg',
-  card1MushroomHair: 'assets/Card Outfits/Mushroom Outfit Collection 1 Hair.jpg',
+  clothJeansDark: 'assets/Clothes/Basic clothes/High waisted Jeans Dark Blue.png',
+  clothJeansLight: 'assets/Clothes/Basic clothes/Pants High Waisted Jeans Light Blue.png',
+  clothJeansBlack: 'assets/Clothes/Basic clothes/Pants High waisted Jeans Black.png',
+  clothJeansLow: 'assets/Clothes/Basic clothes/Pants Low Waisted Jeans.png',
+  clothTshirtPink: 'assets/Clothes/Basic clothes/Loose tshirt pink.png',
+  clothTshirtStrawberry: 'assets/Clothes/Basic clothes/Tops Loose Tshirt Strawberry.png',
+  clothTshirtBlue: 'assets/Clothes/Basic clothes/Tops Tshirt Loose Blue.png',
+  clothSneakersBlue: 'assets/Clothes/Basic clothes/Basic Sneakers Blue.png',
+  clothSneakersPink: 'assets/Clothes/Basic clothes/Basic Sneakers Pink.png',
+  clothSneakersPurple: 'assets/Clothes/Basic clothes/Basic Sneakers Purple.png',
+  clothOmbreDress: 'assets/Clothes/Rare Finds Clothing/Dress Purple pink Ombre Rare.png',
+  card1MushroomBag: 'assets/Card Outfits/Mushroom Outfit Collection 1 Bag.png',
+  card1MushroomOveralls: 'assets/Card Outfits/Mushroom Outfit Collection 1 Dress (Overalls).png',
+  card1MushroomHair: 'assets/Card Outfits/Mushroom Outfit Collection 1 Hair.png',
   card1MushroomHairHat: 'assets/Card Outfits/Card 1 Mushroom hair.png',
-  card1MushroomShoes: 'assets/Card Outfits/Card 1 Mushroom shoes.jpg',
-  card2FroggyHair: 'assets/Card Outfits/Card 2 Froggy Outfit Hair.jpg',
+  card1MushroomShoes: 'assets/Card Outfits/Card 1 Mushroom shoes.png',
+  card2FroggyHair: 'assets/Card Outfits/Card 2 Froggy Outfit Hair.png',
   card2FroggyHat: 'assets/Card Outfits/Card 2 froggy hat.png',
-  card2FroggyJacket: 'assets/Card Outfits/Card_2_Froggy_Outfit_Jacket.PNG',
-  card2FroggyShirt: 'assets/Card Outfits/Card outfit 2 Froggy Tshirt.jpg',
-  card2FroggyPants: 'assets/Card Outfits/Card 2 Froggy Outfit Pants.jpg',
-  card2FroggyBoots: 'assets/Card Outfits/Card 2 Froggy Outfit Boots.jpg',
+  card2FroggyJacket: 'assets/Card Outfits/Card_2_Froggy_Outfit_Jacket.png',
+  card2FroggyShirt: 'assets/Card Outfits/Card outfit 2 Froggy Tshirt.png',
+  card2FroggyPants: 'assets/Card Outfits/Card 2 Froggy Outfit Pants.png',
+  card2FroggyBoots: 'assets/Card Outfits/Card 2 Froggy Outfit Boots.png',
   card2FroggyBagThumb: 'assets/Card Outfits/Card 2 froggy bag full for thumbnail image.png',
   card2FroggyBagFront: 'assets/Card Outfits/Card 2 froggy outfit bag front part.png',
   card2FroggyBagBack: 'assets/Card Outfits/Card 2 froggy bag back part.png',
@@ -351,25 +351,25 @@ const ASSET_FILES = {
   card6GardeningGloveThumb: 'assets/Card Outfits/Card 4 Gardening gloves thumbnail 2.png',
   card6PumpkinDress: 'assets/Card Outfits/Card 4 Pumpkin gardener outfit dress.png',
   card6PumpkinBoots: 'assets/Card Outfits/Card 4 Pumpkin gardener outfit boots 2.png',
-  cardFrame: 'assets/Card Frame.JPG',
-  cardFrameIncomplete: 'assets/Card Frame Incomplete.JPG',
-  paycheck: 'assets/Paycheck.JPG',
-  petCatBlack: 'assets/Black Cat.JPG',
-  petCatBrown: 'assets/Brown Cat.JPG',
-  petCatWhite: 'assets/White Cat.JPG',
-  petDogBlackSausage: 'assets/Black Sausage Dog.JPG',
-  petDogGolden: 'assets/Golden retriever Dog.JPG',
-  petDogMaltese: 'assets/White Maltese Dog.JPG',
-  petFurniClassic: 'assets/Furniture/Pet Furni 1.jpg',
-  petFurniPink: 'assets/Furniture/Pet Furni 2 Pink.jpg',
-  petFurniBlue: 'assets/Furniture/Pet furni Blue.jpg',
-  petCatTowerBlue: 'assets/Furniture/Cat tower blue.jpg',
-  petCatTowerGreen: 'assets/Furniture/Green Cat Tower.jpg',
+  cardFrame: 'assets/Card Frame.png',
+  cardFrameIncomplete: 'assets/Card Frame Incomplete.png',
+  paycheck: 'assets/Paycheck.png',
+  petCatBlack: 'assets/Black Cat.png',
+  petCatBrown: 'assets/Brown Cat.png',
+  petCatWhite: 'assets/White Cat.png',
+  petDogBlackSausage: 'assets/Black Sausage Dog.png',
+  petDogGolden: 'assets/Golden retriever Dog.png',
+  petDogMaltese: 'assets/White Maltese Dog.png',
+  petFurniClassic: 'assets/Furniture/Pet Furni 1.png',
+  petFurniPink: 'assets/Furniture/Pet Furni 2 Pink.png',
+  petFurniBlue: 'assets/Furniture/Pet furni Blue.png',
+  petCatTowerBlue: 'assets/Furniture/Cat tower blue.png',
+  petCatTowerGreen: 'assets/Furniture/Green Cat Tower.png',
   defaultWall: 'assets/Walls and Floors/Wall - Brick - Transparent.png',
   defaultFloor: 'assets/Walls and Floors/Floor - Wood Planks - Transparent.png',
-  room: 'assets/Basic Room.jpg',
-  cleaningRoomIcons: 'assets/Room Icons.JPG',
-  cleaningUtilityIcons: 'assets/Icons 2.JPG',
+  room: 'assets/Basic Room.png',
+  cleaningRoomIcons: 'assets/Room Icons.png',
+  cleaningUtilityIcons: 'assets/Icons 2.png',
 };
 
 const MULTI_FURNITURE_CROP_REGIONS = [
@@ -765,10 +765,10 @@ RUSTIC_FURNITURE_ART.forEach(([assetId, fileName]) => {
   };
 });
 
-ASSET_FILES.furnitureOvens = 'assets/Furniture/Ovens 1.JPG';
-ASSET_FILES.furnitureLamps = 'assets/Furniture/Lamps 1.JPG';
-ASSET_FILES.furnitureTreadmills = 'assets/Hobby Items/Treadmills 1.JPG';
-ASSET_FILES.furnitureEasels = 'assets/Hobby Items/Easels 1.jpg';
+ASSET_FILES.furnitureOvens = 'assets/Furniture/Ovens 1.png';
+ASSET_FILES.furnitureLamps = 'assets/Furniture/Lamps 1.png';
+ASSET_FILES.furnitureTreadmills = 'assets/Hobby Items/Treadmills 1.png';
+ASSET_FILES.furnitureEasels = 'assets/Hobby Items/Easels 1.png';
 ASSET_FILES.furnitureBgBeach = 'assets/Backgrounds/Background Beach.webp';
 ASSET_FILES.furnitureBgCastle = 'assets/Backgrounds/Background Castle.webp';
 ASSET_FILES.furnitureBgOutsideCafe = 'assets/Backgrounds/Background Outside Cafe.webp';
@@ -904,7 +904,133 @@ Object.values(ASSET_CROPS).forEach((crop) => {
 
 const ASSETS = { bed: null, fridge: null, stove: null };
 
-function processRegion(img, crop) {
+// A Photoroom PNG already has a transparent background. Sampling a small
+// downscale is enough to tell that apart from a jpeg or an opaque sheet,
+// which still need the full screen key.
+function sourceImageHasRealAlpha(img) {
+  if (!img || img.videoWidth) return false;
+  if (img._hasRealAlpha !== undefined) return img._hasRealAlpha;
+  const width = img.naturalWidth || img.width;
+  const height = img.naturalHeight || img.height;
+  if (!width || !height) return false;
+  const samples = 48;
+  const canvas = document.createElement('canvas');
+  canvas.width = samples;
+  canvas.height = samples;
+  const context = canvas.getContext('2d', { willReadFrequently: true });
+  if (!context) return false;
+  let hasAlpha = false;
+  try {
+    context.drawImage(img, 0, 0, samples, samples);
+    const data = context.getImageData(0, 0, samples, samples).data;
+    let clear = 0;
+    for (let index = 3; index < data.length; index += 4) {
+      if (data[index] < 250) clear++;
+    }
+    hasAlpha = clear >= 6;
+  } catch (error) {
+    hasAlpha = false;
+  }
+  img._hasRealAlpha = hasAlpha;
+  return hasAlpha;
+}
+
+// True when the buffer itself is a transparent sprite, not a 1px smoothed rim
+// around an opaque video frame.
+function pixelsHaveRealAlpha(data) {
+  let clear = 0;
+  const total = data.length >> 2;
+  for (let index = 3; index < data.length; index += 4) {
+    if (data[index] < 12) clear++;
+  }
+  return clear > total * 0.02 && clear > 24;
+}
+
+function dilateAlphaMask(mask, width, height) {
+  const next = new Uint8Array(mask.length);
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      if (!mask[y * width + x]) continue;
+      const y0 = y > 0 ? y - 1 : 0;
+      const y1 = y + 1 < height ? y + 1 : height - 1;
+      const x0 = x > 0 ? x - 1 : 0;
+      const x1 = x + 1 < width ? x + 1 : width - 1;
+      for (let ny = y0; ny <= y1; ny++) {
+        const row = ny * width;
+        for (let nx = x0; nx <= x1; nx++) next[row + nx] = 1;
+      }
+    }
+  }
+  return next;
+}
+
+// Gentle fringe pass for art that is already transparent. Pixels farther than
+// about 2px from a clear pixel, and fully opaque, are never touched. On the
+// fringe, a strong green or magenta screen colour is faded out and a milder
+// cast is despilled (green clamped to max(red, blue); magenta pulled back the
+// same way). Dark, nearly opaque object colour — a green tower, a pink lip —
+// stays, so the silhouette is not eaten.
+function gentleChromaEdgePass(data, width, height) {
+  const count = width * height;
+  if (!count) return;
+  const clear = new Uint8Array(count);
+  for (let pixel = 0; pixel < count; pixel++) {
+    if (data[pixel * 4 + 3] < 8) clear[pixel] = 1;
+  }
+  const near = dilateAlphaMask(dilateAlphaMask(clear, width, height), width, height);
+  for (let pixel = 0; pixel < count; pixel++) {
+    const index = pixel * 4;
+    const alpha = data[index + 3];
+    if (!alpha) continue;
+    if (alpha >= 250 && !near[pixel]) continue;
+    const red = data[index];
+    const green = data[index + 1];
+    const blue = data[index + 2];
+    const greenStrength = green - Math.max(red, blue);
+    const magentaStrength = Math.min(red, blue) - green;
+    const magentaLike = red > green + 8 && blue > green + 8 && Math.abs(red - blue) <= 90;
+    if (greenStrength >= 36 && green > red + 12 && green > blue + 12) {
+      const strong = greenStrength >= 72 || green >= 150 || alpha < 100;
+      if (strong && alpha < 220) {
+        const kill = greenStrength >= 100 || alpha < 20 ? 1 : Math.min(1, (greenStrength - 20) / 80);
+        const faded = Math.round(alpha * (1 - kill));
+        if (faded < 8) {
+          data[index + 3] = 0;
+          continue;
+        }
+        data[index + 1] = Math.max(red, blue);
+        data[index + 3] = faded;
+        continue;
+      }
+    }
+    if (magentaLike && magentaStrength >= 36) {
+      const lowSide = Math.min(red, blue);
+      const strong = magentaStrength >= 72 || lowSide >= 150 || alpha < 100;
+      if (strong && alpha < 220) {
+        const kill = magentaStrength >= 100 || alpha < 20 ? 1 : Math.min(1, (magentaStrength - 20) / 80);
+        const faded = Math.round(alpha * (1 - kill));
+        if (faded < 8) {
+          data[index + 3] = 0;
+          continue;
+        }
+        data[index] = Math.max(0, red - magentaStrength);
+        data[index + 2] = Math.max(0, blue - magentaStrength);
+        data[index + 3] = faded;
+        continue;
+      }
+    }
+    // Milder spill on a soft or bright fringe only. A nearly opaque dark edge
+    // is the sprite's own colour.
+    if (greenStrength > 8 && green > red && green > blue && (alpha < 180 || green >= 160)) {
+      data[index + 1] = Math.max(red, blue);
+    } else if (magentaLike && magentaStrength > 8 && (alpha < 180 || Math.min(red, blue) >= 160)) {
+      data[index] = Math.max(0, red - magentaStrength);
+      data[index + 2] = Math.max(0, blue - magentaStrength);
+    }
+  }
+}
+
+function processRegion(img, crop, alreadyTransparent) {
   try {
     const iw = img.naturalWidth, ih = img.naturalHeight;
     const sx = Math.round(crop.x * iw);
@@ -932,6 +1058,11 @@ function processRegion(img, crop) {
     const id = g.getImageData(0, 0, sw, sh);
     const px = id.data;
 
+    if (alreadyTransparent) {
+      // Real alpha is already in the file. Skip the flood fill and the full
+      // colour key, and only tidy the screen-coloured fringe.
+      gentleChromaEdgePass(px, sw, sh);
+    } else {
     // dominant background color along the crop's border strip
     const counts = {};
     let best = null, bestN = 0;
@@ -1277,6 +1408,8 @@ function processRegion(img, crop) {
       }
     }
 
+    }
+
     // drop only tiny stray fragments of neighbouring items caught by
     // generous crop windows; meaningful pieces (like a stove cooktop)
     // stay even when the art separates them from the main body
@@ -1330,7 +1463,9 @@ function processRegion(img, crop) {
     // strands, leaving clear pinholes right in the middle of the style.
     // Repair them with the surrounding hair colour so a bob never looks
     // chewed along the crown.
-    if (crop.repairHairGaps) {
+    // Gap fill repairs holes the colour key chewed out. A transparent PNG's
+    // holes are the real background, so that repair stays off for those.
+    if (crop.repairHairGaps && !alreadyTransparent) {
       const holeLimit = Number.isFinite(crop.repairHairGapMaxArea) ? crop.repairHairGapMaxArea : 600;
       const alphaAt = (index) => px[index * 4 + 3];
       const neighboursOf = (index) => {
@@ -1668,14 +1803,16 @@ function cutAssetSheet(key, im) {
     // the room backdrop is trimmed to the room itself so it can be
     // drawn much larger; the grid calibration is auto-converted to
     // the trimmed frame via the crop meta attached to the canvas
-    ASSETS.room = processRegion(im, { x: 0, y: 0, w: 1, h: 1, maxSide: 800, removeGreen: true, removeGreenTolerance: 0, removeGreenMinimum: 10 }) || im;
+    const roomAlreadyTransparent = sourceImageHasRealAlpha(im);
+    ASSETS.room = processRegion(im, { x: 0, y: 0, w: 1, h: 1, maxSide: 800, removeGreen: true, removeGreenTolerance: 0, removeGreenMinimum: 10 }, roomAlreadyTransparent) || im;
     if (typeof resizeRoom === 'function' && geo) {
       resizeRoom();
       drawRoom();
     }
   } else {
+    const alreadyTransparent = sourceImageHasRealAlpha(im);
     Object.entries(ASSET_CROPS).forEach(([sid, crop]) => {
-      if (crop.img === key) ASSETS[sid] = processRegion(im, crop);
+      if (crop.img === key) ASSETS[sid] = processRegion(im, crop, alreadyTransparent);
     });
   }
   if (key === 'developerOhNoFace' && window.weeklyHabitStreaks &&
