@@ -1675,6 +1675,20 @@ function processRegion(img, crop) {
 // and can kill the page on phones.
 const ASSET_LOAD_CONCURRENCY = 3;
 
+// The first screen (the room and the portrait in the top bar) only needs these,
+// so they are decoded before the other 140-odd sheets. Without this the room
+// backdrop is the last sheet in the list and the room sits empty while every
+// outfit, pet and furniture sheet is cut first.
+function assetLoadPriority(key) {
+  if (key === 'room') return 0;
+  if (key === 'moodFrame') return 1;
+  if (key.startsWith('avatarSkin') || key.startsWith('avatarHand') || key.startsWith('avatarFace')) return 1;
+  // The portrait in the top bar shows the worn hairstyle, so the hair sheets
+  // come with the rest of the avatar rather than with the shop art.
+  if (key.startsWith('hair')) return 1;
+  return 2;
+}
+
 // Handles one finished sheet: cuts its crops and repaints the screens that use it.
 function cutAssetSheet(key, im) {
   if (key === 'room') {
@@ -1734,7 +1748,11 @@ function cutAssetSheet(key, im) {
 }
 
 function loadAssets() {
-  const pending = Object.entries(ASSET_FILES);
+  // What the opening screen needs first, then the rest in their listed order.
+  const pending = Object.entries(ASSET_FILES)
+    .map((entry, index) => ({ entry, index, priority: assetLoadPriority(entry[0]) }))
+    .sort((left, right) => left.priority - right.priority || left.index - right.index)
+    .map((item) => item.entry);
   let nextIndex = 0;
   let loading = 0;
 
@@ -1743,6 +1761,8 @@ function loadAssets() {
       const [key, url] = pending[nextIndex++];
       loading += 1;
       const im = new Image();
+      // Let the browser decode off the main thread where it can.
+      im.decoding = 'async';
       const release = () => {
         loading -= 1;
         // decode the next sheet on a later frame so the page can paint first

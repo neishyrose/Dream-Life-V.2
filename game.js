@@ -1709,9 +1709,12 @@ function buildNeeds() {
     const row = document.createElement('div');
     row.className = 'need';
     row.dataset.need = key;
+    // Each daily goal is a little round jar that fills up from the bottom.
     row.innerHTML =
+      '<div class="ncircle" role="img" aria-label="' + label + ', not yet">' +
+        '<div class="nfill" style="--need-color:' + NEED_COLORS[key] + '"></div>' +
+      '</div>' +
       '<span class="nlabel">' + label + '</span>' +
-      '<div class="nbar"><div class="nfill" style="background:' + NEED_COLORS[key] + '"></div></div>' +
       '<span class="nval">not yet</span>';
     box.appendChild(row);
   });
@@ -6314,10 +6317,13 @@ function updateUI() {
     const row = document.querySelector('.need[data-need="' + key + '"]');
     if (!row || !S.needs) return;
     const value = Math.max(0, Math.min(100, Number(S.needs[key]) || 0));
-    row.querySelector('.nfill').style.width = value + '%';
+    row.querySelector('.nfill').style.height = value + '%';
     row.querySelector('.nval').textContent = value <= 0 ? 'not yet' : (value >= 100 ? 'done' : String(Math.round(value)));
-    row.classList.remove('low');
-    row.setAttribute('aria-label', label + (value <= 0 ? ', not yet' : ', ' + Math.round(value) + ' percent'));
+    row.classList.toggle('full', value >= 100);
+    const circle = row.querySelector('.ncircle');
+    if (circle) {
+      circle.setAttribute('aria-label', label + (value <= 0 ? ', not yet' : ', ' + Math.round(value) + ' percent'));
+    }
   });
   drawMoodPortrait();
   renderMultiplierCoinBadge();
