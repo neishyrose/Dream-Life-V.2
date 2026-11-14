@@ -9208,6 +9208,106 @@ const STAR_JAR_POP_FRAMES = [
   'assets/star-jar/pop-5.png',
 ];
 var starJarPopTimer = 0;
+var starJarBurstFrame = 0;
+var starJarBurstGen = 0;
+
+const STAR_BURST_COLORS = ['#3dbe6e', '#b07ae0', '#f48bb8', '#5aa8ee', '#ffffff'];
+const STAR_BURST_MS = 1500;
+
+function starJarReducedMotion() {
+  return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+}
+
+function stopStarJarBurst() {
+  starJarBurstGen += 1;
+  if (starJarBurstFrame) cancelAnimationFrame(starJarBurstFrame);
+  starJarBurstFrame = 0;
+  const canvas = document.getElementById('star-jar-burst');
+  if (canvas) canvas.remove();
+}
+
+// A short pixel burst from the jar neck. Only the profile claim starts it,
+// and the canvas is taken down as soon as the sparkles fade.
+function playStarJarBurst() {
+  if (typeof currentScreen === 'undefined' || currentScreen !== 'profile') return;
+  const img = $('#star-jar-image');
+  if (!img) return;
+  stopStarJarBurst();
+  const generation = starJarBurstGen;
+  const reduced = starJarReducedMotion();
+  const rect = img.getBoundingClientRect();
+  const originX = rect.left + rect.width * 0.5;
+  const originY = rect.top + rect.height * 0.36;
+  const canvas = document.createElement('canvas');
+  canvas.id = 'star-jar-burst';
+  canvas.className = 'star-jar-burst';
+  canvas.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(canvas);
+  const ctx = canvas.getContext('2d');
+  if (!ctx) {
+    canvas.remove();
+    return;
+  }
+  const count = reduced ? 18 : 72;
+  const particles = [];
+  for (let i = 0; i < count; i++) {
+    const spread = reduced ? Math.PI * 0.5 : Math.PI * 1.05;
+    const angle = -Math.PI / 2 + (Math.random() - 0.5) * spread;
+    const speed = (reduced ? 36 : 200) + Math.random() * (reduced ? 50 : 320);
+    const mood = STAR_BURST_COLORS[i % 4];
+    particles.push({
+      x: originX + (Math.random() - 0.5) * (reduced ? 4 : 8),
+      y: originY + (Math.random() - 0.5) * 3,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
+      size: 2 + Math.floor(Math.random() * 3),
+      color: Math.random() < 0.14 ? '#ffffff' : mood,
+      twinkle: 5 + Math.random() * 9,
+      phase: Math.random() * Math.PI * 2,
+      drift: (Math.random() - 0.5) * (reduced ? 6 : 16),
+    });
+  }
+  const gravity = reduced ? 80 : 420;
+  const fit = () => {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.max(1, Math.round(window.innerWidth * dpr));
+    canvas.height = Math.max(1, Math.round(window.innerHeight * dpr));
+    canvas.style.width = window.innerWidth + 'px';
+    canvas.style.height = window.innerHeight + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.imageSmoothingEnabled = false;
+  };
+  fit();
+  const started = performance.now();
+  let last = started;
+  const tick = (now) => {
+    if (generation !== starJarBurstGen) return;
+    if (currentScreen !== 'profile' || !canvas.isConnected) {
+      stopStarJarBurst();
+      return;
+    }
+    const elapsed = now - started;
+    const life = Math.min(1, elapsed / STAR_BURST_MS);
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    const fade = life < 0.6 ? 1 : Math.max(0, 1 - (life - 0.6) / 0.4);
+    ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    particles.forEach((spark) => {
+      spark.vy += gravity * dt;
+      spark.vx += spark.drift * dt;
+      spark.x += spark.vx * dt;
+      spark.y += spark.vy * dt;
+      const twinkle = 0.4 + 0.6 * Math.abs(Math.sin(elapsed * 0.001 * spark.twinkle + spark.phase));
+      ctx.globalAlpha = fade * twinkle;
+      ctx.fillStyle = spark.color;
+      ctx.fillRect(Math.round(spark.x), Math.round(spark.y), spark.size, spark.size);
+    });
+    ctx.globalAlpha = 1;
+    if (life < 1) starJarBurstFrame = requestAnimationFrame(tick);
+    else stopStarJarBurst();
+  };
+  starJarBurstFrame = requestAnimationFrame(tick);
+}
 
 function starJarView() {
   if (!S || !window.lifeGoals || typeof lifeGoals.ensureStarJar !== 'function') return null;
@@ -9267,6 +9367,8 @@ function playStarJarPop(onDone) {
   let frame = 0;
   const step = () => {
     img.src = STAR_JAR_POP_FRAMES[frame];
+    // Frame 3 is the cork leaving the neck. The glitter leaves with it.
+    if (frame === 2) playStarJarBurst();
     if (frame < STAR_JAR_POP_FRAMES.length - 1) {
       frame += 1;
       starJarPopTimer = setTimeout(step, 120);
