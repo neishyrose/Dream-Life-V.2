@@ -6834,8 +6834,12 @@ const lastAvatarThought = {};
 
 function resizeRoom() {
   const wrap = $('#roomwrap');
-  if (!wrap || wrap.clientWidth <= 8) return;
-  const W = Math.min(wrap.clientWidth - 8, 520);
+  if (!wrap || wrap.clientWidth <= 8 || wrap.clientHeight <= 8) return;
+  // Fit the opening on both axes and keep the room picture's aspect ratio.
+  // The bitmap is never stretched: a short screen scales it down uniformly.
+  const maxW = wrap.clientWidth;
+  const maxH = wrap.clientHeight;
+  let W = maxW;
   let H;
   if (ASSETS.room) {
     // the imported room picture defines the whole scene
@@ -6847,6 +6851,11 @@ function resizeRoom() {
     const oy = WH + 16;
     const charU = tw / 24;
     H = Math.round(oy + GRID * th + charU * 32 * 0.55 + 20);
+  }
+  if (H > maxH && H > 0) {
+    const aspect = W / H;
+    H = Math.max(1, Math.round(maxH));
+    W = Math.max(1, Math.round(H * aspect));
   }
   const dpr = Math.min(2, window.devicePixelRatio || 1);
   const renderScale = dpr;
@@ -9921,7 +9930,8 @@ function initSettings() {
   const closeSettings = () => {
     saveSetting();
     backdrop.classList.add('hidden');
-    settingsButton.focus({ preventScroll: true });
+    const gear = document.getElementById('console-gear');
+    (gear || settingsButton).focus({ preventScroll: true });
   };
   const openSettings = () => {
     if (!S) return;
