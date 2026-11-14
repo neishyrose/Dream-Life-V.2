@@ -1937,6 +1937,7 @@ function showScreen(screen) {
   }
   refreshScrollHints();
   if (window.GameAudio) GameAudio.setScene(currentScreen);
+  applyInterfaceTheme();
 }
 
 function initDecorate() {
@@ -8371,6 +8372,166 @@ function initScreenNavScroll() {
   }
 }
 
+/* ---------------- interface background themes ----------------
+   Add a pattern by putting an image in assets/themes/ and appending one
+   entry to INTERFACE_THEMES. speed is the file's tile height divided by
+   the seconds one repeat should take (Hearts: one displayed tile every
+   25 seconds). tileWidth and tileHeight are the file size.
+   Each horizontal row of Hearts places one heart per tile, and the next
+   row is offset by half a tile. columnsPerTile 1 and columnsAcross 4 draw
+   the tile at a quarter of the screen width, about 98×89 on a 390px phone,
+   so a row holds about four hearts.
+   Choose where it shows by editing THEME_SCREENS. Known screen ids:
+     menu      log in / sign up
+     room      main room (pattern sits around the scene art and panels)
+     decorate  the same room scene while the decorate panel is open
+     profile   profile
+     dressup, collection, streaks, tasks, shop
+   Tasks, shop, collection, dress up, and streak headings are given a solid
+   plate while a theme is visible, so those ids can be added without the
+   pattern running behind their text. The room scene, character, furniture,
+   and panels stay above the pattern.
+*/
+const DEFAULT_THEME_ID = 'hearts';
+const INTERFACE_THEMES = [
+  { id: 'plain', name: 'Plain', image: '', tileWidth: 0, tileHeight: 0, speed: 0 },
+  {
+    id: 'hearts',
+    name: 'Hearts',
+    image: 'assets/themes/hearts.png',
+    tileWidth: 376,
+    tileHeight: 342,
+    columnsPerTile: 1,
+    columnsAcross: 4,
+    smooth: true,
+    speed: 342 / 25,
+  },
+];
+const THEME_SCREENS = ['menu', 'profile', 'room', 'decorate'];
+let interfaceThemeSession = null;
+let interfaceThemeVisualKey = '';
+
+function defaultThemeMotion() {
+  return !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+function normalizeThemeSettings(settings) {
+  const known = INTERFACE_THEMES.some((theme) => theme.id === settings.themeId);
+  settings.themeId = known ? settings.themeId : DEFAULT_THEME_ID;
+  if (typeof settings.movingBackground !== 'boolean') settings.movingBackground = defaultThemeMotion();
+  return settings;
+}
+
+function interfaceThemeById(id) {
+  return INTERFACE_THEMES.find((theme) => theme.id === id) || INTERFACE_THEMES[0];
+}
+
+function interfaceThemeChoice() {
+  if (typeof S !== 'undefined' && S) {
+    if (!S.settings || typeof S.settings !== 'object' || Array.isArray(S.settings)) S.settings = {};
+    const settings = normalizeThemeSettings(S.settings);
+    return { themeId: settings.themeId, movingBackground: settings.movingBackground };
+  }
+  if (interfaceThemeSession) return interfaceThemeSession;
+  return { themeId: DEFAULT_THEME_ID, movingBackground: defaultThemeMotion() };
+}
+
+function interfaceThemeScreen() {
+  const auth = document.getElementById('auth');
+  const app = document.getElementById('app');
+  if (auth && app && !auth.classList.contains('hidden') && app.classList.contains('hidden')) return 'menu';
+  return typeof currentScreen === 'string' ? currentScreen : 'room';
+}
+
+function rememberInterfaceTheme() {
+  interfaceThemeSession = interfaceThemeChoice();
+}
+
+function themeDisplaySize(theme) {
+  const fileW = theme.tileWidth;
+  const fileH = theme.tileHeight;
+  if (!(theme.columnsAcross > 0) || !(theme.columnsPerTile > 0) || !(fileW > 0) || !(fileH > 0)) {
+    return { width: fileW, height: fileH };
+  }
+  const screenW = Math.max(1, document.documentElement.clientWidth || window.innerWidth || fileW);
+  const width = Math.max(1, Math.round(screenW * theme.columnsPerTile / theme.columnsAcross));
+  const height = Math.max(1, Math.round(width * fileH / fileW));
+  return { width: width, height: height };
+}
+
+function applyInterfaceTheme() {
+  const sheet = document.getElementById('theme-sheet');
+  if (!sheet) return;
+  const screen = interfaceThemeScreen();
+  const choice = interfaceThemeChoice();
+  const theme = interfaceThemeById(choice.themeId);
+  const show = !!(theme.image && THEME_SCREENS.indexOf(screen) !== -1);
+  document.body.classList.toggle('theme-on', show);
+  document.body.dataset.themeScreen = screen;
+  if (!show) {
+    sheet.style.animationPlayState = 'paused';
+    return;
+  }
+  const display = themeDisplaySize(theme);
+  const visualKey = theme.id + '|' + display.width + 'x' + display.height + '|' + theme.speed;
+  if (visualKey !== interfaceThemeVisualKey) {
+    interfaceThemeVisualKey = visualKey;
+    const steps = Math.max(1, display.height);
+    const seconds = theme.speed > 0 ? Math.round((theme.tileHeight / theme.speed) * 1000) / 1000 : 25;
+    // The end position is a whole number of pixels, and steps() holds each
+    // pixel, so the repeat cannot shimmer between pixels.
+    let keyframes = document.getElementById('theme-scroll-style');
+    if (!keyframes) {
+      keyframes = document.createElement('style');
+      keyframes.id = 'theme-scroll-style';
+      document.head.appendChild(keyframes);
+    }
+    keyframes.textContent = '@keyframes theme-scroll{from{transform:translate3d(0,0,0)}to{transform:translate3d(0,-' + steps + 'px,0)}}';
+    sheet.style.setProperty('--theme-image', 'url("' + theme.image.replace(/"/g, '%22') + '")');
+    sheet.style.setProperty('--theme-tile-w', display.width + 'px');
+    sheet.style.setProperty('--theme-tile-h', display.height + 'px');
+    sheet.style.imageRendering = theme.smooth ? 'auto' : 'pixelated';
+    sheet.style.animation = 'theme-scroll ' + seconds + 's steps(' + steps + ') infinite';
+  }
+  const moving = !!choice.movingBackground && !document.hidden;
+  sheet.style.animationPlayState = moving ? 'running' : 'paused';
+}
+
+function syncInterfaceThemeControls() {
+  const choice = interfaceThemeChoice();
+  document.querySelectorAll('.settings-theme-choice').forEach((button) => {
+    const selected = button.dataset.themeId === choice.themeId;
+    button.setAttribute('aria-checked', selected ? 'true' : 'false');
+    button.classList.toggle('on', selected);
+  });
+  const motion = document.getElementById('settings-theme-motion');
+  if (motion) motion.checked = !!choice.movingBackground;
+}
+
+function buildInterfaceThemePicker(picker) {
+  if (!picker || picker.childElementCount) return;
+  INTERFACE_THEMES.forEach((theme) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'settings-theme-choice';
+    button.dataset.themeId = theme.id;
+    button.textContent = theme.name;
+    button.setAttribute('role', 'radio');
+    button.setAttribute('aria-checked', 'false');
+    picker.appendChild(button);
+  });
+  picker.addEventListener('click', (event) => {
+    const button = event.target instanceof Element ? event.target.closest('.settings-theme-choice') : null;
+    if (!button || !S) return;
+    getGameSettings().themeId = button.dataset.themeId;
+    syncInterfaceThemeControls();
+    applyInterfaceTheme();
+    save();
+  });
+}
+
+applyInterfaceTheme();
+window.addEventListener('resize', applyInterfaceTheme);
 initAuth();
 initTasks();
 initShop();
@@ -8393,6 +8554,7 @@ window.addEventListener('beforeunload', save);
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) save();
   else if (S) { processWork(); updateUI(); }
+  applyInterfaceTheme();
 });
 
 
@@ -9621,7 +9783,15 @@ applyBalanceCatalog();
 
 /* ---------------- settings ---------------- */
 
-const DEFAULT_GAME_SETTINGS = { soundEffects: 70, soundEnabled: true, music: 30, musicEnabled: true, haptics: true };
+const DEFAULT_GAME_SETTINGS = {
+  soundEffects: 70,
+  soundEnabled: true,
+  music: 30,
+  musicEnabled: true,
+  haptics: true,
+  themeId: DEFAULT_THEME_ID,
+  movingBackground: true,
+};
 let settingsAudioBus = null;
 let settingsAudioBusContext = null;
 
@@ -9631,7 +9801,13 @@ function clampSettingsVolume(value, fallback) {
 }
 
 function getGameSettings() {
-  if (!S) return { ...DEFAULT_GAME_SETTINGS };
+  if (!S) {
+    return {
+      ...DEFAULT_GAME_SETTINGS,
+      themeId: DEFAULT_THEME_ID,
+      movingBackground: defaultThemeMotion(),
+    };
+  }
   const settings = S.settings && typeof S.settings === 'object' && !Array.isArray(S.settings) ? S.settings : {};
   settings.soundEffects = clampSettingsVolume(settings.soundEffects, DEFAULT_GAME_SETTINGS.soundEffects);
   settings.soundEnabled = typeof settings.soundEnabled === 'boolean' ? settings.soundEnabled : DEFAULT_GAME_SETTINGS.soundEnabled;
@@ -9639,6 +9815,7 @@ function getGameSettings() {
   settings.musicEnabled = typeof settings.musicEnabled === 'boolean' ? settings.musicEnabled : DEFAULT_GAME_SETTINGS.musicEnabled;
   delete settings.musicPlaybackVersion;
   settings.haptics = typeof settings.haptics === 'boolean' ? settings.haptics : DEFAULT_GAME_SETTINGS.haptics;
+  normalizeThemeSettings(settings);
   S.settings = settings;
   return settings;
 }
@@ -9691,6 +9868,8 @@ function initSettings() {
       '<label class="settings-toggle" for="settings-music-enabled"><span>Music</span><input id="settings-music-enabled" type="checkbox" checked></label>' +
       '<label class="settings-slider" for="settings-music"><span><span>Music volume</span><output id="settings-music-value" for="settings-music">30%</output></span><input id="settings-music" type="range" min="0" max="100" step="1" value="30"></label>' +
       '<label class="settings-haptics" for="settings-haptics"><span>Haptic Feedback</span><input id="settings-haptics" type="checkbox" checked></label>' +
+      '<div class="settings-theme"><span id="settings-theme-label">Background</span><div id="settings-theme-picker" class="settings-theme-picker" role="radiogroup" aria-labelledby="settings-theme-label"></div></div>' +
+      '<label class="settings-toggle" for="settings-theme-motion"><span>Moving background</span><input id="settings-theme-motion" type="checkbox"></label>' +
     '</div>' +
     '<details class="settings-credits"><summary>Audio credits</summary><div id="settings-credits-body" class="settings-credits-body"></div></details>' +
     '<button id="settings-report-bug" class="settings-report-button" type="button">Report Bug</button>' +
@@ -9711,6 +9890,8 @@ function initSettings() {
   const musicInput = $('#settings-music');
   const musicToggle = $('#settings-music-enabled');
   const hapticsInput = $('#settings-haptics');
+  const themeMotionInput = $('#settings-theme-motion');
+  buildInterfaceThemePicker($('#settings-theme-picker'));
   const creditsBody = $('#settings-credits-body');
   if (creditsBody && window.GameAudio) creditsBody.innerHTML = GameAudio.creditsHtml();
   if (window.GameAudio && S) GameAudio.applySettings(getGameSettings());
@@ -9725,6 +9906,7 @@ function initSettings() {
     musicToggle.checked = settings.musicEnabled !== false;
     musicInput.value = String(settings.music);
     hapticsInput.checked = settings.haptics;
+    syncInterfaceThemeControls();
     $('#settings-sfx-value').textContent = settings.soundEffects + '%';
     $('#settings-music-value').textContent = settings.music + '%';
   };
@@ -9824,8 +10006,16 @@ function initSettings() {
     getGameSettings().haptics = hapticsInput.checked;
     saveSetting();
   });
+  themeMotionInput.addEventListener('change', () => {
+    getGameSettings().movingBackground = themeMotionInput.checked;
+    applyInterfaceTheme();
+    saveSetting();
+  });
   $('#settings-logout').addEventListener('click', () => {
-    if (S) save();
+    if (S) {
+      rememberInterfaceTheme();
+      save();
+    }
     if (raf !== null) cancelAnimationFrame(raf);
     raf = null;
     S = null;
@@ -9837,6 +10027,7 @@ function initSettings() {
     $('#popupback').classList.add('hidden');
     $('#app').classList.add('hidden');
     $('#auth').classList.remove('hidden');
+    applyInterfaceTheme();
     $('#li-pass').value = '';
     switchTab(true);
     $('#li-user').focus({ preventScroll: true });
