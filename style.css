@@ -2290,8 +2290,14 @@ h1, h2, h3, h4, h5, h6,
 .settings-slider output { color: var(--soft-berry); font-family: 'PixeloidMono', monospace; }
 .settings-slider input[type="range"] { width: 100%; margin: 0; accent-color: var(--soft-berry); }
 .settings-note { margin: -6px 0 0; color: var(--ink-soft); font-size: 10px; line-height: 1.45; }
-.settings-haptics { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 10px; border-top: 1px solid var(--muted-amethyst); color: var(--deep-plum); font-size: 12px; font-weight: 800; }
-.settings-haptics input { width: 20px; height: 20px; margin: 0; accent-color: var(--soft-berry); }
+.settings-haptics, .settings-toggle { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: var(--deep-plum); font-size: 12px; font-weight: 800; }
+.settings-haptics { padding-top: 10px; border-top: 1px solid var(--muted-amethyst); }
+.settings-haptics input, .settings-toggle input { width: 20px; height: 20px; margin: 0; accent-color: var(--soft-berry); }
+.settings-credits { margin-top: 4px; color: var(--deep-plum); font-size: 10px; font-weight: 600; line-height: 1.45; }
+.settings-credits summary { cursor: pointer; font-size: 12px; font-weight: 800; }
+.settings-credits-body { max-height: 220px; margin-top: 8px; overflow: auto; padding-right: 4px; }
+.settings-credits-body p { margin: 0 0 8px; }
+.settings-credits-body a { color: var(--soft-berry); }
 #settings-logout { width: 100%; margin-top: 20px; border-color: var(--soft-berry); background: var(--light-pastel); color: var(--midnight-rose); }
 .settings-report-button { width: 100%; margin-top: 14px; border-color: var(--muted-sky); background: var(--soft-ice); color: var(--deep-plum); }
 .settings-bug-report-form { display: grid; gap: 8px; margin-top: 10px; padding: 10px; border: 2px solid var(--muted-amethyst); background: var(--warm-parchment); }

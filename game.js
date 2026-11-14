@@ -1697,6 +1697,10 @@ function enterApp() {
   raf = requestAnimationFrame(loop);
   if (S.onboardingComplete === false) startOnboardingDressUp();
   else maybeShowEnergyCheckIn();
+  if (window.GameAudio) {
+    GameAudio.endBoot();
+    GameAudio.setActive(true);
+  }
 }
 
 function careerName() {
@@ -1867,6 +1871,7 @@ function showScreen(screen) {
     raf = requestAnimationFrame(loop);
   }
   refreshScrollHints();
+  if (window.GameAudio) GameAudio.setScene(currentScreen);
 }
 
 function initDecorate() {
@@ -1936,6 +1941,7 @@ function initProfile() {
       noteGoalMorning();
       save();
       updateUI();
+      if (window.GameAudio) GameAudio.play('confirm');
       toast('Wake-up time saved. Daily goals reset then.');
     });
   }
@@ -2258,6 +2264,7 @@ function checkCollectionCardCompletions() {
   // be queued behind it and popped up again once the prize was collected.
   const prizeCardId = newlyCompleted.find((cardId) => collectionCardRewardIds(cardId).length);
   if (prizeCardId) openCardPrize(prizeCardId);
+  else if (newlyCompleted.length && window.GameAudio) GameAudio.play('card', { musical: true });
   return newlyCompleted.length;
 }
 
@@ -2403,6 +2410,7 @@ function openCardPrize(cardId) {
   const collect = $('#cardprize-collect');
   if (collect) collect.classList.add('hidden');
   backdrop.classList.remove('hidden');
+  if (window.GameAudio) GameAudio.playGift();
   if (!cardPrizeVideo) {
     cardPrizeVideo = $('#cardprize-video');
     if (cardPrizeVideo) {
@@ -3427,6 +3435,7 @@ function equippedItem(item, look) {
 function applyDressItem(item) {
   if (!S || !profileDressMode) return;
   if (!onboardingDressUp && !S.inventory.includes(item.id)) return;
+  if (window.GameAudio) GameAudio.play(item.category === 'backgrounds' || item.category === 'effects' ? 'click' : 'cloth');
   const look = dressPreviewLook || (dressPreviewLook = { ...S.look });
   if (item.category === 'backgrounds') {
     dressPreviewBackgroundId = dressPreviewBackgroundId === item.id ? '' : item.id;
@@ -3633,6 +3642,7 @@ function renderSkinToneChoices() {
     label.textContent = option.name;
     button.append(swatch, label);
     button.onclick = () => {
+      if (window.GameAudio) GameAudio.play('click');
       look.skinTone = option.id;
       if (!profileDressMode) save();
       drawProfileAvatar();
@@ -3661,6 +3671,7 @@ function renderEyeColourChoices() {
     label.textContent = option.name;
     button.append(swatch, label);
     button.onclick = () => {
+      if (window.GameAudio) GameAudio.play('click');
       look.eyeColor = option.id;
       drawProfileAvatar();
       renderDressItems();
@@ -4049,13 +4060,19 @@ function recordTaskStreak() {
   }
   streak.lastDay = today;
   if (!Array.isArray(streak.claimed)) streak.claimed = [];
+  let claimedMilestone = false;
   streakMilestoneList(streak.count).forEach((reward) => {
     if (streak.count < reward.days || streak.claimed.includes(reward.days)) return;
     streak.claimed.push(reward.days);
+    claimedMilestone = true;
     const coinAward = awardDailyCoins(reward.coins);
     if (reward.energy) S.energy = S.unlimitedEnergy ? ENERGY_MAX : Math.min(ENERGY_MAX, S.energy + reward.energy);
     toast(reward.days + '-day task streak! +' + coinAward.coins + ' coins');
   });
+  if (window.GameAudio) {
+    if (savedByRest) GameAudio.play('rest', { musical: true, volume: 0.72 });
+    if (claimedMilestone) GameAudio.play('streak', { musical: true, delay: savedByRest ? 280 : 0 });
+  }
   if (savedByRest) save();
 }
 
@@ -4134,6 +4151,8 @@ function grantPlayerXP(amount) {
     showPlayerLevelUpNotification(S.playerLevel);
     if (currentScreen === 'shop') renderShop();
     if (currentScreen === 'collection') renderCollectionScreen();
+  } else if (window.GameAudio) {
+    GameAudio.play('xp', { volume: 0.8 });
   }
   return levelsGained;
 }
@@ -4468,6 +4487,7 @@ function renderDecorPanel() {
     button.appendChild(thumbnail);
     button.onclick = () => {
       selectedDecorId = item.id;
+      if (window.GameAudio) GameAudio.play('furniture-select');
       renderDecorPanel();
     };
     placedList.appendChild(button);
@@ -4508,6 +4528,7 @@ function renderDecorPanel() {
           renderDecorPanel();
           return;
         }
+        if (window.GameAudio) GameAudio.play('furniture-select');
         renderDecorPanel();
       };
       storageList.appendChild(button);
@@ -4706,6 +4727,7 @@ function placeSelectedWallItem(cell) {
   save();
   renderDecorPanel();
   drawRoom();
+  if (window.GameAudio) GameAudio.play('furniture-place');
   toast('Placed on the wall');
 }
 
@@ -4781,6 +4803,7 @@ function placeSelectedFurniture(gx, gy) {
   save();
   renderDecorPanel();
   drawRoom();
+  if (window.GameAudio) GameAudio.play('furniture-place');
   toast('Furniture placed');
 }
 
@@ -4799,6 +4822,7 @@ function storeSelectedFurniture() {
   save();
   renderDecorPanel();
   drawRoom();
+  if (window.GameAudio) GameAudio.play('furniture-remove');
   toast('Put in storage');
 }
 
@@ -4810,6 +4834,7 @@ function rotateSelectedFurniture() {
     item.rotation = item.rotation ? 0 : 1;
     save();
     renderDecorPanel();
+    if (window.GameAudio) GameAudio.play('furniture-rotate');
     toast('Clock flipped left/right');
     return;
   }
@@ -4832,6 +4857,7 @@ function rotateSelectedFurniture() {
   save();
   renderDecorPanel();
   drawRoom();
+  if (window.GameAudio) GameAudio.play('furniture-rotate');
   toast('Furniture rotated 90°');
 }
 
@@ -5319,6 +5345,10 @@ function setPersonalTaskProgress(taskId, value, source) {
       return;
     }
   }
+  if (window.GameAudio && percent !== currentProgress) {
+    if (percent < currentProgress) GameAudio.play('cancel', { volume: 0.7 });
+    else GameAudio.playTask(task.title);
+  }
   save();
   renderTasks();
 }
@@ -5535,159 +5565,20 @@ function refreshTaskTimers() {
   });
 }
 
-let coinAudioContext = null;
-
 function playCoinCollectSound(delayMs) {
-  const AudioContextType = window.AudioContext || window.webkitAudioContext;
-  if (!AudioContextType) return;
-  try {
-    if (!coinAudioContext || coinAudioContext.state === 'closed') coinAudioContext = new AudioContextType();
-    const context = coinAudioContext;
-    const playNotes = () => {
-      const startAt = context.currentTime + Math.max(0, delayMs) / 1000;
-      [1047, 1319, 1760, 2093].forEach((frequency, index) => {
-        const start = startAt + index * 0.075;
-        const oscillator = context.createOscillator();
-        const gain = context.createGain();
-        oscillator.type = 'triangle';
-        oscillator.frequency.setValueAtTime(frequency, start);
-        gain.gain.setValueAtTime(0.0001, start);
-        gain.gain.exponentialRampToValueAtTime(0.14, start + 0.012);
-        gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.19);
-        oscillator.connect(gain);
-        gain.connect(soundEffectsOutput(context));
-        oscillator.start(start);
-        oscillator.stop(start + 0.2);
-      });
-    };
-    if (context.state === 'running') playNotes();
-    else context.resume().then(playNotes).catch(() => {});
-  } catch (error) {}
+  if (window.GameAudio) GameAudio.play('coins', { delay: delayMs || 0 });
 }
 
 function playShopPurchaseSound() {
-  const AudioContextType = window.AudioContext || window.webkitAudioContext;
-  if (!AudioContextType) return;
-  try {
-    if (!coinAudioContext || coinAudioContext.state === 'closed') coinAudioContext = new AudioContextType();
-    const context = coinAudioContext;
-    const playNotes = () => {
-      const startAt = context.currentTime;
-      const playRegisterClick = (start, duration, volume, centerFrequency) => {
-        const bufferSize = Math.max(1, Math.floor(context.sampleRate * duration));
-        const buffer = context.createBuffer(1, bufferSize, context.sampleRate);
-        const samples = buffer.getChannelData(0);
-        for (let index = 0; index < bufferSize; index++) {
-          samples[index] = (Math.random() * 2 - 1) * (1 - index / bufferSize);
-        }
-        const click = context.createBufferSource();
-        const filter = context.createBiquadFilter();
-        const gain = context.createGain();
-        click.buffer = buffer;
-        filter.type = 'bandpass';
-        filter.frequency.setValueAtTime(centerFrequency, start);
-        filter.Q.setValueAtTime(0.7, start);
-        gain.gain.setValueAtTime(0.0001, start);
-        gain.gain.exponentialRampToValueAtTime(volume, start + 0.003);
-        gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
-        click.connect(filter);
-        filter.connect(gain);
-        gain.connect(soundEffectsOutput(context));
-        click.start(start);
-        click.stop(start + duration + 0.005);
-      };
-      playRegisterClick(startAt, 0.045, 0.065, 1700);
-      playRegisterClick(startAt + 0.245, 0.05, 0.045, 950);
-      const notes = [
-        { frequency: 659, offset: 0.015, duration: 0.075, volume: 0.04, type: 'square', slideTo: 440 },
-        { frequency: 1318, offset: 0.07, duration: 0.28, volume: 0.09, type: 'triangle' },
-        { frequency: 1976, offset: 0.07, duration: 0.21, volume: 0.04, type: 'sine' },
-        { frequency: 2637, offset: 0.08, duration: 0.13, volume: 0.025, type: 'sine' },
-        { frequency: 1568, offset: 0.245, duration: 0.16, volume: 0.05, type: 'triangle' },
-        { frequency: 2349, offset: 0.245, duration: 0.11, volume: 0.02, type: 'sine' },
-      ];
-      notes.forEach((note) => {
-        const start = startAt + note.offset;
-        const oscillator = context.createOscillator();
-        const gain = context.createGain();
-        oscillator.type = note.type;
-        oscillator.frequency.setValueAtTime(note.frequency, start);
-        if (note.slideTo) oscillator.frequency.exponentialRampToValueAtTime(note.slideTo, start + note.duration);
-        gain.gain.setValueAtTime(0.0001, start);
-        gain.gain.exponentialRampToValueAtTime(note.volume, start + 0.008);
-        gain.gain.exponentialRampToValueAtTime(0.0001, start + note.duration);
-        oscillator.connect(gain);
-        gain.connect(soundEffectsOutput(context));
-        oscillator.start(start);
-        oscillator.stop(start + note.duration + 0.01);
-      });
-    };
-    if (context.state === 'running') playNotes();
-    else context.resume().then(playNotes).catch(() => {});
-  } catch (error) {}
+  if (window.GameAudio) GameAudio.play('shop-coins');
 }
 
-function playMenuButtonSound(button) {
-  const AudioContextType = window.AudioContext || window.webkitAudioContext;
-  if (!AudioContextType) return;
-  try {
-    if (!coinAudioContext || coinAudioContext.state === 'closed') coinAudioContext = new AudioContextType();
-    const context = coinAudioContext;
-    const buttonKey = button.id || button.dataset.shopCategory || button.dataset.clothingSubcategory ||
-      button.dataset.dressCategory || button.textContent.trim() || 'menu';
-    let toneHash = 0;
-    for (let index = 0; index < buttonKey.length; index++) {
-      toneHash = (toneHash * 31 + buttonKey.charCodeAt(index)) % 100000;
-    }
-    const baseFrequency = 720 + (toneHash % 9) * 28;
-    const playNotes = () => {
-      [baseFrequency, baseFrequency * 1.25].forEach((frequency, index) => {
-        const start = context.currentTime + index * 0.065;
-        const oscillator = context.createOscillator();
-        const gain = context.createGain();
-        oscillator.type = 'square';
-        oscillator.frequency.setValueAtTime(frequency, start);
-        gain.gain.setValueAtTime(0.0001, start);
-        gain.gain.exponentialRampToValueAtTime(0.045, start + 0.008);
-        gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.07);
-        oscillator.connect(gain);
-        gain.connect(soundEffectsOutput(context));
-        oscillator.start(start);
-        oscillator.stop(start + 0.075);
-      });
-    };
-    if (context.state === 'running') playNotes();
-    else context.resume().then(playNotes).catch(() => {});
-  } catch (error) {}
+function playMenuButtonSound() {
+  if (window.GameAudio) GameAudio.play('click');
 }
 
 function playLevelUpSound() {
-  const AudioContextType = window.AudioContext || window.webkitAudioContext;
-  if (!AudioContextType) return;
-  try {
-    if (!coinAudioContext || coinAudioContext.state === 'closed') coinAudioContext = new AudioContextType();
-    const context = coinAudioContext;
-    const playNotes = () => {
-      const notes = [523, 659, 784, 1047, 1319, 1568];
-      notes.forEach((frequency, index) => {
-        const start = context.currentTime + index * 0.105;
-        const duration = index === notes.length - 1 ? 0.32 : 0.09;
-        const oscillator = context.createOscillator();
-        const gain = context.createGain();
-        oscillator.type = 'square';
-        oscillator.frequency.setValueAtTime(frequency, start);
-        gain.gain.setValueAtTime(0.0001, start);
-        gain.gain.exponentialRampToValueAtTime(0.065, start + 0.012);
-        gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
-        oscillator.connect(gain);
-        gain.connect(soundEffectsOutput(context));
-        oscillator.start(start);
-        oscillator.stop(start + duration + 0.01);
-      });
-    };
-    if (context.state === 'running') playNotes();
-    else context.resume().then(playNotes).catch(() => {});
-  } catch (error) {}
+  if (window.GameAudio) GameAudio.play('levelup', { musical: true });
 }
 
 function animateTaskRewardCoins(source, coinAmount) {
@@ -5813,7 +5704,7 @@ function delegateTask(id) {
   });
 }
 
-function completeTask(id, checkbox) {
+function completeTask(id, checkbox, silent) {
   const task = S.tasks.find((item) => item.id === id);
   if (!task || taskIsDone(task)) return;
   const subtasks = Array.isArray(task.subtasks) ? task.subtasks : [];
@@ -5841,6 +5732,7 @@ function completeTask(id, checkbox) {
   save();
   updateUI();
   animateTaskRewardCoins(checkbox, reward.coins);
+  if (!silent && window.GameAudio) GameAudio.playTask(task.title);
   renderTasks();
 }
 
@@ -5866,13 +5758,15 @@ function completeSubtask(taskId, subtaskId, checkbox) {
   }
   if (subtasks.every((item) => item.completed)) {
     task.progressPercent = 100;
-    completeTask(taskId, checkbox);
+    if (window.GameAudio) GameAudio.playTask(task.title);
+    completeTask(taskId, checkbox, true);
     return;
   }
   recordTaskStreak();
   save();
   updateUI();
   renderTasks();
+  if (window.GameAudio) GameAudio.playTask(task.title);
 }
 
 function initShop() {
@@ -6704,6 +6598,7 @@ let HIT = [];
 
 
 const wander = { x: 4.5, y: 4.5, tx: 4.5, ty: 4.5, waiting: 0, path: [] }; // character wander state
+let footstepClock = 0;
 const roomPetAnimations = new Map();
 let pendingRoomPopupId = null;
 const ROOM_THOUGHTS = {
@@ -7126,6 +7021,7 @@ function drawRoomSurfaceLayers() {
 }
 
 function drawRoom() {
+  if (!geo || !geo.door) return;
   const { W, H, tw, th, oy, u, charU } = geo;
   HIT = [];
   ctx.clearRect(0, 0, W, H);
@@ -7840,6 +7736,13 @@ function updateChar(dt) {
     }
     wander.x = nextX;
     wander.y = nextY;
+    footstepClock += dt;
+    if (footstepClock >= 0.42) {
+      footstepClock = 0;
+      if (!document.hidden && (currentScreen === 'room' || currentScreen === 'decorate') && window.GameAudio) {
+        GameAudio.play('footstep', { volume: 0.42, pitchVariance: 0.09 });
+      }
+    }
   }
 }
 
@@ -7902,6 +7805,7 @@ function loop(now) {
   const dt = Math.min((now - lastFrame) / 1000, 0.1);
   lastFrame = now;
   updateRoomPets(dt);
+  updateChar(dt);
   if (geo) {
     if (ASSETS.room && geo.roomSig !== ASSETS.room.width) resizeRoom();
     if (!animateRoomTransition(now)) drawRoom();
@@ -8026,6 +7930,7 @@ cv.addEventListener('click', (e) => {
       const item = getRoomItems().find((entry) => entry.id === tappedItem.id);
       showPetHeart(item);
       selectedDecorId = tappedItem.id;
+      if (window.GameAudio) GameAudio.play('furniture-select');
       renderDecorPanel();
       return;
     }
@@ -8202,6 +8107,7 @@ function toast(msg) {
   t.className = 'toast';
   t.textContent = msg;
   $('#toasts').appendChild(t);
+  if (window.GameAudio) GameAudio.playToast(msg);
   setTimeout(() => t.remove(), 2600);
 }
 
@@ -8257,7 +8163,7 @@ initScreenNavScroll();
 document.addEventListener('click', (event) => {
   const target = event.target;
   const button = target instanceof Element
-    ? target.closest('.authtabs button, .screen-tab, .shop-category, .clothing-subcat, .dress-category, #addtask, #onboarding-save-avatar')
+    ? target.closest('.authtabs button, .screen-tab, .shop-category, .clothing-subcat, .dress-category, .task-category-tab, .decor-tab, #addtask, #onboarding-save-avatar')
     : null;
   if (button) playMenuButtonSound(button);
 });
@@ -8388,8 +8294,10 @@ function showMultiplierCoinOffer() {
   const useButton = $('#multiplier-coin-offer-use');
   const video = $('#multiplier-coin-offer-video');
   if (!S || !backdrop || !(Number(S.pendingMultiplierCoinOffers) > 0)) return;
+  const wasHidden = backdrop.classList.contains('hidden');
   useButton.disabled = earningsMultiplierActive();
   backdrop.classList.remove('hidden');
+  if (wasHidden && window.GameAudio) GameAudio.play('multiplier', { musical: true });
   if (video && video.paused) video.play().catch(() => {});
   if (!multiplierCoinAnimationFrame) paintMultiplierCoinAnimation();
 }
@@ -8419,6 +8327,7 @@ function activateMultiplierCoin(fromOffer = false) {
   S.earningsMultiplierDay = ledger.day;
   const retroactiveBonus = Math.max(0, Number(ledger.baseCoins) || 0);
   S.coins = (Number(S.coins) || 0) + retroactiveBonus;
+  if (window.GameAudio) GameAudio.play('multiplier', { musical: true });
   save();
   updateUI();
   renderProfile();
@@ -8660,6 +8569,7 @@ function grantCleaningRewardFraction(energyLevel, stepsAwarded, stepCount, sourc
   if (coinsEarned) messages.push('+' + format(coinsEarned) + ' coins');
   if (energyGained) messages.push('+' + format(energyGained) + ' energy');
   if (xpEarned) messages.push('+' + format(xpEarned) + ' XP');
+  if (energyGained && window.GameAudio) GameAudio.play('energy', { volume: 0.62, delay: 70 });
   if (messages.length) toast(messages.join(' · '));
   return {
     coins: coinsEarned,
@@ -8745,6 +8655,10 @@ function doHobbyAction(item, id) {
   const previousSkillLevel = careerSkillLevel(item.skillId);
   const earnedXP = grantSkillXP(item.skillId, 25);
   const playerXPEarned = Math.max(0, careerSkillLevel(item.skillId) - previousSkillLevel) * 20;
+  if (window.GameAudio) {
+    const pet = PET_ANIMAL_IDS.includes(item.id) ? 'pet' : '';
+    GameAudio.playAction([item.name, item.id, item.skillId, item.skillName, pet].join(' '));
+  }
   showAvatarThought('fun');
   closePopup();
   updateUI();
@@ -8776,6 +8690,12 @@ function doAction(action, id) {
     const playerXPEarned = Math.max(0, careerSkillLevel(action.skillId) - previousSkillLevel) * 20;
     if (earnedXP) changes.push('+' + earnedXP + ' ' + (action.skillName || action.skillId) + ' skill XP' +
       (playerXPEarned ? ' and +' + playerXPEarned + ' player XP' : ''));
+  }
+  if (window.GameAudio) {
+    const roomItem = getRoomItems().find((entry) => entry.id === id);
+    const catalogId = roomItem ? (roomItem.catalogId || roomItem.id) : '';
+    const pet = PET_ANIMAL_IDS.includes(catalogId) ? 'pet' : '';
+    GameAudio.playAction([action.label, action.skillId, action.skillName, catalogId, pet].filter(Boolean).join(' '));
   }
   showAvatarThought(action.skillId === 'cooking' ? 'cooking' : 'fun');
   closePopup();
@@ -8977,12 +8897,9 @@ function startWork(durationMinutes, alarmEnabled, alarmSound) {
   }
   const sound = ['gentle', 'bright', 'melody'].includes(alarmSound) ? alarmSound : 'gentle';
   const enabled = !!alarmEnabled;
-  const AudioContextType = window.AudioContext || window.webkitAudioContext;
-  if (AudioContextType) {
-    try {
-      if (!coinAudioContext || coinAudioContext.state === 'closed') coinAudioContext = new AudioContextType();
-      if (coinAudioContext.state === 'suspended') coinAudioContext.resume().catch(() => {});
-    } catch (error) {}
+  if (window.GameAudio) {
+    GameAudio.unlock();
+    GameAudio.play('confirm');
   }
   const startedAt = Date.now();
   S.workAlarmEnabled = enabled;
@@ -9001,6 +8918,8 @@ function startWork(durationMinutes, alarmEnabled, alarmSound) {
   save();
   toast('Focus started. Tick a real task while it runs for a bonus.');
 }
+
+let lastFocusTickKey = '';
 
 function renderWorkView(now) {
   const work = S && S.work;
@@ -9026,6 +8945,16 @@ function renderWorkView(now) {
   $('#workearningsdetail').textContent = 'About ' + Math.round(baseSoFar * boost) + ' coins so far · 0.5 coins and 0.5 XP per minute' +
     (work.realTaskDuringShift ? ' · real-task bonus on' : ' · tick a real task for +50%') +
     (boost === 2 ? ' · 2× coins today' : '') + (work.alarmEnabled ? ' · alarm on' : '');
+  const second = Math.ceil(remaining / 1000);
+  const fullSeconds = Math.round(work.durationMinutes * 60);
+  const tickKey = work.startedAt + ':' + second;
+  if (tickKey !== lastFocusTickKey) {
+    lastFocusTickKey = tickKey;
+    if (work.alarmEnabled && second > 0 && second < fullSeconds - 1 &&
+        (second <= 10 || second % 60 === 0) && window.GameAudio) {
+      GameAudio.play('tick', { volume: 0.18, pitchVariance: 0.015, volumeVariance: 0.02 });
+    }
+  }
 }
 
 function completeWork(leaveEarly) {
@@ -9055,7 +8984,15 @@ function completeWork(leaveEarly) {
   };
   currentScreen = 'room';
   save();
-  if (!leftEarly && work.alarmEnabled) playWorkAlarm(work.alarmSound);
+  if (window.GameAudio) {
+    if (leftEarly) GameAudio.play('cancel', { volume: 0.55 });
+    else {
+      const finishId = !work.alarmEnabled ? 'focus-finish'
+        : work.alarmSound === 'bright' ? 'surprise'
+        : work.alarmSound === 'melody' ? 'focus-finish' : 'wakeup';
+      GameAudio.play(finishId, { musical: true, volume: work.alarmEnabled ? 1 : 0.42 });
+    }
+  }
   showWorkPayout();
   return earned;
 }
@@ -9172,34 +9109,9 @@ function initWorkPayout() {
 }
 
 function playWorkAlarm(soundId) {
-  const AudioContextType = window.AudioContext || window.webkitAudioContext;
-  if (!AudioContextType) return;
-  try {
-    if (!coinAudioContext || coinAudioContext.state === 'closed') coinAudioContext = new AudioContextType();
-    const audio = coinAudioContext;
-    const patterns = {
-      gentle: [784, 1047, 1319],
-      bright: [1047, 1568, 2093],
-      melody: [659, 784, 988, 1319],
-    };
-    const notes = patterns[soundId] || patterns.gentle;
-    const play = () => notes.forEach((frequency, index) => {
-      const start = audio.currentTime + index * 0.22;
-      const oscillator = audio.createOscillator();
-      const gain = audio.createGain();
-      oscillator.type = 'sine';
-      oscillator.frequency.setValueAtTime(frequency, start);
-      gain.gain.setValueAtTime(0.0001, start);
-      gain.gain.exponentialRampToValueAtTime(0.12, start + 0.02);
-      gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.28);
-      oscillator.connect(gain);
-      gain.connect(soundEffectsOutput(audio));
-      oscillator.start(start);
-      oscillator.stop(start + 0.3);
-    });
-    if (audio.state === 'running') play();
-    else audio.resume().then(play).catch(() => {});
-  } catch (error) {}
+  if (!window.GameAudio) return;
+  const id = soundId === 'bright' ? 'surprise' : soundId === 'melody' ? 'focus-finish' : 'wakeup';
+  GameAudio.play(id, { musical: true });
 }
 
 function renderMultiplierCoinPanel() {
@@ -9280,7 +9192,7 @@ applyBalanceCatalog();
 
 /* ---------------- settings ---------------- */
 
-const DEFAULT_GAME_SETTINGS = { soundEffects: 70, haptics: true };
+const DEFAULT_GAME_SETTINGS = { soundEffects: 70, soundEnabled: true, music: 30, musicEnabled: true, haptics: true };
 let settingsAudioBus = null;
 let settingsAudioBusContext = null;
 
@@ -9293,7 +9205,9 @@ function getGameSettings() {
   if (!S) return { ...DEFAULT_GAME_SETTINGS };
   const settings = S.settings && typeof S.settings === 'object' && !Array.isArray(S.settings) ? S.settings : {};
   settings.soundEffects = clampSettingsVolume(settings.soundEffects, DEFAULT_GAME_SETTINGS.soundEffects);
-  delete settings.music;
+  settings.soundEnabled = typeof settings.soundEnabled === 'boolean' ? settings.soundEnabled : DEFAULT_GAME_SETTINGS.soundEnabled;
+  settings.music = clampSettingsVolume(settings.music, DEFAULT_GAME_SETTINGS.music);
+  settings.musicEnabled = typeof settings.musicEnabled === 'boolean' ? settings.musicEnabled : DEFAULT_GAME_SETTINGS.musicEnabled;
   delete settings.musicPlaybackVersion;
   settings.haptics = typeof settings.haptics === 'boolean' ? settings.haptics : DEFAULT_GAME_SETTINGS.haptics;
   S.settings = settings;
@@ -9321,7 +9235,7 @@ function refreshSoundEffectsVolume() {
 }
 
 function unlockAudioPlayback() {
-  if (coinAudioContext && coinAudioContext.state === 'suspended') coinAudioContext.resume().catch(() => {});
+  if (window.GameAudio) GameAudio.unlock();
 }
 
 function initSettings() {
@@ -9343,9 +9257,13 @@ function initSettings() {
   backdrop.innerHTML = '<section id="settings-panel" role="dialog" aria-modal="true" aria-labelledby="settings-title">' +
     '<div class="settings-header"><h2 id="settings-title">Settings</h2><button id="settings-close" type="button" aria-label="Close settings">X</button></div>' +
     '<div class="settings-controls">' +
-      '<label class="settings-slider" for="settings-sfx"><span><span>Sound FX</span><output id="settings-sfx-value" for="settings-sfx">70%</output></span><input id="settings-sfx" type="range" min="0" max="100" step="5" value="70"></label>' +
+      '<label class="settings-toggle" for="settings-sfx-enabled"><span>Sound effects</span><input id="settings-sfx-enabled" type="checkbox" checked></label>' +
+      '<label class="settings-slider" for="settings-sfx"><span><span>Sound effects volume</span><output id="settings-sfx-value" for="settings-sfx">70%</output></span><input id="settings-sfx" type="range" min="0" max="100" step="1" value="70"></label>' +
+      '<label class="settings-toggle" for="settings-music-enabled"><span>Music</span><input id="settings-music-enabled" type="checkbox" checked></label>' +
+      '<label class="settings-slider" for="settings-music"><span><span>Music volume</span><output id="settings-music-value" for="settings-music">30%</output></span><input id="settings-music" type="range" min="0" max="100" step="1" value="30"></label>' +
       '<label class="settings-haptics" for="settings-haptics"><span>Haptic Feedback</span><input id="settings-haptics" type="checkbox" checked></label>' +
     '</div>' +
+    '<details class="settings-credits"><summary>Audio credits</summary><div id="settings-credits-body" class="settings-credits-body"></div></details>' +
     '<button id="settings-report-bug" class="settings-report-button" type="button">Report Bug</button>' +
     '<form id="settings-bug-report-form" class="settings-bug-report-form hidden" action="https://formspree.io/f/mzeeyeqw" method="POST">' +
       '<label for="settings-bug-report-message">Please let us know what&#39;s wrong</label>' +
@@ -9360,23 +9278,34 @@ function initSettings() {
   document.body.appendChild(backdrop);
 
   const sfxInput = $('#settings-sfx');
+  const sfxToggle = $('#settings-sfx-enabled');
+  const musicInput = $('#settings-music');
+  const musicToggle = $('#settings-music-enabled');
   const hapticsInput = $('#settings-haptics');
+  const creditsBody = $('#settings-credits-body');
+  if (creditsBody && window.GameAudio) creditsBody.innerHTML = GameAudio.creditsHtml();
+  if (window.GameAudio && S) GameAudio.applySettings(getGameSettings());
   const bugReportForm = $('#settings-bug-report-form');
   const bugReportMessage = $('#settings-bug-report-message');
   const bugReportStatus = $('#settings-bug-report-status');
   const bugReportSubmit = $('#settings-bug-report-submit');
   const syncControls = () => {
     const settings = getGameSettings();
+    sfxToggle.checked = settings.soundEnabled !== false;
     sfxInput.value = String(settings.soundEffects);
+    musicToggle.checked = settings.musicEnabled !== false;
+    musicInput.value = String(settings.music);
     hapticsInput.checked = settings.haptics;
     $('#settings-sfx-value').textContent = settings.soundEffects + '%';
+    $('#settings-music-value').textContent = settings.music + '%';
   };
   const saveSetting = () => { if (S) save(); };
   const updateVolume = (key, input, output) => {
     const settings = getGameSettings();
     settings[key] = clampSettingsVolume(input.value, 0);
     output.textContent = settings[key] + '%';
-    if (key === 'soundEffects') refreshSoundEffectsVolume();
+    if (window.GameAudio && key === 'soundEffects') GameAudio.setSoundVolume(settings[key]);
+    if (window.GameAudio && key === 'music') GameAudio.setMusicVolume(settings[key]);
   };
   const closeSettings = () => {
     saveSetting();
@@ -9449,7 +9378,19 @@ function initSettings() {
     }
   });
   sfxInput.addEventListener('input', () => updateVolume('soundEffects', sfxInput, $('#settings-sfx-value')));
-  sfxInput.addEventListener('change', saveSetting);
+  sfxInput.addEventListener('change', () => { saveSetting(); if (window.GameAudio) GameAudio.play('click', { volume: 0.45 }); });
+  musicInput.addEventListener('input', () => updateVolume('music', musicInput, $('#settings-music-value')));
+  musicInput.addEventListener('change', saveSetting);
+  sfxToggle.addEventListener('change', () => {
+    getGameSettings().soundEnabled = sfxToggle.checked;
+    if (window.GameAudio) GameAudio.setSoundEnabled(sfxToggle.checked);
+    saveSetting();
+  });
+  musicToggle.addEventListener('change', () => {
+    getGameSettings().musicEnabled = musicToggle.checked;
+    if (window.GameAudio) GameAudio.setMusicEnabled(musicToggle.checked);
+    saveSetting();
+  });
   hapticsInput.addEventListener('change', () => {
     getGameSettings().haptics = hapticsInput.checked;
     saveSetting();
@@ -9460,6 +9401,7 @@ function initSettings() {
     raf = null;
     S = null;
     isPreviewSession = false;
+    if (window.GameAudio) GameAudio.setActive(false);
     backdrop.classList.add('hidden');
     $('#work-payout-backdrop').classList.add('hidden');
     $('#creation-showcase').classList.add('hidden');
@@ -9481,6 +9423,7 @@ function initSettings() {
     if (!control || !getGameSettings().haptics || typeof navigator.vibrate !== 'function') return;
     try { navigator.vibrate(12); } catch (error) {}
   });
+  syncControls();
 }
 
 initSettings();

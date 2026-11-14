@@ -1102,6 +1102,7 @@
     const percent = Math.max(0, Math.min(100, Math.round(Number(value) || 0)));
     const targetCount = stepCountForProgress(percent, task.steps.length);
     let completedCount = task.steps.filter((step) => step.completed).length;
+    const startedCount = completedCount;
     if (targetCount > completedCount && context.canProgressTask && !context.canProgressTask(task.energy)) {
       renderDashboard();
       return;
@@ -1136,6 +1137,10 @@
       awardCleaningTaskCompletion(task);
       task.nextAt = (typeof nextRepeatAt === 'function' ? nextRepeatAt(task.intervalMs) : Date.now() + task.intervalMs);
     }
+    if (window.GameAudio && completedCount !== startedCount) {
+      if (completedCount < startedCount) GameAudio.play('cancel', { volume: 0.65 });
+      else GameAudio.playTask(task.title);
+    }
     context.save();
     renderDashboard();
   }
@@ -1156,6 +1161,7 @@
     if (typeof releasePayoutIfIdle === 'function') releasePayoutIfIdle(task);
     context.save();
     renderDashboard();
+    if (window.GameAudio) GameAudio.play('cancel', { volume: 0.65 });
   }
 
   function completeAllSteps(taskId, checkbox) {
@@ -1172,11 +1178,12 @@
       task.nextAt = (typeof nextRepeatAt === 'function' ? nextRepeatAt(task.intervalMs) : Date.now() + task.intervalMs);
       task.delegated = false;
       awardCleaningSteps(task, task.steps.filter((step) => !step.rewarded), checkbox);
-      awardCleaningTaskCompletion(task);
-      context.save();
-      renderDashboard();
-      return;
-    }
+    awardCleaningTaskCompletion(task);
+    context.save();
+    renderDashboard();
+    if (window.GameAudio) GameAudio.playTask(task.title);
+    return;
+  }
     task.steps.forEach((step) => { step.completed = true; });
     task.progressPercent = 100;
     task.nextAt = (typeof nextRepeatAt === 'function' ? nextRepeatAt(task.intervalMs) : Date.now() + task.intervalMs);
@@ -1185,6 +1192,7 @@
     awardCleaningTaskCompletion(task);
     context.save();
     renderDashboard();
+    if (window.GameAudio) GameAudio.playTask(task.title);
   }
 
   function completeStep(taskId, stepId, checkbox) {
@@ -1207,6 +1215,7 @@
     if (task.steps.every((item) => item.completed)) awardCleaningTaskCompletion(task);
     context.save();
     renderDashboard();
+    if (window.GameAudio) GameAudio.playTask((step.text || '') + ' ' + task.title);
   }
 
   function createTaskCard(task) {
