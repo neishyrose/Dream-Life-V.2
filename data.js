@@ -964,6 +964,19 @@ function dilateAlphaMask(mask, width, height) {
   return next;
 }
 
+// Finished glass. The pale green and blue in the bottle is the shine, not a
+// screen, so the chroma key and the gentle edge pass must not run on these
+// folders. Matched on the image URL, wherever the sheet was loaded from.
+const CHROMA_KEY_EXCLUDED_FOLDERS = ['assets/mood-jars/', 'assets/star-jar/'];
+
+function imageSourceSkipsChromaKey(img) {
+  const raw = img && (img.currentSrc || img.src) || '';
+  let path = String(raw);
+  try { path = decodeURIComponent(path); } catch (error) { /* keep the raw URL */ }
+  path = path.replace(/\\/g, '/');
+  return CHROMA_KEY_EXCLUDED_FOLDERS.some((folder) => path.includes(folder));
+}
+
 // Gentle fringe pass for art that is already transparent. Pixels farther than
 // about 2px from a clear pixel, and fully opaque, are never touched. On the
 // fringe, a strong green or magenta screen colour is faded out and a milder
@@ -1054,6 +1067,11 @@ function processRegion(img, crop, alreadyTransparent) {
     c.height = sh;
     const g = c.getContext('2d', { willReadFrequently: true });
     g.drawImage(img, sx, sy, srcW, srcH, 0, 0, sw, sh);
+
+    // Mood jars and the star jar are already cut out. Skip the chroma key and
+    // the gentle edge pass entirely; both would eat the pale glass. The
+    // pixels are returned as drawn, outline included.
+    if (imageSourceSkipsChromaKey(img)) return c;
 
     const id = g.getImageData(0, 0, sw, sh);
     const px = id.data;
