@@ -216,9 +216,53 @@
     context.drawImage(source, (width - drawWidth) / 2, (height - drawHeight) / 2, drawWidth, drawHeight);
   }
 
-  function cleanIconPixels(canvas, context) {
+  function trimIconToOpaqueBounds(canvas, context) {
     const pixels = context.getImageData(0, 0, canvas.width, canvas.height);
     const data = pixels.data;
+    const canvasWidth = canvas.width;
+    const canvasHeight = canvas.height;
+    let left = canvasWidth;
+    let top = canvasHeight;
+    let right = -1;
+    let bottom = -1;
+    for (let y = 0; y < canvasHeight; y++) {
+      for (let x = 0; x < canvasWidth; x++) {
+        if (data[(y * canvasWidth + x) * 4 + 3] < 8) continue;
+        if (x < left) left = x;
+        if (x > right) right = x;
+        if (y < top) top = y;
+        if (y > bottom) bottom = y;
+      }
+    }
+    if (right < left || bottom < top) return;
+    const iconWidth = right - left + 1;
+    const iconHeight = bottom - top + 1;
+    if (iconWidth === canvasWidth && iconHeight === canvasHeight) return;
+    const trimmed = document.createElement('canvas');
+    trimmed.width = iconWidth;
+    trimmed.height = iconHeight;
+    const trimmedContext = trimmed.getContext('2d');
+    if (!trimmedContext) return;
+    trimmedContext.drawImage(canvas, left, top, iconWidth, iconHeight, 0, 0, iconWidth, iconHeight);
+    const scale = Math.min(canvasWidth / iconWidth, canvasHeight / iconHeight);
+    const drawWidth = iconWidth * scale;
+    const drawHeight = iconHeight * scale;
+    context.clearRect(0, 0, canvasWidth, canvasHeight);
+    context.imageSmoothingEnabled = false;
+    context.drawImage(trimmed, (canvasWidth - drawWidth) / 2, (canvasHeight - drawHeight) / 2, drawWidth, drawHeight);
+  }
+
+  function cleanIconPixels(canvas, context, gentleEdge) {
+    const pixels = context.getImageData(0, 0, canvas.width, canvas.height);
+    const data = pixels.data;
+    // The streak-goal sheet is a transparent PNG. The daily-steps icon was not
+    // replaced, so it keeps the original green key and white flood below.
+    if (gentleEdge && typeof gentleChromaEdgePass === 'function') {
+      gentleChromaEdgePass(data, canvas.width, canvas.height);
+      context.putImageData(pixels, 0, 0);
+      trimIconToOpaqueBounds(canvas, context);
+      return;
+    }
     for (let index = 0; index < data.length; index += 4) {
       const red = data[index];
       const green = data[index + 1];
@@ -318,7 +362,7 @@
       }
       if (stepsIconState === 'ready' && stepsIconImage && stepsIconImage.naturalWidth) {
         drawContainedIcon(stepsIconImage, context, canvas.width, canvas.height);
-        cleanIconPixels(canvas, context);
+        cleanIconPixels(canvas, context, false);
         return;
       }
       drawDailyStepsPlaceholder(context, canvas.width, canvas.height);
@@ -332,7 +376,8 @@
     const sw = Math.round(crop[2] * image.naturalWidth / 2750);
     const sh = Math.round(crop[3] * image.naturalHeight / 1536);
     context.drawImage(image, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
-    cleanIconPixels(canvas, context);
+    const gentle = typeof sourceImageHasRealAlpha === 'function' && sourceImageHasRealAlpha(image);
+    cleanIconPixels(canvas, context, gentle);
   }
 
   function renderPage() {
@@ -852,13 +897,19 @@
     context.drawImage(source, (canvas.width - width) / 2, (canvas.height - height) / 2, width, height);
     const pixels = context.getImageData(0, 0, canvas.width, canvas.height);
     const data = pixels.data;
-    for (let index = 0; index < data.length; index += 4) {
-      const red = data[index];
-      const green = data[index + 1];
-      const blue = data[index + 2];
-      const greenExcess = Math.min(green - red, green - blue);
-      if (greenExcess > 24 && green > 65) data[index + 3] = 0;
-      else if (greenExcess > 8 && green > 65) data[index + 3] = Math.round(data[index + 3] * (1 - (greenExcess - 8) / 16));
+    // The gift still is a transparent PNG. The opening video stays fully keyed.
+    if (!source.videoWidth && typeof sourceImageHasRealAlpha === 'function' &&
+        sourceImageHasRealAlpha(source) && typeof gentleChromaEdgePass === 'function') {
+      gentleChromaEdgePass(data, canvas.width, canvas.height);
+    } else {
+      for (let index = 0; index < data.length; index += 4) {
+        const red = data[index];
+        const green = data[index + 1];
+        const blue = data[index + 2];
+        const greenExcess = Math.min(green - red, green - blue);
+        if (greenExcess > 24 && green > 65) data[index + 3] = 0;
+        else if (greenExcess > 8 && green > 65) data[index + 3] = Math.round(data[index + 3] * (1 - (greenExcess - 8) / 16));
+      }
     }
     context.putImageData(pixels, 0, 0);
   }
@@ -875,7 +926,7 @@
     if (giftVideo && giftVideo.error) giftVideoFailed = true;
     if (!giftStillImage) {
       giftStillImage = new Image();
-      giftStillImage.src = './assets/Gift box image still.JPG';
+      giftStillImage.src = './assets/Gift box image still.png';
     }
     if (giftVideo) {
       try {
