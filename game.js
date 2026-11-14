@@ -80,11 +80,6 @@ const SHOP_HOBBY_ITEMS = [
   { id: 'hobby-grand-piano', name: 'Grand Piano', category: 'hobby', price: 650, rarity: 'Basic', icon: '♫', desc: 'Make music at a beautiful grand piano.', skillId: 'musicality', skillName: 'Musicality', energyCost: 12, xp: 15 },
 ];
 const SHOP_CLOTHING_ITEMS = [
-  { id: 'cloth-purple-beret', name: 'Purple Beret', category: 'clothing', clothingSubcategory: 'accessories', price: 95, rarity: 'Basic', icon: '♧', desc: 'A soft lavender beret for a sweet finishing touch.' },
-  { id: 'cloth-purple-choker-set', name: 'Purple Choker Necklace Set', category: 'clothing', clothingSubcategory: 'accessories', price: 115, rarity: 'Basic', icon: '♡', desc: 'A matching purple choker and layered necklace set.' },
-  { id: 'cloth-purple-tiara', name: 'Purple Tiara', category: 'clothing', clothingSubcategory: 'accessories', price: 175, rarity: 'Basic', icon: '♕', desc: 'A sparkling purple tiara for a royal look.' },
-  { id: 'cloth-sunshine-handbag', name: 'Orange Handbag', category: 'clothing', clothingSubcategory: 'accessories', price: 145, rarity: 'Basic', icon: '✿', desc: 'A sunny orange handbag with a flower clasp.' },
-  { id: 'cloth-damsel-dress', name: 'Damsel Dress', category: 'clothing', clothingSubcategory: 'dresses', price: 250, rarity: 'Basic', icon: '♕', desc: 'A lilac ball gown with puff sleeves and a layered skirt.' },
   { id: 'cloth-cream-dress', name: 'Cream Dress', category: 'clothing', clothingSubcategory: 'dresses', price: 260, rarity: 'Basic', icon: '♕', desc: 'A soft cream dress with a lace bodice.' },
   { id: 'cloth-vintage-ruffle-dress', name: 'Vintage Ruffle Dress', category: 'clothing', clothingSubcategory: 'dresses', price: 300, rarity: 'Basic', icon: '♕', desc: 'A vintage dress finished with cascading ruffles.' },
   { id: 'cloth-white-lace-undershirt', name: 'White Lace Undershirt', category: 'clothing', clothingSubcategory: 'tops', price: 130, rarity: 'Basic', icon: '▤', desc: 'A delicate white lace top for layering.' },
@@ -231,8 +226,7 @@ const SHOP_BACKGROUND_ITEMS = [
   { id: 'background-butterfly-house', name: 'Butterfly House', category: 'backgrounds', price: 0, rarity: 'Unique', icon: '✿', desc: 'A glasshouse full of butterflies and blossoms.', assetKey: 'furnitureBgButterflyHouse', shopHidden: true, collectionReward: true },
 ];
 const CLOTHING_FULL_FRAME_IDS = [
-  'cloth-sunshine-handbag', 'cloth-purple-beret', 'cloth-purple-choker-set',
-  'cloth-purple-tiara', 'cloth-chef-outfit', 'cloth-damsel-dress', 'cloth-ombre-dress',
+  'cloth-chef-outfit', 'cloth-ombre-dress',
   'cloth-cream-dress', 'cloth-vintage-ruffle-dress', 'cloth-white-lace-undershirt',
   'cloth-purple-dress', 'cloth-pink-heels', 'cloth-orange-sunnies', 'cloth-green-ballet-shoes',
   'cloth-jeans-dark', 'cloth-jeans-light', 'cloth-jeans-black', 'cloth-jeans-low',
@@ -282,7 +276,6 @@ const CLOTHING_HAND_LAYER_MASKS = {
   'rare-robe': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
   'rare-dress': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
   'cloth-peach-gingham-dress': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
-  'cloth-damsel-dress': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
   'cloth-cream-dress': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
   'cloth-vintage-ruffle-dress': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
   'cloth-chef-outfit': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
@@ -304,9 +297,6 @@ const SHOP_BASE_ITEMS = BASIC_FURNITURE_ITEMS.concat(SHOP_ADDITIONAL_FURNITURE_I
   { id: 'hair-natural-red', name: 'Natural Red Waves', category: 'hair', price: 100, rarity: 'Basic', icon: '〰', desc: 'Soft, flowing waves in a natural red shade.' },
   { id: 'hair-side-fringe-ponytail', name: 'Side Fringe Ponytail', category: 'hair', price: 90, rarity: 'Basic', icon: '♧', desc: 'A warm ponytail with a sweeping side fringe.' },
   { id: 'hair-braided-updo', name: 'Braided Updo', category: 'hair', price: 110, rarity: 'Basic', icon: '✦', desc: 'A graceful braided updo with loose tendrils.' },
-  { id: 'hair-long', name: 'Messy Brown Bun', category: 'hair', price: 80, rarity: 'Basic', icon: '〰', desc: 'A relaxed brown bun with face-framing pieces.' },
-  { id: 'hair-blue-bun-pink-bow', name: 'Blue Bun with Pink Bow', category: 'hair', price: 105, rarity: 'Basic', icon: '♡', desc: 'A playful blue bun finished with a pink bow.' },
-  { id: 'hair-space-buns', name: 'Space Buns', category: 'hair', price: 110, rarity: 'Basic', icon: '✦', desc: 'A playful pair of soft space buns.' },
   { id: 'hair-half-updo', name: 'Half Updo 1', category: 'hair', price: 100, rarity: 'Basic', icon: '✦', desc: 'A soft half-up style with loose face-framing waves.' },
   { id: 'hair-cornrow-updo', name: 'Cornrow Updo', category: 'hair', price: 120, rarity: 'Level 2', icon: '✧', desc: 'Cornrows gathered into a sculpted updo.' },
   // Starter hair: one bob shape recoloured four ways for the sign-up dress up.
@@ -639,6 +629,10 @@ const RETIRED_CLOTHING_IDS = [
   // Garden Shoes were a second copy of the Green Ballet Shoes art; the Level 2
   // Green Ballet Shoes are the pair that stays.
   'card6-garden-shoes',
+  // These pieces left the game. A save that owns one drops it. An equipped
+  // dress falls back to nothing in that slot; accessories are cleared below.
+  'cloth-purple-beret', 'cloth-purple-choker-set', 'cloth-purple-tiara',
+  'cloth-sunshine-handbag', 'cloth-damsel-dress',
 ];
 // Caps that became part of a hairstyle. A save that owns the cap or the
 // cap-free hair gets both styles, so nobody loses a look they paid for.
@@ -663,6 +657,9 @@ const RETIRED_HAIR_IDS = [
   'hair-half-updo-chestnut', 'hair-half-updo-honey', 'hair-half-updo-auburn',
   'hair-blue-bun-pink-bow-chestnut', 'hair-blue-bun-pink-bow-honey', 'hair-blue-bun-pink-bow-auburn',
   'hair-space-buns-chestnut', 'hair-space-buns-honey', 'hair-space-buns-auburn',
+  // These hairstyles left the game. A save that owns or wears one drops it
+  // and falls back to the starter hair, the same as any other retired style.
+  'hair-long', 'hair-blue-bun-pink-bow', 'hair-space-buns',
 ];
 const RETIRED_FLOOR_IDS = [
   'floor-blush-plank', 'floor-lavender', 'floor-mint-checker', 'floor-honey-herringbone', 'floor-rose-brick', 'floor-plank', 'floor-stone',
@@ -1342,6 +1339,10 @@ function normalizeState() {
   ['hair', 'top', 'dress', 'outerwear', 'bottom', 'tights', 'shoes', 'effect'].forEach((slot) => {
     if (RETIRED_CLOTHING_IDS.includes(S.look[slot])) S.look[slot] = '';
   });
+  // Accessories are a list. Drop any removed piece so the slot falls back to
+  // wearing nothing, which is the default.
+  S.look.accessories = (Array.isArray(S.look.accessories) ? S.look.accessories : [])
+    .filter((id) => !RETIRED_CLOTHING_IDS.includes(id) && !RETIRED_HAIR_IDS.includes(id));
   S.roomItems = Array.isArray(S.roomItems) ? S.roomItems.map(migratePlacedCatalogId).filter((item) =>
     !RETIRED_CLOTHING_IDS.includes(item.catalogId || item.id) &&
     !RETIRED_PLACEHOLDER_FURNITURE_IDS.includes(item.catalogId || item.id) &&
@@ -2813,9 +2814,7 @@ function profileAvatarLook(lookOverride) {
   const look = lookOverride || currentAvatarLook();
   const skinTone = skinToneOption(look);
   const hairStyles = {
-    'hair-long': 'long',
-    'hair-blue-bun-pink-bow': 'buns',
-    'hair-space-buns': 'buns', 'hair-half-updo': 'long', 'rare-headband': 'bob',
+    'hair-half-updo': 'long', 'rare-headband': 'bob',
     'hair-cornrow-updo': 'buns',
   };
   const topStyles = {
@@ -2950,9 +2949,9 @@ function drawPreviewHair(ctx, x, y, w, h, hairId) {
   ctx.fillStyle = colors[0];
   const capX = x + w * 0.29, capY = y + h * 0.015, capW = w * 0.43, capH = h * 0.045;
   ctx.fillRect(capX, capY, capW, capH);
-  if (hairId === 'hair-long' || hairId === 'rare-hair-curls' || hairId === 'rare-hair-aurora') {
-    ctx.fillRect(x + w * 0.28, y + h * 0.045, w * 0.08, h * (hairId === 'hair-long' ? 0.23 : 0.14));
-    ctx.fillRect(x + w * 0.65, y + h * 0.045, w * 0.08, h * (hairId === 'hair-long' ? 0.23 : 0.14));
+  if (hairId === 'rare-hair-curls' || hairId === 'rare-hair-aurora') {
+    ctx.fillRect(x + w * 0.28, y + h * 0.045, w * 0.08, h * 0.14);
+    ctx.fillRect(x + w * 0.65, y + h * 0.045, w * 0.08, h * 0.14);
   } else if (hairId === 'hair-buns' || hairId === 'rare-headband') {
     ctx.fillRect(x + w * 0.28, y + h * 0.045, w * 0.08, h * 0.11);
     ctx.fillRect(x + w * 0.65, y + h * 0.045, w * 0.08, h * 0.11);
@@ -3294,12 +3293,10 @@ function drawPreviewAppearance(ctx, x, y, w, h, lookOverride, faceExpression = '
       drawFittedClothing(ctx, ASSETS[accessoryId], clothingFrame.x, clothingFrame.y, clothingFrame.w, clothingFrame.h);
     }
   };
-  accessories.filter((id) => id === 'cloth-purple-choker-set').forEach(drawAccessory);
   // Accessories sit in front of the hair by default; the arrows in the
   // Accessories tab can drop them behind it instead.
-  const otherAccessories = accessories.filter((id) => id !== 'cloth-purple-choker-set');
   const accessoryLayer = dressAccessoryLayer(look);
-  if (accessoryLayer === 0) otherAccessories.forEach(drawAccessory);
+  if (accessoryLayer === 0) accessories.forEach(drawAccessory);
 
   const hairArt = hairSpriteFor(look.hair);
   if (hairArt) {
@@ -3339,8 +3336,8 @@ function drawPreviewAppearance(ctx, x, y, w, h, lookOverride, faceExpression = '
     drawFullFrame(butterflyEarrings);
     ctx.imageSmoothingEnabled = smoothing;
   }
-  accessories.filter((id) => id !== 'cloth-purple-choker-set').forEach(drawAccessory);
-  if (accessoryLayer === 1) otherAccessories.forEach(drawAccessory);
+  accessories.forEach(drawAccessory);
+  if (accessoryLayer === 1) accessories.forEach(drawAccessory);
   if (shoeLayer === 2) drawShoes();
 }
 
