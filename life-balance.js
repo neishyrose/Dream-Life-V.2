@@ -144,7 +144,9 @@ const LIFE_BALANCE = {
   planCompleteCoins: 20,
   surprisedYourselfCoins: 12,
 
-  // On a Low day, rest tasks and Comfort tasks fill Comfort by this much extra.
+  // Jars move one stage per completed task: empty, then half, then full.
+  // This used to add extra Comfort points on a low day. A jar has no
+  // partial step, so a low day does not move Comfort a second time.
   lowDayComfortBonus: 15,
   // A Low day can stand in for the weekly rest-day token and keep a streak safe.
   lowDayProtectsStreak: true,
@@ -154,11 +156,12 @@ const LIFE_BALANCE = {
 
   // Shown once the player has chosen, and again if they open the game later that morning.
   morningWelcome: 'Good morning. Yesterday is saved for your diary, and today starts at not yet.',
-  lowDayWelcome: 'Gentle morning. Do what you can manage, and that is plenty. Rest and comfort fill a little extra today.',
+  lowDayWelcome: 'Gentle morning. Do what you can manage, and that is plenty.',
 
   // Bump this if the goal migration below needs to run again.
   // 2 is the four bars: Health, Comfort, Social, Hygiene.
-  goalsSaveVersion: 2,
+  // 3 stores each one as a jar: 0 empty, 50 half, 100 full.
+  goalsSaveVersion: 3,
 
   // Diary entries kept for a future diary screen.
   dayHistoryLimit: 45,
@@ -385,10 +388,42 @@ function clampNeedValue(value) {
   return Math.max(0, Math.min(100, number));
 }
 
+// A mood jar has three stages. 0 is empty, 50 is half, 100 is full.
+function moodJarValue(value) {
+  const number = clampNeedValue(value);
+  if (number >= 100) return 100;
+  if (number > 0) return 50;
+  return 0;
+}
+
+function moodJarValueFromCount(count) {
+  const tasks = Math.max(0, Math.floor(Number(count) || 0));
+  if (tasks >= 2) return 100;
+  if (tasks >= 1) return 50;
+  return 0;
+}
+
+function stepMoodJarBack(key) {
+  if (!S || !GOAL_IDS.includes(key)) return;
+  const before = clampNeedValue(S.needs && S.needs[key]);
+  S.needs[key] = before >= 100 ? 50 : 0;
+}
+
+// Today's habit progress was already poured into the old point bar.
+// Mark it so reopening the game does not step the jar a second time.
+function preserveHabitJarCredit() {
+  const days = S && S.habitStreak && S.habitStreak.days;
+  if (!days || typeof days !== 'object') return;
+  Object.values(days).forEach((record) => {
+    if (!record || typeof record !== 'object') return;
+    if (record.status === 'complete' || Number(record.goalApplied) > 0) record.moodJarApplied = true;
+  });
+}
+
 function ensureGoalShape() {
   const incoming = S.needs && typeof S.needs === 'object' ? S.needs : {};
   const needs = emptyGoalBars();
-  GOAL_IDS.forEach((key) => { needs[key] = clampNeedValue(incoming[key]); });
+  GOAL_IDS.forEach((key) => { needs[key] = moodJarValue(incoming[key]); });
   S.needs = needs;
   if (!Array.isArray(S.dayHistory)) S.dayHistory = [];
   if (!Number.isFinite(Number(S.wakeMinutes))) S.wakeMinutes = LIFE_BALANCE.defaultWakeMinutes;
@@ -403,16 +438,25 @@ function migrateGoalSave() {
   const version = Number(S.goalsSaveVersion) || 0;
   if (version < LIFE_BALANCE.goalsSaveVersion) {
     S.needs = foldGoalBars(S.needs);
+    if (S.dailyGoals && typeof S.dailyGoals === 'object') {
+      S.dailyGoals.categoryCounts = foldCategoryCounts(S.dailyGoals.categoryCounts);
+    }
+    const counts = S.dailyGoals && S.dailyGoals.categoryCounts;
+    GOAL_IDS.forEach((key) => {
+      // Two finished tasks already mean a full jar, even if the old
+      // point bar had not quite reached 100. Any other progress is half.
+      S.needs[key] = Math.max(moodJarValue(S.needs[key]), moodJarValueFromCount(counts && counts[key]));
+    });
     S.dayHistory = (Array.isArray(S.dayHistory) ? S.dayHistory : []).map((entry) => {
       if (!entry || typeof entry !== 'object') return entry;
       const categories = Array.isArray(entry.categories)
         ? Array.from(new Set(entry.categories.map((key) => GOAL_IDS.includes(key) ? key : LEGACY_GOAL[key]).filter(Boolean)))
         : [];
-      return { ...entry, bars: foldGoalBars(entry.bars), categories };
+      const bars = foldGoalBars(entry.bars);
+      GOAL_IDS.forEach((key) => { bars[key] = moodJarValue(bars[key]); });
+      return { ...entry, bars, categories };
     });
-    if (S.dailyGoals && typeof S.dailyGoals === 'object') {
-      S.dailyGoals.categoryCounts = foldCategoryCounts(S.dailyGoals.categoryCounts);
-    }
+    preserveHabitJarCredit();
     assignGoalCategories();
     S.goalsSaveVersion = LIFE_BALANCE.goalsSaveVersion;
   }
@@ -818,12 +862,14 @@ function fillGoalBar(category, amount) {
   const key = goalCategory(category, '');
   if (!key || !(amount > 0) || !S) return 0;
   ensureGoalDay();
-  const before = clampNeedValue(S.needs[key]);
-  const after = Math.min(100, before + amount);
+  const before = moodJarValue(S.needs[key]);
+  // Any real fill moves one stage: empty to half, half to full.
+  // A jar that is already full stays full and does not chime again.
+  const after = before >= 100 ? 100 : before >= 50 ? 100 : 50;
   S.needs[key] = after;
   const filled = after - before;
   if (filled > 0 && window.GameAudio) {
-    if (before < 100 && after >= 100) GameAudio.play('mood-full', { musical: true });
+    if (after >= 100) GameAudio.play('mood-full', { musical: true });
     else GameAudio.play('mood-rise', { volume: 0.78 });
   }
   return filled;
@@ -922,13 +968,10 @@ function noteFullTaskCompletion(task, category, snapshot) {
   noteRealTaskTick();
   if (task && task.goalCredit && task.goalCreditDay === S.goalsDay) return snapshot;
 
+  // One completed task linked to this mood. The old point table still
+  // decides that the fill is real; the jar only has empty, half, and full.
   let filled = fillGoalBar(key, taskBarFill(task && (task.energyLevel || task.energy)));
   let lowDayComfort = 0;
-  if (isLowEnergyDay() && taskGetsLowDayComfort(task, key)) {
-    const bonus = Math.max(0, Number(LIFE_BALANCE.lowDayComfortBonus) || 0);
-    if (key === 'comfort') filled += fillGoalBar('comfort', bonus);
-    else lowDayComfort = fillGoalBar('comfort', bonus);
-  }
   goals.tasksDone = Math.max(0, Math.floor(Number(goals.tasksDone) || 0)) + 1;
   goals.categoryCounts = goals.categoryCounts && typeof goals.categoryCounts === 'object' ? goals.categoryCounts : {};
   goals.categoryCounts[key] = (goals.categoryCounts[key] || 0) + 1;
@@ -1004,11 +1047,11 @@ function revokeGoalCompletion(snapshot) {
     if (snapshot.comboTasks) goals.comboTasksClaimed = false;
     if (snapshot.comboVariety) goals.comboVarietyClaimed = false;
   }
-  if (snapshot.goalDay && snapshot.goalDay === S.goalsDay && snapshot.goalCategory) {
-    S.needs[snapshot.goalCategory] = Math.max(0, clampNeedValue(S.needs[snapshot.goalCategory]) - (Number(snapshot.barFilled) || 0));
+  if (snapshot.goalDay && snapshot.goalDay === S.goalsDay && snapshot.goalCategory && (Number(snapshot.barFilled) || 0) > 0) {
+    stepMoodJarBack(snapshot.goalCategory);
   }
   if (snapshot.goalDay && snapshot.goalDay === S.goalsDay && snapshot.lowDayComfort && snapshot.goalCategory !== 'comfort') {
-    S.needs.comfort = Math.max(0, clampNeedValue(S.needs.comfort) - (Number(snapshot.lowDayComfort) || 0));
+    stepMoodJarBack('comfort');
   }
   if (snapshot.surprise || snapshot.comboVariety) {
     const ledger = ensureRewardLedger();
@@ -1042,9 +1085,15 @@ function onHabitProgress(goal, record, dateKey) {
   const applied = Math.max(0, Number(record.goalApplied) || 0);
   const delta = desired - applied;
   if (delta > 0) {
-    fillGoalBar(category, delta);
     record.goalApplied = applied + delta;
     if (goal.type === 'water' && window.GameAudio) GameAudio.play('water', { volume: 0.7 });
+  }
+  // Partial progress stays on the same jar. The stage changes once,
+  // when the habit is actually finished.
+  const habitComplete = record.status === 'complete' || fraction >= 1;
+  if (habitComplete && !record.moodJarApplied) {
+    record.moodJarApplied = true;
+    fillGoalBar(category, Math.max(1, habitFillTarget(goal)));
   }
   const today = balanceDateKey(new Date());
   if (record.status === 'complete' && dateKey === today && !record.streakNoted) {

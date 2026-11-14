@@ -1708,6 +1708,15 @@ function careerName() {
   return c ? c.name : 'Citizen';
 }
 
+const MOOD_JAR_COLOR = { health: 'green', comfort: 'purple', social: 'pink', hygiene: 'blue' };
+
+function moodJarSrc(key, value) {
+  const amount = Math.max(0, Math.min(100, Number(value) || 0));
+  const stage = amount >= 100 ? 'full' : amount > 0 ? 'half' : 'empty';
+  if (stage === 'empty') return 'assets/mood-jars/jar-empty.png';
+  return 'assets/mood-jars/jar-' + (MOOD_JAR_COLOR[key] || 'blue') + '-' + stage + '.png';
+}
+
 function buildNeeds() {
   const box = $('#needs');
   box.innerHTML = '';
@@ -1715,13 +1724,15 @@ function buildNeeds() {
     const row = document.createElement('div');
     row.className = 'need';
     row.dataset.need = key;
-    // Each daily goal is a little round jar that fills up from the bottom.
-    row.innerHTML =
-      '<div class="ncircle" role="img" aria-label="' + label + ', not yet">' +
-        '<div class="nfill" style="--need-color:' + NEED_COLORS[key] + '"></div>' +
-      '</div>' +
-      '<span class="nlabel">' + label + '</span>' +
-      '<span class="nval">not yet</span>';
+    const img = document.createElement('img');
+    img.className = 'njar';
+    img.alt = label;
+    img.draggable = false;
+    img.src = moodJarSrc(key, 0);
+    const name = document.createElement('span');
+    name.className = 'nlabel';
+    name.textContent = label;
+    row.append(img, name);
     box.appendChild(row);
   });
 }
@@ -1983,22 +1994,27 @@ function initProfile() {
     if (code.toLowerCase() === 'fillneeds') {
       NEEDS.forEach(([key]) => { S.needs[key] = 100; });
       S.fillNeedsGiftActive = true;
-      $('#giftmessage').textContent = 'All mood bars filled.';
+      $('#giftmessage').textContent = 'All mood jars filled.';
       $('#giftform').classList.add('hidden');
       $('#giftcode').value = '';
       save();
       updateUI();
       renderProfile();
-      toast('All mood bars filled');
+      toast('All mood jars filled');
     } else if (code.toLowerCase() === 'deplete') {
-      NEEDS.forEach(([key]) => { S.needs[key] = Math.max(0, S.needs[key] - 50); });
-      $('#giftmessage').textContent = 'All mood bars depleted by 50 points.';
+      // Developer shortcut only. A jar steps down a whole stage, never a
+      // stray point value, and ordinary play never calls this.
+      NEEDS.forEach(([key]) => {
+        const next = Math.max(0, (Number(S.needs[key]) || 0) - 50);
+        S.needs[key] = next >= 100 ? 100 : next > 0 ? 50 : 0;
+      });
+      $('#giftmessage').textContent = 'All mood jars stepped down one stage.';
       $('#giftform').classList.add('hidden');
       $('#giftcode').value = '';
       save();
       updateUI();
       renderProfile();
-      toast('All mood bars depleted by 50 points');
+      toast('All mood jars stepped down one stage');
     } else if (code.toLowerCase() === 'unlimitedcoins') {
       S.unlimitedMoney = true;
       S.unlimitedEnergy = true;
@@ -2087,7 +2103,7 @@ function renderActiveGiftCodes() {
   }
   if (S && S.fillNeedsGiftActive) {
     activeCodes.push({
-      label: 'FillNeeds · All mood bars filled',
+      label: 'FillNeeds · All mood jars filled',
       ariaLabel: 'Remove FillNeeds code',
       remove: removeFillNeedsGift,
     });
@@ -6449,13 +6465,13 @@ function updateUI() {
     const row = document.querySelector('.need[data-need="' + key + '"]');
     if (!row || !S.needs) return;
     const value = Math.max(0, Math.min(100, Number(S.needs[key]) || 0));
-    row.querySelector('.nfill').style.height = value + '%';
-    row.querySelector('.nval').textContent = value <= 0 ? 'not yet' : (value >= 100 ? 'done' : String(Math.round(value)));
-    row.classList.toggle('full', value >= 100);
-    const circle = row.querySelector('.ncircle');
-    if (circle) {
-      circle.setAttribute('aria-label', label + (value <= 0 ? ', not yet' : ', ' + Math.round(value) + ' percent'));
+    const img = row.querySelector('.njar');
+    if (img) {
+      const src = moodJarSrc(key, value);
+      if (img.getAttribute('src') !== src) img.src = src;
+      img.alt = label;
     }
+    row.classList.toggle('full', value >= 100);
   });
   drawMoodPortrait();
   renderMultiplierCoinBadge();
