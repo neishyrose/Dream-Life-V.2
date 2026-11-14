@@ -587,6 +587,51 @@ button.primary {
   border-radius: 16px;
   background: rgba(255, 255, 255, 0.86);
 }
+#profiletab { position: relative; }
+#profiletab.has-star::after {
+  content: '';
+  position: absolute;
+  top: 5px;
+  right: 7px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #e585ae;
+  box-shadow: 0 0 0 2px #fffdfd;
+  pointer-events: none;
+}
+button.star-jar-stage {
+  display: grid;
+  place-items: end center;
+  width: min(230px, 100%);
+  height: 280px;
+  margin: 0 auto;
+  padding: 0;
+  border: 0 !important;
+  border-radius: 0;
+  background: transparent !important;
+  box-shadow: none !important;
+  cursor: pointer;
+}
+button.star-jar-stage:hover,
+button.star-jar-stage:active {
+  transform: none;
+  filter: none;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+.star-jar-stage img {
+  display: block;
+  width: auto;
+  height: 200px;
+  object-fit: contain;
+  object-position: center bottom;
+  background: transparent;
+  image-rendering: pixelated;
+  pointer-events: none;
+  user-select: none;
+}
+.star-jar-stage img.is-pop { height: 274px; }
 .profile-hero { display: flex; align-items: center; gap: 12px; }
 .profile-avatar-frame {
   flex: none;

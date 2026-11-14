@@ -1906,6 +1906,8 @@ function initProfile() {
     showScreen('profile');
     renderProfile();
   };
+  const starJarButton = $('#star-jar-button');
+  if (starJarButton) starJarButton.onclick = openStarJar;
   $('#collectiontab').onclick = () => {
     showScreen('collection');
     renderCollectionScreen();
@@ -6402,6 +6404,7 @@ function chooseMorningEnergy(level) {
   const day = ensureEnergyCheckIn();
   day.level = level;
   day.plan = suggestEnergyPlan(level);
+  if (window.lifeGoals && typeof lifeGoals.syncStarJarSurprise === 'function') lifeGoals.syncStarJarSurprise();
   if (level === 'low') {
     markLowEnergyDay();
     toast(LIFE_BALANCE.lowDayWelcome);
@@ -6478,6 +6481,7 @@ function updateUI() {
   renderMultiplierCoinPanel();
   applyEnergyLook();
   renderDayPlanBanner();
+  renderStarJar();
 }
 
 function drawMoodPortrait() {
@@ -9179,6 +9183,106 @@ function renderProfile() {
   renderCareerProfile();
   renderStreakProfile();
   renderMultiplierCoinPanel();
+  renderStarJar();
+}
+
+const STAR_JAR_POP_FRAMES = [
+  'assets/star-jar/pop-1.png',
+  'assets/star-jar/pop-2.png',
+  'assets/star-jar/pop-3.png',
+  'assets/star-jar/pop-4.png',
+  'assets/star-jar/pop-5.png',
+];
+var starJarPopTimer = 0;
+
+function starJarView() {
+  if (!S || !window.lifeGoals || typeof lifeGoals.ensureStarJar !== 'function') return null;
+  const jar = lifeGoals.ensureStarJar();
+  if (!jar) return null;
+  const needed = lifeGoals.starJarNeeded();
+  const level = lifeGoals.starJarImageLevel(jar.fills, needed);
+  return {
+    jar,
+    needed,
+    level,
+    full: jar.fills >= needed,
+    claimed: !!jar.claimed,
+    ready: jar.fills >= needed && !jar.claimed,
+  };
+}
+
+function renderStarJar() {
+  const view = starJarView();
+  const tab = $('#profiletab');
+  if (tab) tab.classList.toggle('has-star', !!(view && view.ready));
+  const img = $('#star-jar-image');
+  const note = $('#star-jar-note');
+  const button = $('#star-jar-button');
+  if (!view || !img) return;
+  if (!starJarPopTimer) {
+    const src = view.claimed
+      ? STAR_JAR_POP_FRAMES[STAR_JAR_POP_FRAMES.length - 1]
+      : 'assets/star-jar/level-' + view.level + '.png';
+    if (img.getAttribute('src') !== src) img.src = src;
+    img.classList.toggle('is-pop', view.claimed);
+  }
+  if (button) {
+    button.classList.toggle('is-ready', view.ready);
+    button.setAttribute('aria-label', view.ready
+      ? 'Daily star jar, full. Tap to open it.'
+      : 'Daily star jar');
+  }
+  if (note) {
+    if (view.claimed) note.textContent = 'Popped for today. It rests until morning.';
+    else if (view.full) note.textContent = 'It\'s full. Give it a little tap.';
+    else if (view.jar.fills > 0) note.textContent = 'Filling up, gently. There\'s no rush.';
+    else note.textContent = 'It fills as your mood jars do.';
+  }
+}
+
+function playStarJarPop(onDone) {
+  const img = $('#star-jar-image');
+  if (!img) {
+    if (onDone) onDone();
+    return;
+  }
+  if (starJarPopTimer) clearTimeout(starJarPopTimer);
+  img.classList.add('is-pop');
+  let frame = 0;
+  const step = () => {
+    img.src = STAR_JAR_POP_FRAMES[frame];
+    if (frame < STAR_JAR_POP_FRAMES.length - 1) {
+      frame += 1;
+      starJarPopTimer = setTimeout(step, 120);
+    } else {
+      starJarPopTimer = 0;
+      if (onDone) onDone();
+    }
+  };
+  step();
+}
+
+function openStarJar() {
+  const view = starJarView();
+  if (!view || starJarPopTimer) return;
+  if (view.claimed) {
+    toast('Already popped for today.');
+    return;
+  }
+  if (!view.full) {
+    toast('It\'s still filling. Take your time.');
+    return;
+  }
+  const coins = lifeGoals.claimStarJarReward();
+  if (coins == null) return;
+  save();
+  renderStarJar();
+  if (window.GameAudio) GameAudio.play('plan', { musical: true });
+  toast('The star jar popped. +' + coins + ' coins');
+  playStarJarPop(() => {
+    renderStarJar();
+    save();
+  });
 }
 
 function applyBalanceCatalog() {
