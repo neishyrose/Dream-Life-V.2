@@ -6,6 +6,7 @@
 <title>My Dream Life</title>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="console.css">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23f7a8c4'/%3E%3C/svg%3E">
 </head>
 <body>
@@ -402,11 +403,12 @@
     <div id="collection-grid" class="collection-grid"></div>
   </section>
     </div>
-    <div id="console-jar-tray">
-      <div id="needs"></div>
-    </div>
   </div>
-  <div id="console-grip" role="slider" tabindex="0" aria-label="Mood jar slider" aria-valuemin="0" aria-valuemax="1" aria-valuenow="1" aria-valuetext="Mood jars shown"></div>
+  <div id="console-slider" role="slider" tabindex="0" aria-label="Screen slider" aria-valuemin="0" aria-valuemax="1" aria-valuenow="1" aria-valuetext="Room and mood jars"></div>
+  <div id="console-jar-tray">
+    <div id="needs"></div>
+  </div>
+  <div id="console-grip" aria-hidden="true"></div>
   <button id="console-gear" type="button" aria-label="Settings" aria-haspopup="dialog">
     <span class="console-gear-shadow" aria-hidden="true"></span>
     <span class="console-gear-face"></span>
@@ -557,6 +559,11 @@
 </div>
 
 <div id="toasts"></div>
+
+<div id="portrait-overlay" class="portrait-overlay" hidden>
+  <div class="portrait-overlay-icon" aria-hidden="true"></div>
+  <p>Turn me back upright 💜</p>
+</div>
 
 <script src="data.js"></script>
 <script src="cleaning.js"></script>

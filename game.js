@@ -8416,7 +8416,7 @@ const INTERFACE_THEMES = [
     speed: 342 / 25,
   },
 ];
-const THEME_SCREENS = ['menu', 'profile', 'room', 'decorate'];
+const THEME_SCREENS = ['menu', 'profile', 'room', 'decorate', 'dressup', 'collection', 'streaks', 'tasks', 'shop'];
 let interfaceThemeSession = null;
 let interfaceThemeVisualKey = '';
 

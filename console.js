@@ -15,10 +15,14 @@
   const MAX_STRETCH = 1.75;
   const MAX_EXTRA_X = Math.round(CANVAS_W * 0.42);
   const Y_BANDS = [0, 150, 436, 910, 2168, 2532];
-  const GRIP_THROW = 26;
   const DRAG_THRESHOLD = 12;
-  const DRAG_TRAVEL = 72;
-  const JAR_DESIGN = 248;
+  const DRAG_TRAVEL = 96;
+  const JAR_DESIGN = 300;
+  const BAR_X = 58;
+  const BAR_Y = 2173;
+  const BAR_W = 1057;
+  const BAR_H = 99;
+  const BAR_CAP = 130;
 
   // A null id is a spare socket (ready for a future screen such as Competition).
   const KEYS = [
@@ -100,6 +104,7 @@
   const trayEl = document.getElementById('console-jar-tray');
   const headerSlot = document.getElementById('console-header-slot');
   const gripEl = document.getElementById('console-grip');
+  const sliderEl = document.getElementById('console-slider');
   const gearEl = document.getElementById('console-gear');
   const chainEl = document.getElementById('console-keychain');
   if (!shellRoot || !consoleEl) return;
@@ -114,6 +119,30 @@
       sliceEls.push({ el, band, slice });
     });
   });
+
+  const barSliceEls = [];
+  if (sliderEl) {
+    for (let i = 0; i < 3; i += 1) {
+      const el = document.createElement('div');
+      el.className = 'console-slider-slice';
+      sliderEl.appendChild(el);
+      barSliceEls.push(el);
+    }
+  }
+
+  function mountTheme(parent) {
+    if (!parent || parent.querySelector('.console-theme')) return;
+    const wrap = document.createElement('div');
+    wrap.className = 'console-theme';
+    wrap.setAttribute('aria-hidden', 'true');
+    const sheet = document.createElement('div');
+    sheet.className = 'console-theme-sheet';
+    wrap.appendChild(sheet);
+    parent.insertBefore(wrap, parent.firstChild);
+  }
+  mountTheme(headerSlot);
+  mountTheme(document.getElementById('console-screen'));
+  mountTheme(trayEl);
 
   KEYS.forEach((key) => {
     const button = document.getElementById(key.id);
@@ -294,30 +323,24 @@
 
     const screenLeft = Math.round(160 * fit.s);
     const screenRight = fit.consoleW - Math.round((CANVAS_W - 1011) * fit.s);
-    const screenTop = Math.round(900 * fit.s);
-    const screenBottom = Math.round((2183 + fit.extraY) * fit.s);
-    metrics.screen = {
-      x: screenLeft,
-      y: screenTop,
-      w: Math.max(0, screenRight - screenLeft),
-      h: Math.max(0, screenBottom - screenTop),
-    };
-    screenEl.style.left = metrics.screen.x + 'px';
-    screenEl.style.top = metrics.screen.y + 'px';
-    screenEl.style.width = metrics.screen.w + 'px';
-    screenEl.style.height = metrics.screen.h + 'px';
-    metrics.openTray = Math.min(
+    const stackTop = Math.round(900 * fit.s);
+    const stackBottom = Math.round((BAR_Y + BAR_H + fit.extraY) * fit.s);
+    metrics.stackTop = stackTop;
+    metrics.stackH = Math.max(1, stackBottom - stackTop);
+    metrics.openLeft = screenLeft;
+    metrics.openW = Math.max(0, screenRight - screenLeft);
+    metrics.barH = Math.max(1, Math.round(BAR_H * fit.s));
+    metrics.jarMax = Math.min(
       Math.round(JAR_DESIGN * fit.s),
-      Math.round(metrics.screen.h * 0.34)
+      Math.max(0, metrics.stackH - metrics.barH - Math.round(160 * fit.s))
     );
-
-    const centerShift = fit.extraX / 2;
+    metrics.barLeft = Math.round(BAR_X * fit.s);
+    metrics.barW = Math.max(1, Math.round(fit.consoleW - (BAR_X + (CANVAS_W - (BAR_X + BAR_W))) * fit.s));
     metrics.gripW = Math.max(1, Math.round(159 * fit.s));
     metrics.gripH = Math.max(1, Math.round(46 * fit.s));
-    metrics.gripX = Math.round((508 + centerShift) * fit.s);
-    metrics.gripShownY = Math.round((2196 + fit.extraY) * fit.s);
-    metrics.gripTravel = GRIP_THROW * fit.s;
-    placeCrop(gripEl, 508, 2196, 159, 46, metrics.gripX, metrics.gripShownY, metrics.gripW, metrics.gripH);
+    metrics.gripInset = Math.round(23 * fit.s);
+
+    const centerShift = fit.extraX / 2;
 
     if (gearEl) {
       const gx = Math.round((510 + centerShift) * fit.s);
@@ -391,17 +414,51 @@
     detentHaptic();
   }
 
+  function placeBarSlices(top) {
+    if (!sliderEl || !barSliceEls.length) return;
+    const cap = Math.min(Math.round(BAR_CAP * metrics.s), Math.floor(metrics.barW / 3));
+    const widths = [cap, Math.max(0, metrics.barW - cap * 2), cap];
+    const srcXs = [BAR_X, BAR_X + BAR_CAP, BAR_X + BAR_W - BAR_CAP];
+    const srcWs = [BAR_CAP, BAR_W - BAR_CAP * 2, BAR_CAP];
+    sliderEl.style.left = metrics.barLeft + 'px';
+    sliderEl.style.top = top + 'px';
+    sliderEl.style.width = metrics.barW + 'px';
+    sliderEl.style.height = metrics.barH + 'px';
+    let x = 0;
+    barSliceEls.forEach(function (el, index) {
+      paintSlice(el, srcXs[index], BAR_Y, srcWs[index], BAR_H, x, 0, widths[index], metrics.barH);
+      x += widths[index];
+    });
+  }
+
   function applySlider() {
-    const clamped = Math.max(0, Math.min(1.12, jarAmount));
-    const tray = Math.max(0, Math.min(metrics.screen.h - 28, metrics.openTray * Math.max(0, clamped)));
-    if (trayEl) trayEl.style.height = tray + 'px';
+    const lifted = Math.max(-0.12, jarAmount);
+    const jarPx = Math.max(0, metrics.jarMax * lifted);
+    const roomH = Math.max(Math.round(80 * metrics.s), metrics.stackH - metrics.barH - jarPx);
+    const jarH = Math.max(0, metrics.stackH - metrics.barH - roomH);
+    const barTop = metrics.stackTop + roomH + gripJolt;
+    if (screenEl) {
+      screenEl.style.left = metrics.openLeft + 'px';
+      screenEl.style.top = metrics.stackTop + 'px';
+      screenEl.style.width = metrics.openW + 'px';
+      screenEl.style.height = roomH + 'px';
+    }
+    if (trayEl) {
+      trayEl.style.left = metrics.openLeft + 'px';
+      trayEl.style.top = (metrics.stackTop + roomH + metrics.barH) + 'px';
+      trayEl.style.width = metrics.openW + 'px';
+      trayEl.style.height = jarH + 'px';
+      trayEl.style.visibility = jarH < 2 ? 'hidden' : 'visible';
+    }
+    placeBarSlices(barTop);
     if (gripEl) {
-      const shown = Math.max(0, Math.min(1, jarAmount));
-      const shift = (1 - shown) * metrics.gripTravel + gripJolt;
-      gripEl.style.transform = 'translateY(' + shift.toFixed(2) + 'px)';
-      const open = jarAmount >= 0.5;
-      gripEl.setAttribute('aria-valuenow', open ? '1' : '0');
-      gripEl.setAttribute('aria-valuetext', open ? 'Mood jars shown' : 'Mood jars hidden');
+      const gripX = metrics.barLeft + Math.round((metrics.barW - metrics.gripW) / 2);
+      placeCrop(gripEl, 508, 2196, 159, 46, gripX, barTop + metrics.gripInset, metrics.gripW, metrics.gripH);
+    }
+    const open = jarAmount >= 0.5;
+    if (sliderEl) {
+      sliderEl.setAttribute('aria-valuenow', open ? '1' : '0');
+      sliderEl.setAttribute('aria-valuetext', open ? 'Room and mood jars' : 'One screen');
     }
     if (typeof resizeRoom === 'function' && !applySlider._pending) {
       applySlider._pending = true;
@@ -460,17 +517,34 @@
 
   let lastScreen = (typeof currentScreen === 'string') ? currentScreen : 'room';
 
+  let sliderDrivesScreen = false;
+
   function onScreenChanged() {
     const screen = (typeof currentScreen === 'string') ? currentScreen : 'room';
     // updateUI calls showScreen on the current tab every tick. Only a real
-    // tab change should move the jars; a drag on Room stays where it was set.
+    // tab change should move the slider. Slider up is Room; down is any other tab.
     if (screen === lastScreen) return;
     lastScreen = screen;
+    if (sliderDrivesScreen) return;
     dragging = false;
     dragSnapped = false;
     const want = screen === 'room' ? 1 : 0;
     jarTarget = want;
     settleTo(want, true);
+  }
+
+  function screenFromSlider(dest) {
+    sliderDrivesScreen = true;
+    try {
+      const wanted = dest === 0 ? 'dressup' : 'room';
+      const button = document.getElementById(dest === 0 ? 'dressuptab' : 'roomtab');
+      if (button && !button.disabled) button.click();
+      if ((typeof currentScreen !== 'string' || currentScreen !== wanted) && typeof showScreen === 'function') {
+        showScreen(wanted);
+      }
+    } finally {
+      sliderDrivesScreen = false;
+    }
   }
 
   function bindPress(el) {
@@ -488,8 +562,9 @@
     el.addEventListener('keyup', release);
   }
 
-  if (gripEl) {
-    gripEl.addEventListener('pointerdown', function (event) {
+  const sliderHandle = sliderEl || gripEl;
+  if (sliderHandle) {
+    sliderHandle.addEventListener('pointerdown', function (event) {
       if (event.button != null && event.button !== 0) return;
       dragging = true;
       dragArmed = false;
@@ -501,14 +576,14 @@
       jarAmount = dragOrigin;
       jarTarget = dragOrigin;
       applySlider();
-      gripEl.classList.add('is-down');
-      try { gripEl.setPointerCapture(event.pointerId); } catch (error) {}
+      sliderHandle.classList.add('is-down');
+      try { sliderHandle.setPointerCapture(event.pointerId); } catch (error) {}
       try {
         if (window.GameAudio && typeof window.GameAudio.unlock === 'function') window.GameAudio.unlock();
       } catch (error) {}
       event.preventDefault();
     });
-    gripEl.addEventListener('pointermove', function (event) {
+    sliderHandle.addEventListener('pointermove', function (event) {
       if (!dragging || dragSnapped) return;
       const dy = event.clientY - dragStartY;
       if (!dragArmed) {
@@ -523,6 +598,7 @@
         dragSnapped = true;
         const dest = dragOrigin === 1 ? 0 : 1;
         jarTarget = dest;
+        screenFromSlider(dest);
         settleTo(dest, true);
         return;
       }
@@ -534,7 +610,7 @@
     function endDrag() {
       if (!dragging) return;
       dragging = false;
-      gripEl.classList.remove('is-down');
+      sliderHandle.classList.remove('is-down');
       if (dragSnapped) return;
       if (!dragArmed) {
         jarAmount = dragOrigin;
@@ -545,15 +621,18 @@
       jarTarget = dragOrigin;
       settleTo(dragOrigin, true);
     }
-    gripEl.addEventListener('pointerup', endDrag);
-    gripEl.addEventListener('pointercancel', endDrag);
-    gripEl.addEventListener('keydown', function (event) {
+    sliderHandle.addEventListener('pointerup', endDrag);
+    sliderHandle.addEventListener('pointercancel', endDrag);
+    sliderHandle.addEventListener('keydown', function (event) {
       if (event.key === 'ArrowDown' || event.key === 'ArrowLeft' || event.key === 'End') {
+        if (jarAmount < 0.5 && jarTarget < 0.5) return;
         jarTarget = 0;
+        screenFromSlider(0);
         settleTo(0, true);
         event.preventDefault();
       } else if (event.key === 'ArrowUp' || event.key === 'ArrowRight' || event.key === 'Home') {
         jarTarget = 1;
+        if (typeof currentScreen !== 'string' || currentScreen !== 'room') screenFromSlider(1);
         settleTo(1, true);
         event.preventDefault();
       }
@@ -573,6 +652,7 @@
       roomKey.dataset.wasRoom = (typeof currentScreen === 'string' && currentScreen === 'room') ? '1' : '0';
     });
     roomKey.addEventListener('click', function () {
+      if (sliderDrivesScreen) return;
       if (roomKey.dataset.wasRoom !== '1') return;
       jarTarget = 1;
       settleTo(1, true);
@@ -597,8 +677,130 @@
     showScreen = wrapped;
   }
 
+  function syncConsoleTheme() {
+    const source = document.getElementById('theme-sheet');
+    if (!source) return;
+    const on = document.body.classList.contains('theme-on');
+    document.querySelectorAll('.console-theme-sheet').forEach(function (el) {
+      ['--theme-image', '--theme-tile-w', '--theme-tile-h'].forEach(function (name) {
+        const value = source.style.getPropertyValue(name);
+        if (value) el.style.setProperty(name, value);
+      });
+      el.style.animation = on ? (source.style.animation || '') : 'none';
+      if (source.style.animationPlayState) el.style.animationPlayState = source.style.animationPlayState;
+    });
+  }
+
+  if (typeof applyInterfaceTheme === 'function') {
+    const themeApply = applyInterfaceTheme;
+    const wrappedTheme = function () {
+      themeApply();
+      syncConsoleTheme();
+    };
+    window.applyInterfaceTheme = wrappedTheme;
+    applyInterfaceTheme = wrappedTheme;
+  }
+
+  function loadConsoleImage(src) {
+    return new Promise(function (resolve, reject) {
+      const img = new Image();
+      img.onload = function () { resolve(img); };
+      img.onerror = function () { reject(new Error(src)); };
+      img.src = src;
+    });
+  }
+
+  // The painted bar stays in shell.png at the down stop. Lift a copy of that
+  // art for the moving divider, and clear the baked pixels so it does not
+  // leave a second bar behind when the divider sits above the jars.
+  Promise.all([
+    loadConsoleImage('assets/console/shell.png'),
+    loadConsoleImage('assets/console/slider-bar.png'),
+  ]).then(function (images) {
+    const shellImg = images[0];
+    const barImg = images[1];
+    const canvas = document.createElement('canvas');
+    canvas.width = shellImg.width;
+    canvas.height = shellImg.height;
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    ctx.drawImage(shellImg, 0, 0);
+    const barCanvas = document.createElement('canvas');
+    barCanvas.width = barImg.width;
+    barCanvas.height = barImg.height;
+    const bctx = barCanvas.getContext('2d', { willReadFrequently: true });
+    bctx.drawImage(barImg, 0, 0);
+    const shellData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    const barData = bctx.getImageData(0, 0, barCanvas.width, barCanvas.height);
+    const width = canvas.width;
+    const sd = shellData.data;
+    const bd = barData.data;
+    const sampleY = Math.min(canvas.height - 1, 2296);
+    for (let y = 2140; y < 2295 && y < canvas.height; y += 1) {
+      for (let x = 0; x < width; x += 1) {
+        const i = (y * width + x) * 4;
+        if (bd[i + 3] < 28) continue;
+        if (x > 168 && x < 1002) {
+          sd[i + 3] = 0;
+        } else {
+          const si = (sampleY * width + x) * 4;
+          sd[i] = sd[si];
+          sd[i + 1] = sd[si + 1];
+          sd[i + 2] = sd[si + 2];
+          sd[i + 3] = sd[si + 3] > 16 ? 255 : 0;
+        }
+      }
+    }
+    ctx.putImageData(shellData, 0, 0);
+    canvas.toBlob(function (blob) {
+      if (!blob) return;
+      const url = URL.createObjectURL(blob);
+      sliceEls.forEach(function (entry) {
+        entry.el.style.setProperty('background-image', 'url("' + url + '")', 'important');
+      });
+    });
+  }).catch(function () {});
+
+  function lockPortrait() {
+    try {
+      const orientation = window.screen && window.screen.orientation;
+      if (orientation && typeof orientation.lock === 'function') {
+        const pending = orientation.lock('portrait');
+        if (pending && typeof pending.catch === 'function') pending.catch(function () {});
+      }
+    } catch (error) {}
+  }
+
+  function phoneLandscape() {
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    if (!(w > h && h <= 520 && w <= 1100)) return false;
+    const touch = (navigator.maxTouchPoints || 0) > 0;
+    let coarse = false;
+    try { coarse = window.matchMedia('(pointer: coarse)').matches; } catch (error) {}
+    return touch || coarse;
+  }
+
+  function syncPortrait() {
+    const overlay = document.getElementById('portrait-overlay');
+    const show = phoneLandscape();
+    document.body.classList.toggle('needs-portrait', show);
+    if (!overlay) return;
+    if (show) overlay.removeAttribute('hidden');
+    else overlay.setAttribute('hidden', '');
+  }
+
+  lockPortrait();
+  document.addEventListener('pointerdown', lockPortrait);
+  window.addEventListener('orientationchange', syncPortrait);
+  syncPortrait();
+  syncConsoleTheme();
+
   layout();
-  window.addEventListener('resize', layout);
+  window.addEventListener('resize', function () {
+    layout();
+    syncPortrait();
+    syncConsoleTheme();
+  });
   if (window.visualViewport) {
     window.visualViewport.addEventListener('resize', layout);
     window.visualViewport.addEventListener('scroll', layout);
