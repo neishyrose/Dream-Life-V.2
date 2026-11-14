@@ -703,13 +703,16 @@ function considerPlanBonuses() {
   if (!planKeys.length) return;
   const done = new Set(day.completedKeys || []);
   const plannedDone = planKeys.filter((key) => done.has(key)).length;
+  let planJustCompleted = false;
   if (!day.planCompleteClaimed && plannedDone >= planKeys.length) {
     day.planCompleteClaimed = true;
+    planJustCompleted = true;
     if (typeof awardDailyCoins === 'function') {
       const award = awardDailyCoins(LIFE_BALANCE.planCompleteCoins);
       day.planCompleteCoins = award.coins;
       if (typeof toast === 'function') toast('Plan complete. +' + award.coins + ' coins');
     }
+    if (window.GameAudio) GameAudio.play('plan', { musical: true });
   }
   if (!day.surprisedClaimed && done.size > planKeys.length) {
     day.surprisedClaimed = true;
@@ -718,6 +721,7 @@ function considerPlanBonuses() {
       day.surprisedCoins = award.coins;
       if (typeof toast === 'function') toast('You surprised yourself. +' + award.coins + ' coins');
     }
+    if (window.GameAudio) GameAudio.play('surprise', { musical: true, delay: planJustCompleted ? 420 : 0 });
   }
 }
 
@@ -805,6 +809,7 @@ function noteGoalMorning() {
   S.pendingGoalMorning = false;
   if (window.GameAudio) GameAudio.play('wakeup', { musical: true, volume: 0.85 });
   const showed = typeof maybeShowEnergyCheckIn === 'function' && maybeShowEnergyCheckIn();
+  if (window.GameAudio) GameAudio.play('wakeup', { musical: true, volume: 0.85 });
   if (showed) return;
   if (typeof toast === 'function') toast(energyWelcomeMessage());
 }

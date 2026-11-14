@@ -6382,6 +6382,7 @@ function showEnergyCheckIn() {
 
 function chooseMorningEnergy(level) {
   if (!ENERGY_CHECK_LEVELS.includes(level)) return;
+  if (window.GameAudio) GameAudio.play('click');
   const day = ensureEnergyCheckIn();
   day.level = level;
   day.plan = suggestEnergyPlan(level);
