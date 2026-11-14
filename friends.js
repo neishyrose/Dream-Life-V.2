@@ -57,8 +57,7 @@
       if (typeof task.id !== 'string' || !task.id) task.id = newFriendId();
       task.title = typeof task.title === 'string' ? task.title : '';
       task.frequency = typeof task.frequency === 'string' ? task.frequency : '';
-      const energy = Math.floor(Number(task.energy));
-      task.energy = Math.max(1, Math.min(3, Number.isFinite(energy) ? energy : 1));
+      task.energy = typeof taskEnergyTag === 'function' ? taskEnergyTag(task.energy) : (Number.isFinite(Number(task.energy)) ? task.energy : 1);
       task.completed = !!task.completed;
       task.createdAt = Number.isFinite(Number(task.createdAt)) ? Number(task.createdAt) : Date.now();
       task.completedAt = Number.isFinite(Number(task.completedAt)) ? Number(task.completedAt) : 0;
@@ -446,7 +445,7 @@
     frequency.required = true;
     const frequencyLabel = makeLabel('Frequency', frequency);
     const energy = document.createElement('select');
-    [['1', 'Low effort'], ['2', 'Medium effort'], ['3', 'High effort']].forEach(([value, label]) => {
+    [['low', 'Low'], ['medium', 'Medium'], ['high', 'High']].forEach(([value, label]) => {
       const option = document.createElement('option');
       option.value = value;
       option.textContent = label;
@@ -460,7 +459,7 @@
       if (!recommended) return;
       title.value = recommended.title;
       frequency.value = recommended.frequency;
-      energy.value = String(recommended.energy);
+      energy.value = typeof taskEnergyTag === 'function' ? taskEnergyTag(recommended.energy) : 'low';
     });
     const actions = document.createElement('div');
     actions.className = 'friend-form-actions';
@@ -479,7 +478,7 @@
       if (!name || !repeat) return;
       friend.tasks.push({
         id: newFriendId(), title: name, frequency: repeat,
-        energy: Math.max(1, Math.min(3, Number(energy.value) || 1)),
+        energy: typeof taskEnergyTag === 'function' ? taskEnergyTag(energy.value) : energy.value,
         goalCategory: goalSelect.value,
         completed: false, createdAt: Date.now(), completedAt: 0,
       });
@@ -501,8 +500,8 @@
     title.textContent = task.title;
     const meta = document.createElement('p');
     meta.className = 'friend-task-meta';
-    const effort = ['Low', 'Medium', 'High'][task.energy - 1] || 'Low';
-    meta.textContent = effort + ' effort · ' + task.frequency;
+    const effort = typeof energyLevelLabel === 'function' ? energyLevelLabel(task.energy) : 'Low';
+    meta.textContent = effort + ' energy · ' + task.frequency;
     description.append(title, meta);
     const goalSelect = makeGoalBarSelect(task.goalCategory, 'friends', task.title);
     goalSelect.addEventListener('change', () => {
@@ -515,7 +514,7 @@
     complete.disabled = !!task.completed;
     complete.addEventListener('click', () => {
       if (task.completed) return;
-      const points = [0, 5, 15, 30][task.energy] || 5;
+      const points = [0, 5, 15, 30][typeof taskEnergyRank === 'function' ? taskEnergyRank(task.energy) : task.energy] || 5;
       const now = Date.now();
       const currentStars = starValue(friend, now);
       const awarded = Math.min(points, Math.floor(Math.max(0, 100 - currentStars)));
@@ -536,6 +535,9 @@
       render();
     });
     card.append(description, complete);
+    if (window.lifeGoals && window.lifeGoals.decoratePlanCard) {
+      window.lifeGoals.decoratePlanCard(card, 'friends:' + friend.id + ':' + task.id);
+    }
     return card;
   }
 
@@ -682,6 +684,12 @@
     const taskList = document.createElement('div');
     taskList.className = 'friend-task-list';
     friend.tasks.filter((task) => !task.completed)
+      .sort((a, b) => {
+        if (!window.lifeGoals || !window.lifeGoals.comparePlanTasks) return 0;
+        return window.lifeGoals.comparePlanTasks(
+          'friends:' + friend.id + ':' + a.id, false,
+          'friends:' + friend.id + ':' + b.id, false);
+      })
       .forEach((task) => taskList.appendChild(makeTaskCard(friend, task)));
     card.append(header, editorHost, planHost, details, taskList);
     updateStarMeter(stars, friend, now);
@@ -704,6 +712,7 @@
         ? 'No friends are in the selected group.'
         : 'Add a friend to start planning thoughtful ways to stay connected.';
       list.appendChild(empty);
+      if (window.lifeGoals && window.lifeGoals.refreshEnergySurfaces) window.lifeGoals.refreshEnergySurfaces();
       return;
     }
     const now = Date.now();
@@ -719,6 +728,7 @@
       return a.name.localeCompare(b.name, undefined, { sensitivity: 'base' });
     });
     sortedFriends.forEach((friend) => list.appendChild(makeFriendCard(friend, now)));
+    if (window.lifeGoals && window.lifeGoals.refreshEnergySurfaces) window.lifeGoals.refreshEnergySurfaces();
   }
 
   function refresh() {

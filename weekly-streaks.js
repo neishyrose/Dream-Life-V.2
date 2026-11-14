@@ -177,7 +177,34 @@
     if (returnToRoom && typeof currentScreen !== 'undefined' && currentScreen === 'streaks' && typeof showScreen === 'function') showScreen('room');
   }
 
+  // First streak goal, "Increase your daily steps". The finished picture
+  // belongs at this path: add or replace the file and the card uses it on
+  // the next load. Until it is there, the card draws a simple placeholder.
+  const DAILY_STEPS_ICON_SRC = './assets/streaks/daily-steps.png';
   let stepsIconImage = null;
+  let stepsIconState = 'empty';
+
+  function drawDailyStepsPlaceholder(context, width, height) {
+    const scale = Math.min(width, height);
+    const foot = (ox, oy, tilt) => {
+      context.save();
+      context.translate(width / 2 + ox, height / 2 + oy);
+      context.rotate(tilt);
+      context.fillStyle = '#e7b4d2';
+      context.beginPath();
+      context.ellipse(0, scale * 0.04, scale * 0.11, scale * 0.16, 0, 0, Math.PI * 2);
+      context.fill();
+      context.fillStyle = '#c97eae';
+      [[-0.07, -0.16], [-0.015, -0.2], [0.045, -0.18], [0.095, -0.12]].forEach(([tx, ty]) => {
+        context.beginPath();
+        context.arc(tx * scale, ty * scale, scale * 0.032, 0, Math.PI * 2);
+        context.fill();
+      });
+      context.restore();
+    };
+    foot(-scale * 0.16, scale * 0.05, -0.4);
+    foot(scale * 0.15, -scale * 0.02, 0.3);
+  }
 
   function drawContainedIcon(source, context, width, height) {
     const sourceWidth = source.naturalWidth || source.width;
@@ -276,14 +303,25 @@
     context.clearRect(0, 0, canvas.width, canvas.height);
     context.imageSmoothingEnabled = false;
     if (index === 0) {
-      if (!stepsIconImage) {
+      if (stepsIconState === 'empty') {
+        stepsIconState = 'loading';
         stepsIconImage = new Image();
-        stepsIconImage.addEventListener('load', () => { if (pageOpen && !setupDraft) renderPage(); });
-        stepsIconImage.src = './assets/IMG_0975.jpeg';
+        stepsIconImage.addEventListener('load', () => {
+          stepsIconState = stepsIconImage.naturalWidth ? 'ready' : 'missing';
+          if (pageOpen && !setupDraft) renderPage();
+        });
+        stepsIconImage.addEventListener('error', () => {
+          stepsIconState = 'missing';
+          if (pageOpen && !setupDraft) renderPage();
+        });
+        stepsIconImage.src = DAILY_STEPS_ICON_SRC;
       }
-      if (!stepsIconImage.complete || !stepsIconImage.naturalWidth) return;
-      drawContainedIcon(stepsIconImage, context, canvas.width, canvas.height);
-      cleanIconPixels(canvas, context);
+      if (stepsIconState === 'ready' && stepsIconImage && stepsIconImage.naturalWidth) {
+        drawContainedIcon(stepsIconImage, context, canvas.width, canvas.height);
+        cleanIconPixels(canvas, context);
+        return;
+      }
+      drawDailyStepsPlaceholder(context, canvas.width, canvas.height);
       return;
     }
     const image = $('#weekly-streak-icons-source');

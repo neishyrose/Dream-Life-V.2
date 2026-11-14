@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>My Dream Life</title>
 <link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23f7a8c4'/%3E%3C/svg%3E">
 </head>
 <body>
 
@@ -42,8 +43,12 @@
 <div id="app" class="hidden">
   <header id="topbar">
     <div class="who">
-      <div class="avatar-portrait-stack">
+      <div class="avatar-portrait-stack energy-look-medium" data-energy-look="medium">
         <canvas id="moodportrait" width="256" height="256" role="img" aria-label="Avatar portrait"></canvas>
+        <!-- ART SLOT energy-look-low-robe: assets/energy/look-low-robe.png. The CSS shawl shows until that file is drawn. -->
+        <div class="energy-look-art" data-asset-slot="energy-look-low-robe" data-asset-path="assets/energy/look-low-robe.png" aria-hidden="true"></div>
+        <!-- ART SLOT energy-look-high-sparkle: assets/energy/look-high-sparkle.png. The CSS sparkles show until that file is drawn. -->
+        <div class="energy-look-sparkle" data-asset-slot="energy-look-high-sparkle" data-asset-path="assets/energy/look-high-sparkle.png" aria-hidden="true"><span>✦</span><span>✧</span><span>✦</span></div>
         <p id="avatar-thought" class="avatar-thought hidden" role="status" aria-live="polite"></p>
       </div>
       <div class="who-details">
@@ -126,9 +131,10 @@
       </div>
     </div>
     <div class="tasks-heading">
-      <div><h2>Tasks</h2><p>Small steps add up to a lovely life.</p></div>
+      <div><h2>Tasks</h2><p id="tasks-intro">Small steps add up to a lovely life.</p></div>
       <button id="addtask" class="task-add" type="button">+ Task</button>
     </div>
+    <div id="day-plan-banner" class="day-plan-banner hidden" aria-live="polite"></div>
     <nav class="task-category-tabs" aria-label="Task categories">
       <button id="personal-task-category" class="task-category-tab on" type="button" aria-pressed="true">My Tasks</button>
       <button id="cleaning-task-category" class="task-category-tab" type="button" aria-pressed="false">Cleaning</button>
@@ -153,9 +159,9 @@
         <label for="taskenergyfilter">Energy</label>
         <select id="taskenergyfilter">
           <option value="*">All levels</option>
-          <option value="1">Low</option>
-          <option value="2">Medium</option>
-          <option value="3">High</option>
+          <option value="low">Low</option>
+          <option value="medium">Medium</option>
+          <option value="high">High</option>
         </select>
       </div>
       <form id="folderform" class="inline-form hidden">
@@ -171,11 +177,11 @@
         <label for="tasktitle">Task title</label>
         <input id="tasktitle" maxlength="80" required>
         <div class="taskform-grid">
-          <label>Energy Level
-            <select id="taskenergy" aria-label="Energy Level">
-              <option value="1">⚡</option>
-              <option value="2">⚡⚡</option>
-              <option value="3">⚡⚡⚡</option>
+          <label>Energy
+            <select id="taskenergy" aria-label="Energy tag">
+              <option value="low">Low</option>
+              <option value="medium">Medium</option>
+              <option value="high">High</option>
             </select>
           </label>
           <label>Mood bar

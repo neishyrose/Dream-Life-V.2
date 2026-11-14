@@ -80,11 +80,6 @@ const SHOP_HOBBY_ITEMS = [
   { id: 'hobby-grand-piano', name: 'Grand Piano', category: 'hobby', price: 650, rarity: 'Basic', icon: '♫', desc: 'Make music at a beautiful grand piano.', skillId: 'musicality', skillName: 'Musicality', energyCost: 12, xp: 15 },
 ];
 const SHOP_CLOTHING_ITEMS = [
-  { id: 'cloth-purple-beret', name: 'Purple Beret', category: 'clothing', clothingSubcategory: 'accessories', price: 95, rarity: 'Basic', icon: '♧', desc: 'A soft lavender beret for a sweet finishing touch.' },
-  { id: 'cloth-purple-choker-set', name: 'Purple Choker Necklace Set', category: 'clothing', clothingSubcategory: 'accessories', price: 115, rarity: 'Basic', icon: '♡', desc: 'A matching purple choker and layered necklace set.' },
-  { id: 'cloth-purple-tiara', name: 'Purple Tiara', category: 'clothing', clothingSubcategory: 'accessories', price: 175, rarity: 'Basic', icon: '♕', desc: 'A sparkling purple tiara for a royal look.' },
-  { id: 'cloth-sunshine-handbag', name: 'Orange Handbag', category: 'clothing', clothingSubcategory: 'accessories', price: 145, rarity: 'Basic', icon: '✿', desc: 'A sunny orange handbag with a flower clasp.' },
-  { id: 'cloth-damsel-dress', name: 'Damsel Dress', category: 'clothing', clothingSubcategory: 'dresses', price: 250, rarity: 'Basic', icon: '♕', desc: 'A lilac ball gown with puff sleeves and a layered skirt.' },
   { id: 'cloth-cream-dress', name: 'Cream Dress', category: 'clothing', clothingSubcategory: 'dresses', price: 260, rarity: 'Basic', icon: '♕', desc: 'A soft cream dress with a lace bodice.' },
   { id: 'cloth-vintage-ruffle-dress', name: 'Vintage Ruffle Dress', category: 'clothing', clothingSubcategory: 'dresses', price: 300, rarity: 'Basic', icon: '♕', desc: 'A vintage dress finished with cascading ruffles.' },
   { id: 'cloth-white-lace-undershirt', name: 'White Lace Undershirt', category: 'clothing', clothingSubcategory: 'tops', price: 130, rarity: 'Basic', icon: '▤', desc: 'A delicate white lace top for layering.' },
@@ -231,8 +226,7 @@ const SHOP_BACKGROUND_ITEMS = [
   { id: 'background-butterfly-house', name: 'Butterfly House', category: 'backgrounds', price: 0, rarity: 'Unique', icon: '✿', desc: 'A glasshouse full of butterflies and blossoms.', assetKey: 'furnitureBgButterflyHouse', shopHidden: true, collectionReward: true },
 ];
 const CLOTHING_FULL_FRAME_IDS = [
-  'cloth-sunshine-handbag', 'cloth-purple-beret', 'cloth-purple-choker-set',
-  'cloth-purple-tiara', 'cloth-chef-outfit', 'cloth-damsel-dress', 'cloth-ombre-dress',
+  'cloth-chef-outfit', 'cloth-ombre-dress',
   'cloth-cream-dress', 'cloth-vintage-ruffle-dress', 'cloth-white-lace-undershirt',
   'cloth-purple-dress', 'cloth-pink-heels', 'cloth-orange-sunnies', 'cloth-green-ballet-shoes',
   'cloth-jeans-dark', 'cloth-jeans-light', 'cloth-jeans-black', 'cloth-jeans-low',
@@ -282,7 +276,6 @@ const CLOTHING_HAND_LAYER_MASKS = {
   'rare-robe': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
   'rare-dress': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
   'cloth-peach-gingham-dress': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
-  'cloth-damsel-dress': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
   'cloth-cream-dress': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
   'cloth-vintage-ruffle-dress': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
   'cloth-chef-outfit': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
@@ -304,9 +297,6 @@ const SHOP_BASE_ITEMS = BASIC_FURNITURE_ITEMS.concat(SHOP_ADDITIONAL_FURNITURE_I
   { id: 'hair-natural-red', name: 'Natural Red Waves', category: 'hair', price: 100, rarity: 'Basic', icon: '〰', desc: 'Soft, flowing waves in a natural red shade.' },
   { id: 'hair-side-fringe-ponytail', name: 'Side Fringe Ponytail', category: 'hair', price: 90, rarity: 'Basic', icon: '♧', desc: 'A warm ponytail with a sweeping side fringe.' },
   { id: 'hair-braided-updo', name: 'Braided Updo', category: 'hair', price: 110, rarity: 'Basic', icon: '✦', desc: 'A graceful braided updo with loose tendrils.' },
-  { id: 'hair-long', name: 'Messy Brown Bun', category: 'hair', price: 80, rarity: 'Basic', icon: '〰', desc: 'A relaxed brown bun with face-framing pieces.' },
-  { id: 'hair-blue-bun-pink-bow', name: 'Blue Bun with Pink Bow', category: 'hair', price: 105, rarity: 'Basic', icon: '♡', desc: 'A playful blue bun finished with a pink bow.' },
-  { id: 'hair-space-buns', name: 'Space Buns', category: 'hair', price: 110, rarity: 'Basic', icon: '✦', desc: 'A playful pair of soft space buns.' },
   { id: 'hair-half-updo', name: 'Half Updo 1', category: 'hair', price: 100, rarity: 'Basic', icon: '✦', desc: 'A soft half-up style with loose face-framing waves.' },
   { id: 'hair-cornrow-updo', name: 'Cornrow Updo', category: 'hair', price: 120, rarity: 'Level 2', icon: '✧', desc: 'Cornrows gathered into a sculpted updo.' },
   // Starter hair: one bob shape recoloured four ways for the sign-up dress up.
@@ -639,6 +629,10 @@ const RETIRED_CLOTHING_IDS = [
   // Garden Shoes were a second copy of the Green Ballet Shoes art; the Level 2
   // Green Ballet Shoes are the pair that stays.
   'card6-garden-shoes',
+  // These pieces left the game. A save that owns one drops it. An equipped
+  // dress falls back to nothing in that slot; accessories are cleared below.
+  'cloth-purple-beret', 'cloth-purple-choker-set', 'cloth-purple-tiara',
+  'cloth-sunshine-handbag', 'cloth-damsel-dress',
 ];
 // Caps that became part of a hairstyle. A save that owns the cap or the
 // cap-free hair gets both styles, so nobody loses a look they paid for.
@@ -663,6 +657,9 @@ const RETIRED_HAIR_IDS = [
   'hair-half-updo-chestnut', 'hair-half-updo-honey', 'hair-half-updo-auburn',
   'hair-blue-bun-pink-bow-chestnut', 'hair-blue-bun-pink-bow-honey', 'hair-blue-bun-pink-bow-auburn',
   'hair-space-buns-chestnut', 'hair-space-buns-honey', 'hair-space-buns-auburn',
+  // These hairstyles left the game. A save that owns or wears one drops it
+  // and falls back to the starter hair, the same as any other retired style.
+  'hair-long', 'hair-blue-bun-pink-bow', 'hair-space-buns',
 ];
 const RETIRED_FLOOR_IDS = [
   'floor-blush-plank', 'floor-lavender', 'floor-mint-checker', 'floor-honey-herringbone', 'floor-rose-brick', 'floor-plank', 'floor-stone',
@@ -1187,8 +1184,8 @@ function normalizeState() {
   S.friends = Array.isArray(S.friends) ? S.friends : [];
   S.tasks.forEach((task) => {
     if (!task || typeof task !== 'object') return;
-    const savedLevel = Number.isFinite(task.energyLevel) ? task.energyLevel : task.difficulty;
-    task.energyLevel = Math.max(1, Math.min(3, Math.floor(Number(savedLevel) || 1)));
+    const savedLevel = task.energyLevel != null && task.energyLevel !== '' ? task.energyLevel : task.difficulty;
+    task.energyLevel = taskEnergyTag(savedLevel);
     task.delegated = !!task.delegated;
     const subtasks = Array.isArray(task.subtasks) ? task.subtasks : [];
     subtasks.forEach((step) => {
@@ -1342,6 +1339,10 @@ function normalizeState() {
   ['hair', 'top', 'dress', 'outerwear', 'bottom', 'tights', 'shoes', 'effect'].forEach((slot) => {
     if (RETIRED_CLOTHING_IDS.includes(S.look[slot])) S.look[slot] = '';
   });
+  // Accessories are a list. Drop any removed piece so the slot falls back to
+  // wearing nothing, which is the default.
+  S.look.accessories = (Array.isArray(S.look.accessories) ? S.look.accessories : [])
+    .filter((id) => !RETIRED_CLOTHING_IDS.includes(id) && !RETIRED_HAIR_IDS.includes(id));
   S.roomItems = Array.isArray(S.roomItems) ? S.roomItems.map(migratePlacedCatalogId).filter((item) =>
     !RETIRED_CLOTHING_IDS.includes(item.catalogId || item.id) &&
     !RETIRED_PLACEHOLDER_FURNITURE_IDS.includes(item.catalogId || item.id) &&
@@ -1695,6 +1696,7 @@ function enterApp() {
   lastFrame = performance.now();
   raf = requestAnimationFrame(loop);
   if (S.onboardingComplete === false) startOnboardingDressUp();
+  else maybeShowEnergyCheckIn();
 }
 
 function careerName() {
@@ -2815,9 +2817,7 @@ function profileAvatarLook(lookOverride) {
   const look = lookOverride || currentAvatarLook();
   const skinTone = skinToneOption(look);
   const hairStyles = {
-    'hair-long': 'long',
-    'hair-blue-bun-pink-bow': 'buns',
-    'hair-space-buns': 'buns', 'hair-half-updo': 'long', 'rare-headband': 'bob',
+    'hair-half-updo': 'long', 'rare-headband': 'bob',
     'hair-cornrow-updo': 'buns',
   };
   const topStyles = {
@@ -2952,9 +2952,9 @@ function drawPreviewHair(ctx, x, y, w, h, hairId) {
   ctx.fillStyle = colors[0];
   const capX = x + w * 0.29, capY = y + h * 0.015, capW = w * 0.43, capH = h * 0.045;
   ctx.fillRect(capX, capY, capW, capH);
-  if (hairId === 'hair-long' || hairId === 'rare-hair-curls' || hairId === 'rare-hair-aurora') {
-    ctx.fillRect(x + w * 0.28, y + h * 0.045, w * 0.08, h * (hairId === 'hair-long' ? 0.23 : 0.14));
-    ctx.fillRect(x + w * 0.65, y + h * 0.045, w * 0.08, h * (hairId === 'hair-long' ? 0.23 : 0.14));
+  if (hairId === 'rare-hair-curls' || hairId === 'rare-hair-aurora') {
+    ctx.fillRect(x + w * 0.28, y + h * 0.045, w * 0.08, h * 0.14);
+    ctx.fillRect(x + w * 0.65, y + h * 0.045, w * 0.08, h * 0.14);
   } else if (hairId === 'hair-buns' || hairId === 'rare-headband') {
     ctx.fillRect(x + w * 0.28, y + h * 0.045, w * 0.08, h * 0.11);
     ctx.fillRect(x + w * 0.65, y + h * 0.045, w * 0.08, h * 0.11);
@@ -3296,12 +3296,10 @@ function drawPreviewAppearance(ctx, x, y, w, h, lookOverride, faceExpression = '
       drawFittedClothing(ctx, ASSETS[accessoryId], clothingFrame.x, clothingFrame.y, clothingFrame.w, clothingFrame.h);
     }
   };
-  accessories.filter((id) => id === 'cloth-purple-choker-set').forEach(drawAccessory);
   // Accessories sit in front of the hair by default; the arrows in the
   // Accessories tab can drop them behind it instead.
-  const otherAccessories = accessories.filter((id) => id !== 'cloth-purple-choker-set');
   const accessoryLayer = dressAccessoryLayer(look);
-  if (accessoryLayer === 0) otherAccessories.forEach(drawAccessory);
+  if (accessoryLayer === 0) accessories.forEach(drawAccessory);
 
   const hairArt = hairSpriteFor(look.hair);
   if (hairArt) {
@@ -3341,8 +3339,8 @@ function drawPreviewAppearance(ctx, x, y, w, h, lookOverride, faceExpression = '
     drawFullFrame(butterflyEarrings);
     ctx.imageSmoothingEnabled = smoothing;
   }
-  accessories.filter((id) => id !== 'cloth-purple-choker-set').forEach(drawAccessory);
-  if (accessoryLayer === 1) otherAccessories.forEach(drawAccessory);
+  accessories.forEach(drawAccessory);
+  if (accessoryLayer === 1) accessories.forEach(drawAccessory);
   if (shoeLayer === 2) drawShoes();
 }
 
@@ -3848,6 +3846,7 @@ function finishOnboardingAvatar() {
   drawProfileAvatar();
   showScreen('room');
   toast('Avatar saved');
+  maybeShowEnergyCheckIn();
 }
 
 function previewDressItem(item) {
@@ -4035,11 +4034,14 @@ function recordTaskStreak() {
       streak.startDay = today;
       streak.claimed = [];
     } else streak.count++;
-  } else if (gap === 2 && S.restDay && S.restDay.available) {
-    S.restDay.available = false;
+  } else if (gap === 2 && ((S.restDay && S.restDay.available) || missedDayWasLowEnergy(streak.lastDay, today))) {
+    const lowCovered = missedDayWasLowEnergy(streak.lastDay, today);
+    if (!lowCovered && S.restDay && S.restDay.available) S.restDay.available = false;
     savedByRest = true;
     streak.count = Math.max(1, Number(streak.count) || 0) + 1;
-    toast('Rest-day token used. Your streak is safe.');
+    toast(lowCovered
+      ? 'Your low-energy day counted as rest. Your streak is safe.'
+      : 'Rest-day token used. Your streak is safe.');
   } else {
     streak.count = 1;
     streak.startDay = today;
@@ -4063,7 +4065,10 @@ function renderStreakProfile() {
   const tokenText = S.restDay && S.restDay.available
     ? ' A rest-day token is ready and will save one missed day this week.'
     : ' This week\'s rest-day token has been used.';
-  $('#streaksummary').textContent = streak.count + ' day' + (streak.count === 1 ? '' : 's') + ' · One real task a day keeps it going.' + tokenText;
+  const lowText = isLowEnergyDay()
+    ? ' Today is a low-energy day, so a quiet day can count as rest-day protection for your streak.'
+    : '';
+  $('#streaksummary').textContent = streak.count + ' day' + (streak.count === 1 ? '' : 's') + ' · One real task a day keeps it going.' + tokenText + lowText;
   const box = $('#streakrewards');
   box.innerHTML = '';
   const shown = LIFE_BALANCE.streakMilestones.map((reward) => ({ ...reward, repeating: false }));
@@ -5088,7 +5093,7 @@ function initTasks() {
     e.preventDefault();
     const title = $('#tasktitle').value.trim();
     if (!title) return;
-    const energyLevel = Number($('#taskenergy').value);
+    const energyLevel = taskEnergyTag($('#taskenergy').value);
     const folder = $('#taskfolder').value || S.taskFolders[0] || 'General';
     const repeating = $('#taskrepeat').checked;
     const count = Math.max(1, Math.min(365, Number($('#repeatvalue').value) || 1));
@@ -5153,12 +5158,13 @@ function taskIsDone(task, now) {
 }
 
 function taskEnergyIndicator(level) {
-  const energy = Math.max(1, Math.min(3, Math.floor(Number(level) || 1)));
+  const energy = taskEnergyRank(level);
+  const name = energyLevelLabel(level);
   const indicator = document.createElement('span');
   indicator.className = 'cleaning-energy cleaning-energy-' + energy;
   indicator.textContent = Array(energy).fill('⚡').join('');
   indicator.setAttribute('role', 'img');
-  indicator.setAttribute('aria-label', energy + ' energy level');
+  indicator.setAttribute('aria-label', name + ' energy');
   return indicator;
 }
 
@@ -5338,10 +5344,10 @@ function renderTasks() {
   const tasks = S.tasks.filter((task) => {
     const done = taskIsDone(task, now);
     return (folder === '*' || task.folder === folder) &&
-      (energyFilter === '*' || String(task.energyLevel) === energyFilter) &&
+      (energyFilter === '*' || taskEnergyTag(task.energyLevel) === energyFilter) &&
       (status === '*' || (status === 'completed') === done);
   });
-  tasks.sort((a, b) => Number(taskIsDone(a, now)) - Number(taskIsDone(b, now)));
+  tasks.sort((a, b) => comparePlanTasks('personal:' + a.id, taskIsDone(a, now), 'personal:' + b.id, taskIsDone(b, now)));
   if (!tasks.length) {
     const empty = document.createElement('div');
     empty.className = 'task-empty';
@@ -5372,6 +5378,10 @@ function renderTasks() {
     title.textContent = task.title;
     heading.append(check, title);
     heading.appendChild(taskEnergyIndicator(task.energyLevel));
+    if (isEnergyPlanned('personal:' + task.id)) {
+      heading.appendChild(makeTodayPlanTag());
+      card.classList.add('on-today-plan');
+    }
     const delegate = makeTaskActionButton('Delegate task', '', () => delegateTask(task.id), true);
     delegate.disabled = done;
     heading.appendChild(delegate);
@@ -5385,6 +5395,25 @@ function renderTasks() {
     meta.textContent = (task.folder || 'General') + ' · ' + rewardText +
       (task.repeatMs ? ' · ' + (task.repeatLabel || 'Recurring') : '');
     card.appendChild(meta);
+    const energyLabel = document.createElement('label');
+    energyLabel.className = 'task-goal-picker';
+    energyLabel.append('Energy');
+    const energySelect = document.createElement('select');
+    energySelect.setAttribute('aria-label', 'Energy tag');
+    [['low', 'Low'], ['medium', 'Medium'], ['high', 'High']].forEach(([value, label]) => {
+      const option = document.createElement('option');
+      option.value = value;
+      option.textContent = label;
+      energySelect.appendChild(option);
+    });
+    energySelect.value = taskEnergyTag(task.energyLevel);
+    energySelect.addEventListener('change', () => {
+      task.energyLevel = taskEnergyTag(energySelect.value);
+      save();
+      renderTasks();
+    });
+    energyLabel.appendChild(energySelect);
+    card.appendChild(energyLabel);
     const goalLabel = document.createElement('label');
     goalLabel.className = 'task-goal-picker';
     goalLabel.append('Mood bar');
@@ -5419,7 +5448,7 @@ function renderTasks() {
         subcheck.disabled = done || !!subtask.completed;
         subcheck.onchange = () => completeSubtask(task.id, subtask.id, subcheck);
         const text = document.createElement('span');
-        text.textContent = subtask.title + (Number(task.energyLevel) === 2
+        text.textContent = subtask.title + (taskEnergyRank(task.energyLevel) === 2
           ? ' · +' + taskSubtaskCoinReward(task, index) + ' coins' : '');
         row.append(subcheck, text);
         steps.appendChild(row);
@@ -5455,6 +5484,7 @@ function renderTasks() {
       renderTasks();
     };
     card.appendChild(addStep);
+    card.appendChild(makePlanToggle('personal:' + task.id));
     list.appendChild(card);
   });
 }
@@ -6290,6 +6320,213 @@ function tickShop() {
   }
 }
 
+function comparePlanTasks(keyA, doneA, keyB, doneB) {
+  const rank = (key, done) => {
+    const planned = typeof isEnergyPlanned === 'function' && isEnergyPlanned(key);
+    if (planned && !done) return 0;
+    if (!done) return 1;
+    if (planned) return 2;
+    return 3;
+  };
+  return rank(keyA, doneA) - rank(keyB, doneB);
+}
+
+function makeTodayPlanTag() {
+  const tag = document.createElement('span');
+  tag.className = 'today-plan-tag';
+  tag.textContent = "today's plan";
+  return tag;
+}
+
+function makePlanToggle(key) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'plan-toggle';
+  const planned = typeof isEnergyPlanned === 'function' && isEnergyPlanned(key);
+  button.textContent = planned ? 'Remove from plan' : 'Add to plan';
+  button.setAttribute('aria-pressed', planned ? 'true' : 'false');
+  button.addEventListener('click', () => {
+    if (!S || !S.energyCheckIn || !S.energyCheckIn.level) {
+      toast('Choose this morning\'s energy first.');
+      maybeShowEnergyCheckIn();
+      return;
+    }
+    toggleEnergyPlan(key);
+    save();
+    refreshOpenTaskList();
+  });
+  return button;
+}
+
+function refreshEnergySurfaces() {
+  applyEnergyLook();
+  renderDayPlanBanner();
+}
+
+function refreshOpenTaskList() {
+  refreshEnergySurfaces();
+  if (!S || typeof currentScreen === 'undefined' || currentScreen !== 'tasks') return;
+  if (activeTaskCategory === 'cleaning' && window.cleaningTasks) window.cleaningTasks.render();
+  else if (activeTaskCategory === 'pets' && window.petTasks) window.petTasks.render();
+  else if (activeTaskCategory === 'friends' && window.friendTasks) window.friendTasks.render();
+  else renderTasks();
+}
+
+function applyEnergyLook() {
+  const stack = document.querySelector('.avatar-portrait-stack');
+  if (!stack) return;
+  const level = S && S.energyCheckIn && S.energyCheckIn.level;
+  const look = level === 'low' || level === 'high' ? level : 'medium';
+  stack.dataset.energyLook = look;
+  stack.classList.remove('energy-look-low', 'energy-look-medium', 'energy-look-high', 'energy-look-okay', 'energy-look-full');
+  stack.classList.add('energy-look-' + look);
+  const robe = stack.querySelector('[data-asset-slot="energy-look-low-robe"]');
+  const sparkle = stack.querySelector('[data-asset-slot="energy-look-high-sparkle"]');
+  if (robe) robe.hidden = look !== 'low';
+  if (sparkle) sparkle.hidden = look !== 'high';
+}
+
+function renderDayPlanBanner() {
+  const intro = document.getElementById('tasks-intro');
+  if (intro) {
+    intro.textContent = isLowEnergyDay()
+      ? LIFE_BALANCE.lowDayWelcome
+      : 'Small steps add up to a lovely life.';
+  }
+  const banner = document.getElementById('day-plan-banner');
+  if (!banner) return;
+  const day = S && S.energyCheckIn;
+  if (!day || !day.level || day.day !== wakeDayKey()) {
+    banner.classList.add('hidden');
+    banner.textContent = '';
+    return;
+  }
+  const labels = { low: 'Low', medium: 'Medium', high: 'High' };
+  const plan = Array.isArray(day.plan) ? day.plan : [];
+  const done = plan.filter((item) => (day.completedKeys || []).includes(item.key)).length;
+  banner.classList.remove('hidden');
+  banner.replaceChildren();
+  const title = document.createElement('strong');
+  title.textContent = labels[day.level] + ' energy · today\'s plan';
+  const detail = document.createElement('p');
+  if (!plan.length) {
+    detail.textContent = 'Nothing is lined up yet. Add any task to the plan when you are ready. Every other task stays on the list.';
+  } else {
+    detail.textContent = done + ' of ' + plan.length + ' planned ' + (plan.length === 1 ? 'task' : 'tasks') +
+      ' done. Everything else is still here if you want it.';
+  }
+  banner.append(title, detail);
+  if (day.planCompleteClaimed) {
+    const note = document.createElement('p');
+    note.className = 'day-plan-bonus';
+    note.textContent = 'Plan complete. +' + (day.planCompleteCoins || LIFE_BALANCE.planCompleteCoins) + ' coins';
+    banner.appendChild(note);
+  }
+  if (day.surprisedClaimed) {
+    const note = document.createElement('p');
+    note.className = 'day-plan-bonus';
+    note.textContent = 'You surprised yourself. +' + (day.surprisedCoins || LIFE_BALANCE.surprisedYourselfCoins) + ' coins';
+    banner.appendChild(note);
+  }
+}
+
+function energyChoiceBlurb(level) {
+  const spec = LIFE_BALANCE.energyPlan[level];
+  if (!spec) return '';
+  if (level === 'low') return 'A soft day. About ' + spec.min + ' to ' + spec.max + ' gentle tasks.';
+  if (level === 'medium') return 'A steady day. About ' + spec.min + ' to ' + spec.max + ' tasks.';
+  return 'A high-energy day. ' + spec.min + ' or more tasks, if you want them.';
+}
+
+function showEnergyCheckIn() {
+  const existing = document.getElementById('energy-checkin-backdrop');
+  if (existing) existing.remove();
+  const backdrop = document.createElement('div');
+  backdrop.id = 'energy-checkin-backdrop';
+  backdrop.className = 'energy-checkin-backdrop';
+  const card = document.createElement('section');
+  card.className = 'energy-checkin-card';
+  card.setAttribute('role', 'dialog');
+  card.setAttribute('aria-modal', 'true');
+  card.setAttribute('aria-labelledby', 'energy-checkin-title');
+  const title = document.createElement('h2');
+  title.id = 'energy-checkin-title';
+  title.textContent = 'How is your energy?';
+  const copy = document.createElement('p');
+  copy.textContent = 'Good morning. Yesterday is saved for your diary, and today starts fresh. Pick whatever fits. A quieter day is still a good day.';
+  const choices = document.createElement('div');
+  choices.className = 'energy-checkin-choices';
+  const options = [
+    ['low', 'Low', 'energy-checkin-icon-low', 'assets/energy/check-in-low.png'],
+    ['medium', 'Medium', 'energy-checkin-icon-medium', 'assets/energy/check-in-medium.png'],
+    ['high', 'High', 'energy-checkin-icon-high', 'assets/energy/check-in-high.png'],
+  ];
+  options.forEach(([level, label, slot, path]) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'energy-checkin-choice';
+    button.dataset.energy = level;
+    const icon = document.createElement('span');
+    icon.className = 'energy-slot-icon energy-slot-icon-' + level;
+    icon.dataset.assetSlot = slot;
+    icon.dataset.assetPath = path;
+    icon.setAttribute('aria-hidden', 'true');
+    const name = document.createElement('strong');
+    name.textContent = label;
+    const hint = document.createElement('small');
+    hint.textContent = energyChoiceBlurb(level);
+    button.append(icon, name, hint);
+    button.addEventListener('click', () => chooseMorningEnergy(level));
+    choices.appendChild(button);
+  });
+  card.append(title, copy, choices);
+  backdrop.appendChild(card);
+  document.body.appendChild(backdrop);
+  const first = choices.querySelector('button');
+  if (first) first.focus();
+}
+
+function chooseMorningEnergy(level) {
+  if (!ENERGY_CHECK_LEVELS.includes(level)) return;
+  const day = ensureEnergyCheckIn();
+  day.level = level;
+  day.plan = suggestEnergyPlan(level);
+  if (level === 'low') {
+    markLowEnergyDay();
+    toast(LIFE_BALANCE.lowDayWelcome);
+  } else {
+    toast('Today\'s plan is ready. Do what you feel up to.');
+  }
+  const backdrop = document.getElementById('energy-checkin-backdrop');
+  if (backdrop) backdrop.remove();
+  save();
+  updateUI();
+  refreshOpenTaskList();
+  if (currentScreen === 'profile') renderStreakProfile();
+}
+
+function maybeShowEnergyCheckIn() {
+  if (!S || S.onboardingComplete === false) return false;
+  if (document.getElementById('welcome-back-backdrop')) return true;
+  ensureEnergyCheckIn();
+  if (S.energyCheckIn.level) return false;
+  if (document.getElementById('energy-checkin-backdrop')) return true;
+  showEnergyCheckIn();
+  return true;
+}
+
+window.lifeGoals.decoratePlanCard = function decoratePlanCard(card, key) {
+  if (!card || !key) return;
+  if (isEnergyPlanned(key)) {
+    const heading = card.querySelector('.cleaning-task-heading, .friend-task-description, .task-row');
+    if (heading && !heading.querySelector('.today-plan-tag')) heading.appendChild(makeTodayPlanTag());
+    card.classList.add('on-today-plan');
+  }
+  if (!card.querySelector('.plan-toggle')) card.appendChild(makePlanToggle(key));
+};
+window.lifeGoals.comparePlanTasks = comparePlanTasks;
+window.lifeGoals.refreshEnergySurfaces = refreshEnergySurfaces;
+
 function updateUI() {
   $('#energyfill').style.width = (S.unlimitedEnergy ? 100 : Math.max(0, (S.energy / ENERGY_MAX) * 100)) + '%';
   $('#energyval').textContent = S.unlimitedEnergy ? '∞ / ' + ENERGY_MAX : Math.round(S.energy) + ' / ' + ENERGY_MAX;
@@ -6328,6 +6565,8 @@ function updateUI() {
   drawMoodPortrait();
   renderMultiplierCoinBadge();
   renderMultiplierCoinPanel();
+  applyEnergyLook();
+  renderDayPlanBanner();
 }
 
 function drawMoodPortrait() {
@@ -8242,7 +8481,7 @@ function canProgressTask() {
 }
 
 function taskRewardAmounts(energyLevel) {
-  const level = Math.max(1, Math.min(3, Math.floor(Number(energyLevel) || 1)));
+  const level = taskEnergyRank(energyLevel);
   const row = LIFE_BALANCE.rewards[level] || LIFE_BALANCE.rewards[1];
   return [row.coins, row.energy, row.xp, row.multiplierChance];
 }
@@ -8278,6 +8517,7 @@ function copyRewardSnapshot(snapshot) {
     goalCategory: snapshot.goalCategory || '',
     goalDay: snapshot.goalDay || '',
     barFilled: Math.max(0, Number(snapshot.barFilled) || 0),
+    lowDayComfort: Math.max(0, Number(snapshot.lowDayComfort) || 0),
     comboTasks: !!snapshot.comboTasks,
     comboVariety: !!snapshot.comboVariety,
     surprise: !!snapshot.surprise,
@@ -8318,6 +8558,7 @@ function addRewardAmounts(total, reward) {
     total.goalCategory = reward.goalCategory || total.goalCategory || '';
     total.goalDay = reward.goalDay || total.goalDay || '';
     total.barFilled = (Number(total.barFilled) || 0) + (Number(reward.barFilled) || 0);
+    total.lowDayComfort = (Number(total.lowDayComfort) || 0) + (Number(reward.lowDayComfort) || 0);
     total.comboTasks = !!(total.comboTasks || reward.comboTasks);
     total.comboVariety = !!(total.comboVariety || reward.comboVariety);
     total.surprise = !!(total.surprise || reward.surprise);
@@ -8514,7 +8755,7 @@ function doHobbyAction(item, id) {
 
 function grantStandardRealTask(task, source) {
   const subject = task && typeof task === 'object' ? task : { energyLevel: 1, goalCategory: 'social' };
-  subject.energyLevel = subject.energyLevel || subject.energy || 1;
+  subject.energyLevel = taskEnergyTag(subject.energyLevel || subject.energy || 'low');
   subject.goalCategory = resolvedGoalCategory(subject, 'friends');
   const scale = lockPayoutScale(subject);
   const reward = grantTaskReward(subject.energyLevel, undefined, true, scale);

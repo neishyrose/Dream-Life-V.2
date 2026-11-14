@@ -224,17 +224,6 @@ function drawAvatar(ctx, ax, ayBottom, u, look) {
     R(10, 8, 2, 2, '#c3aee8');
     R(3, 2, 8, 1, '#f9d5e8');
   }
-  const accessories = Array.isArray(look.accessories)
-    ? look.accessories : (look.accessory ? [look.accessory] : []);
-  if (accessories.includes('cloth-purple-beret')) {
-    R(2, 0, 10, 2, '#9c79c9');
-    R(3, 2, 8, 1, '#b79bdc');
-    R(10, 1, 2, 1, '#d8c5f4');
-  }
-  if (accessories.includes('cloth-purple-choker-set')) {
-    R(5, 8, 4, 1, '#9c79c9');
-    R(6, 9, 2, 1, '#d8c5f4');
-  }
 }
 /* ------------------------------------------------------------
    Imported art — provided pictures are cut out at load.
@@ -283,26 +272,18 @@ const ASSET_FILES = {
   careerHobbyStudio: 'assets/Furniture/Hobby items/IMG_0907.jpeg',
   careerHobbyMannequins: 'assets/Furniture/Hobby items/IMG_0882.jpeg',
   hobby: 'assets/IMG_0629.jpeg',
-  handbag: 'assets/Orange Handbag.jpg',
-  hairBun: 'assets/Hair/Messy Bun Brown 1.jpg',
   hairBlackBob: 'assets/Hair/Hair Black Bob.jpg',
   hairBlackPixie: 'assets/Hair/Hair Black Pixie Cut.jpg',
   hairBrownCurls: 'assets/Hair/Hair Brown Curls.jpg',
   hairNaturalRed: 'assets/Hair/Hair Natural Red.jpg',
   hairSideFringePonytail: 'assets/Hair/Hair Side Fringe Ponytail.jpg',
   hairBraidedUpdo: 'assets/Hair/Hair braided updo.jpg',
-  hairBlueBunPinkBow: 'assets/Hair/Blue Bun with Pink Bow Hairstyle.jpg',
-  hairSpaceBuns: 'assets/Hair/Space Buns.jpg',
   hairHalfUpdo: 'assets/Hair/Half Updo 1.jpg',
   hairCornrowUpdo: 'assets/Hair/Hairstyles Cornrow updo.jpg',
-  purpleBeret: 'assets/Clothes/Purple Beret.jpg',
-  purpleChokerSet: 'assets/Clothes/Purple Choker Necklace Set.jpg',
-  purpleTiara: 'assets/Clothes/Purple Tiara.jpg',
   dressChef: 'assets/Clothes/Career Unlockables/Dress Chef Outfit.jpg',
   popstarOutfitBodysuit: 'assets/Clothes/Career Unlockables/Popstar outfit 1 Bodysuit dress.jpg',
   popstarOutfitBoots: 'assets/Clothes/Career Unlockables/Popstar outfit 1 Boots.jpg',
   popstarOutfitHair: 'assets/Clothes/Career Unlockables/Popstar outfit 1 Hair.jpg',
-  dressDamsel: 'assets/Clothes/Level 2 Clothing/Damsel Dress.jpg',
   dressCream: 'assets/Clothes/Level 2 Clothing/Cream Dress.PNG',
   dressRuffle: 'assets/Clothes/Level 2 Clothing/Vintage ruffle dress.PNG',
   topWhiteLace: 'assets/Clothes/Level 2 Clothing/White lace Undershirt.PNG',
@@ -554,23 +535,15 @@ const ASSET_CROPS = {
   'avatar-hand-tan': { img: 'avatarHandTan', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
   'avatar-hand-black': { img: 'avatarHandBlack', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
   'avatar-hand-darkest': { img: 'avatarHandDarkest', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
-  'cloth-sunshine-handbag': { img: 'handbag', x: 0, y: 0, w: 1, h: 1, maxSide: 700, preserveBounds: true, removeEnclosedBg: true, removeEnclosedBgAnyColor: true, enclosedBgTolerance: 28 },
   'hair-black-bob': { img: 'hairBlackBob', x: 0, y: 0, w: 1, h: 1, maxSide: 700, preserveBounds: true, enclosedKey: true, removeGreen: true, repairHairGaps: true, repairHairGapMaxArea: 4000 },
   'hair-black-pixie': { img: 'hairBlackPixie', x: 0, y: 0, w: 1, h: 1, maxSide: 700, preserveBounds: true, enclosedKey: true, removeGreen: true },
   'hair-brown-curls': { img: 'hairBrownCurls', x: 0, y: 0, w: 1, h: 1, maxSide: 700, preserveBounds: true, enclosedKey: true, removeGreen: true },
   'hair-natural-red': { img: 'hairNaturalRed', x: 0, y: 0, w: 1, h: 1, maxSide: 700, preserveBounds: true, enclosedKey: true, removeGreen: true },
   'hair-side-fringe-ponytail': { img: 'hairSideFringePonytail', x: 0, y: 0, w: 1, h: 1, maxSide: 700, preserveBounds: true, enclosedKey: true, removeGreen: true },
   'hair-braided-updo': { img: 'hairBraidedUpdo', x: 0, y: 0, w: 1, h: 1, maxSide: 700, preserveBounds: true, enclosedKey: true, removeGreen: true },
-  'hair-long': { img: 'hairBun', x: 0, y: 0, w: 1, h: 1, maxSide: 700, preserveBounds: true, enclosedKey: true, removeGreen: true },
-  'hair-blue-bun-pink-bow': { img: 'hairBlueBunPinkBow', x: 0, y: 0, w: 1, h: 1, maxSide: 700, preserveBounds: true, enclosedKey: true, removeGreen: true },
-  'hair-space-buns': { img: 'hairSpaceBuns', x: 0, y: 0, w: 1, h: 1, maxSide: 700, preserveBounds: true, enclosedKey: true },
   'hair-half-updo': { img: 'hairHalfUpdo', x: 0, y: 0, w: 1, h: 1, maxSide: 700, preserveBounds: true, enclosedKey: true, removeGreen: true },
   'hair-cornrow-updo': { img: 'hairCornrowUpdo', x: 0, y: 0, w: 1, h: 1, maxSide: 700, preserveBounds: true, enclosedKey: true, removeGreen: true },
-  'cloth-purple-beret': { img: 'purpleBeret', x: 0, y: 0, w: 1, h: 1, maxSide: 700, preserveBounds: true, enclosedKey: true },
-  'cloth-purple-choker-set': { img: 'purpleChokerSet', x: 0, y: 0, w: 1, h: 1, maxSide: 700, preserveBounds: true, enclosedKey: true, removeGreen: true },
-  'cloth-purple-tiara': { img: 'purpleTiara', x: 0, y: 0, w: 1, h: 1, maxSide: 700, preserveBounds: true, enclosedKey: true, avatarFrame: true },
   'cloth-chef-outfit': { img: 'dressChef', x: 0, y: 0, w: 1, h: 1, maxSide: 700, enclosedKey: true, enclosedKeyTolerance: 120, preserveBounds: true, preserveComponents: true, avatarFrame: true },
-  'cloth-damsel-dress': { img: 'dressDamsel', x: 0, y: 0, w: 1, h: 1, maxSide: 700, enclosedKey: true, enclosedKeyTolerance: 120, removeGreen: true, removeGreenTolerance: 5, removeGreenMinimum: 25, preserveBounds: true, preserveComponents: true, avatarFrame: true },
   // Full-frame dress and top art on the same 738 x 1600 canvas as the avatar.
   // The screen key left a pale green rim on the outlines, so these also run a
   // green de-spill plus an outer-edge fringe cleanup.
@@ -1733,7 +1706,7 @@ function cutAssetSheet(key, im) {
     if (currentScreen === 'shop' && typeof renderShop === 'function') renderShop();
     if (currentScreen === 'decorate' && typeof renderDecorPanel === 'function') renderDecorPanel();
   }
-  if ((['handbag', 'dressChef', 'dressDamsel', 'dressCream', 'dressRuffle', 'topWhiteLace'].includes(key) || key.startsWith('avatarHand') || key.startsWith('level2') || key.startsWith('hair') || key.startsWith('rare') || key.startsWith('card1Mushroom') ||
+  if ((['dressChef', 'dressCream', 'dressRuffle', 'topWhiteLace'].includes(key) || key.startsWith('avatarHand') || key.startsWith('level2') || key.startsWith('hair') || key.startsWith('rare') || key.startsWith('card1Mushroom') ||
       key.startsWith('card2Froggy') || key.startsWith('card6Butterfly') || key.startsWith('card3Bee') ||
       key.startsWith('card4PumpkinGardener') || key.startsWith('card5Scarecrow') || key.startsWith('card6')) &&
       typeof S !== 'undefined' && S) {

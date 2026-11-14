@@ -821,6 +821,128 @@ button.primary {
 .welcome-back-card h2 { margin: 0; font-size: 16px; }
 .welcome-back-card p { margin: 0; font-size: 12px; line-height: 1.45; color: var(--ink-soft); }
 
+.energy-checkin-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  background: rgba(120, 90, 140, 0.35);
+}
+.energy-checkin-card {
+  width: min(100%, 440px);
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 18px;
+  background: #fffafc;
+  border: 3px solid #f3c9dd;
+  text-align: center;
+}
+.energy-checkin-card h2 { margin: 0; font-size: 16px; }
+.energy-checkin-card > p { margin: 0; font-size: 12px; line-height: 1.45; color: var(--ink-soft); }
+.energy-checkin-choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.energy-checkin-choice {
+  display: grid;
+  gap: 6px;
+  justify-items: center;
+  padding: 10px 6px;
+  box-shadow: 0 3px 0 #c6b5d8;
+}
+.energy-checkin-choice strong { font-size: 13px; }
+.energy-checkin-choice small { font-size: 10px; line-height: 1.3; color: var(--ink-soft); font-weight: 700; }
+/* ART SLOTS for the three check-in icons. Pixel placeholders until the drawings exist.
+   energy-checkin-icon-low — assets/energy/check-in-low.png
+   energy-checkin-icon-medium — assets/energy/check-in-medium.png
+   energy-checkin-icon-high — assets/energy/check-in-high.png
+   The pixel placeholder stays until that file exists. Set background-image on
+   [data-asset-path="assets/energy/check-in-low.png"] (and medium / high) when it does. */
+.energy-slot-icon {
+  width: 64px;
+  height: 64px;
+  image-rendering: pixelated;
+  background: #f7e7c6;
+  border: 4px solid #6a5a7a;
+  box-shadow: inset 0 0 0 4px #fffdfd;
+  position: relative;
+}
+.energy-slot-icon::before,
+.energy-slot-icon::after {
+  content: '';
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  height: 6px;
+  background:
+    linear-gradient(#6a5a7a, #6a5a7a) 0 0 / 12px 6px no-repeat,
+    linear-gradient(#6a5a7a, #6a5a7a) 100% 0 / 12px 6px no-repeat;
+}
+.energy-slot-icon-low::before { top: 24px; transform: rotate(-8deg); }
+.energy-slot-icon-low::after {
+  top: 40px;
+  left: 22px;
+  right: 22px;
+  height: 6px;
+  border-radius: 0 0 8px 8px;
+  border-bottom: 4px solid #6a5a7a;
+  background: none;
+}
+.energy-slot-icon-medium::before { top: 22px; height: 8px; }
+.energy-slot-icon-medium::after {
+  top: 40px;
+  left: 20px;
+  right: 20px;
+  height: 8px;
+  background: #e7a0b8;
+  border: 3px solid #6a5a7a;
+  border-top: none;
+}
+.energy-slot-icon-high::before { top: 20px; height: 8px; }
+.energy-slot-icon-high::after {
+  top: 38px;
+  left: 16px;
+  right: 16px;
+  height: 10px;
+  background: #f2c14e;
+  border: 3px solid #6a5a7a;
+}
+.energy-slot-icon-high {
+  box-shadow: inset 0 0 0 4px #fffdfd, -8px -6px 0 #f2c14e, 56px -4px 0 #f2c14e;
+}
+.day-plan-banner {
+  display: grid;
+  gap: 4px;
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border: 2px solid #eadcf2;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.88);
+}
+.day-plan-banner strong { font-size: 12px; }
+.day-plan-banner p { margin: 0; font-size: 11px; line-height: 1.4; color: var(--ink-soft); }
+.day-plan-bonus { color: #9c7b39 !important; font-weight: 800; }
+.today-plan-tag {
+  flex: none;
+  padding: 3px 6px;
+  border-radius: 99px;
+  background: #fff4d4;
+  color: #9c7b39;
+  font-size: 10px;
+  font-weight: 800;
+}
+.plan-toggle {
+  margin-top: 8px;
+  padding: 6px 10px;
+  font-size: 11px;
+  box-shadow: 0 3px 0 #c6b5d8;
+}
+.task-card.on-today-plan,
+.cleaning-task-card.on-today-plan,
+.friend-task-card.on-today-plan {
+  border-color: #f2dfae;
+}
+
 /* ---------- popup ---------- */
 #popupback {
   position: fixed;
@@ -1181,6 +1303,63 @@ button:focus-visible { outline-color: var(--deep-ocean); }
   flex-direction: column;
   width: 192px;
   min-width: 0;
+  position: relative;
+}
+/* Character look for the morning energy check-in.
+   ART SLOT energy-look-low-robe — assets/energy/look-low-robe.png
+   ART SLOT energy-look-high-sparkle — assets/energy/look-high-sparkle.png
+   The shawl and the ✦ marks stay until those files exist. When a drawing
+   is ready, set it as the background-image of [data-asset-path]. */
+.energy-look-art,
+.energy-look-sparkle {
+  display: none;
+  position: absolute;
+  pointer-events: none;
+  image-rendering: pixelated;
+}
+.energy-look-low #moodportrait {
+  filter: saturate(0.72) brightness(0.94);
+}
+.energy-look-low .energy-look-art {
+  display: block;
+  left: 22%;
+  right: 22%;
+  bottom: 6px;
+  height: 46px;
+  background: #d7c6ef;
+  border: 3px solid #6a5a7a;
+  box-shadow: inset 0 8px 0 #f4eefe, inset 0 -8px 0 #b7a3d8;
+}
+.energy-look-low .energy-look-art::before,
+.energy-look-low .energy-look-art::after {
+  content: '';
+  position: absolute;
+  top: -10px;
+  width: 14px;
+  height: 10px;
+  background: #d7c6ef;
+  border: 3px solid #6a5a7a;
+  border-bottom: none;
+}
+.energy-look-low .energy-look-art::before { left: 6px; }
+.energy-look-low .energy-look-art::after { right: 6px; }
+.energy-look-sparkle { inset: 0; }
+.energy-look-high #moodportrait {
+  filter: saturate(1.22) brightness(1.06);
+}
+.energy-look-high .energy-look-sparkle { display: block; }
+.energy-look-sparkle span {
+  position: absolute;
+  color: #e2b43a;
+  font-size: 14px;
+  line-height: 1;
+  animation: energy-twinkle 1.8s ease-in-out infinite;
+}
+.energy-look-sparkle span:nth-child(1) { top: 8px; right: 10px; }
+.energy-look-sparkle span:nth-child(2) { top: 28px; left: 8px; animation-delay: 0.4s; }
+.energy-look-sparkle span:nth-child(3) { bottom: 36px; right: 16px; animation-delay: 0.8s; }
+@keyframes energy-twinkle {
+  50% { opacity: 0.35; transform: translateY(-2px); }
 }
 .who-details { flex: 1 1 0; min-width: 0; align-self: flex-start; }
 #moodportrait {
