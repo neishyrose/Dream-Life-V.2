@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>My Dream Life</title>
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="console.css">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23f7a8c4'/%3E%3C/svg%3E">
 </head>
 <body>
@@ -43,6 +45,9 @@
 </div>
 
 <div id="app" class="hidden">
+  <div id="console">
+    <div id="console-shell" aria-hidden="true"></div>
+    <div id="console-header-slot">
   <header id="topbar">
     <div class="who">
       <div class="avatar-portrait-stack energy-look-medium" data-energy-look="medium">
@@ -70,17 +75,20 @@
       </div>
     </div>
   </header>
+    </div>
   <nav id="screen-nav" aria-label="Game screens">
-    <button id="roomtab" class="screen-tab on" type="button">Room</button>
-    <button id="dressuptab" class="screen-tab" type="button">Dress Up</button>
-    <button id="collectiontab" class="screen-tab" type="button">Collection</button>
-    <button id="weekly-streak-button" class="screen-tab" type="button">Streaks</button>
-    <button id="tasktab" class="screen-tab" type="button">Tasks</button>
-    <button id="shoptab" class="screen-tab" type="button">Shop</button>
-    <button id="decortab" class="screen-tab" type="button">Decorate</button>
-    <button id="profiletab" class="screen-tab" type="button">Profile</button>
+    <button id="roomtab" class="screen-tab console-key on" type="button" data-console-slot="1"><span class="console-key-shadow" aria-hidden="true"></span><span class="console-key-face"><span class="console-key-label">Room</span></span></button>
+    <button id="dressuptab" class="screen-tab console-key" type="button" data-console-slot="2"><span class="console-key-shadow" aria-hidden="true"></span><span class="console-key-face"><span class="console-key-label">Dress Up</span></span></button>
+    <button id="collectiontab" class="screen-tab console-key" type="button" data-console-slot="3"><span class="console-key-shadow" aria-hidden="true"></span><span class="console-key-face"><span class="console-key-label">Collection</span></span></button>
+    <button id="weekly-streak-button" class="screen-tab console-key" type="button" data-console-slot="4"><span class="console-key-shadow" aria-hidden="true"></span><span class="console-key-face"><span class="console-key-label">Streaks</span></span></button>
+    <button id="tasktab" class="screen-tab console-key" type="button" data-console-slot="5"><span class="console-key-shadow" aria-hidden="true"></span><span class="console-key-face"><span class="console-key-label">Tasks</span></span></button>
+    <button id="shoptab" class="screen-tab console-key" type="button" data-console-slot="6"><span class="console-key-shadow" aria-hidden="true"></span><span class="console-key-face"><span class="console-key-label">Shop</span></span></button>
+    <button id="decortab" class="screen-tab console-key" type="button" data-console-slot="7"><span class="console-key-shadow" aria-hidden="true"></span><span class="console-key-face"><span class="console-key-label">Decorate</span></span></button>
+    <button id="profiletab" class="screen-tab console-key" type="button" data-console-slot="8"><span class="console-key-shadow" aria-hidden="true"></span><span class="console-key-face"><span class="console-key-label">Profile</span></span></button>
   </nav>
   <div id="screen-nav-scroll" aria-hidden="true"><div id="screen-nav-scroll-thumb"></div></div>
+  <div id="console-screen">
+    <div id="console-screen-body">
   <section id="roomscreen">
     <div id="roomwrap">
       <canvas id="roomcv"></canvas>
@@ -113,7 +121,6 @@
         <div id="decor-surfaces"></div>
       </div>
     </div>
-    <div id="needs"></div>
   </section>
   <section id="streaksscreen" class="hidden" aria-label="Weekly habit streak screen">
     <section id="weekly-streak-page" class="hidden" aria-label="Weekly habit streak">
@@ -395,6 +402,19 @@
     </div>
     <div id="collection-grid" class="collection-grid"></div>
   </section>
+    </div>
+  </div>
+  <div id="console-slider" role="slider" tabindex="0" aria-label="Screen slider" aria-valuemin="0" aria-valuemax="1" aria-valuenow="1" aria-valuetext="Room and mood jars"></div>
+  <div id="console-jar-tray">
+    <div id="needs"></div>
+  </div>
+  <div id="console-grip" aria-hidden="true"></div>
+  <button id="console-gear" type="button" aria-label="Settings" aria-haspopup="dialog">
+    <span class="console-gear-shadow" aria-hidden="true"></span>
+    <span class="console-gear-face"></span>
+  </button>
+  <button id="console-keychain" type="button" aria-label="Keychain"></button>
+  </div>
 </div>
 
 <div id="cardviewer-backdrop" class="hidden" role="dialog" aria-modal="true" aria-labelledby="cardviewer-title">
@@ -540,6 +560,11 @@
 
 <div id="toasts"></div>
 
+<div id="portrait-overlay" class="portrait-overlay" hidden>
+  <div class="portrait-overlay-icon" aria-hidden="true"></div>
+  <p>Turn me back upright 💜</p>
+</div>
+
 <script src="data.js"></script>
 <script src="cleaning.js"></script>
 <script src="pets.js"></script>
@@ -548,5 +573,6 @@
 <script src="life-balance.js"></script>
 <script src="game.js"></script>
 <script src="weekly-streaks.js"></script>
+<script src="console.js"></script>
 </body>
 </html>

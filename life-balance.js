@@ -58,12 +58,16 @@ const LIFE_BALANCE = {
 
   // Coins, XP, and energy for one finished task. Subtasks split the coins
   // (and, for cleaning steps, the whole reward) in proportion.
-  // High tasks also roll multiplierChance for one multiplier coin.
+  // Each effort can roll multiplierChance for one multiplier coin.
   rewards: {
-    1: { coins: 5, energy: 2, xp: 10, multiplierChance: 0 },
-    2: { coins: 12, energy: 0, xp: 20, multiplierChance: 0 },
-    3: { coins: 25, energy: 0, xp: 35, multiplierChance: 0.25 },
+    1: { coins: 8, energy: 2, xp: 10, multiplierChance: 0.03 },
+    2: { coins: 12, energy: 0, xp: 20, multiplierChance: 0.05 },
+    3: { coins: 18, energy: 0, xp: 35, multiplierChance: 0.08 },
   },
+
+  // Unused multiplier coins kept for another day. A save that already
+  // holds more keeps them. No new coin is offered until the pile is under this.
+  multiplierStashCap: 3,
 
   // The first this-many finished tasks each wake-day pay the table above.
   // Later ones pay laterRewardScale (half).
@@ -139,21 +143,26 @@ const LIFE_BALANCE = {
     high: { min: 6, max: 8, taskEnergy: 'high' },
   },
 
-  // Same gift whatever the morning energy was. Paid once per wake-day.
+  // Same gift whatever the morning energy was. Paid once per wake-day,
+  // when the plan itself is finished. Opening the star jar is a separate gift.
   // Unticking and ticking again does not pay them a second time.
-  planCompleteCoins: 20,
+  planCompleteCoins: 30,
   surprisedYourselfCoins: 12,
+  // Cork-pop when a full star jar is opened. Not the plan-complete gift.
+  starJarPopCoins: 30,
 
   // How many mood-jar steps fill the daily star jar, by morning energy.
-  // No check-in uses the medium count. The gift for opening a full jar is
-  // planCompleteCoins, whatever the morning was. One extra step past full
-  // pays surprisedYourselfCoins once. Doing less never costs anything.
-  starJarSteps: { low: 4, medium: 6, high: 8 },
+  // No check-in uses the medium count. A mood jar moves half, then full,
+  // so two linked tasks fill it and a third does not pour into the star jar.
+  // These counts sit inside the day's plan (2–3, 4–5, 6–8) so finishing
+  // the plan can pop the jar. One extra step past full pays
+  // surprisedYourselfCoins once. Doing less never costs anything.
+  starJarSteps: { low: 3, medium: 5, high: 7 },
 
-  // Jars move one stage per completed task: empty, then half, then full.
-  // This used to add extra Comfort points on a low day. A jar has no
-  // partial step, so a low day does not move Comfort a second time.
+  // Paid once on a Low-energy day, the first time a real task is finished.
+  // Unticking that task gives the coins back.
   lowDayComfortBonus: 15,
+  lowDayComfortMessage: 'A gentle day. +{coins} coins, and that is plenty.',
   // A Low day can stand in for the weekly rest-day token and keep a streak safe.
   lowDayProtectsStreak: true,
 
@@ -255,6 +264,8 @@ function freshEnergyCheckIn(day) {
     surprisedClaimed: false,
     planCompleteCoins: 0,
     surprisedCoins: 0,
+    lowDayComfortClaimed: false,
+    lowDayComfortCoins: 0,
   };
 }
 
@@ -563,6 +574,8 @@ function ensureEnergyCheckIn() {
   day.surprisedClaimed = !!day.surprisedClaimed;
   day.planCompleteCoins = Math.max(0, Number(day.planCompleteCoins) || 0);
   day.surprisedCoins = Math.max(0, Number(day.surprisedCoins) || 0);
+  day.lowDayComfortClaimed = !!day.lowDayComfortClaimed;
+  day.lowDayComfortCoins = Math.max(0, Number(day.lowDayComfortCoins) || 0);
   if (!S.lowEnergyDays || typeof S.lowEnergyDays !== 'object' || Array.isArray(S.lowEnergyDays)) S.lowEnergyDays = {};
   return day;
 }
@@ -656,19 +669,27 @@ function listOpenPlanTasks(now) {
   return items;
 }
 
-function pickVariedPlan(pool, count) {
-  const picked = [];
-  const seen = new Set();
+// A mood jar fills halfway on the first linked task and the rest of the way
+// on the second. A third task on that mood does not pour into the star jar,
+// so a plan keeps at most two tasks on each mood.
+function addVariedPlanTasks(picked, pool, count) {
+  const cap = 2;
+  const seen = new Set(picked.map((item) => item.key));
+  const counts = {};
+  picked.forEach((item) => { counts[item.category] = (counts[item.category] || 0) + 1; });
+  const roomFor = (item) => item && !seen.has(item.key) && (counts[item.category] || 0) < cap;
   GOAL_IDS.forEach((category) => {
     if (picked.length >= count) return;
-    const next = pool.find((item) => item.category === category && !seen.has(item.key));
+    const next = pool.find((item) => item.category === category && roomFor(item));
     if (!next) return;
     seen.add(next.key);
+    counts[category] = (counts[category] || 0) + 1;
     picked.push(next);
   });
   pool.forEach((item) => {
-    if (picked.length >= count || seen.has(item.key)) return;
+    if (picked.length >= count || !roomFor(item)) return;
     seen.add(item.key);
+    counts[item.category] = (counts[item.category] || 0) + 1;
     picked.push(item);
   });
   return picked;
@@ -691,7 +712,9 @@ function planRecordFromKey(key) {
 
 // Matching energy first, then the closest other tags if the gentle/steady/full
 // list would otherwise be shorter than its minimum. Unfinished only.
-// One task from each mood bar comes first, then the rest of the pool.
+// One task from each mood bar comes first, then a second on a mood that
+// still has room. The list is long enough to fill the star jar when the
+// house has the tasks for it.
 function suggestEnergyPlan(level) {
   const spec = LIFE_BALANCE.energyPlan[level];
   if (!spec || !S) return [];
@@ -704,11 +727,18 @@ function suggestEnergyPlan(level) {
   const pool = matching.concat(rest);
   const min = Math.max(0, Math.floor(Number(spec.min) || 0));
   const max = Math.max(min, Math.floor(Number(spec.max) || min));
-  // Stay on the matching tag when there are enough of them. Only then
-  // borrow the closest other tags, and only up to the minimum.
-  const source = matching.length >= min ? matching : pool;
-  const count = matching.length >= min ? Math.min(max, matching.length) : Math.min(min, pool.length);
-  return pickVariedPlan(source, count).map(planRecordFromTask);
+  const jarSteps = starJarNeededForLevel(level);
+  const picked = [];
+  if (matching.length >= min) {
+    // Stay on the matching tag up to the day's maximum. If those tasks
+    // are too few, or too many share one mood, borrow just enough other
+    // tags for the star jar.
+    addVariedPlanTasks(picked, matching, Math.min(max, matching.length));
+    if (picked.length < jarSteps) addVariedPlanTasks(picked, rest, jarSteps);
+  } else {
+    addVariedPlanTasks(picked, pool, Math.min(max, Math.max(min, jarSteps)));
+  }
+  return picked.map(planRecordFromTask);
 }
 
 function isEnergyPlanned(key) {
@@ -764,14 +794,22 @@ function considerPlanBonuses() {
     }
     if (window.GameAudio) GameAudio.play('plan', { musical: true });
   }
+  // Past the plan, once. The star jar's extra step uses this same gift,
+  // so whichever happens first is the only one that pays.
   if (!day.surprisedClaimed && done.size > planKeys.length) {
-    day.surprisedClaimed = true;
-    if (typeof awardDailyCoins === 'function') {
-      const award = awardDailyCoins(LIFE_BALANCE.surprisedYourselfCoins);
-      day.surprisedCoins = award.coins;
-      if (typeof toast === 'function') toast('You surprised yourself. +' + award.coins + ' coins');
+    const jar = S.starJar;
+    if (jar && jar.day === day.day && jar.surprisedClaimed) {
+      day.surprisedClaimed = true;
+    } else {
+      day.surprisedClaimed = true;
+      if (jar && jar.day === day.day) jar.surprisedClaimed = true;
+      if (typeof awardDailyCoins === 'function') {
+        const award = awardDailyCoins(LIFE_BALANCE.surprisedYourselfCoins);
+        day.surprisedCoins = award.coins;
+        if (typeof toast === 'function') toast('You surprised yourself. +' + award.coins + ' coins');
+      }
+      if (window.GameAudio) GameAudio.play('surprise', { musical: true, delay: planJustCompleted ? 420 : 0 });
     }
-    if (window.GameAudio) GameAudio.play('surprise', { musical: true, delay: planJustCompleted ? 420 : 0 });
   }
 }
 
@@ -874,9 +912,9 @@ function freshStarJar(day) {
 
 function starJarNeededForLevel(level) {
   const steps = LIFE_BALANCE.starJarSteps || {};
-  if (level === 'low') return steps.low || 4;
-  if (level === 'high') return steps.high || 8;
-  return steps.medium || 6;
+  if (level === 'low') return steps.low || 3;
+  if (level === 'high') return steps.high || 7;
+  return steps.medium || 5;
 }
 
 function starJarNeeded() {
@@ -936,32 +974,41 @@ function noteStarJarFill() {
   syncStarJarSurprise();
 }
 
-// Past a full jar, once: a small bonus. Stopping early never takes coins away.
+// Past a full jar, once: a small bonus. The same gift is paid for going
+// past the day's plan, and only the first of those two pays.
+// Stopping early never takes coins away.
 function syncStarJarSurprise() {
   const jar = ensureStarJar();
   if (!jar || jar.surprisedClaimed) return false;
+  const day = S && S.energyCheckIn;
+  if (day && day.day === jar.day && day.surprisedClaimed) {
+    jar.surprisedClaimed = true;
+    return false;
+  }
   const needed = starJarNeeded();
   if (!(jar.fills > needed)) return false;
   jar.surprisedClaimed = true;
+  if (day && day.day === jar.day) day.surprisedClaimed = true;
   let coins = LIFE_BALANCE.surprisedYourselfCoins;
   if (typeof awardDailyCoins === 'function') {
     const award = awardDailyCoins(LIFE_BALANCE.surprisedYourselfCoins);
     coins = award.coins;
   }
   jar.surprisedCoins = coins;
+  if (day && day.day === jar.day) day.surprisedCoins = coins;
   if (typeof toast === 'function') toast('You surprised yourself. +' + coins + ' coins');
   if (window.GameAudio) GameAudio.play('surprise', { musical: true, delay: 280 });
   return true;
 }
 
-// Opening a full jar. Same coins on a low morning and a high one, once.
+// Opening a full jar. Its own gift, separate from finishing the plan, once.
 function claimStarJarReward() {
   const jar = ensureStarJar();
   if (!jar || jar.claimed || jar.fills < starJarNeeded()) return null;
   jar.claimed = true;
-  let coins = LIFE_BALANCE.planCompleteCoins;
+  let coins = LIFE_BALANCE.starJarPopCoins;
   if (typeof awardDailyCoins === 'function') {
-    const award = awardDailyCoins(LIFE_BALANCE.planCompleteCoins);
+    const award = awardDailyCoins(LIFE_BALANCE.starJarPopCoins);
     coins = award.coins;
   }
   jar.rewardCoins = coins;
@@ -1093,6 +1140,15 @@ function noteFullTaskCompletion(task, category, snapshot) {
   // decides that the fill is real; the jar only has empty, half, and full.
   let filled = fillGoalBar(key, taskBarFill(task && (task.energyLevel || task.energy)));
   let lowDayComfort = 0;
+  let lowDayComfortAward = null;
+  const checkIn = S.energyCheckIn;
+  if (isLowEnergyDay() && checkIn && !checkIn.lowDayComfortClaimed && typeof awardDailyCoins === 'function') {
+    lowDayComfortAward = awardDailyCoins(LIFE_BALANCE.lowDayComfortBonus);
+    lowDayComfort = lowDayComfortAward.coins;
+    checkIn.lowDayComfortClaimed = true;
+    checkIn.lowDayComfortCoins = lowDayComfort;
+    if (lowDayComfort && typeof toast === 'function') toast(lowDayComfortText(lowDayComfort));
+  }
   goals.tasksDone = Math.max(0, Math.floor(Number(goals.tasksDone) || 0)) + 1;
   goals.categoryCounts = goals.categoryCounts && typeof goals.categoryCounts === 'object' ? goals.categoryCounts : {};
   goals.categoryCounts[key] = (goals.categoryCounts[key] || 0) + 1;
@@ -1102,6 +1158,10 @@ function noteFullTaskCompletion(task, category, snapshot) {
   snapshot.barFilled = filled;
   snapshot.lowDayComfort = lowDayComfort;
   snapshot.coinAwards = Array.isArray(snapshot.coinAwards) ? snapshot.coinAwards : [];
+  if (lowDayComfortAward && lowDayComfort) {
+    snapshot.coins = (Number(snapshot.coins) || 0) + lowDayComfortAward.coins;
+    snapshot.coinAwards.push(lowDayComfortAward);
+  }
   if (task) {
     task.goalCredit = true;
     task.goalCreditDay = S.goalsDay;
@@ -1171,8 +1231,9 @@ function revokeGoalCompletion(snapshot) {
   if (snapshot.goalDay && snapshot.goalDay === S.goalsDay && snapshot.goalCategory && (Number(snapshot.barFilled) || 0) > 0) {
     stepMoodJarBack(snapshot.goalCategory);
   }
-  if (snapshot.goalDay && snapshot.goalDay === S.goalsDay && snapshot.lowDayComfort && snapshot.goalCategory !== 'comfort') {
-    stepMoodJarBack('comfort');
+  if (snapshot.lowDayComfort && S.energyCheckIn) {
+    S.energyCheckIn.lowDayComfortClaimed = false;
+    S.energyCheckIn.lowDayComfortCoins = 0;
   }
   if (snapshot.surprise || snapshot.comboVariety) {
     const ledger = ensureRewardLedger();
@@ -1264,6 +1325,11 @@ function regenerateEnergy(now) {
   if (S.energy >= max) S.energyAccruedAt = now;
   if (gained > 0 && window.GameAudio) GameAudio.play('energy', { volume: 0.5 });
   return gained;
+}
+
+function lowDayComfortText(coins) {
+  const template = LIFE_BALANCE.lowDayComfortMessage || 'A gentle day. +{coins} coins, and that is plenty.';
+  return String(template).replace('{coins}', String(coins));
 }
 
 function suggestEasyTask() {
