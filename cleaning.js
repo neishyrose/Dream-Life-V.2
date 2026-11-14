@@ -23,6 +23,16 @@
     { label: 'Every 3 to 6 Months', intervalMs: 120 * DAY_MS },
     { label: 'Seasonally (Every 3 Months)', intervalMs: 90 * DAY_MS },
   ];
+  function formatCleaningReward(reward) {
+    const row = Array.isArray(reward) ? reward : [0, 0, 0, 0];
+    const parts = [];
+    if (row[0]) parts.push('+' + row[0] + ' coins');
+    if (row[1]) parts.push('+' + row[1] + ' energy');
+    if (row[2]) parts.push('+' + row[2] + ' XP');
+    if (row[3]) parts.push(Math.round(row[3] * 100) + '% chance of a multiplier coin');
+    return parts.length ? parts.join(' · ') : 'a little progress';
+  }
+
   const TASK_TEMPLATES = [
     { id: 'kitchen-oven-range-hood', roomId: 'kitchen', title: 'Deep Clean Oven & Range Hood', energy: 3, frequency: 'Every 3 to 6 Months', steps: [
       'Remove oven racks and soak them in warm, soapy water with a degreaser.',
@@ -1268,10 +1278,9 @@
     const reward = context.rewardAmounts ? context.rewardAmounts(task.energy) : [0, 0, 0];
     const rewardMeta = document.createElement('div');
     rewardMeta.className = 'cleaning-step-reward';
-    const energyRank = typeof taskEnergyRank === 'function' ? taskEnergyRank(task.energy) : task.energy;
     rewardMeta.textContent = task.delegated
       ? 'Delegated tasks earn no rewards.'
-      : 'Total reward: ' + (energyRank === 1 ? '+2 energy' : energyRank === 2 ? '+10 coins' : '+1 multiplier coin');
+      : 'Total reward: ' + formatCleaningReward(reward);
     card.appendChild(rewardMeta);
     card.appendChild(makeProgressControl(task, waiting));
 
