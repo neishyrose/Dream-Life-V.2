@@ -725,41 +725,17 @@ button.primary {
   backdrop-filter: blur(4px);
 }
 .need { display: grid; justify-items: center; gap: 3px; width: 100%; }
-.ncircle {
-  position: relative;
-  width: 54px;
-  height: 54px;
-  border-radius: 50%;
-  overflow: hidden;
-  background: rgba(255, 255, 255, 0.92);
-  border: 2px solid #ecdff2;
-  box-shadow: inset 0 3px 5px rgba(106, 90, 122, 0.13), 0 2px 0 #e7d9ef;
-  transition: border-color 0.3s ease, box-shadow 0.3s ease;
-}
-/* The fill rises from the bottom and is clipped to the circle, so it reads as a
-   little jar of colour rather than a bar. */
-.nfill {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 0%;
-  background-color: var(--need-color, #e2a3b3);
-  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0) 55%);
-  transition: height 0.55s ease;
-}
-/* A soft gloss so the jar looks round even when it is empty. */
-.ncircle::after {
-  content: '';
-  position: absolute;
-  top: 6px;
-  left: 9px;
-  width: 11px;
-  height: 7px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.6);
-  transform: rotate(-25deg);
+/* The PNG already has a transparent background. Do not key it out. */
+.njar {
+  display: block;
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+  background: transparent;
+  image-rendering: crisp-edges;
+  image-rendering: pixelated;
   pointer-events: none;
+  user-select: none;
 }
 .nlabel {
   font-size: 9px;
@@ -768,19 +744,6 @@ button.primary {
   color: var(--ink-soft);
   text-align: center;
 }
-.nval {
-  min-height: 11px;
-  font-size: 9px;
-  font-weight: 800;
-  color: var(--ink-soft);
-  text-align: center;
-  text-transform: none;
-}
-.need.full .ncircle {
-  border-color: #e7b8cd;
-  box-shadow: inset 0 3px 5px rgba(106, 90, 122, 0.1), 0 2px 0 #e7d9ef, 0 0 0 3px rgba(247, 168, 196, 0.28);
-}
-.need.full .nval { color: #57856b !important; }
 .task-goal-picker {
   display: flex;
   align-items: center;
@@ -1213,7 +1176,7 @@ button:focus-visible { outline-color: var(--deep-ocean); }
 .decorate-surface-title, .storage-heading strong, .workeyebrow,
 .workcountdown, .workprogress, .tasks-heading p, .shop-heading p,
 .shop-status, .profile-muted, .dressup-top p, .dressup-item-heading,
-#ujob, .energylbl, #energyval, #playerxplabel, .nlabel, .nval {
+#ujob, .energylbl, #energyval, #playerxplabel, .nlabel {
   color: var(--deep-plum) !important;
 }
 
@@ -1237,7 +1200,7 @@ button:focus-visible { outline-color: var(--deep-ocean); }
   color: var(--deep-cacao) !important;
 }
 .coinicon, .shop-price, .shop-wallet small, .unlimited-badge { color: var(--muted-ochre) !important; }
-.energybar, .player-xp-bar, .workprogress, .skill-bar, .ncircle {
+.energybar, .player-xp-bar, .workprogress, .skill-bar {
   border-color: var(--muted-amethyst) !important;
   background-color: var(--lavender-mist) !important;
 }
