@@ -737,13 +737,15 @@ function isRetiredFurnitureId(id) {
 // owned in the inventory so it can be put away, moved and restored.
 //   the door sits on the left wall around rows 2-3 (see ROOM_CAL.door)
 //   fridge just below the door, sink next to it (screen left)
-//   bed along the screen right wall (the gy = 0 edge), head at gx 6
-//   bookcase flat on that same wall, immediately to the bed's left
+//   bed and bookcase along the screen right wall (the gy = 0 edge), shifted
+//   left so they sit nearer the middle of that wall: the bookcase lies flat
+//   against it (rotation 1, a 2 x 1 footprint) and still draws its front art,
+//   with the bed standing to its right.
 const DEFAULT_ROOM_ITEMS = [
   { id: 'placed_angle-fridge-rusty', catalogId: 'angle-fridge-rusty', sprite: 'decor', gx: 0, gy: 3, w: 1, h: 2, rotation: 0 },
   { id: 'placed_angle-sink-rusty', catalogId: 'angle-sink-rusty', sprite: 'decor', gx: 0, gy: 5, w: 1, h: 1, rotation: 0 },
-  { id: 'placed_angle-bookcase-rusty', catalogId: 'angle-bookcase-rusty', sprite: 'decor', gx: 5, gy: 0, w: 1, h: 2, rotation: 0 },
-  { id: 'placed_angle-bed-timber', catalogId: 'angle-bed-timber', sprite: 'decor', gx: 6, gy: 0, w: 1, h: 3, rotation: 0 },
+  { id: 'placed_angle-bookcase-rusty', catalogId: 'angle-bookcase-rusty', sprite: 'decor', gx: 2, gy: 0, w: 2, h: 1, rotation: 1 },
+  { id: 'placed_angle-bed-timber', catalogId: 'angle-bed-timber', sprite: 'decor', gx: 4, gy: 0, w: 1, h: 3, rotation: 0 },
 ];
 // Restoring a worn piece swaps it for the clean version of the same footprint.
 const RESTORE_COST = 50;
@@ -1529,25 +1531,53 @@ function normalizeState() {
     }
   });
   S.roomLayoutVersion = 3;
-  // The starter bookcase used to stand past the bed's head in the far corner.
-  // It belongs flat on the same wall, to the bed's left, so a save still holding
-  // the old spot is moved once. A bookcase the player moved themselves is left
-  // where it is.
-  if (!S.roomBookcaseMoved) {
-    S.roomBookcaseMoved = true;
+  // The starter bookcase used to stand past the bed's head in the far corner,
+  // then beside the bed but sticking out into the room. It belongs flat along
+  // the wall, rotated so its 2 x 1 footprint hugs it, still front facing. A save
+  // still holding either starter spot is turned once; a bookcase the player has
+  // moved or rotated themselves is left alone.
+  if (!S.roomBookcaseRotated) {
+    S.roomBookcaseRotated = true;
     const starterBookcase = S.roomItems.find((item) =>
       ['angle-bookcase-rusty', 'angle-bookcase-restored'].includes(item.catalogId || item.id) &&
-      item.gx === 7 && item.gy === 0 && !item.rotation);
+      item.gy === 0 && !item.rotation && (item.gx === 7 || item.gx === 5));
     if (starterBookcase) {
+      const footprint = furnitureFootprint(starterBookcase.catalogId || starterBookcase.id, 1);
+      const targetGX = 4;
+      const targetGY = 0;
       const targetFree = !S.roomItems.some((other) => other !== starterBookcase &&
         !isWallMountedItem(other) &&
-        5 < other.gx + other.w && 5 + starterBookcase.w > other.gx &&
-        0 < other.gy + other.h && 0 + starterBookcase.h > other.gy);
+        targetGX < other.gx + other.w && targetGX + footprint.w > other.gx &&
+        targetGY < other.gy + other.h && targetGY + footprint.h > other.gy);
       if (targetFree) {
-        starterBookcase.gx = 5;
-        starterBookcase.gy = 0;
+        starterBookcase.gx = targetGX;
+        starterBookcase.gy = targetGY;
+        starterBookcase.rotation = 1;
+        starterBookcase.w = footprint.w;
+        starterBookcase.h = footprint.h;
       }
     }
+  }
+  // The bed and bookcase were pushed two squares further into the corner than
+  // they should sit. A save still holding those exact starter spots slides them
+  // left once; anything the player has moved themselves stays put.
+  if (!S.roomFurnitureShifted) {
+    S.roomFurnitureShifted = true;
+    const shiftStarterItem = (catalogIds, fromGX, toGX, footprint) => {
+      const item = S.roomItems.find((entry) =>
+        catalogIds.includes(entry.catalogId || entry.id) &&
+        entry.gx === fromGX && entry.gy === 0);
+      if (!item) return;
+      const free = !S.roomItems.some((other) => other !== item &&
+        !isWallMountedItem(other) &&
+        toGX < other.gx + other.w && toGX + footprint.w > other.gx &&
+        0 < other.gy + other.h && 0 + footprint.h > other.gy);
+      if (free) item.gx = toGX;
+    };
+    shiftStarterItem(['angle-bookcase-rusty', 'angle-bookcase-restored'], 4, 2,
+      furnitureFootprint('angle-bookcase-rusty', 1));
+    shiftStarterItem(['angle-bed-timber'], 6, 4,
+      furnitureFootprint('angle-bed-timber', 0));
   }
   const savedRoomCount = Number(S.unlockedRoomCount);
   S.unlockedRoomCount = Number.isInteger(savedRoomCount)
