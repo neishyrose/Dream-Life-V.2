@@ -77,18 +77,18 @@ const SHOP_HOBBY_ITEMS = [
   { id: 'hobby-drum-kit', name: 'Little Drum Kit', category: 'hobby', price: 360, rarity: 'Basic', icon: '♫', desc: 'Find the beat and build your rhythm.', skillId: 'musicality', skillName: 'Musicality', energyCost: 12, xp: 15 },
   { id: 'hobby-ballet-barre', name: 'Ballet Barre', category: 'hobby', price: 220, rarity: 'Basic', icon: '✦', desc: 'Practice graceful steps and build dancing skill.', skillId: 'dancing', skillName: 'Dancing', energyCost: 12, xp: 15 },
   { id: 'hobby-upright-piano', name: 'Upright Piano', category: 'hobby', price: 400, rarity: 'Basic', icon: '♫', desc: 'Learn a new melody on a cozy upright piano.', skillId: 'musicality', skillName: 'Musicality', energyCost: 12, xp: 15 },
-  { id: 'hobby-grand-piano', name: 'Grand Piano', category: 'hobby', price: 650, rarity: 'Basic', icon: '♫', desc: 'Make music at a beautiful grand piano.', skillId: 'musicality', skillName: 'Musicality', energyCost: 12, xp: 15 },
+  { id: 'hobby-grand-piano', name: 'Grand Piano', category: 'hobby', price: 900, rarity: 'Basic', icon: '♫', desc: 'Make music at a beautiful grand piano.', skillId: 'musicality', skillName: 'Musicality', energyCost: 12, xp: 15 },
 ];
 const SHOP_CLOTHING_ITEMS = [
-  { id: 'cloth-cream-dress', name: 'Cream Dress', category: 'clothing', clothingSubcategory: 'dresses', price: 260, rarity: 'Basic', icon: '♕', desc: 'A soft cream dress with a lace bodice.' },
-  { id: 'cloth-vintage-ruffle-dress', name: 'Vintage Ruffle Dress', category: 'clothing', clothingSubcategory: 'dresses', price: 300, rarity: 'Basic', icon: '♕', desc: 'A vintage dress finished with cascading ruffles.' },
+  { id: 'cloth-cream-dress', name: 'Cream Dress', category: 'clothing', clothingSubcategory: 'dresses', price: 330, rarity: 'Basic', icon: '♕', desc: 'A soft cream dress with a lace bodice.' },
+  { id: 'cloth-vintage-ruffle-dress', name: 'Vintage Ruffle Dress', category: 'clothing', clothingSubcategory: 'dresses', price: 365, rarity: 'Basic', icon: '♕', desc: 'A vintage dress finished with cascading ruffles.' },
   { id: 'cloth-white-lace-undershirt', name: 'White Lace Undershirt', category: 'clothing', clothingSubcategory: 'tops', price: 130, rarity: 'Basic', icon: '▤', desc: 'A delicate white lace top for layering.' },
-  { id: 'cloth-purple-dress', name: 'Purple Dress', category: 'clothing', clothingSubcategory: 'dresses', price: 280, rarity: 'Level 2', icon: '♕', desc: 'A flowing lilac gown with a graceful shoulder drape.', playerLevelUnlock: 2 },
+  { id: 'cloth-purple-dress', name: 'Purple Dress', category: 'clothing', clothingSubcategory: 'dresses', price: 350, rarity: 'Level 2', icon: '♕', desc: 'A flowing lilac gown with a graceful shoulder drape.', playerLevelUnlock: 2 },
   { id: 'cloth-pink-heels', name: 'Pink Heels', category: 'clothing', clothingSubcategory: 'shoes', price: 150, rarity: 'Level 2', icon: '▮', desc: 'Pink strappy heels to complete a dressy look.', playerLevelUnlock: 2 },
   { id: 'cloth-orange-sunnies', name: 'Orange Sunnies', category: 'clothing', clothingSubcategory: 'accessories', price: 110, rarity: 'Level 2', icon: '♧', desc: 'Orange gradient sunglasses for sunny days.', playerLevelUnlock: 2 },
   { id: 'cloth-green-ballet-shoes', name: 'Green Ballet Shoes', category: 'clothing', clothingSubcategory: 'shoes', price: 150, rarity: 'Level 2', icon: '▮', desc: 'Green ballet shoes with delicate ribbons.', playerLevelUnlock: 2 },
-  { id: 'cloth-chef-outfit', name: 'Dress Chef Outfit', category: 'clothing', clothingSubcategory: 'dresses', price: 250, rarity: 'Basic', icon: '♨', desc: 'A complete chef look with a crisp jacket and apron.', careerUnlock: { careerId: 'chef', level: 3 }, careerReward: true, shopHidden: true },
-  { id: 'cloth-popstar-bodysuit', name: 'Popstar Stage Bodysuit', category: 'clothing', clothingSubcategory: 'dresses', price: 260, rarity: 'Basic', icon: '♪', desc: 'A sparkling pink stage bodysuit that shines under the lights.', careerUnlock: { careerId: 'popstar', level: 5 }, careerReward: true, shopHidden: true },
+  { id: 'cloth-chef-outfit', name: 'Dress Chef Outfit', category: 'clothing', clothingSubcategory: 'dresses', price: 325, rarity: 'Basic', icon: '♨', desc: 'A complete chef look with a crisp jacket and apron.', careerUnlock: { careerId: 'chef', level: 3 }, careerReward: true, shopHidden: true },
+  { id: 'cloth-popstar-bodysuit', name: 'Popstar Stage Bodysuit', category: 'clothing', clothingSubcategory: 'dresses', price: 330, rarity: 'Basic', icon: '♪', desc: 'A sparkling pink stage bodysuit that shines under the lights.', careerUnlock: { careerId: 'popstar', level: 5 }, careerReward: true, shopHidden: true },
   { id: 'cloth-popstar-boots', name: 'Popstar Stage Boots', category: 'clothing', clothingSubcategory: 'shoes', price: 140, rarity: 'Basic', icon: '▮', desc: 'Glittering white heeled boots made for the encore.', careerUnlock: { careerId: 'popstar', level: 5 }, careerReward: true, shopHidden: true },
   { id: 'hair-popstar', name: 'Popstar Stage Hair', category: 'hair', price: 170, rarity: 'Basic', icon: '〰', desc: 'Long honey-blonde hair with a sweeping fringe.', careerUnlock: { careerId: 'popstar', level: 5 }, careerReward: true, shopHidden: true },
   { id: 'cloth-jeans-dark', name: 'High-Waisted Jeans', category: 'clothing', clothingSubcategory: 'bottoms', price: 120, rarity: 'Basic', icon: '▮', desc: 'Classic high-waisted jeans. Choose dark blue, light blue or black.', variants: [['cloth-jeans-dark', 'Dark Blue'], ['cloth-jeans-light', 'Light Blue'], ['cloth-jeans-black', 'Black']] },
@@ -101,9 +101,9 @@ const SHOP_CLOTHING_ITEMS = [
   { id: 'cloth-sneakers-blue', name: 'Basic Sneakers (Blue)', category: 'clothing', clothingSubcategory: 'shoes', price: 0, rarity: 'Basic', icon: '▮', desc: 'Blue high-top sneakers for everyday wear.', starterOnly: true },
   { id: 'cloth-sneakers-pink', name: 'Basic Sneakers (Pink)', category: 'clothing', clothingSubcategory: 'shoes', price: 0, rarity: 'Basic', icon: '▮', desc: 'Pink low-top sneakers for everyday wear.', starterOnly: true },
   { id: 'cloth-sneakers-purple', name: 'Basic Sneakers (Purple)', category: 'clothing', clothingSubcategory: 'shoes', price: 0, rarity: 'Basic', icon: '▮', desc: 'Purple runner sneakers for everyday wear.', starterOnly: true },
-  { id: 'cloth-ombre-dress', name: 'Purple-Pink Ombre Dress', category: 'clothing', clothingSubcategory: 'dresses', price: 320, rarity: 'Rare', icon: '♕', desc: 'A flowing dress that fades from purple to pink.' },
+  { id: 'cloth-ombre-dress', name: 'Purple-Pink Ombre Dress', category: 'clothing', clothingSubcategory: 'dresses', price: 380, rarity: 'Rare', icon: '♕', desc: 'A flowing dress that fades from purple to pink.' },
   { id: 'card1-mushroom-bag', name: 'Mushroom Backpack', category: 'clothing', clothingSubcategory: 'accessories', price: 90, rarity: 'Basic', icon: '♧', desc: 'A tiny red mushroom backpack with a warm brown base.' },
-  { id: 'card1-mushroom-overalls', name: 'Mushroom Overalls', category: 'clothing', clothingSubcategory: 'dresses', price: 220, rarity: 'Basic', icon: '▤', desc: 'Cozy mushroom-red sleeves with sturdy brown overalls.' },
+  { id: 'card1-mushroom-overalls', name: 'Mushroom Overalls', category: 'clothing', clothingSubcategory: 'dresses', price: 300, rarity: 'Basic', icon: '▤', desc: 'Cozy mushroom-red sleeves with sturdy brown overalls.' },
   // The cap and the mushroom hair are one hairstyle now: buying it hands over
   // the cap-free version too, so both can be worn from the Hair tab.
   { id: 'card1-mushroom-hair-hat', name: 'Mushroom Hair with Cap', category: 'hair', price: 160, rarity: 'Basic', icon: '♧', desc: 'A spotted red mushroom cap with the matching auburn hair. Comes with the cap-free style as well.', grants: ['card1-mushroom-hair'] },
@@ -119,7 +119,7 @@ const SHOP_CLOTHING_ITEMS = [
   { id: 'card2-froggy-pants', name: 'Froggy Pants', category: 'clothing', clothingSubcategory: 'bottoms', price: 140, rarity: 'Basic', icon: '▮', desc: 'Comfy rolled-up jeans to match the froggy look.' },
   { id: 'card2-froggy-boots', name: 'Froggy Boots', category: 'clothing', clothingSubcategory: 'shoes', price: 130, rarity: 'Basic', icon: '▮', desc: 'Green rain boots that splash in style.' },
   { id: 'card2-froggy-bag', name: 'Froggy Bag', category: 'clothing', clothingSubcategory: 'accessories', price: 90, rarity: 'Basic', icon: '♧', desc: 'A little froggy bag with a cross-body strap.' },
-  { id: 'card6-butterfly-dress', name: 'Butterfly Dress', category: 'clothing', clothingSubcategory: 'dresses', price: 280, rarity: 'Basic', icon: '♕', desc: 'A flowing dress patterned with soft butterflies.' },
+  { id: 'card6-butterfly-dress', name: 'Butterfly Dress', category: 'clothing', clothingSubcategory: 'dresses', price: 350, rarity: 'Basic', icon: '♕', desc: 'A flowing dress patterned with soft butterflies.' },
   { id: 'card6-butterfly-bag', name: 'Butterfly Bag', category: 'clothing', clothingSubcategory: 'accessories', price: 120, rarity: 'Basic', icon: '♧', desc: 'A little butterfly bag to finish the look.' },
   { id: 'card6-butterfly-boots', name: 'Butterfly Boots', category: 'clothing', clothingSubcategory: 'shoes', price: 140, rarity: 'Basic', icon: '▮', desc: 'Soft boots finished with butterfly details.' },
   { id: 'card6-butterfly-hair', name: 'Butterfly Hair', category: 'hair', price: 160, rarity: 'Basic', icon: '〰', desc: 'Long hair tied back with butterfly clips.' },
@@ -130,7 +130,7 @@ const SHOP_CLOTHING_ITEMS = [
   { id: 'card3-bee-skirt', name: 'Bee Skirt', category: 'clothing', clothingSubcategory: 'bottoms', price: 110, rarity: 'Basic', icon: '▮', desc: 'A little striped skirt that flares out like wings.' },
   { id: 'card4-pumpkin-gardener-hair-hat', name: 'Pumpkin Gardener Hair with Hat', category: 'hair', price: 170, rarity: 'Basic', icon: '♧', desc: 'Braided gardening hair with a sunny orange hat. Includes a hat-free style.', grants: ['card4-pumpkin-gardener-hair-no-hat'] },
   { id: 'card4-pumpkin-gardener-hair-no-hat', name: 'Pumpkin Gardener Hair (No Hat)', category: 'hair', price: 170, rarity: 'Basic', icon: '〰', desc: 'Braided gardening hair without the hat.', shopHidden: true },
-  { id: 'card4-pumpkin-gardener-dress', name: 'Pumpkin Gardener Dress', category: 'clothing', clothingSubcategory: 'dresses', price: 280, rarity: 'Basic', icon: '♕', desc: 'An autumn orange dress with leafy details.' },
+  { id: 'card4-pumpkin-gardener-dress', name: 'Pumpkin Gardener Dress', category: 'clothing', clothingSubcategory: 'dresses', price: 350, rarity: 'Basic', icon: '♕', desc: 'An autumn orange dress with leafy details.' },
   { id: 'card4-pumpkin-gardener-boots', name: 'Pumpkin Gardener Boots', category: 'clothing', clothingSubcategory: 'shoes', price: 145, rarity: 'Basic', icon: '▮', desc: 'Orange boots with green garden laces.' },
   { id: 'card4-pumpkin-gardener-gloves', name: 'Gardening Gloves', category: 'clothing', clothingSubcategory: 'accessories', price: 90, rarity: 'Basic', icon: '♧', desc: 'A pair of gloves for a day in the garden.', thumbnailId: 'card4-pumpkin-gardener-gloves-thumbnail' },
   { id: 'card5-scarecrow-hair', name: 'Scarecrow Hat and Hair', category: 'hair', price: 160, rarity: 'Basic', icon: '〰', desc: 'A wide sunflower hat with tousled dark hair. Includes a hat-free version.', grants: ['card5-scarecrow-hair-no-hat'] },
@@ -143,9 +143,9 @@ const SHOP_CLOTHING_ITEMS = [
   { id: 'card6-garden-hair', name: 'Garden Hair', category: 'hair', price: 160, rarity: 'Basic', icon: '〰', desc: 'A long garden braid decorated with tiny flowers and leaves.', shopHidden: true },
   { id: 'card6-gardening-hair-hat', name: 'Gardening Hair with Hat', category: 'hair', price: 170, rarity: 'Basic', icon: '♧', desc: 'Braided hair with a sunny gardening hat. Includes a hat-free style.', grants: ['card6-gardening-hair-no-hat'], shopHidden: true },
   { id: 'card6-gardening-hair-no-hat', name: 'Gardening Hair (No Hat)', category: 'hair', price: 170, rarity: 'Basic', icon: '〰', desc: 'Braided hair styled without the gardening hat.', shopHidden: true },
-  { id: 'card6-garden-dress', name: 'Garden Dress', category: 'clothing', clothingSubcategory: 'dresses', price: 280, rarity: 'Basic', icon: '♕', desc: 'A leafy green dress inspired by the garden.', shopHidden: true },
+  { id: 'card6-garden-dress', name: 'Garden Dress', category: 'clothing', clothingSubcategory: 'dresses', price: 350, rarity: 'Basic', icon: '♕', desc: 'A leafy green dress inspired by the garden.', shopHidden: true },
   { id: 'card6-gardening-gloves', name: 'Gardening Gloves', category: 'clothing', clothingSubcategory: 'accessories', price: 90, rarity: 'Basic', icon: '♧', desc: 'A pair of gloves for a day in the garden.', thumbnailId: 'card6-gardening-gloves-thumbnail', shopHidden: true },
-  { id: 'card6-pumpkin-gardener-dress', name: 'Pumpkin Gardener Dress', category: 'clothing', clothingSubcategory: 'dresses', price: 280, rarity: 'Basic', icon: '♕', desc: 'An autumn orange dress with leafy details.', shopHidden: true },
+  { id: 'card6-pumpkin-gardener-dress', name: 'Pumpkin Gardener Dress', category: 'clothing', clothingSubcategory: 'dresses', price: 350, rarity: 'Basic', icon: '♕', desc: 'An autumn orange dress with leafy details.', shopHidden: true },
   { id: 'card6-pumpkin-gardener-boots', name: 'Pumpkin Gardener Boots', category: 'clothing', clothingSubcategory: 'shoes', price: 145, rarity: 'Basic', icon: '▮', desc: 'Orange boots with green garden laces.', shopHidden: true },
   // Collection rewards are not sold: they arrive when a card set is finished.
   { id: 'effect-froggy', name: 'Froggy Aura', category: 'effects', price: 0, rarity: 'Unique', icon: '✦', desc: 'A froggy glow that follows you around.', shopHidden: true, collectionReward: true }
@@ -305,16 +305,16 @@ const SHOP_BASE_ITEMS = BASIC_FURNITURE_ITEMS.concat(SHOP_ADDITIONAL_FURNITURE_I
   { id: 'hair-starter-brown', name: 'Hair · Chestnut Brown', category: 'hair', price: 0, rarity: 'Basic', icon: '〰', desc: 'Your starter hairstyle in chestnut brown.', starterOnly: true, tintOf: 'hair-black-bob', tintColour: '#6a4128' },
   { id: 'hair-starter-blonde', name: 'Hair · Blonde', category: 'hair', price: 0, rarity: 'Basic', icon: '〰', desc: 'Your starter hairstyle in blonde.', starterOnly: true, tintOf: 'hair-black-bob', tintColour: '#d3b378' },
   { id: 'hair-starter-auburn', name: 'Hair · Auburn', category: 'hair', price: 0, rarity: 'Basic', icon: '〰', desc: 'Your starter hairstyle in auburn.', starterOnly: true, tintOf: 'hair-black-bob', tintColour: '#8c3a24' },
-  { id: 'makeup-blush', name: 'Rosy Cheek Blush', category: 'makeup', price: 30, rarity: 'Basic', icon: '♡', desc: 'A soft, natural rosy glow.' },
+  { id: 'makeup-blush', name: 'Rosy Cheek Blush', category: 'makeup', price: 50, rarity: 'Basic', icon: '♡', desc: 'A soft, natural rosy glow.' },
 
-  { id: 'makeup-freckles', name: 'Starry Freckles', category: 'makeup', price: 45, rarity: 'Basic', icon: '✦', desc: 'Tiny stars scattered across your cheeks.' },
-  { id: 'makeup-gloss', name: 'Peach Lip Gloss', category: 'makeup', price: 50, rarity: 'Basic', icon: '✧', desc: 'A sweet peachy finishing touch.' },
-  { id: 'pet-cat', name: 'Black Cat', category: 'pets', price: 500, rarity: 'Basic', icon: '♡', desc: 'A curious new friend to curl up beside you.' },
-  { id: 'pet-cat-brown', name: 'Brown Tabby Cat', category: 'pets', price: 500, rarity: 'Basic', icon: '♡', desc: 'A curious new friend to curl up beside you.' },
-  { id: 'pet-cat-white', name: 'White Cat', category: 'pets', price: 500, rarity: 'Basic', icon: '♡', desc: 'A curious new friend to curl up beside you.' },
-  { id: 'pet-dog', name: 'Golden Retriever', category: 'pets', price: 500, rarity: 'Basic', icon: '♡', desc: 'A loyal companion who loves every day.' },
-  { id: 'pet-dog-sausage', name: 'Black Sausage Dog', category: 'pets', price: 500, rarity: 'Basic', icon: '♡', desc: 'A loyal companion who loves every day.' },
-  { id: 'pet-dog-maltese', name: 'White Maltese Dog', category: 'pets', price: 500, rarity: 'Basic', icon: '♡', desc: 'A loyal companion who loves every day.' },
+  { id: 'makeup-freckles', name: 'Starry Freckles', category: 'makeup', price: 65, rarity: 'Basic', icon: '✦', desc: 'Tiny stars scattered across your cheeks.' },
+  { id: 'makeup-gloss', name: 'Peach Lip Gloss', category: 'makeup', price: 70, rarity: 'Basic', icon: '✧', desc: 'A sweet peachy finishing touch.' },
+  { id: 'pet-cat', name: 'Black Cat', category: 'pets', price: 700, rarity: 'Basic', icon: '♡', desc: 'A curious new friend to curl up beside you.' },
+  { id: 'pet-cat-brown', name: 'Brown Tabby Cat', category: 'pets', price: 700, rarity: 'Basic', icon: '♡', desc: 'A curious new friend to curl up beside you.' },
+  { id: 'pet-cat-white', name: 'White Cat', category: 'pets', price: 700, rarity: 'Basic', icon: '♡', desc: 'A curious new friend to curl up beside you.' },
+  { id: 'pet-dog', name: 'Golden Retriever', category: 'pets', price: 700, rarity: 'Basic', icon: '♡', desc: 'A loyal companion who loves every day.' },
+  { id: 'pet-dog-sausage', name: 'Black Sausage Dog', category: 'pets', price: 700, rarity: 'Basic', icon: '♡', desc: 'A loyal companion who loves every day.' },
+  { id: 'pet-dog-maltese', name: 'White Maltese Dog', category: 'pets', price: 700, rarity: 'Basic', icon: '♡', desc: 'A loyal companion who loves every day.' },
   { id: 'pet-decor-tree-classic', name: 'Classic Cat Tree', category: 'pets', price: 300, rarity: 'Basic', icon: '♧', desc: 'A multi-level climbing tree with cozy perches and dangling toys.' },
   { id: 'pet-decor-bed-classic', name: 'Mauve Pet Bed', category: 'pets', price: 125, rarity: 'Basic', icon: '▱', desc: 'A soft round bed for a well-rested pet.', shopHidden: true },
   { id: 'pet-decor-bed-classic-large', name: 'Large Mauve Pet Bed', category: 'pets', price: 185, rarity: 'Basic', icon: '▱', desc: 'A big soft mauve bed for large dogs.', shopHidden: true },
@@ -342,15 +342,15 @@ const SHOP_RARE_ITEMS = [
   { id: 'rarefind-clock-bear', name: 'Bear Clock', category: 'furniture', price: 200, rarity: 'Rare', icon: '◷', desc: 'A sweet bear-themed clock for the wall.' },
   { id: 'rarefind-clock-celestial', name: 'Celestial Clock', category: 'furniture', price: 225, rarity: 'Rare', icon: '◷', desc: 'Keep time beneath a starry night sky.' },
   { id: 'rarefind-clock-strawberry', name: 'Strawberry Cream Clock', category: 'furniture', price: 210, rarity: 'Rare', icon: '◷', desc: 'A berry-sweet clock with cream accents.' },
-  { id: 'rarefind-bed-celestial', name: 'Celestial Bed', category: 'furniture', price: 700, rarity: 'Rare', icon: '▱', desc: 'Drift off beneath moons and shimmering stars.' },
-  { id: 'rarefind-bed-strawberry', name: 'Strawberry Bed', category: 'furniture', price: 650, rarity: 'Rare', icon: '▱', desc: 'A rosy bed decorated with sweet strawberries.' },
-  { id: 'rarefind-bed-teddy', name: 'Teddy Bear Bed', category: 'furniture', price: 650, rarity: 'Rare', icon: '▱', desc: 'A cuddly bed with teddy-bear details.' },
-  { id: 'rarefind-bed-vintage-strawberry', name: 'Vintage Strawberry Bed', category: 'furniture', price: 700, rarity: 'Rare', icon: '▱', desc: 'A vintage wooden bed with berry-red trim.' },
-  { id: 'rarefind-sofa-strawberry', name: 'Strawberry Sofa', category: 'furniture', price: 550, rarity: 'Rare', icon: '▰', desc: 'A rosy sofa topped with strawberry cushions.' },
-  { id: 'rarefind-sofa-bear', name: 'Teddy Bear Sofa', category: 'furniture', price: 550, rarity: 'Rare', icon: '▰', desc: 'A cozy sofa with soft teddy-bear details.' },
-  { id: 'rarefind-sofa-mermaid', name: 'Mermaid Sofa', category: 'furniture', price: 550, rarity: 'Rare', icon: '▰', desc: 'A shell-shaped seat from a magical lagoon.' },
-  { id: 'rarefind-armchair-mermaid', name: 'Mermaid Shell Chair', category: 'furniture', price: 400, rarity: 'Rare', icon: '▣', desc: 'A shell-backed chair with a dreamy finish.' },
-  { id: 'rarefind-dresser-mermaid', name: 'Mermaid Dresser', category: 'furniture', price: 450, rarity: 'Rare', icon: '▤', desc: 'A sea-inspired dresser with coral and shells.' },
+  { id: 'rarefind-bed-celestial', name: 'Celestial Bed', category: 'furniture', price: 1400, rarity: 'Rare', icon: '▱', desc: 'Drift off beneath moons and shimmering stars.' },
+  { id: 'rarefind-bed-strawberry', name: 'Strawberry Bed', category: 'furniture', price: 1200, rarity: 'Rare', icon: '▱', desc: 'A rosy bed decorated with sweet strawberries.' },
+  { id: 'rarefind-bed-teddy', name: 'Teddy Bear Bed', category: 'furniture', price: 1200, rarity: 'Rare', icon: '▱', desc: 'A cuddly bed with teddy-bear details.' },
+  { id: 'rarefind-bed-vintage-strawberry', name: 'Vintage Strawberry Bed', category: 'furniture', price: 1400, rarity: 'Rare', icon: '▱', desc: 'A vintage wooden bed with berry-red trim.' },
+  { id: 'rarefind-sofa-strawberry', name: 'Strawberry Sofa', category: 'furniture', price: 900, rarity: 'Rare', icon: '▰', desc: 'A rosy sofa topped with strawberry cushions.' },
+  { id: 'rarefind-sofa-bear', name: 'Teddy Bear Sofa', category: 'furniture', price: 900, rarity: 'Rare', icon: '▰', desc: 'A cozy sofa with soft teddy-bear details.' },
+  { id: 'rarefind-sofa-mermaid', name: 'Mermaid Sofa', category: 'furniture', price: 900, rarity: 'Rare', icon: '▰', desc: 'A shell-shaped seat from a magical lagoon.' },
+  { id: 'rarefind-armchair-mermaid', name: 'Mermaid Shell Chair', category: 'furniture', price: 650, rarity: 'Rare', icon: '▣', desc: 'A shell-backed chair with a dreamy finish.' },
+  { id: 'rarefind-dresser-mermaid', name: 'Mermaid Dresser', category: 'furniture', price: 750, rarity: 'Rare', icon: '▤', desc: 'A sea-inspired dresser with coral and shells.' },
 ];
 const ROOM_DEFAULT_WALL_ID = 'wall-default';
 const ROOM_DEFAULT_FLOOR_ID = 'floor-default';
@@ -868,7 +868,7 @@ const CAREER_SKILLS = {
 function defaultRoomItems() { return DEFAULT_ROOM_ITEMS.map((item) => ({ ...item })); }
 function getRoomItems() { return S && Array.isArray(S.roomItems) ? S.roomItems : DEFAULT_ROOM_ITEMS; }
 const MAX_ROOMS = 10;
-const ROOM_COST_STEP = 500;
+const ROOM_COST_STEP = 750;
 function roomUnlockCost(roomIndex) { return roomIndex * ROOM_COST_STEP; }
 function unlockedRoomCount() {
   if (!S) return 1;
@@ -6119,7 +6119,7 @@ function renderShop() {
       ? 'New ' + clothingSubcategory + ' are in stock. Wear purchased pieces in Dress Up.'
       : subcategoryName + ' will be stocked when its replacement artwork is available.';
   } else if (shopCategory === 'pets') {
-    status.textContent = 'Cats and dogs are 500 coins each; pet beds, feeding stations, and cat towers are available too.';
+    status.textContent = 'Cats and dogs are 700 coins each; pet beds, feeding stations, and cat towers are available too.';
   } else if (shopCategory === 'walls-floors') {
     status.textContent = 'Buy carpeted flooring here, then apply it from Decorate.';
   } else if (shopCategory === 'backgrounds') {
@@ -6534,6 +6534,15 @@ function renderDayPlanBanner() {
     const note = document.createElement('p');
     note.className = 'day-plan-bonus';
     note.textContent = 'You surprised yourself. +' + (day.surprisedCoins || LIFE_BALANCE.surprisedYourselfCoins) + ' coins';
+    banner.appendChild(note);
+  }
+  if (day.lowDayComfortClaimed) {
+    const note = document.createElement('p');
+    note.className = 'day-plan-bonus';
+    const comfortCoins = day.lowDayComfortCoins || LIFE_BALANCE.lowDayComfortBonus;
+    note.textContent = typeof lowDayComfortText === 'function'
+      ? lowDayComfortText(comfortCoins)
+      : 'A gentle day. +' + comfortCoins + ' coins, and that is plenty.';
     banner.appendChild(note);
   }
 }
@@ -8689,11 +8698,36 @@ function showMultiplierCoinOffer() {
   if (!multiplierCoinAnimationFrame) paintMultiplierCoinAnimation();
 }
 
+function unusedMultiplierCoins() {
+  if (!S) return 0;
+  const stashed = Math.max(
+    Math.floor(Number(S.multiplierCoins) || 0),
+    Math.floor(Number(S.stashedMultiplierCoins) || 0));
+  const pending = Math.max(0, Math.floor(Number(S.pendingMultiplierCoinOffers) || 0));
+  return stashed + pending;
+}
+
+function multiplierStashCap() {
+  const cap = Number(LIFE_BALANCE.multiplierStashCap);
+  return Number.isFinite(cap) && cap >= 0 ? Math.floor(cap) : null;
+}
+
+// New coins stop once the unused pile (stored, plus one still on offer)
+// reaches the cap. A save that already holds more keeps every coin.
 function queueMultiplierCoinOffer(count) {
   const offers = Math.max(0, Math.floor(Number(count) || 0));
-  if (!S || !offers) return;
-  S.pendingMultiplierCoinOffers = Math.max(0, Number(S.pendingMultiplierCoinOffers) || 0) + offers;
+  if (!S || !offers) return 0;
+  const cap = multiplierStashCap();
+  let room = offers;
+  if (cap != null) {
+    const unused = unusedMultiplierCoins();
+    if (unused >= cap) return 0;
+    room = Math.min(offers, cap - unused);
+  }
+  if (!room) return 0;
+  S.pendingMultiplierCoinOffers = Math.max(0, Number(S.pendingMultiplierCoinOffers) || 0) + room;
   showMultiplierCoinOffer();
+  return room;
 }
 
 function activateMultiplierCoin(fromOffer = false) {
@@ -8747,6 +8781,14 @@ function initMultiplierCoinOffer() {
   });
   stashButton.addEventListener('click', () => {
     if (!S || !(Number(S.pendingMultiplierCoinOffers) > 0)) return;
+    const cap = multiplierStashCap();
+    const stashed = Math.max(
+      Math.floor(Number(S.multiplierCoins) || 0),
+      Math.floor(Number(S.stashedMultiplierCoins) || 0));
+    if (cap != null && stashed >= cap) {
+      toast('Three multiplier coins are already stored. Use one before stashing another.');
+      return;
+    }
     S.pendingMultiplierCoinOffers = Math.max(0, S.pendingMultiplierCoinOffers - 1);
     S.multiplierCoins = (Number(S.multiplierCoins) || 0) + 1;
     S.stashedMultiplierCoins = (Number(S.stashedMultiplierCoins) || 0) + 1;
@@ -8880,8 +8922,7 @@ function grantTaskReward(energyLevel, coinAmount, includeProgress = true, scale 
     xpEarned = roundBalance(reward[2] * payout);
     if (xpEarned) grantPlayerXP(xpEarned);
     if (reward[3] && Math.random() < reward[3]) {
-      multiplierCoinsEarned = 1;
-      queueMultiplierCoinOffer(1);
+      multiplierCoinsEarned = queueMultiplierCoinOffer(1);
     }
   }
   const messages = [];
@@ -8970,8 +9011,7 @@ function grantCleaningRewardFraction(energyLevel, stepsAwarded, stepCount, sourc
 
 function grantCleaningCompletionReward(energyLevel, scale = 1) {
   const chance = taskRewardAmounts(energyLevel)[3] || 0;
-  const multiplierCoins = scale > 0 && chance && Math.random() < chance ? 1 : 0;
-  if (multiplierCoins) queueMultiplierCoinOffer(multiplierCoins);
+  const multiplierCoins = scale > 0 && chance && Math.random() < chance ? queueMultiplierCoinOffer(1) : 0;
   updateUI();
   return { coins: 0, baseCoins: 0, coinAwards: [], energy: 0, xp: 0, multiplierCoins };
 }
@@ -9501,6 +9541,12 @@ function playWorkAlarm(soundId) {
   GameAudio.play(id, { musical: true });
 }
 
+function multiplierChanceCopy() {
+  const rewards = LIFE_BALANCE.rewards || {};
+  const percent = (level) => Math.round(((rewards[level] && rewards[level].multiplierChance) || 0) * 100);
+  return 'About a ' + percent(1) + '% chance from a low task, ' + percent(2) + '% from a medium task, and ' + percent(3) + '% from a high task.';
+}
+
 function renderMultiplierCoinPanel() {
   const balance = $('#multipliercoinbalance');
   const button = $('#redeemmultiplier');
@@ -9510,11 +9556,16 @@ function renderMultiplierCoinPanel() {
   const usedToday = earningsMultiplierActive();
   button.disabled = usedToday || !(Number(S.multiplierCoins) > 0);
   button.textContent = usedToday ? 'Used today · 2× active' : 'Use coin';
+  const stashed = Math.max(0, Math.floor(Number(S.multiplierCoins) || 0));
+  const cap = multiplierStashCap();
+  const atCap = cap != null && stashed >= cap;
+  const chanceCopy = multiplierChanceCopy();
   status.textContent = usedToday
     ? 'All coin earnings today, including future earnings through midnight, are doubled.'
-    : Number(S.multiplierCoins) > 0
+    : stashed > 0
       ? 'Use one stored coin to double all coin earnings already earned today and all future earnings through midnight.'
-      : 'Complete a high-energy task for a 25% chance of a multiplier coin.';
+        + (atCap ? ' Another coin waits until fewer than ' + cap + ' are stored.' : '')
+      : chanceCopy;
   if (Number(S.pendingMultiplierCoinOffers) > 0) showMultiplierCoinOffer();
 }
 
