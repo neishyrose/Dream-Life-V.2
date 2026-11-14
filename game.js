@@ -8187,10 +8187,10 @@ function initScreenNavScroll() {
    entry to INTERFACE_THEMES. speed is the file's tile height divided by
    the seconds one repeat should take (Hearts: one displayed tile every
    25 seconds). tileWidth and tileHeight are the file size.
-   Hearts is two staggered columns per tile, so columnsPerTile 2 and
-   columnsAcross 4 draw the tile at half the screen width. That puts about
-   four heart columns across a phone. A flat quarter of the file (94px)
-   would pack about eight columns, because the tile is already two columns.
+   Each horizontal row of Hearts places one heart per tile, and the next
+   row is offset by half a tile. columnsPerTile 1 and columnsAcross 4 draw
+   the tile at a quarter of the screen width, about 98×89 on a 390px phone,
+   so a row holds about four hearts.
    Choose where it shows by editing THEME_SCREENS. Known screen ids:
      menu      log in / sign up
      room      main room (pattern sits around the scene art and panels)
@@ -8211,7 +8211,7 @@ const INTERFACE_THEMES = [
     image: 'assets/themes/hearts.png',
     tileWidth: 376,
     tileHeight: 342,
-    columnsPerTile: 2,
+    columnsPerTile: 1,
     columnsAcross: 4,
     smooth: true,
     speed: 342 / 25,
