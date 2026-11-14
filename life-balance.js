@@ -144,6 +144,12 @@ const LIFE_BALANCE = {
   planCompleteCoins: 20,
   surprisedYourselfCoins: 12,
 
+  // How many mood-jar steps fill the daily star jar, by morning energy.
+  // No check-in uses the medium count. The gift for opening a full jar is
+  // planCompleteCoins, whatever the morning was. One extra step past full
+  // pays surprisedYourselfCoins once. Doing less never costs anything.
+  starJarSteps: { low: 4, medium: 6, high: 8 },
+
   // Jars move one stage per completed task: empty, then half, then full.
   // This used to add extra Comfort points on a low day. A jar has no
   // partial step, so a low day does not move Comfort a second time.
@@ -814,6 +820,7 @@ function archiveGoalDay(previousKey) {
     categories,
     savedAt: Date.now(),
     ...energyHistorySnapshot(previousKey),
+    starJar: starJarHistorySnapshot(previousKey),
   });
   if (S.dayHistory.length > LIFE_BALANCE.dayHistoryLimit) {
     S.dayHistory.splice(0, S.dayHistory.length - LIFE_BALANCE.dayHistoryLimit);
@@ -828,14 +835,19 @@ function ensureGoalDay() {
     S.goalsDay = today;
     if (!S.dailyGoals || typeof S.dailyGoals !== 'object') S.dailyGoals = freshDailyGoals();
     if (!S.energyCheckIn || S.energyCheckIn.day !== today) S.energyCheckIn = freshEnergyCheckIn(today);
+    if (!S.starJar || S.starJar.day !== today) S.starJar = freshStarJar(today);
     return S.dailyGoals;
   }
-  if (S.goalsDay === today) return S.dailyGoals;
+  if (S.goalsDay === today) {
+    if (!S.starJar || S.starJar.day !== today) S.starJar = freshStarJar(today);
+    return S.dailyGoals;
+  }
   // Wake time moved backwards (the player set a later morning). Keep the
   // bars they have already filled today, and the energy choice too.
   if (S.goalsDay > today) {
     S.goalsDay = today;
     if (S.energyCheckIn && S.energyCheckIn.day > today) S.energyCheckIn.day = today;
+    if (S.starJar && S.starJar.day > today) S.starJar.day = today;
     return S.dailyGoals;
   }
   archiveGoalDay(S.goalsDay);
@@ -844,8 +856,116 @@ function ensureGoalDay() {
   S.goalsDay = today;
   S.rewardLedger = { day: today, completions: 0, surpriseCoins: 0, shiftCoins: 0 };
   S.energyCheckIn = freshEnergyCheckIn(today);
+  S.starJar = freshStarJar(today);
   S.pendingGoalMorning = true;
   return S.dailyGoals;
+}
+
+function freshStarJar(day) {
+  return {
+    day: day || wakeDayKey(),
+    fills: 0,
+    claimed: false,
+    surprisedClaimed: false,
+    rewardCoins: 0,
+    surprisedCoins: 0,
+  };
+}
+
+function starJarNeededForLevel(level) {
+  const steps = LIFE_BALANCE.starJarSteps || {};
+  if (level === 'low') return steps.low || 4;
+  if (level === 'high') return steps.high || 8;
+  return steps.medium || 6;
+}
+
+function starJarNeeded() {
+  const day = S && S.energyCheckIn;
+  const level = day && day.day === wakeDayKey() ? day.level : '';
+  return starJarNeededForLevel(level);
+}
+
+// Seven pictures, 0 empty through 6 fullest. The last step of the day is
+// always the fullest jar, on a short morning and a long one.
+function starJarImageLevel(fills, needed) {
+  const done = Math.max(0, Math.floor(Number(fills) || 0));
+  const goal = Math.max(1, Math.floor(Number(needed) || 6));
+  if (done <= 0) return 0;
+  if (done >= goal) return 6;
+  return Math.max(0, Math.min(6, Math.round(6 * done / goal)));
+}
+
+function ensureStarJar() {
+  if (!S) return null;
+  ensureGoalDay();
+  const today = wakeDayKey();
+  const jar = S.starJar;
+  if (!jar || typeof jar !== 'object' || Array.isArray(jar) || jar.day !== today) {
+    S.starJar = freshStarJar(today);
+  } else {
+    S.starJar.fills = Math.max(0, Math.floor(Number(jar.fills) || 0));
+    S.starJar.claimed = !!jar.claimed;
+    S.starJar.surprisedClaimed = !!jar.surprisedClaimed;
+    S.starJar.rewardCoins = Math.max(0, Number(jar.rewardCoins) || 0);
+    S.starJar.surprisedCoins = Math.max(0, Number(jar.surprisedCoins) || 0);
+  }
+  return S.starJar;
+}
+
+function starJarHistorySnapshot(previousKey) {
+  const jar = S && S.starJar;
+  const sameDay = !!(jar && jar.day === previousKey);
+  const energy = S && S.energyCheckIn && S.energyCheckIn.day === previousKey ? S.energyCheckIn.level : '';
+  const needed = starJarNeededForLevel(sameDay ? energy : '');
+  const fills = sameDay ? Math.max(0, Math.floor(Number(jar.fills) || 0)) : 0;
+  return {
+    fills,
+    needed,
+    level: starJarImageLevel(fills, needed),
+    claimed: !!(sameDay && jar.claimed),
+    surprised: !!(sameDay && jar.surprisedClaimed),
+  };
+}
+
+// One mood-jar step (empty to half, or half to full) pours a little in.
+// The star jar only ever fills. Morning is what sets it down again.
+function noteStarJarFill() {
+  const jar = ensureStarJar();
+  if (!jar) return;
+  jar.fills += 1;
+  syncStarJarSurprise();
+}
+
+// Past a full jar, once: a small bonus. Stopping early never takes coins away.
+function syncStarJarSurprise() {
+  const jar = ensureStarJar();
+  if (!jar || jar.surprisedClaimed) return false;
+  const needed = starJarNeeded();
+  if (!(jar.fills > needed)) return false;
+  jar.surprisedClaimed = true;
+  let coins = LIFE_BALANCE.surprisedYourselfCoins;
+  if (typeof awardDailyCoins === 'function') {
+    const award = awardDailyCoins(LIFE_BALANCE.surprisedYourselfCoins);
+    coins = award.coins;
+  }
+  jar.surprisedCoins = coins;
+  if (typeof toast === 'function') toast('You surprised yourself. +' + coins + ' coins');
+  if (window.GameAudio) GameAudio.play('surprise', { musical: true, delay: 280 });
+  return true;
+}
+
+// Opening a full jar. Same coins on a low morning and a high one, once.
+function claimStarJarReward() {
+  const jar = ensureStarJar();
+  if (!jar || jar.claimed || jar.fills < starJarNeeded()) return null;
+  jar.claimed = true;
+  let coins = LIFE_BALANCE.planCompleteCoins;
+  if (typeof awardDailyCoins === 'function') {
+    const award = awardDailyCoins(LIFE_BALANCE.planCompleteCoins);
+    coins = award.coins;
+  }
+  jar.rewardCoins = coins;
+  return coins;
 }
 
 function noteGoalMorning() {
@@ -872,6 +992,7 @@ function fillGoalBar(category, amount) {
     if (after >= 100) GameAudio.play('mood-full', { musical: true });
     else GameAudio.play('mood-rise', { volume: 0.78 });
   }
+  if (filled > 0) noteStarJarFill();
   return filled;
 }
 
@@ -1244,4 +1365,9 @@ window.lifeGoals = {
   energyWelcomeMessage,
   missedDayWasLowEnergy,
   isLowEnergyDay,
+  ensureStarJar,
+  starJarNeeded,
+  starJarImageLevel,
+  syncStarJarSurprise,
+  claimStarJarReward,
 };

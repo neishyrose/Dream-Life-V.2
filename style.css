@@ -587,6 +587,70 @@ button.primary {
   border-radius: 16px;
   background: rgba(255, 255, 255, 0.86);
 }
+#profiletab { position: relative; }
+#profiletab.has-star::after {
+  content: '';
+  position: absolute;
+  top: 5px;
+  right: 7px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #e585ae;
+  box-shadow: 0 0 0 2px #fffdfd;
+  pointer-events: none;
+}
+button.star-jar-stage {
+  /* Level art is 280×296. Pop art is 325×446. The star bodies are the same
+     width; the pop canvas sits 8 of those pixels lower so the bottoms meet
+     (level bottom gap 1px, pop bottom gap 9px). */
+  --level-w: 200px;
+  position: relative;
+  display: block;
+  width: 100%;
+  height: calc(var(--level-w) * 446 / 280);
+  margin: 0 auto;
+  padding: 0;
+  overflow: hidden;
+  border: 0 !important;
+  border-radius: 0;
+  background: transparent !important;
+  box-shadow: none !important;
+  cursor: pointer;
+}
+button.star-jar-stage:hover,
+button.star-jar-stage:active {
+  transform: none;
+  filter: none;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+.star-jar-stage img {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+  width: var(--level-w);
+  height: auto;
+  max-width: none;
+  background: transparent;
+  image-rendering: pixelated;
+  pointer-events: none;
+  user-select: none;
+}
+.star-jar-stage img.is-pop {
+  width: calc(var(--level-w) * 325 / 280);
+  bottom: calc(var(--level-w) / 280 * -8);
+}
+.star-jar-burst {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  background: transparent;
+}
 .profile-hero { display: flex; align-items: center; gap: 12px; }
 .profile-avatar-frame {
   flex: none;
