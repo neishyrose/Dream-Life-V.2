@@ -2561,3 +2561,71 @@ h1, h2, h3, h4, h5, h6,
   padding: 8px 12px;
   font-size: 11px;
 }
+
+/* Scrolling interface themes. The sheet is one tile taller than the screen
+   and slides up by exactly one tile, in 1px steps, so the repeat is seamless. */
+body { isolation: isolate; }
+#theme-layer {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  display: none;
+  overflow: hidden;
+  pointer-events: none;
+}
+body.theme-on #theme-layer { display: block; }
+#theme-sheet {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: calc(100% + var(--theme-tile-h, 0px));
+  background-image: var(--theme-image) !important;
+  background-repeat: repeat !important;
+  background-position: 0 0 !important;
+  background-size: var(--theme-tile-w) var(--theme-tile-h) !important;
+  /* Smooth the downscale. Nearest-neighbour makes a reduced heart tile uneven. */
+  image-rendering: auto;
+  transform: translate3d(0, 0, 0);
+  will-change: transform;
+}
+/* theme-scroll is installed from the theme entry so the distance matches that tile. */
+
+/* While a theme is on, page-level headings that are not already in a panel
+   get a solid plate so the pattern cannot run behind their text. */
+body.theme-on .tasks-heading,
+body.theme-on .shop-heading,
+body.theme-on .collection-heading,
+body.theme-on .dressup-item-heading,
+body.theme-on .cleaning-dashboard-heading,
+body.theme-on .shop-status:not(:empty),
+body.theme-on .weekly-streak-heading,
+body.theme-on .weekly-streak-copy,
+body.theme-on .weekly-streak-note,
+body.theme-on .cleaning-setup-title,
+body.theme-on .task-controls {
+  background-color: var(--warm-parchment) !important;
+  border: 2px solid var(--muted-amethyst);
+  padding: 8px 10px;
+}
+
+.settings-theme {
+  display: grid;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--muted-amethyst);
+}
+#settings-theme-label { color: var(--deep-plum); font-size: 12px; font-weight: 800; }
+.settings-theme-picker { display: flex; flex-wrap: wrap; gap: 8px; }
+#settings-panel .settings-theme-choice {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 8px 10px;
+  font-size: 12px;
+}
+#settings-panel .settings-theme-choice[aria-checked="true"] {
+  border-color: var(--soft-berry) !important;
+  background: var(--light-pastel) !important;
+  color: var(--midnight-rose) !important;
+  box-shadow: inset 0 0 0 3px var(--soft-berry) !important;
+}
