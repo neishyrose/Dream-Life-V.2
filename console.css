@@ -602,6 +602,24 @@ body.theme-on .console-theme { display: block; }
 
 #console-grip { pointer-events: none; }
 
+.rail-track {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  pointer-events: none;
+}
+.rail-track-cap,
+.rail-track-mid {
+  width: 100%;
+  background-repeat: no-repeat !important;
+  background-size: 100% 100% !important;
+  image-rendering: auto;
+}
+.rail-track-cap { flex: none; }
+.rail-track-mid { flex: 1 1 auto; min-height: 0; }
+.rail-track-bot { transform: scaleY(-1); }
+
 .portrait-overlay {
   position: fixed;
   inset: 0;

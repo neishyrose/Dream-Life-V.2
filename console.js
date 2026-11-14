@@ -120,6 +120,18 @@
     });
   });
 
+  function makeRailTrack() {
+    const el = document.createElement('div');
+    el.className = 'rail-track';
+    el.setAttribute('aria-hidden', 'true');
+    el.innerHTML = '<div class="rail-track-cap rail-track-top"></div><div class="rail-track-mid"></div><div class="rail-track-cap rail-track-bot"></div>';
+    consoleEl.appendChild(el);
+    return el;
+  }
+  const leftTrack = makeRailTrack();
+  const rightTrack = makeRailTrack();
+  const trackArt = { capH: 72 };
+
   const barSliceEls = [];
   if (sliderEl) {
     for (let i = 0; i < 3; i += 1) {
@@ -364,6 +376,7 @@
     consoleEl.dataset.consoleScale = fit.s.toFixed(4);
     consoleEl.dataset.extraX = String(Math.round(fit.extraX));
     consoleEl.dataset.extraY = String(Math.round(fit.extraY));
+    placeTracks();
     applySlider();
     if (typeof resizeRoom === 'function') resizeRoom();
   }
@@ -412,6 +425,26 @@
       }
     } catch (error) {}
     detentHaptic();
+  }
+
+  function placeTracks() {
+    const capPx = Math.max(4, Math.round(trackArt.capH * metrics.s));
+    const peek = Math.max(2, Math.round(capPx * 0.62));
+    const upTop = metrics.stackTop + metrics.stackH - metrics.barH - metrics.jarMax;
+    const downBottom = metrics.stackTop + metrics.stackH;
+    const top = upTop - peek;
+    const height = Math.max(capPx * 2 + 4, downBottom + peek - top);
+    const cap = Math.min(capPx, Math.floor((height - 4) / 2));
+    function place(el, x, width) {
+      el.style.left = Math.round(x) + 'px';
+      el.style.top = Math.round(top) + 'px';
+      el.style.width = Math.max(1, Math.round(width)) + 'px';
+      el.style.height = Math.round(height) + 'px';
+      const caps = el.querySelectorAll('.rail-track-cap');
+      caps.forEach(function (capEl) { capEl.style.height = cap + 'px'; });
+    }
+    place(leftTrack, 68 * metrics.s, 40 * metrics.s);
+    place(rightTrack, metrics.consoleW - (1170 - 1064) * metrics.s, 44 * metrics.s);
   }
 
   function placeBarSlices(top) {
@@ -713,6 +746,8 @@
   // The painted bar stays in shell.png at the down stop. Lift a copy of that
   // art for the moving divider, and clear the baked pixels so it does not
   // leave a second bar behind when the divider sits above the jars.
+  // The long rail grooves are filled with the surrounding plastic. A short
+  // track, with the original rounded ends, is drawn only across the slider travel.
   Promise.all([
     loadConsoleImage('assets/console/shell.png'),
     loadConsoleImage('assets/console/slider-bar.png'),
@@ -733,7 +768,67 @@
     const barData = bctx.getImageData(0, 0, barCanvas.width, barCanvas.height);
     const width = canvas.width;
     const sd = shellData.data;
+    const original = new Uint8ClampedArray(sd);
     const bd = barData.data;
+
+    function cutGroove(x0, y0, sw, sh, refX) {
+      const cut = document.createElement('canvas');
+      cut.width = sw;
+      cut.height = sh;
+      const ictx = cut.getContext('2d');
+      const img = ictx.createImageData(sw, sh);
+      for (let y = 0; y < sh; y += 1) {
+        const ri = ((y0 + y) * width + refX) * 4;
+        const fr = original[ri];
+        const fg = original[ri + 1];
+        const fb = original[ri + 2];
+        for (let x = 0; x < sw; x += 1) {
+          const si = ((y0 + y) * width + (x0 + x)) * 4;
+          const dist = Math.abs(original[si] - fr) + Math.abs(original[si + 1] - fg) + Math.abs(original[si + 2] - fb);
+          if (original[si + 3] > 200 && dist > 40) {
+            const di = (y * sw + x) * 4;
+            img.data[di] = original[si];
+            img.data[di + 1] = original[si + 1];
+            img.data[di + 2] = original[si + 2];
+            img.data[di + 3] = 255;
+          }
+        }
+      }
+      ictx.putImageData(img, 0, 0);
+      return cut;
+    }
+
+    function blobURL(source) {
+      return new Promise(function (resolve) {
+        source.toBlob(function (blob) { resolve(blob ? URL.createObjectURL(blob) : ''); });
+      });
+    }
+
+    const leftGroove = cutGroove(68, 1034, 40, 180, 116);
+    const rightGroove = cutGroove(1064, 1034, 44, 180, 1056);
+    trackArt.capH = 72;
+
+    function paintColumn(x0, x1, y0, y1, refX) {
+      for (let y = y0; y < y1 && y < canvas.height; y += 1) {
+        const si = (y * width + refX) * 4;
+        if (original[si + 3] < 220) continue;
+        const lum = (original[si] + original[si + 1] + original[si + 2]) / 3;
+        if (lum < 130) continue;
+        for (let x = x0; x < x1; x += 1) {
+          const i = (y * width + x) * 4;
+          sd[i] = original[si];
+          sd[i + 1] = original[si + 1];
+          sd[i + 2] = original[si + 2];
+          sd[i + 3] = 255;
+        }
+      }
+    }
+    // Upper hairline and the deep slot, both sides, become plain rail.
+    paintColumn(90, 112, 830, 1046, 78);
+    paintColumn(66, 112, 1032, 2192, 116);
+    paintColumn(1056, 1088, 830, 1046, 1112);
+    paintColumn(1058, 1122, 1032, 2192, 1056);
+
     const sampleY = Math.min(canvas.height - 1, 2296);
     for (let y = 2140; y < 2295 && y < canvas.height; y += 1) {
       for (let x = 0; x < width; x += 1) {
@@ -751,12 +846,38 @@
       }
     }
     ctx.putImageData(shellData, 0, 0);
-    canvas.toBlob(function (blob) {
-      if (!blob) return;
-      const url = URL.createObjectURL(blob);
-      sliceEls.forEach(function (entry) {
-        entry.el.style.setProperty('background-image', 'url("' + url + '")', 'important');
+
+    function applyGrooveArt(groove, capUrl, midUrl) {
+      const caps = groove.querySelectorAll('.rail-track-cap');
+      const mid = groove.querySelector('.rail-track-mid');
+      caps.forEach(function (el) {
+        el.style.setProperty('background-image', 'url("' + capUrl + '")', 'important');
       });
+      if (mid) mid.style.setProperty('background-image', 'url("' + midUrl + '")', 'important');
+    }
+
+    function sliceCanvas(source, sy, sh) {
+      const piece = document.createElement('canvas');
+      piece.width = source.width;
+      piece.height = sh;
+      piece.getContext('2d').drawImage(source, 0, sy, source.width, sh, 0, 0, source.width, sh);
+      return piece;
+    }
+
+    Promise.all([
+      blobURL(canvas),
+      blobURL(sliceCanvas(leftGroove, 0, trackArt.capH)),
+      blobURL(sliceCanvas(leftGroove, 140, 12)),
+      blobURL(sliceCanvas(rightGroove, 0, trackArt.capH)),
+      blobURL(sliceCanvas(rightGroove, 140, 12)),
+    ]).then(function (urls) {
+      if (urls[0]) {
+        sliceEls.forEach(function (entry) {
+          entry.el.style.setProperty('background-image', 'url("' + urls[0] + '")', 'important');
+        });
+      }
+      if (urls[1] && urls[2]) applyGrooveArt(leftTrack, urls[1], urls[2]);
+      if (urls[3] && urls[4]) applyGrooveArt(rightTrack, urls[3], urls[4]);
     });
   }).catch(function () {});
 
