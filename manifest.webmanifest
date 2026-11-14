@@ -1,0 +1,11 @@
+{
+  "name": "My Dream Life",
+  "short_name": "Dream Life",
+  "description": "A cozy little pixel life",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#000000",
+  "theme_color": "#c7b4e4"
+}
