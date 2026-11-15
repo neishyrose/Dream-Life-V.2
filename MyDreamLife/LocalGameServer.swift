@@ -193,7 +193,8 @@ private extension LocalGameServer {
     private static let servableExtensions: Set<String> = [
         "html", "htm", "css", "js", "mjs", "json", "webmanifest", "svg",
         "png", "jpg", "jpeg", "gif", "webp", "heic",
-        "mp4", "m4v", "mov", "ttf", "otf", "woff", "woff2", "txt", "md"
+        "mp4", "m4v", "mov", "mp3", "m4a", "aac", "wav", "ogg", "caf",
+        "ttf", "otf", "woff", "woff2", "txt", "md"
     ]
 
     /// The byte range a Range header asks for, clamped to the file's size.
@@ -230,6 +231,12 @@ private extension LocalGameServer {
         case "heic": return "image/heic"
         case "mp4", "m4v": return "video/mp4"
         case "mov": return "video/quicktime"
+        case "mp3": return "audio/mpeg"
+        case "m4a": return "audio/mp4"
+        case "aac": return "audio/aac"
+        case "wav": return "audio/wav"
+        case "ogg": return "audio/ogg"
+        case "caf": return "audio/x-caf"
         case "ttf": return "font/ttf"
         case "otf": return "font/otf"
         case "woff": return "font/woff"
