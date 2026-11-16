@@ -10,6 +10,7 @@
 		1A2B3C4D5E6F708192A3B421 /* MyDreamLifeApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A2B3C4D5E6F708192A3B411 /* MyDreamLifeApp.swift */; };
 		1A2B3C4D5E6F708192A3B422 /* GameWebView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A2B3C4D5E6F708192A3B412 /* GameWebView.swift */; };
 		1A2B3C4D5E6F708192A3B423 /* WebBridges.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A2B3C4D5E6F708192A3B413 /* WebBridges.swift */; };
+		1A2B3C4D5E6F708192A3B437 /* NativeAudio.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A2B3C4D5E6F708192A3B438 /* NativeAudio.swift */; };
 		1A2B3C4D5E6F708192A3B42D /* LocalGameServer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A2B3C4D5E6F708192A3B41D /* LocalGameServer.swift */; };
 		1A2B3C4D5E6F708192A3B424 /* index.html in Resources */ = {isa = PBXBuildFile; fileRef = 1A2B3C4D5E6F708192A3B414 /* index.html */; };
 		1A2B3C4D5E6F708192A3B425 /* style.css in Resources */ = {isa = PBXBuildFile; fileRef = 1A2B3C4D5E6F708192A3B415 /* style.css */; };
@@ -25,6 +26,8 @@
 		1A2B3C4D5E6F708192A3B431 /* console.js in Resources */ = {isa = PBXBuildFile; fileRef = 1A2B3C4D5E6F708192A3B432 /* console.js */; };
 		1A2B3C4D5E6F708192A3B433 /* console.css in Resources */ = {isa = PBXBuildFile; fileRef = 1A2B3C4D5E6F708192A3B434 /* console.css */; };
 		1A2B3C4D5E6F708192A3B435 /* manifest.webmanifest in Resources */ = {isa = PBXBuildFile; fileRef = 1A2B3C4D5E6F708192A3B436 /* manifest.webmanifest */; };
+		1A2B3C4D5E6F708192A3B439 /* keyboard.js in Resources */ = {isa = PBXBuildFile; fileRef = 1A2B3C4D5E6F708192A3B43A /* keyboard.js */; };
+		1A2B3C4D5E6F708192A3B43B /* keyboard.css in Resources */ = {isa = PBXBuildFile; fileRef = 1A2B3C4D5E6F708192A3B43C /* keyboard.css */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -32,6 +35,7 @@
 		1A2B3C4D5E6F708192A3B411 /* MyDreamLifeApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyDreamLifeApp.swift; sourceTree = "<group>"; };
 		1A2B3C4D5E6F708192A3B412 /* GameWebView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameWebView.swift; sourceTree = "<group>"; };
 		1A2B3C4D5E6F708192A3B413 /* WebBridges.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebBridges.swift; sourceTree = "<group>"; };
+		1A2B3C4D5E6F708192A3B438 /* NativeAudio.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeAudio.swift; sourceTree = "<group>"; };
 		1A2B3C4D5E6F708192A3B41D /* LocalGameServer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalGameServer.swift; sourceTree = "<group>"; };
 		1A2B3C4D5E6F708192A3B41E /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		1A2B3C4D5E6F708192A3B414 /* index.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = index.html; sourceTree = "<group>"; };
@@ -48,6 +52,8 @@
 		1A2B3C4D5E6F708192A3B432 /* console.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = console.js; sourceTree = "<group>"; };
 		1A2B3C4D5E6F708192A3B434 /* console.css */ = {isa = PBXFileReference; lastKnownFileType = text.css; path = console.css; sourceTree = "<group>"; };
 		1A2B3C4D5E6F708192A3B436 /* manifest.webmanifest */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = manifest.webmanifest; sourceTree = "<group>"; };
+		1A2B3C4D5E6F708192A3B43A /* keyboard.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = keyboard.js; sourceTree = "<group>"; };
+		1A2B3C4D5E6F708192A3B43C /* keyboard.css */ = {isa = PBXFileReference; lastKnownFileType = text.css; path = keyboard.css; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -84,6 +90,7 @@
 				1A2B3C4D5E6F708192A3B411 /* MyDreamLifeApp.swift */,
 				1A2B3C4D5E6F708192A3B412 /* GameWebView.swift */,
 				1A2B3C4D5E6F708192A3B413 /* WebBridges.swift */,
+				1A2B3C4D5E6F708192A3B438 /* NativeAudio.swift */,
 				1A2B3C4D5E6F708192A3B41D /* LocalGameServer.swift */,
 				1A2B3C4D5E6F708192A3B41E /* Info.plist */,
 			);
@@ -103,6 +110,8 @@
 				1A2B3C4D5E6F708192A3B420 /* audio.js */,
 				1A2B3C4D5E6F708192A3B432 /* console.js */,
 				1A2B3C4D5E6F708192A3B434 /* console.css */,
+				1A2B3C4D5E6F708192A3B43A /* keyboard.js */,
+				1A2B3C4D5E6F708192A3B43C /* keyboard.css */,
 				1A2B3C4D5E6F708192A3B436 /* manifest.webmanifest */,
 				1A2B3C4D5E6F708192A3B41A /* game.js */,
 				1A2B3C4D5E6F708192A3B41B /* weekly-streaks.js */,
@@ -179,6 +188,8 @@
 				1A2B3C4D5E6F708192A3B42F /* audio.js in Resources */,
 				1A2B3C4D5E6F708192A3B431 /* console.js in Resources */,
 				1A2B3C4D5E6F708192A3B433 /* console.css in Resources */,
+				1A2B3C4D5E6F708192A3B439 /* keyboard.js in Resources */,
+				1A2B3C4D5E6F708192A3B43B /* keyboard.css in Resources */,
 				1A2B3C4D5E6F708192A3B435 /* manifest.webmanifest in Resources */,
 				1A2B3C4D5E6F708192A3B42A /* game.js in Resources */,
 				1A2B3C4D5E6F708192A3B42B /* weekly-streaks.js in Resources */,
@@ -196,6 +207,7 @@
 				1A2B3C4D5E6F708192A3B421 /* MyDreamLifeApp.swift in Sources */,
 				1A2B3C4D5E6F708192A3B422 /* GameWebView.swift in Sources */,
 				1A2B3C4D5E6F708192A3B423 /* WebBridges.swift in Sources */,
+				1A2B3C4D5E6F708192A3B437 /* NativeAudio.swift in Sources */,
 				1A2B3C4D5E6F708192A3B42D /* LocalGameServer.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

@@ -21,8 +21,10 @@ body:has(#app:not(.hidden)) #theme-layer {
   position: fixed;
   inset: 0;
   width: 100%;
+  /* 100%, not 100dvh: the dynamic viewport unit shrinks when a keyboard opens,
+     which squashed the whole console. The layout viewport keeps its size, and
+     the screen scrolls its own content instead. */
   height: 100%;
-  height: 100dvh;
   margin: 0;
   padding: 0 !important;
   overflow: hidden;
@@ -93,21 +95,26 @@ body.theme-on #console-jar-tray {
   min-width: 0;
 }
 
+/* The portrait is a square as tall as the header band, sitting on the left.
+   The name and career text beside it are hidden, so it stands alone. */
 #console .avatar-portrait-stack {
-  width: calc(var(--slot-h, 100px) * 0.7);
+  flex: none;
+  width: calc(var(--slot-h, 100px) * 0.9);
+  height: calc(var(--slot-h, 100px) * 0.9);
   max-width: 34%;
+  justify-content: center;
 }
 
 #console #moodportrait {
   width: 100%;
-  height: calc(var(--slot-h, 100px) * 0.7);
+  height: 100%;
+  max-width: 100%;
   max-height: 100%;
+  aspect-ratio: 1;
+  object-fit: contain;
 }
 
-#console .who-details {
-  align-self: center;
-  min-width: 0;
-}
+#console .who-details { display: none; }
 
 #console #uname {
   font-size: calc(var(--slot-h, 100px) * 0.15);
@@ -125,6 +132,10 @@ body.theme-on #console-jar-tray {
 #console .energybox {
   flex: none;
   min-width: 0;
+  /* Nudged in from the right edge of the header, so the bars and the coin
+     counter are not pressed against the frame. */
+  margin-right: calc(10 * var(--s) * 1px);
+  padding-right: calc(2 * var(--s) * 1px);
   text-align: right;
 }
 
@@ -212,8 +223,7 @@ body.theme-on #console-jar-tray {
 
 #console .console-key-shadow,
 #console .console-key-face,
-#console .console-gear-face,
-#console .console-gear-shadow,
+#console .console-round-face,
 #console-grip,
 #console-keychain,
 .shell-slice {
@@ -251,8 +261,30 @@ body.theme-on #console-jar-tray {
   transition: transform 160ms cubic-bezier(.34, 1.56, .64, 1), filter 160ms ease;
 }
 
-#console .console-key-label {
+/* Each key carries a drawn icon instead of its screen name. Dress up swaps the
+   picture for a clothing-category icon (see setScreenTabIcon in game.js), so the
+   keys stay pictures in both modes. The name is still written into the label
+   span, which stays hidden and only feeds the button's accessible name. */
+#console .console-key-icon {
   display: block;
+  flex: 0 0 auto;
+  width: auto;
+  height: auto;
+  max-width: 72%;
+  max-height: 58%;
+  object-fit: contain;
+  image-rendering: pixelated;
+  pointer-events: none;
+  user-select: none;
+  /* The lit-up jar is drawn on the face as an absolutely positioned ::before,
+     which would otherwise paint over this icon. Keeping the icon in its own
+     stacking level above it means the smiley stays on top of the glow. */
+  position: relative;
+  z-index: 1;
+}
+
+#console .console-key-label {
+  display: none;
   max-width: 100%;
   color: #5c4636;
   font-family: 'PixeloidSansBold', 'PixeloidSans', sans-serif;
@@ -267,6 +299,10 @@ body.theme-on #console-jar-tray {
 
 #console .console-key.on .console-key-label { color: #7a3050; }
 #console .console-key.on .console-key-face { filter: saturate(1.12) brightness(1.04); }
+/* The eight keys become clothing categories while dress up is open, so the one
+   being worn is marked on the icon itself. */
+#screen-nav.dress-category-mode .console-key-icon { opacity: 0.72; }
+#screen-nav.dress-category-mode .console-key.on .console-key-icon { opacity: 1; }
 
 #console .console-key.is-down .console-key-face,
 #console .console-key:active .console-key-face {
@@ -288,6 +324,7 @@ body.theme-on #console-jar-tray {
 }
 
 #console .console-key:disabled .console-key-face { filter: saturate(0.7) brightness(0.98); }
+#console .console-key:disabled .console-key-icon { opacity: 0.55; }
 #console .console-key:disabled .console-key-label { color: #8a7568; }
 
 #console .console-key:focus-visible {
@@ -358,6 +395,228 @@ body.theme-on #console-jar-tray {
   overscroll-behavior: contain;
   padding: 8px 8px 12px;
   touch-action: pan-y;
+}
+
+/* Dress up borrows the console's top screen: the clothing scroller lives in the
+   header band (see placeDressPicker in game.js), and the main screen below is
+   left with nothing but the avatar and its Save/Cancel buttons. */
+#console #topbar.dress-picker-mode {
+  display: block;
+  padding: calc(4 * var(--s) * 1px) calc(6 * var(--s) * 1px);
+  overflow: hidden;
+}
+#console #topbar.dress-picker-mode .who,
+#console #topbar.dress-picker-mode .energybox,
+#console #topbar.dress-picker-mode #multiplier-coin-badge { display: none !important; }
+#console #topbar.dress-picker-mode .dressup-picker {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+}
+/* One row of square thumbnails, each the full height of the header band,
+   scrolled sideways. */
+#console .dressup-picker #dressitems {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: calc(2 * var(--s) * 1px);
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x proximity;
+  touch-action: pan-x;
+  overscroll-behavior-x: contain;
+}
+#console .dressup-picker .dress-item {
+  flex: 0 0 auto;
+  width: auto;
+  height: 100%;
+  aspect-ratio: 1;
+  gap: 0;
+  padding: calc(1.5 * var(--s) * 1px);
+  scroll-snap-align: start;
+}
+/* The artwork fills the square; the "wearing / owned" label sits over it so it
+   does not steal any of the thumbnail's height. */
+#console .dressup-picker .dress-item-image {
+  width: 100%;
+  height: 100%;
+  max-height: 100%;
+  aspect-ratio: 1;
+  object-fit: contain;
+  border-radius: calc(2 * var(--s) * 1px);
+}
+#console .dressup-picker .dress-item-status {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 1px 0;
+  background: rgba(255, 255, 255, 0.78);
+  border-radius: 0 0 calc(2 * var(--s) * 1px) calc(2 * var(--s) * 1px);
+  font-size: calc(2.6 * var(--s) * 1px);
+  line-height: 1.1;
+  text-align: center;
+}
+#console .dressup-picker .dress-item { position: relative; }
+#console .dressup-picker .dress-empty {
+  flex: 0 0 100%;
+  align-self: center;
+  padding: 0 calc(4 * var(--s) * 1px);
+  font-size: calc(3.2 * var(--s) * 1px);
+  line-height: 1.3;
+  text-align: center;
+}
+
+/* The main screen: the avatar in a box that hugs her 2:3 artwork. Reset and Save
+   sit on either side of the frame, on top of it, and the frame takes the whole
+   screen height. */
+#console #dressupscreen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  overflow: hidden;
+  padding: 2px 6px 6px;
+}
+#console #dressupscreen .dressup-avatar-frame {
+  flex: 1 1 auto;
+  height: auto;
+  min-height: 0;
+  max-height: 100%;
+  width: auto;
+  max-width: 94%;
+  aspect-ratio: 2 / 3;
+  margin: calc(3 * var(--s) * 1px) auto 0;
+  align-self: center;
+  display: grid;
+  place-items: center;
+}
+#console #dressupscreen #dresscanvas {
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  aspect-ratio: 2 / 3;
+  margin: 0 auto;
+  object-fit: contain;
+}
+/* The console's own eight buttons are the category tabs here. */
+#console #dressupscreen #dresscategories { display: none; }
+
+/* The variant picker. One shop card can stand for a product in several colours,
+   so this asks which one: a single option in a box in the middle of the console's
+   screen, an arrow either side to flick through the rest, and Cancel/Buy under
+   the picture. Sizes are plain px, because the screen is already the right scale
+   to read at. */
+#console #variant-picker {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: grid;
+  place-items: center;
+  padding: 8px;
+  background: rgba(28, 45, 58, 0.3);
+  touch-action: manipulation;
+}
+
+#console .variant-picker-card {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  width: 100%;
+  max-height: 100%;
+  padding: 9px 8px;
+  border: 2px solid var(--muted-amethyst);
+  background: var(--warm-parchment);
+  color: var(--shadow-indigo);
+  box-shadow: 3px 3px 0 var(--shadow-indigo);
+  text-align: center;
+  overflow: hidden;
+}
+
+#console .variant-picker-card h2 {
+  margin: 0;
+  color: var(--soft-berry);
+  font-size: 12px;
+}
+
+/* Arrows hug the box, so the option itself keeps as much room as possible. */
+#console .variant-picker-row {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) 28px;
+  align-items: stretch;
+  gap: 6px;
+  width: 100%;
+}
+
+#console .variant-picker-arrow {
+  width: 28px;
+  min-height: 0;
+  padding: 0;
+  border-color: var(--muted-amethyst);
+  background: var(--lavender-mist);
+  color: var(--deep-plum);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+#console .variant-picker-arrow:disabled { opacity: 0.45; }
+
+#console .variant-picker-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  /* Capped so the picture can never push Cancel and Buy off a short screen; the
+     canvas is sized from the box, so it simply draws smaller when capped. */
+  max-height: 170px;
+  overflow: hidden;
+  border: 2px solid var(--soft-putty);
+  background: #fffdfd;
+}
+
+#console #variant-picker-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+
+#console .variant-picker-name {
+  margin: 0;
+  color: var(--deep-plum);
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+#console .variant-picker-price {
+  margin: 0;
+  color: var(--soft-berry);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+#console .variant-picker-price:empty { display: none; }
+
+#console .variant-picker-actions {
+  display: flex;
+  gap: 7px;
+  width: 100%;
+}
+
+#console .variant-picker-actions button {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: 7px 6px;
+  font-size: 11px;
 }
 
 #console #streaksscreen { padding: 0; }
@@ -431,7 +690,13 @@ body.theme-on #console-jar-tray {
   outline-offset: 3px;
 }
 
-#console-gear {
+/* The three round keys under the screen: back, settings and save. They are one
+   sheet of artwork (assets/console/Console Back Settings and Save Buttons.png),
+   cropped to each key with background-position. In that 1340×2400 sheet each key
+   is 234×225 and they start at x 232, 546 and 858, all at y 1094; the size and
+   positions below are those numbers worked out as percentages, so the crop holds
+   at any console width. */
+#console .console-round-key {
   position: absolute;
   z-index: 6;
   margin: 0;
@@ -443,61 +708,44 @@ body.theme-on #console-jar-tray {
   overflow: visible;
   cursor: pointer;
   transition: none !important;
+  -webkit-tap-highlight-color: transparent;
 }
 
-#console-gear:active,
-#console-gear:active:not(:disabled),
-#console-gear.is-down {
+#console .console-round-key:active,
+#console .console-round-key:active:not(:disabled),
+#console .console-round-key.is-down {
   transform: none !important;
   filter: none !important;
   box-shadow: none !important;
   background: transparent !important;
 }
 
-#console .console-gear-shadow {
-  position: absolute;
-  left: 18%;
-  right: 18%;
-  top: 20%;
-  bottom: 14%;
-  border-radius: 50% !important;
-  background: rgba(24, 32, 58, 0.55);
-  filter: blur(calc(3.5 * var(--s) / 0.333333 * 1px));
-  transform: translateY(calc(3 * var(--s) * 1px));
-  transform-origin: center center;
-  pointer-events: none;
-  transition: transform 160ms cubic-bezier(.34, 1.56, .64, 1), opacity 160ms ease, filter 160ms ease;
-}
-
-#console .console-gear-face {
+#console .console-round-face {
   position: absolute;
   inset: 0;
+  display: block;
   background-color: transparent !important;
-  background-image: url('assets/console/gear-button.png') !important;
+  background-image: url('assets/console/Console Back Settings and Save Buttons.png') !important;
   background-repeat: no-repeat !important;
-  background-position: center !important;
-  background-size: 100% 100% !important;
+  background-size: 572.65% 1066.667% !important;
+  image-rendering: auto;
   pointer-events: none;
   transform-origin: center center;
   transition: transform 160ms cubic-bezier(.34, 1.56, .64, 1), filter 160ms ease;
 }
 
-#console-gear.is-down .console-gear-face,
-#console-gear:active .console-gear-face {
+.console-round-back { background-position: 20.9765% 50.2989% !important; }
+.console-round-settings { background-position: 49.3671% 50.2989% !important; }
+.console-round-save { background-position: 77.5772% 50.2989% !important; }
+
+#console .console-round-key.is-down .console-round-face,
+#console .console-round-key:active .console-round-face {
   transform: translateY(calc(3 * var(--s) * 1px)) scale(0.95);
   filter: brightness(0.95);
   transition: transform 70ms ease-out, filter 70ms ease-out;
 }
 
-#console-gear.is-down .console-gear-shadow,
-#console-gear:active .console-gear-shadow {
-  transform: translateY(calc(1 * var(--s) * 1px)) scale(0.9);
-  opacity: 0.5;
-  filter: blur(calc(2 * var(--s) / 0.333333 * 1px));
-  transition: transform 70ms ease-out, opacity 70ms ease-out, filter 70ms ease-out;
-}
-
-#console-gear:focus-visible {
+#console .console-round-key:focus-visible {
   outline: 2px solid rgba(70, 40, 90, 0.45);
   outline-offset: 3px;
 }

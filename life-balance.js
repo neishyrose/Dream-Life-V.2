@@ -11,9 +11,9 @@
 'use strict';
 
 const LIFE_BALANCE = {
-  // Flip this on to type the old gift codes (unlimitedcoins, unlockall, …).
-  // Off by default so a normal save cannot cheat.
-  developerCodes: false,
+  // Gift codes (unlimitedcoins, unlockall, …) are on again, redeemable from
+  // Settings and from the profile panel.
+  developerCodes: true,
 
   // Bars reset at this local time until the player picks another.
   // 6 * 60 = 6:00 in the morning.

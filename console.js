@@ -106,6 +106,8 @@
   const gripEl = document.getElementById('console-grip');
   const sliderEl = document.getElementById('console-slider');
   const gearEl = document.getElementById('console-gear');
+  const backEl = document.getElementById('console-back');
+  const saveEl = document.getElementById('console-save');
   const chainEl = document.getElementById('console-keychain');
   if (!shellRoot || !consoleEl) return;
 
@@ -163,7 +165,9 @@
     if (face) face.style.setProperty('background-image', 'url("assets/console/button-' + key.slot + '.png")', 'important');
     bindPress(button);
   });
+  if (backEl) bindPress(backEl);
   if (gearEl) bindPress(gearEl);
+  if (saveEl) bindPress(saveEl);
 
   const metrics = {
     s: 1 / 3,
@@ -191,9 +195,13 @@
   let dragOrigin = 1;
 
   function viewportSize() {
-    const vv = window.visualViewport;
-    const width = vv && vv.width ? vv.width : window.innerWidth;
-    const height = vv && vv.height ? vv.height : window.innerHeight;
+    // The layout viewport, never the visual one. iOS shrinks the visual viewport
+    // when a keyboard opens, and measuring that made the whole console re-fit and
+    // squash up; the layout viewport stays the same size, so the shell keeps its
+    // shape and the screen scrolls instead.
+    const root = document.documentElement;
+    const width = root.clientWidth || window.innerWidth;
+    const height = root.clientHeight || window.innerHeight;
     return {
       w: Math.max(1, Math.round(width)),
       h: Math.max(1, Math.round(height)),
@@ -354,16 +362,23 @@
 
     const centerShift = fit.extraX / 2;
 
-    if (gearEl) {
-      const gx = Math.round((510 + centerShift) * fit.s);
-      const gy = Math.round((2283 + fit.extraY) * fit.s);
-      const gw = Math.max(1, Math.round(148 * fit.s));
-      const gh = Math.max(1, Math.round(147 * fit.s));
-      gearEl.style.left = gx + 'px';
-      gearEl.style.top = gy + 'px';
-      gearEl.style.width = gw + 'px';
-      gearEl.style.height = gh + 'px';
-    }
+    // Back, settings and save sit in one row where the single gear used to be,
+    // centred under the screen. Their sizes are in the same canvas units the
+    // rest of the shell uses, so they scale with it.
+    [backEl, gearEl, saveEl].forEach((keyEl, index) => {
+      if (!keyEl) return;
+      const keyW = 120;
+      const keyH = 115;
+      const gap = 36;
+      const rowW = keyW * 3 + gap * 2;
+      const rowLeft = (CANVAS_W - rowW) / 2;
+      const kx = Math.round((rowLeft + index * (keyW + gap) + centerShift) * fit.s);
+      const ky = Math.round((2299 + fit.extraY) * fit.s);
+      keyEl.style.left = kx + 'px';
+      keyEl.style.top = ky + 'px';
+      keyEl.style.width = Math.max(1, Math.round(keyW * fit.s)) + 'px';
+      keyEl.style.height = Math.max(1, Math.round(keyH * fit.s)) + 'px';
+    });
 
     if (chainEl) {
       const cw = Math.max(1, Math.round(169 * fit.s));

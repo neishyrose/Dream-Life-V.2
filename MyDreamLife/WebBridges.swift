@@ -2,6 +2,53 @@ import Foundation
 import UIKit
 import WebKit
 
+/// Plays the game's sounds and music natively. A WKWebView can decode an MP3,
+/// report `play()` as successful and still make no sound, so the page sends what
+/// it wants played and the app plays it with AVAudioPlayer instead.
+enum AudioBridge {
+    static let messageName = "dreamLifeAudio"
+
+    static func handle(_ body: Any, webView: WKWebView?) {
+        guard let payload = body as? [String: Any],
+              let kind = payload["kind"] as? String
+        else { return }
+        switch kind {
+        case "effect":
+            guard let path = payload["path"] as? String else { return }
+            let volume = (payload["volume"] as? NSNumber)?.doubleValue ?? 0.7
+            let rate = (payload["rate"] as? NSNumber)?.doubleValue ?? 1
+            NativeAudio.shared.playEffect(path: path, volume: volume, rate: rate)
+        case "music":
+            guard let path = payload["path"] as? String else { return }
+            let volume = (payload["volume"] as? NSNumber)?.doubleValue ?? 0.3
+            NativeAudio.shared.playMusic(path: path, volume: volume)
+        case "stopMusic":
+            NativeAudio.shared.stopMusic()
+        case "musicVolume":
+            let volume = (payload["volume"] as? NSNumber)?.doubleValue ?? 0.3
+            NativeAudio.shared.setMusicVolume(volume)
+        case "test":
+            // The Settings screen's sound test asks the app itself to play, so a
+            // failure is reported by the player rather than guessed at by WebKit.
+            guard let path = payload["path"] as? String else { return }
+            let volume = (payload["volume"] as? NSNumber)?.doubleValue ?? 1
+            NativeAudio.shared.testPlay(path: path, volume: volume) { message in
+                reply(message, to: webView)
+            }
+        default:
+            break
+        }
+    }
+
+    /// Answers the page's sound test with the sentence the app's player produced.
+    private static func reply(_ message: String, to webView: WKWebView?) {
+        guard let webView else { return }
+        let json = (try? JSONSerialization.data(withJSONObject: ["message": message]))
+            .flatMap { String(data: $0, encoding: .utf8) } ?? "{\"message\":\"\"}"
+        webView.evaluateJavaScript("window.__dreamLifeAudioReport && window.__dreamLifeAudioReport(\(json));")
+    }
+}
+
 /// The game saves its accounts with localStorage. A file URL origin normally has
 /// Web Storage, but if it is refused the page falls back to this bridge, which
 /// keeps the same data in UserDefaults so saves still survive a relaunch.

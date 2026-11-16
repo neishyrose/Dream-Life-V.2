@@ -359,37 +359,59 @@ const ROOM_DEFAULT_FLOOR_ID = 'floor-default';
 // which only arrive with that card set.
 const ROOM_WALL_ITEMS = [
   { id: 'wall-default', name: 'Default Wall', category: 'wall', price: 0, rarity: 'Basic', icon: '▤', desc: "The room's default wall.", shopHidden: true },
-  { id: 'wall-scandinavian-pink', name: 'Scandinavian Pink', category: 'wall', price: 320, rarity: 'Basic', icon: '▤', desc: 'Pale pink panelling with a soft sheen.' },
-  { id: 'wall-scandinavian-white', name: 'Scandinavian White', category: 'wall', price: 320, rarity: 'Basic', icon: '▤', desc: 'Clean white panelling that brightens any room.' },
-  { id: 'wall-scandinavian-black', name: 'Scandinavian Black', category: 'wall', price: 360, rarity: 'Basic', icon: '▤', desc: 'Moody black panelling with a matte finish.' },
-  { id: 'wall-scandinavian-blue', name: 'Scandinavian Blue', category: 'wall', price: 360, rarity: 'Basic', icon: '▤', desc: 'Cool blue panelling, calm and quiet.' },
-  { id: 'wall-scandinavian-green', name: 'Scandinavian Green', category: 'wall', price: 360, rarity: 'Basic', icon: '▤', desc: 'Soft green panelling with a garden feel.' },
-  { id: 'wall-scandinavian-purple', name: 'Scandinavian Purple', category: 'wall', price: 360, rarity: 'Basic', icon: '▤', desc: 'Lavender panelling with a dreamy tone.' },
-  { id: 'wall-scandinavian-red', name: 'Scandinavian Red', category: 'wall', price: 360, rarity: 'Basic', icon: '▤', desc: 'Warm red panelling for a cosy corner.' },
-  { id: 'wall-scandinavian-yellow', name: 'Scandinavian Yellow', category: 'wall', price: 360, rarity: 'Basic', icon: '▤', desc: 'Sunny yellow panelling that lifts the room.' },
+  // The eight Scandinavian walls are one product in eight colours, so the shop
+  // shows a single card and the colour is picked when buying, the same way the
+  // high-waisted jeans and the pet beds work. The rest carry variantOf so the
+  // shop lists the lead card only, while Decorate still offers every colour.
+  { id: 'wall-scandinavian-pink', name: 'Scandinavian Wall', category: 'wall', price: 320, rarity: 'Basic', icon: '▤', desc: 'Smooth panelled walls. Choose pink, white, black, blue, green, purple, red or yellow.', variantsLabel: 'colour', variants: [
+    ['wall-scandinavian-pink', 'Pink'], ['wall-scandinavian-white', 'White'], ['wall-scandinavian-black', 'Black'],
+    ['wall-scandinavian-blue', 'Blue'], ['wall-scandinavian-green', 'Green'], ['wall-scandinavian-purple', 'Purple'],
+    ['wall-scandinavian-red', 'Red'], ['wall-scandinavian-yellow', 'Yellow'],
+  ] },
+  { id: 'wall-scandinavian-white', name: 'Scandinavian White', category: 'wall', price: 320, rarity: 'Basic', icon: '▤', desc: 'Clean white panelling that brightens any room.', variantOf: 'wall-scandinavian-pink' },
+  { id: 'wall-scandinavian-black', name: 'Scandinavian Black', category: 'wall', price: 360, rarity: 'Basic', icon: '▤', desc: 'Moody black panelling with a matte finish.', variantOf: 'wall-scandinavian-pink' },
+  { id: 'wall-scandinavian-blue', name: 'Scandinavian Blue', category: 'wall', price: 360, rarity: 'Basic', icon: '▤', desc: 'Cool blue panelling, calm and quiet.', variantOf: 'wall-scandinavian-pink' },
+  { id: 'wall-scandinavian-green', name: 'Scandinavian Green', category: 'wall', price: 360, rarity: 'Basic', icon: '▤', desc: 'Soft green panelling with a garden feel.', variantOf: 'wall-scandinavian-pink' },
+  { id: 'wall-scandinavian-purple', name: 'Scandinavian Purple', category: 'wall', price: 360, rarity: 'Basic', icon: '▤', desc: 'Lavender panelling with a dreamy tone.', variantOf: 'wall-scandinavian-pink' },
+  { id: 'wall-scandinavian-red', name: 'Scandinavian Red', category: 'wall', price: 360, rarity: 'Basic', icon: '▤', desc: 'Warm red panelling for a cosy corner.', variantOf: 'wall-scandinavian-pink' },
+  { id: 'wall-scandinavian-yellow', name: 'Scandinavian Yellow', category: 'wall', price: 360, rarity: 'Basic', icon: '▤', desc: 'Sunny yellow panelling that lifts the room.', variantOf: 'wall-scandinavian-pink' },
   { id: 'wall-night-sky', name: 'Night Sky', category: 'wall', price: 420, rarity: 'Rare', icon: '▤', desc: 'A deep blue sky scattered with stars.' },
   // Collection prize: arrives with the card 1 mushroom set.
   { id: 'wall-rose-garden-arch', name: 'Rose Garden Arch', category: 'wall', price: 0, rarity: 'Unique', icon: '✿', desc: 'A rose-covered archway in a moonlit garden.', shopHidden: true, collectionReward: true },
 ];
 const ROOM_FLOOR_ITEMS = [
   { id: 'floor-default', name: 'Default Floor', category: 'floor', price: 0, rarity: 'Basic', icon: '▤', desc: "The room's default floor.", shopHidden: true },
-  { id: 'floor-light-wood-planks', name: 'Light Wood Planks', category: 'floor', price: 260, rarity: 'Basic', icon: '▤', desc: 'Pale wood boards with a soft grain.' },
-  { id: 'floor-dark-wood-planks', name: 'Dark Wood Planks', category: 'floor', price: 280, rarity: 'Basic', icon: '▤', desc: 'Rich dark boards for a snug feel.' },
-  { id: 'floor-white-wood-planks', name: 'White Wood Planks', category: 'floor', price: 280, rarity: 'Basic', icon: '▤', desc: 'Whitewashed boards that keep the room airy.' },
+  // Each family below is one flooring in several finishes, so the shop offers a
+  // single card per family with a picker, and Decorate still lists them all.
+  { id: 'floor-light-wood-planks', name: 'Wood Plank Floor', category: 'floor', price: 260, rarity: 'Basic', icon: '▤', desc: 'Natural wood boards. Choose light, dark or whitewashed.', variantsLabel: 'finish', variants: [
+    ['floor-light-wood-planks', 'Light'], ['floor-dark-wood-planks', 'Dark'], ['floor-white-wood-planks', 'White'],
+  ] },
+  { id: 'floor-dark-wood-planks', name: 'Dark Wood Planks', category: 'floor', price: 280, rarity: 'Basic', icon: '▤', desc: 'Rich dark boards for a snug feel.', variantOf: 'floor-light-wood-planks' },
+  { id: 'floor-white-wood-planks', name: 'White Wood Planks', category: 'floor', price: 280, rarity: 'Basic', icon: '▤', desc: 'Whitewashed boards that keep the room airy.', variantOf: 'floor-light-wood-planks' },
   { id: 'floor-charcoal', name: 'Charcoal', category: 'floor', price: 240, rarity: 'Basic', icon: '▤', desc: 'A smooth charcoal grey floor.' },
-  { id: 'floor-cream-carpet', name: 'Cream Carpet', category: 'floor', price: 300, rarity: 'Basic', icon: '▤', desc: 'Soft cream carpet underfoot.' },
-  { id: 'floor-dusty-rose-carpet', name: 'Dusty Rose Carpet', category: 'floor', price: 300, rarity: 'Basic', icon: '▤', desc: 'A blush carpet that warms the room.' },
-  { id: 'floor-scandinavian-green', name: 'Scandinavian Green', category: 'floor', price: 320, rarity: 'Basic', icon: '▤', desc: 'A soft green floor with a woven look.' },
-  { id: 'floor-scandinavian-red', name: 'Scandinavian Red', category: 'floor', price: 320, rarity: 'Basic', icon: '▤', desc: 'A warm red floor with a woven look.' },
-  { id: 'floor-grey-checker', name: 'Grey Checker', category: 'floor', price: 260, rarity: 'Basic', icon: '▤', desc: 'A neat grey chequered floor.' },
-  { id: 'floor-cream-checker', name: 'Cream Checker', category: 'floor', price: 260, rarity: 'Basic', icon: '▤', desc: 'Cream and white squares in a tidy grid.' },
-  { id: 'floor-rose-checker', name: 'Rose Checker', category: 'floor', price: 260, rarity: 'Basic', icon: '▤', desc: 'Pink chequered tiles with a sweet retro look.' },
-  { id: 'floor-blue-checker', name: 'Blue Checker', category: 'floor', price: 260, rarity: 'Basic', icon: '▤', desc: 'Blue chequered tiles, cool and crisp.' },
-  { id: 'floor-green-checker', name: 'Green Checker', category: 'floor', price: 260, rarity: 'Basic', icon: '▤', desc: 'Green chequered tiles with a fresh feel.' },
-  { id: 'floor-blue-shag-rug', name: 'Blue Shag Rug', category: 'floor', price: 340, rarity: 'Rare', icon: '▤', desc: 'A deep blue shag pile you can sink into.' },
-  { id: 'floor-charcoal-shag-rug', name: 'Charcoal Shag Rug', category: 'floor', price: 340, rarity: 'Rare', icon: '▤', desc: 'A charcoal shag pile with a plush finish.' },
-  { id: 'floor-pink-fur-rug', name: 'Pink Fur Rug', category: 'floor', price: 380, rarity: 'Rare', icon: '▤', desc: 'Fluffy pink fur, soft and a little extra.' },
-  { id: 'floor-rose-fur-rug', name: 'Rose Fur Rug', category: 'floor', price: 380, rarity: 'Rare', icon: '▤', desc: 'A rose fur rug with a deep, cosy pile.' },
+  { id: 'floor-cream-carpet', name: 'Carpet Floor', category: 'floor', price: 300, rarity: 'Basic', icon: '▤', desc: 'Soft carpet underfoot. Choose cream or dusty rose.', variantsLabel: 'colour', variants: [
+    ['floor-cream-carpet', 'Cream'], ['floor-dusty-rose-carpet', 'Dusty Rose'],
+  ] },
+  { id: 'floor-dusty-rose-carpet', name: 'Dusty Rose Carpet', category: 'floor', price: 300, rarity: 'Basic', icon: '▤', desc: 'A blush carpet that warms the room.', variantOf: 'floor-cream-carpet' },
+  { id: 'floor-scandinavian-green', name: 'Scandinavian Floor', category: 'floor', price: 320, rarity: 'Basic', icon: '▤', desc: 'A woven-look floor. Choose green or red.', variantsLabel: 'colour', variants: [
+    ['floor-scandinavian-green', 'Green'], ['floor-scandinavian-red', 'Red'],
+  ] },
+  { id: 'floor-scandinavian-red', name: 'Scandinavian Red', category: 'floor', price: 320, rarity: 'Basic', icon: '▤', desc: 'A warm red floor with a woven look.', variantOf: 'floor-scandinavian-green' },
+  { id: 'floor-grey-checker', name: 'Checker Floor', category: 'floor', price: 260, rarity: 'Basic', icon: '▤', desc: 'Chequered tiles. Choose grey, cream, rose, blue or green.', variantsLabel: 'colour', variants: [
+    ['floor-grey-checker', 'Grey'], ['floor-cream-checker', 'Cream'], ['floor-rose-checker', 'Rose'],
+    ['floor-blue-checker', 'Blue'], ['floor-green-checker', 'Green'],
+  ] },
+  { id: 'floor-cream-checker', name: 'Cream Checker', category: 'floor', price: 260, rarity: 'Basic', icon: '▤', desc: 'Cream and white squares in a tidy grid.', variantOf: 'floor-grey-checker' },
+  { id: 'floor-rose-checker', name: 'Rose Checker', category: 'floor', price: 260, rarity: 'Basic', icon: '▤', desc: 'Pink chequered tiles with a sweet retro look.', variantOf: 'floor-grey-checker' },
+  { id: 'floor-blue-checker', name: 'Blue Checker', category: 'floor', price: 260, rarity: 'Basic', icon: '▤', desc: 'Blue chequered tiles, cool and crisp.', variantOf: 'floor-grey-checker' },
+  { id: 'floor-green-checker', name: 'Green Checker', category: 'floor', price: 260, rarity: 'Basic', icon: '▤', desc: 'Green chequered tiles with a fresh feel.', variantOf: 'floor-grey-checker' },
+  { id: 'floor-blue-shag-rug', name: 'Rug Floor', category: 'floor', price: 340, rarity: 'Rare', icon: '▤', desc: 'A deep pile you can sink into. Choose blue, charcoal, pink fur or rose fur.', variantsLabel: 'colour', variants: [
+    ['floor-blue-shag-rug', 'Blue Shag'], ['floor-charcoal-shag-rug', 'Charcoal Shag'],
+    ['floor-pink-fur-rug', 'Pink Fur'], ['floor-rose-fur-rug', 'Rose Fur'],
+  ] },
+  { id: 'floor-charcoal-shag-rug', name: 'Charcoal Shag Rug', category: 'floor', price: 340, rarity: 'Rare', icon: '▤', desc: 'A charcoal shag pile with a plush finish.', variantOf: 'floor-blue-shag-rug' },
+  { id: 'floor-pink-fur-rug', name: 'Pink Fur Rug', category: 'floor', price: 380, rarity: 'Rare', icon: '▤', desc: 'Fluffy pink fur, soft and a little extra.', variantOf: 'floor-blue-shag-rug' },
+  { id: 'floor-rose-fur-rug', name: 'Rose Fur Rug', category: 'floor', price: 380, rarity: 'Rare', icon: '▤', desc: 'A rose fur rug with a deep, cosy pile.', variantOf: 'floor-blue-shag-rug' },
   // Collection prize: arrives with the card 1 mushroom set.
   { id: 'floor-green-grass-path', name: 'Green Grass Path', category: 'floor', price: 0, rarity: 'Unique', icon: '✿', desc: 'A winding grass path scattered with mushrooms.', shopHidden: true, collectionReward: true },
 ];
@@ -424,11 +446,13 @@ const STARTER_DRESS_ITEMS = {
   bottoms: ['cloth-jeans-dark', 'cloth-jeans-light', 'cloth-jeans-black'],
   shoes: ['cloth-sneakers-blue', 'cloth-sneakers-pink', 'cloth-sneakers-purple'],
 };
+// The dress-up screen shows eight categories, and the console's eight buttons
+// become those categories while it is open. Tights and stockings sit with
+// accessories; makeup and effects are not offered here.
 const DRESS_CATEGORY_NAV = {
   regular: [
-    ['hair', 'Hair'], ['makeup', 'Makeup'], ['tops', 'Tops'], ['bottoms', 'Bottoms'], ['tights', 'Tights'],
-    ['outerwear', 'Outerwear'],
-    ['dresses', 'Dresses'], ['shoes', 'Shoes'], ['accessories', 'Accessories'], ['effects', 'Effects'], ['backgrounds', 'Backgrounds'],
+    ['hair', 'Hair'], ['tops', 'Tops'], ['bottoms', 'Bottoms'], ['outerwear', 'Outerwear'],
+    ['dresses', 'Dresses'], ['shoes', 'Shoes'], ['accessories', 'Accessories'], ['backgrounds', 'Backgrounds'],
   ],
   onboarding: [
     ['hair', 'Hair'], ['skin', 'Skin'], ['eyes', 'Eyes'], ['tops', 'Tops'], ['bottoms', 'Bottoms'], ['shoes', 'Shoes'],
@@ -1928,6 +1952,7 @@ function showScreen(screen) {
   if (S && S.work) screen = 'tasks';
   if (window.weeklyHabitStreaks && window.weeklyHabitStreaks.isOpen() && screen !== currentScreen) window.weeklyHabitStreaks.close(false);
   if (profileDressMode && screen !== 'dressup') {
+    // Leaving dress up without pressing Save throws the preview away.
     profileDressMode = false;
     dressPreviewLook = null;
     dressPreviewBackgroundId = null;
@@ -1935,9 +1960,15 @@ function showScreen(screen) {
     drawProfileAvatar();
   }
   currentScreen = ['tasks', 'shop', 'decorate', 'profile', 'dressup', 'collection', 'streaks'].includes(screen) ? screen : 'room';
+  // The variant picker belongs to the shop, so leaving for another screen puts it
+  // away rather than leaving it covering the screen you moved to.
+  if (currentScreen !== 'shop' && variantPickerIsOpen()) closeJeansColourPicker();
+  // A star jar that was mid-pop when the player left Profile goes back into its
+  // own panel rather than staying pinned over the screen.
+  if (currentScreen !== 'profile') endStarJarPop();
   const onRoom = currentScreen === 'room' || currentScreen === 'decorate';
   const roomWasHidden = $('#roomscreen').classList.contains('hidden');
-  $('#topbar').classList.toggle('hidden', currentScreen === 'dressup');
+  $('#topbar').classList.remove('hidden');
   $('#roomscreen').classList.toggle('hidden', !onRoom);
   $('#tasksscreen').classList.toggle('hidden', currentScreen !== 'tasks');
   $('#shopscreen').classList.toggle('hidden', currentScreen !== 'shop');
@@ -1966,6 +1997,7 @@ function showScreen(screen) {
     raf = requestAnimationFrame(loop);
   }
   refreshScrollHints();
+  syncDressCategoryTabs();
   if (window.GameAudio) GameAudio.setScene(currentScreen);
   applyInterfaceTheme();
 }
@@ -2002,16 +2034,19 @@ function initProfile() {
     profileDressMode = true;
     dressPreviewLook = { ...S.look };
     dressPreviewBackgroundId = S.avatarBackgroundId || '';
+    profileDressCategory = 'hair';
     showScreen('dressup');
+    applyDressUpChrome();
     renderAvatarBackground();
     drawProfileAvatar();
     renderDressItems();
   };
-  $('#dresscancel').onclick = cancelDressUp;
-  $('#dresssave').onclick = () => {
-    if (onboardingDressUp) finishOnboardingAvatar();
-    else saveDressUp();
-  };
+  // There is no Cancel button: leaving the screen without saving is what
+  // discards the preview, so the handler is simply gone.
+  const dressCancelButton = $('#dresscancel');
+  if (dressCancelButton) dressCancelButton.onclick = cancelDressUp;
+  // Save and Reset used to sit over the avatar; the console's own save key does
+  // the saving now and Back throws the preview away, so both are gone.
   $('#onboarding-save-avatar').onclick = () => finishOnboardingAvatar();
   $('#top-tuck-toggle').onclick = toggleTopTuck;
   $('#dress-layer-up').onclick = () => shiftDressShoeLayer(1);
@@ -2027,36 +2062,14 @@ function initProfile() {
       renderDressItems();
     });
   }
-  $('#dressreset').onclick = resetDressCategory;
-  const wakeInput = $('#waketime');
-  if (wakeInput) {
-    wakeInput.addEventListener('change', () => {
-      if (!S) return;
-      const parts = String(wakeInput.value || '06:00').split(':').map(Number);
-      const minutes = (parts[0] || 0) * 60 + (parts[1] || 0);
-      S.wakeMinutes = Math.max(0, Math.min(23 * 60 + 59, minutes));
-      ensureGoalDay();
-      noteGoalMorning();
-      save();
-      updateUI();
-      if (window.GameAudio) GameAudio.play('confirm');
-      toast('Wake-up time saved. Daily goals reset then.');
-    });
-  }
-  const giftPanel = $('#gift-panel');
-  if (giftPanel && !LIFE_BALANCE.developerCodes) {
-    const redeem = $('#redeemgift');
-    if (redeem) redeem.classList.add('hidden');
-    const form = $('#giftform');
-    if (form) form.classList.add('hidden');
-  }
-  $('#redeemgift').onclick = () => {
-    if (!LIFE_BALANCE.developerCodes) return;
-    $('#giftform').classList.toggle('hidden');
-    if (!$('#giftform').classList.contains('hidden')) $('#giftcode').focus();
-  };
-  $('#giftcancel').onclick = () => $('#giftform').classList.add('hidden');
-  $('#editbody').onclick = openEditBody;
+  const categoryReset = $('#dressreset');
+  if (categoryReset) categoryReset.onclick = resetDressCategory;
+  // The wake-up time and the gift codes both live in Settings now, so nothing
+  // here reaches for them any more.
+  // Profile no longer shows a character box, so the Edit Body button is gone
+  // with it; the sheet it opened is still here, ready if it comes back.
+  const editBodyButton = $('#editbody');
+  if (editBodyButton) editBodyButton.onclick = openEditBody;
   $('#editbody-change').onclick = confirmEditBody;
   $('#editbody-cancel').onclick = cancelEditBody;
   $('#editbody-backdrop').addEventListener('click', (event) => {
@@ -2071,88 +2084,117 @@ function initProfile() {
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') closeCollectionCardViewer();
   });
-  $('#giftform').onsubmit = (e) => {
-    e.preventDefault();
-    if (!LIFE_BALANCE.developerCodes) {
-      $('#giftmessage').textContent = 'Gift codes are turned off.';
-      return;
-    }
-    const code = $('#giftcode').value.trim();
-    if (code.toLowerCase() === 'fillneeds') {
-      NEEDS.forEach(([key]) => { S.needs[key] = 100; });
-      S.fillNeedsGiftActive = true;
-      $('#giftmessage').textContent = 'All mood jars filled.';
-      $('#giftform').classList.add('hidden');
-      $('#giftcode').value = '';
-      save();
-      updateUI();
-      renderProfile();
-      toast('All mood jars filled');
-    } else if (code.toLowerCase() === 'deplete') {
-      // Developer shortcut only. A jar steps down a whole stage, never a
-      // stray point value, and ordinary play never calls this.
-      NEEDS.forEach(([key]) => {
-        const next = Math.max(0, (Number(S.needs[key]) || 0) - 50);
-        S.needs[key] = next >= 100 ? 100 : next > 0 ? 50 : 0;
-      });
-      $('#giftmessage').textContent = 'All mood jars stepped down one stage.';
-      $('#giftform').classList.add('hidden');
-      $('#giftcode').value = '';
-      save();
-      updateUI();
-      renderProfile();
-      toast('All mood jars stepped down one stage');
-    } else if (code.toLowerCase() === 'unlimitedcoins') {
-      S.unlimitedMoney = true;
-      S.unlimitedEnergy = true;
-      S.energy = ENERGY_MAX;
-      $('#giftmessage').textContent = 'Unlimited coins and energy are active.';
-      $('#giftform').classList.add('hidden');
-      $('#giftcode').value = '';
-      save();
-      updateUI();
-      renderProfile();
-      toast('Unlimited coins and energy activated');
-    } else if (code.toLowerCase() === 'unlockall') {
-      S.unlockAllItems = true;
-      grantRareFurnitureForUnlockAll();
-      $('#giftmessage').textContent = 'All locked items are unlocked, and career unlockables are now owned in Dress Up.';
-      $('#giftform').classList.add('hidden');
-      $('#giftcode').value = '';
-      save();
-      renderProfile();
-      toast('Unlockall activated: career items added to Dress Up');
-    } else if (code.toLowerCase() === 'unlocknow') {
-      S.unlockNowGiftActive = true;
-      grantCareerUnlockablesForUnlockNow();
-      $('#giftmessage').textContent = 'All career unlockables are now owned in Dress Up.';
-      $('#giftform').classList.add('hidden');
-      $('#giftcode').value = '';
-      save();
-      renderProfile();
-      toast('Unlocknow activated: career items added to Dress Up');
-    } else if (code.toLowerCase() === 'rarefinds') {
-      S.rareFindsGiftActive = true;
-      S.rareFurnitureShopUnlocked = true;
-      $('#giftmessage').textContent = 'All rare furniture is now available in the Furniture shop.';
-      $('#giftform').classList.add('hidden');
-      $('#giftcode').value = '';
-      save();
-      renderProfile();
-      toast('Rare furniture unlocked in the Furniture shop');
-    } else if (code.toLowerCase() === 'open shop') {
-      S.openShopGiftActive = true;
-      S.rareFurnitureShopUnlocked = true;
-      $('#giftmessage').textContent = 'All rare furniture is now available in the Furniture shop.';
-      $('#giftform').classList.add('hidden');
-      $('#giftcode').value = '';
-      save();
-      renderProfile();
-      toast('Rare furniture unlocked in the Furniture shop');
-    } else {
-      $('#giftmessage').textContent = 'That code was not recognized.';
-    }
+}
+
+// A gift code is redeemed, and can be taken back off again, in Settings, so its
+// messages go to the line under the redeem field there.
+function setGiftMessage(text) {
+  const message = $('#settings-gift-message');
+  if (message) message.textContent = text;
+}
+
+// The "tasks" code drops a starter set into My Tasks: two for each mood jar
+// category, at mixed energy levels, so the day has something real to work with.
+const GIFT_TASKS = [
+  ['health', 'Take a 15 minute walk outside', 'low'],
+  ['health', 'Do a short workout or stretch', 'high'],
+  ['comfort', 'Make a warm drink and take five quiet minutes', 'low'],
+  ['comfort', 'Tidy your cosy corner', 'medium'],
+  ['social', 'Send a message to someone you miss', 'low'],
+  ['social', 'Plan a catch-up with a friend', 'medium'],
+  ['hygiene', 'Wash your face and brush your teeth', 'low'],
+  ['hygiene', 'Change your bedsheets', 'high'],
+];
+
+// Adds whichever of those tasks are not already in the list, and says how many
+// it added. A second redemption therefore tops the list up rather than filling it
+// with duplicates.
+function addGiftTasks() {
+  if (!S || !Array.isArray(S.tasks)) return 0;
+  const folder = S.taskFolders.includes('General') ? 'General' : (S.taskFolders[0] || 'General');
+  const existing = new Set(S.tasks.map((task) => String((task && task.title) || '').trim().toLowerCase()));
+  const now = Date.now();
+  let added = 0;
+  GIFT_TASKS.forEach(([goal, title, energyLevel], index) => {
+    if (existing.has(title.toLowerCase())) return;
+    S.tasks.unshift({
+      id: 'task_' + (now + index) + '_' + Math.random().toString(36).slice(2, 7),
+      title,
+      energyLevel: taskEnergyTag(energyLevel),
+      folder,
+      repeatMs: 0,
+      repeatLabel: '',
+      goalCategory: goalCategory(goal, 'comfort'),
+      completed: false,
+      nextAt: 0,
+      progressPercent: 0,
+      createdAt: now,
+      completionRewarded: false,
+      completionRewardSnapshot: null,
+      subtasks: [],
+      giftCode: 'tasks',
+    });
+    added += 1;
+  });
+  return added;
+}
+
+// One place handles a code. Codes are redeemed in Settings; this returns the
+// message to show there and whether the code worked.
+function applyGiftCode(rawCode) {
+  if (!S) return { ok: false, message: '' };
+  if (!LIFE_BALANCE.developerCodes) return { ok: false, message: 'Gift codes are turned off.' };
+  const code = String(rawCode || '').trim().toLowerCase();
+  if (!code) return { ok: false, message: 'Type a code first.' };
+  const done = (message) => {
+    save();
+    updateUI();
+    renderProfile();
+    if (typeof toast === 'function') toast(message);
+    return { ok: true, message };
   };
+  if (code === 'fillneeds') {
+    NEEDS.forEach(([key]) => { S.needs[key] = 100; });
+    S.fillNeedsGiftActive = true;
+    return done('All mood jars filled.');
+  }
+  if (code === 'deplete') {
+    // Developer shortcut only. A jar steps down a whole stage, never a stray
+    // point value, and ordinary play never calls this.
+    NEEDS.forEach(([key]) => {
+      const next = Math.max(0, (Number(S.needs[key]) || 0) - 50);
+      S.needs[key] = next >= 100 ? 100 : next > 0 ? 50 : 0;
+    });
+    return done('All mood jars stepped down one stage.');
+  }
+  if (code === 'unlimitedcoins') {
+    S.unlimitedMoney = true;
+    S.unlimitedEnergy = true;
+    S.energy = ENERGY_MAX;
+    return done('Unlimited coins and energy are active.');
+  }
+  if (code === 'unlockall') {
+    S.unlockAllItems = true;
+    grantRareFurnitureForUnlockAll();
+    return done('All locked items are unlocked, and career unlockables are now owned in Dress Up.');
+  }
+  if (code === 'unlocknow') {
+    S.unlockNowGiftActive = true;
+    grantCareerUnlockablesForUnlockNow();
+    return done('All career unlockables are now owned in Dress Up.');
+  }
+  if (code === 'rarefinds' || code === 'open shop') {
+    S.rareFindsGiftActive = true;
+    S.rareFurnitureShopUnlocked = true;
+    return done('All rare furniture is now available in the Furniture shop.');
+  }
+  if (code === 'tasks') {
+    const added = addGiftTasks();
+    if (!added) return { ok: false, message: 'Those tasks are already in your list.' };
+    renderTasks();
+    return done(added + (added === 1 ? ' task added' : ' tasks added') + ', spread across the four mood jars.');
+  }
+  return { ok: false, message: 'That code was not recognized.' };
 }
 
 function renderActiveGiftCodes() {
@@ -2217,7 +2259,7 @@ function removeFillNeedsGift() {
   S.fillNeedsGiftActive = false;
   save();
   renderProfile();
-  $('#giftmessage').textContent = 'FillNeeds code removed.';
+  setGiftMessage('FillNeeds code removed.');
   toast('FillNeeds code removed');
 }
 
@@ -2228,7 +2270,7 @@ function removeUnlimitedCoinsGift() {
   save();
   updateUI();
   renderProfile();
-  $('#giftmessage').textContent = 'Unlimited coins and energy turned off.';
+  setGiftMessage('Unlimited coins and energy turned off.');
   toast('Unlimited coins and energy deactivated');
 }
 
@@ -2238,7 +2280,7 @@ function removeRareFindsGift() {
   S.rareFurnitureShopUnlocked = !!S.openShopGiftActive;
   save();
   renderProfile();
-  $('#giftmessage').textContent = 'RareFinds code deactivated.';
+  setGiftMessage('RareFinds code deactivated.');
   toast('Rare furniture access removed');
 }
 
@@ -2274,7 +2316,7 @@ function removeUnlockAllGift() {
   renderAvatarBackground();
   renderProfile();
   if (currentScreen === 'shop') renderShop();
-  $('#giftmessage').textContent = 'Unlockall code deactivated; code-granted items were removed.';
+  setGiftMessage('Unlockall code deactivated; code-granted items were removed.');
   toast('Unlockall code deactivated');
 }
 
@@ -2310,15 +2352,20 @@ function removeUnlockNowGift() {
   renderAvatarBackground();
   renderProfile();
   if (currentScreen === 'shop') renderShop();
-  $('#giftmessage').textContent = 'Unlocknow code deactivated; code-granted items were removed.';
+  setGiftMessage('Unlocknow code deactivated; code-granted items were removed.');
   toast('Unlocknow code deactivated');
 }
 
 function renderProfile() {
   if (!S) return;
-  $('#profile-name').textContent = S.name;
-  $('#profile-career').textContent = careerName();
-  $('#unlimitedbadge').classList.toggle('hidden', !S.unlimitedMoney);
+  // The name, career and unlimited-funds badge lived in the profile's character
+  // box, which the screen no longer has.
+  const nameField = $('#profile-name');
+  if (nameField) nameField.textContent = S.name;
+  const careerField = $('#profile-career');
+  if (careerField) careerField.textContent = careerName();
+  const unlimitedBadge = $('#unlimitedbadge');
+  if (unlimitedBadge) unlimitedBadge.classList.toggle('hidden', !S.unlimitedMoney);
   renderActiveGiftCodes();
   drawProfileAvatar();
   renderDressItems();
@@ -2621,7 +2668,9 @@ function drawCollectionCardAvatar(canvas, card, isComplete) {
   const savedPreviewLook = dressPreviewLook;
   dressPreviewLook = card.look && typeof card.look === 'object'
     ? { ...S.look, ...card.look } : { ...S.look };
-  drawAvatarPreview(canvas, 'neutral');
+  // The card's frame border runs over the artwork, so the figure is given a
+  // margin above and below rather than being drawn edge to edge.
+  drawAvatarPreview(canvas, 'neutral', { topFraction: 0.06, bottomFraction: 0.035 });
   dressPreviewLook = savedPreviewLook;
   if (isComplete) return;
   const context = canvas.getContext('2d');
@@ -2714,7 +2763,6 @@ function renderCollectionScreen() {
     const openCard = () => openCollectionCardViewer(card, complete, unlocked);
     article.tabIndex = 0;
     article.setAttribute('role', 'button');
-    article.setAttribute('aria-label', 'View Card ' + String(card.id).padStart(2, '0'));
     article.addEventListener('click', openCard);
     article.addEventListener('keydown', (event) => {
       if (event.key !== 'Enter' && event.key !== ' ') return;
@@ -2748,13 +2796,15 @@ function renderCollectionScreen() {
       lock.textContent = 'Unlocks at Player Level ' + card.level;
       art.appendChild(lock);
     }
-    const status = document.createElement('div');
-    status.className = 'collection-card-status';
-    status.textContent = !unlocked ? 'Locked' : complete
+    // The card shows no caption of its own: the progress line is kept for the
+    // card's label, so the outfit art has the whole card to itself.
+    const statusText = !unlocked ? 'Locked' : complete
       ? 'Set complete!'
       : pieces.length ? ownedPieces + ' / ' + pieces.length + ' outfit pieces collected'
         : 'Outfit pieces will be added later';
-    article.append(heading, art, status);
+    article.setAttribute('aria-label',
+      'View Card ' + String(card.id).padStart(2, '0') + ': ' + statusText);
+    article.append(heading, art);
     grid.appendChild(article);
   });
   requestAnimationFrame(() => {
@@ -3476,8 +3526,18 @@ function drawPreviewAppearance(ctx, x, y, w, h, lookOverride, faceExpression = '
   if (shoeLayer === 2) drawShoes();
 }
 
-function drawAvatarPreview(canvas, faceExpression = 'neutral') {
+// The avatar preview leaves only a hairline above and below the character, so
+// the figure fills whatever frame it is drawn into. The header portrait works
+// out its crop from the same two numbers, so they live here rather than being
+// repeated in both places.
+const AVATAR_PREVIEW_TOP_INSET = 0.015;
+const AVATAR_PREVIEW_BOTTOM_INSET = 0.01;
+
+function drawAvatarPreview(canvas, faceExpression = 'neutral', options) {
   if (!canvas || !S) return;
+  const opts = options || {};
+  const topFraction = Number.isFinite(opts.topFraction) ? opts.topFraction : AVATAR_PREVIEW_TOP_INSET;
+  const bottomFraction = Number.isFinite(opts.bottomFraction) ? opts.bottomFraction : AVATAR_PREVIEW_BOTTOM_INSET;
   const look = currentAvatarLook();
   const c = canvas.getContext('2d');
   c.imageSmoothingEnabled = false;
@@ -3485,8 +3545,10 @@ function drawAvatarPreview(canvas, faceExpression = 'neutral') {
   const art = avatarCharacterArt(look);
   if (art) {
     const meta = art._cropMeta || { mx: 0, my: 0, mw: 1, mh: 1 };
-    const topInset = Math.round(canvas.height * 0.12);
-    const bottomInset = Math.round(canvas.height * 0.05);
+    // Only a hairline margin top and bottom, so the character fills the canvas
+    // and sits centred in it rather than low in the frame.
+    const topInset = Math.round(canvas.height * topFraction);
+    const bottomInset = Math.round(canvas.height * bottomFraction);
     const availableHeight = canvas.height - topInset - bottomInset;
     const scale = Math.min(
       (canvas.width - 24) / (art.width * meta.mw),
@@ -3509,13 +3571,17 @@ function drawAvatarPreview(canvas, faceExpression = 'neutral') {
 
 function dressCategoryFor(item) {
   if (item.category === 'backgrounds') return 'backgrounds';
+  // Makeup and effects are no longer offered in dress up, so nothing lists them.
   if (item.category === 'effects') return 'effects';
   if (item.id === 'rare-headband' || item.id === 'rare-earrings') return 'accessories';
   if (item.category === 'makeup') return 'makeup';
   if (item.category === 'hair') return 'hair';
   if (item.category !== 'clothing') return '';
   const subcategory = item.clothingSubcategory;
-  if (['tops', 'bottoms', 'tights', 'outerwear', 'dresses', 'shoes', 'accessories'].includes(subcategory)) return subcategory;
+  // Tights and stockings are listed with accessories, but they still wear in
+  // their own layer, so the slot below checks the subcategory directly.
+  if (subcategory === 'tights') return 'accessories';
+  if (['tops', 'bottoms', 'outerwear', 'dresses', 'shoes', 'accessories'].includes(subcategory)) return subcategory;
   if (['cloth-sneakers', 'cloth-mint-shoes', 'cloth-high-tops', 'rare-boots'].includes(item.id)) return 'shoes';
   if (['cloth-skirt', 'cloth-shorts'].includes(item.id)) return 'bottoms';
   if (item.id === 'rare-dress' || item.id === 'cloth-jeans') return 'dresses';
@@ -3523,15 +3589,15 @@ function dressCategoryFor(item) {
 }
 
 function dressItemSlot(item) {
+  // Tights are a layer of their own, so they can be worn under a skirt or a
+  // pair of trousers instead of replacing them.
+  if (item.category === 'clothing' && item.clothingSubcategory === 'tights') return 'tights';
   if (item.id === 'rare-headband' || item.id === 'rare-earrings' || dressCategoryFor(item) === 'accessories') return 'accessories';
   if (item.category === 'hair') return 'hair';
   if (item.category === 'makeup') return 'makeup';
   if (item.category === 'effects') return 'effect';
   if (isOnePieceOutfit(item)) return 'dress';
   if (dressCategoryFor(item) === 'outerwear') return 'outerwear';
-  // Tights are a layer of their own, so they can be worn under a skirt or a
-  // pair of trousers instead of replacing them.
-  if (dressCategoryFor(item) === 'tights') return 'tights';
   if (['cloth-skirt', 'cloth-shorts'].includes(item.id) || dressCategoryFor(item) === 'bottoms') return 'bottom';
   if (['cloth-sneakers', 'cloth-mint-shoes', 'cloth-high-tops', 'rare-boots'].includes(item.id) || dressCategoryFor(item) === 'shoes') return 'shoes';
   return 'top';
@@ -3612,15 +3678,13 @@ function saveDressUp() {
   if (!S || !profileDressMode) return;
   if (dressPreviewLook) S.look = { ...dressPreviewLook };
   if (dressPreviewBackgroundId !== null) S.avatarBackgroundId = dressPreviewBackgroundId;
-  profileDressMode = false;
-  dressPreviewLook = null;
-  dressPreviewBackgroundId = null;
+  // The player stays on the screen: the outfit is kept and the console's save
+  // key says so, so they can carry on dressing from where they were.
   save();
   renderAvatarBackground();
   drawProfileAvatar();
-  showScreen('profile');
-  renderProfile();
-  openCreationShowcase();
+  if (window.GameAudio) GameAudio.play('confirm');
+  toast('Outfit saved');
 }
 
 function drawCreationArtwork() {
@@ -3868,6 +3932,10 @@ function confirmEditBody() {
   S.look.eyeColor = dressPreviewLook.eyeColor;
   closeEditBodyBackdrop();
   save();
+  // Settings is where the sheet is opened from now, and a toast would sit behind
+  // its backdrop, so the confirmation goes on the line under the button.
+  const status = $('#settings-edit-body-status');
+  if (status) status.textContent = 'Body updated.';
   toast('Body updated');
 }
 
@@ -3882,7 +3950,8 @@ function renderOnboardingDressItems() {
     hair: 'Hair', skin: 'Skin Colour', eyes: 'Eye Colour',
     tops: 'Tops', bottoms: 'Bottoms', shoes: 'Shoes',
   };
-  $('#dresscategorytitle').textContent = titles[profileDressCategory] || 'Your Avatar';
+  const categoryTitle = $('#dresscategorytitle');
+  if (categoryTitle) categoryTitle.textContent = titles[profileDressCategory] || 'Your Avatar';
   if (profileDressCategory === 'skin') { renderSkinToneChoices(); return; }
   if (profileDressCategory === 'eyes') { renderEyeColourChoices(); return; }
   const items = (STARTER_DRESS_ITEMS[profileDressCategory] || [])
@@ -3920,23 +3989,215 @@ function renderDressCategoryNav() {
   });
 }
 
+// While the dress-up screen is open the console's eight buttons stand in for the
+// clothing categories, so the screen needs no tab strip of its own. Outside it
+// they go back to being the game's screens.
+const DRESS_TAB_BUTTONS = ['roomtab', 'dressuptab', 'collectiontab', 'weekly-streak-button', 'tasktab', 'shoptab', 'decortab', 'profiletab'];
+const DRESS_TAB_LABELS = {
+  roomtab: 'Room', dressuptab: 'Dress Up', collectiontab: 'Collection',
+  'weekly-streak-button': 'Streaks', tasktab: 'Tasks', shoptab: 'Shop',
+  decortab: 'Decorate', profiletab: 'Profile',
+};
+// Each clothing category has a picture of its own, so the eight keys stay icons
+// while dress up is open instead of turning back into words.
+const DRESS_TAB_ICONS = {
+  hair: 'assets/Button Icons/Hair icon.png',
+  tops: 'assets/Button Icons/Tshirt Icon.png',
+  bottoms: 'assets/Button Icons/Bottoms Icon.png',
+  outerwear: 'assets/Button Icons/Outerwear icon.png',
+  dresses: 'assets/Button Icons/Dress Icon.png',
+  shoes: 'assets/Button Icons/Shoes Icon.png',
+  accessories: 'assets/Button Icons/Accessories Icon.png',
+  backgrounds: 'assets/Button Icons/Background Icon.png',
+};
+
+function dressTabsActive() {
+  return currentScreen === 'dressup' && !onboardingDressUp;
+}
+
+// Dress up borrows the console's top screen: the clothing scroller moves up into
+// the header while the screen is open, and the main screen is left with nothing
+// but the avatar and its Save/Cancel buttons. Leaving puts everything back.
+function placeDressPicker() {
+  const picker = $('#dressup-picker');
+  const topbar = $('#topbar');
+  const screen = $('#dressupscreen');
+  if (!picker || !topbar || !screen) return;
+  const active = dressTabsActive();
+  const inHeader = picker.parentElement === topbar;
+  if (active && !inHeader) {
+    topbar.appendChild(picker);
+    topbar.classList.add('dress-picker-mode');
+    topbar.classList.remove('hidden');
+  } else if (!active && inHeader) {
+    screen.insertBefore(picker, screen.firstChild);
+    topbar.classList.remove('dress-picker-mode');
+  }
+}
+
+// The console draws each tab's text in its own span, and the button's own art is
+// drawn on the face, so relabelling has to reach inside the button rather than
+// replace its contents. The accessible name follows the label either way.
+function setScreenTabLabel(button, label) {
+  if (!button) return;
+  const span = button.querySelector('.console-key-label');
+  if (span) span.textContent = label;
+  button.setAttribute('aria-label', label);
+}
+
+// The key's picture is swapped rather than the button's contents, so the console
+// art around it stays where it is. The screen's own icon is remembered the first
+// time it is replaced, so leaving dress up puts it back exactly.
+function setScreenTabIcon(button, src) {
+  if (!button) return;
+  const icon = button.querySelector('.console-key-icon');
+  if (!icon) return;
+  if (src) {
+    if (icon.dataset.screenIcon == null) icon.dataset.screenIcon = icon.getAttribute('src') || '';
+    if (icon.getAttribute('src') !== src) icon.setAttribute('src', src);
+  } else if (icon.dataset.screenIcon != null) {
+    icon.setAttribute('src', icon.dataset.screenIcon);
+    delete icon.dataset.screenIcon;
+  }
+}
+
+function syncDressCategoryTabs() {
+  const active = dressTabsActive();
+  const categories = DRESS_CATEGORY_NAV.regular;
+  const nav = $('#screen-nav');
+  if (nav) nav.classList.toggle('dress-category-mode', active);
+  DRESS_TAB_BUTTONS.forEach((id, index) => {
+    const button = document.getElementById(id);
+    if (!button) return;
+    const category = active ? categories[index] : null;
+    if (category) {
+      if (button.dataset.dressLabel !== category[0]) {
+        button.dataset.dressLabel = category[0];
+        setScreenTabLabel(button, category[1]);
+        setScreenTabIcon(button, DRESS_TAB_ICONS[category[0]] || '');
+        button.setAttribute('data-dress-category', category[0]);
+      }
+      button.classList.toggle('on', profileDressCategory === category[0]);
+    } else if (button.dataset.dressLabel) {
+      delete button.dataset.dressLabel;
+      button.removeAttribute('data-dress-category');
+      setScreenTabLabel(button, DRESS_TAB_LABELS[id] || '');
+      setScreenTabIcon(button, '');
+    }
+  });
+  const strip = $('#dresscategories');
+  if (strip) strip.classList.toggle('hidden', active);
+  placeDressPicker();
+}
+
+function selectDressCategory(category) {
+  if (!category || category === profileDressCategory) return;
+  profileDressCategory = category;
+  if (window.GameAudio) GameAudio.play('click');
+  renderDressItems();
+  // The chosen category is marked on its key, so the highlight has to move with
+  // the tap rather than waiting for the screen to change.
+  syncDressCategoryTabs();
+}
+
+// A capture listener on the nav stops the screens' own handlers from firing, so
+// a tap picks a category instead of leaving dress up. The slider still leaves:
+// it calls showScreen('room') itself after clicking Room.
+function initDressCategoryTabs() {
+  const nav = $('#screen-nav');
+  if (!nav) return;
+  nav.addEventListener('click', (event) => {
+    if (!dressTabsActive()) return;
+    const button = event.target instanceof Element ? event.target.closest('.screen-tab') : null;
+    if (!button) return;
+    const category = button.getAttribute('data-dress-category');
+    if (!category) return;
+    event.preventDefault();
+    event.stopPropagation();
+    selectDressCategory(category);
+  }, true);
+}
+
+// The console's three round keys: back, settings and save. Settings is wired in
+// console.js, which forwards it to the header's own settings button; these two
+// do the rest.
+//
+// Back closes whatever is in front of the game first — a dialog, then an open
+// form, then dress up — and only then leaves the screen for the room. On the
+// room with nothing open it has nothing left to close, so it does nothing.
+const CONSOLE_BACK_DIALOGS = [
+  ['#settings-backdrop', '#settings-close'],
+  ['#editbody-backdrop', '#editbody-cancel'],
+  ['#cardviewer-backdrop', '#cardviewer-close'],
+  ['#variant-picker', '#variant-picker-cancel'],
+  ['#multiplier-coin-offer-backdrop', '#multiplier-coin-offer-stash'],
+  ['#creation-showcase', '#creationhome'],
+];
+
+const CONSOLE_BACK_FORMS = ['#taskform', '#folderform', '#cleaning-task-form', '#pets-task-form'];
+
+function consoleBack() {
+  if (!S) return;
+  for (const [backdropId, closeId] of CONSOLE_BACK_DIALOGS) {
+    const backdrop = $(backdropId);
+    if (!backdrop || backdrop.classList.contains('hidden')) continue;
+    const closer = $(closeId);
+    if (closer) {
+      closer.click();
+      return;
+    }
+  }
+  for (const formId of CONSOLE_BACK_FORMS) {
+    const form = $(formId);
+    if (form && !form.classList.contains('hidden')) {
+      form.classList.add('hidden');
+      return;
+    }
+  }
+  if (profileDressMode) {
+    cancelDressUp();
+    return;
+  }
+  if (currentScreen !== 'room') showScreen('room');
+}
+
+// The game saves itself as it goes, so this is a reassurance as much as
+// anything: it writes the save and says so. In dress up it commits the outfit on
+// screen, which is what Save means there.
+function consoleSave() {
+  if (!S) return;
+  if (profileDressMode && !onboardingDressUp) {
+    saveDressUp();
+    return;
+  }
+  save();
+  if (window.GameAudio) GameAudio.play('confirm');
+  toast('Saved');
+}
+
+function initConsoleRoundKeys() {
+  const back = $('#console-back');
+  if (back) {
+    back.addEventListener('click', () => {
+      if (window.GameAudio) GameAudio.play('click');
+      consoleBack();
+    });
+  }
+  const saveButton = $('#console-save');
+  if (saveButton) saveButton.addEventListener('click', consoleSave);
+}
+
 function applyDressUpChrome() {
-  const saveButton = $('#dresssave');
   const floatingSave = $('#onboarding-save-avatar');
-  const cancelButton = $('#dresscancel');
   const resetButton = $('#dressreset');
   const tuckButton = $('#top-tuck-toggle');
-  if (saveButton) {
-    saveButton.textContent = 'Save';
-    saveButton.classList.toggle('hidden', onboardingDressUp);
-  }
   if (floatingSave) floatingSave.classList.toggle('hidden', !onboardingDressUp);
-  if (cancelButton) cancelButton.classList.toggle('hidden', onboardingDressUp);
   if (resetButton) resetButton.classList.toggle('hidden', onboardingDressUp);
   if (tuckButton && onboardingDressUp) tuckButton.classList.add('hidden');
   const app = $('#app');
   if (app) app.classList.toggle('onboarding', onboardingDressUp);
   renderDressCategoryNav();
+  syncDressCategoryTabs();
 }
 
 function startOnboardingDressUp() {
@@ -4019,7 +4280,8 @@ function renderDressItems() {
     return;
   }
   const titles = { hair: 'Hair', makeup: 'Makeup', tops: 'Tops', bottoms: 'Bottoms', tights: 'Tights', outerwear: 'Outerwear', dresses: 'Dresses', shoes: 'Shoes', accessories: 'Accessories', effects: 'Effects', backgrounds: 'Backgrounds' };
-  $('#dresscategorytitle').textContent = titles[profileDressCategory] || 'Clothing';
+  const categoryTitle = $('#dresscategorytitle');
+  if (categoryTitle) categoryTitle.textContent = titles[profileDressCategory] || 'Clothing';
   const items = SHOP_BASE_ITEMS.concat(SHOP_RARE_ITEMS).filter((item) =>
     S.inventory.includes(item.id) && dressCategoryFor(item) === profileDressCategory &&
     // A capped hairstyle covers both versions with one flip tile, so the extra
@@ -4061,7 +4323,11 @@ function resetDressCategory() {
   } else if (profileDressCategory === 'backgrounds') {
     if (profileDressMode) dressPreviewBackgroundId = '';
     else S.avatarBackgroundId = '';
-  } else if (profileDressCategory === 'accessories') look.accessories = [];
+  } else if (profileDressCategory === 'accessories') {
+    // Tights are listed with accessories, so Reset clears them too.
+    look.accessories = [];
+    look.tights = '';
+  }
   if (!profileDressMode) save();
   renderAvatarBackground();
   drawProfileAvatar();
@@ -6025,14 +6291,14 @@ function initShop() {
       renderShop();
     };
   });
-  const jeansClose = $('#jeans-colour-close');
-  if (jeansClose) jeansClose.onclick = closeJeansColourPicker;
-  const jeansBackdrop = $('#jeans-colour-backdrop');
-  if (jeansBackdrop) jeansBackdrop.addEventListener('click', (event) => { if (event.target === jeansBackdrop) closeJeansColourPicker(); });
+  initVariantPicker();
 }
 
 function shopItemHasImage(item) {
   if (!item) return false;
+  // Wall and floor art is cut on demand rather than kept in ASSET_CROPS, so it is
+  // checked against the file list instead.
+  if (item.category === 'wall' || item.category === 'floor') return !!ROOM_SURFACE_SOURCES[item.id];
   if (item.tintOf) return !!ASSET_CROPS[item.tintOf];
   const angles = FURNITURE_ANGLE_ART[item.id];
   return !!ASSET_CROPS[item.id] || !!(angles &&
@@ -6042,7 +6308,9 @@ function shopItemHasImage(item) {
 function shopItemCanBeListed(item) {
   const requiredPlayerLevel = Number(item && item.playerLevelUnlock) || 0;
   const playerLevel = Math.max(1, Number(S && S.playerLevel) || 1);
-  return !!item && !item.shopHidden && !item.starterOnly &&
+  // A variant is reached through its lead card's picker, so it is never listed on
+  // its own; Decorate still offers every one of them.
+  return !!item && !item.shopHidden && !item.starterOnly && !item.variantOf &&
     (!requiredPlayerLevel || playerLevel >= requiredPlayerLevel || (S && S.unlockAllItems)) &&
     shopItemHasImage(item);
 }
@@ -6104,7 +6372,14 @@ function shopItemsForCategory(now) {
     return SHOP_BACKGROUND_ITEMS.filter((item) => !S.inventory.includes(item.id) && shopItemCanBeListed(item));
   }
   if (shopCategory === 'walls-floors') {
-    return ROOM_SURFACE_ITEMS.filter((item) => !S.inventory.includes(item.id) && shopItemCanBeListed(item));
+    // A family stays on the shelf until every finish in it has been bought, so
+    // the card can be tapped again for the colours still missing.
+    return ROOM_SURFACE_ITEMS.filter((item) => {
+      if (!shopItemCanBeListed(item)) return false;
+      const variants = Array.isArray(item.variants) ? item.variants : null;
+      if (variants) return !variants.every(([variantId]) => S.inventory.includes(variantId));
+      return !S.inventory.includes(item.id);
+    });
   }
   if (shopCategory === 'clothing') {
     return SHOP_BASE_ITEMS.concat(SHOP_RARE_ITEMS).filter((item) =>
@@ -6151,7 +6426,7 @@ function renderShop() {
   } else if (shopCategory === 'pets') {
     status.textContent = 'Cats and dogs are 700 coins each; pet beds, feeding stations, and cat towers are available too.';
   } else if (shopCategory === 'walls-floors') {
-    status.textContent = 'Buy carpeted flooring here, then apply it from Decorate.';
+    status.textContent = 'Buy walls and floors here, then apply them from Decorate.';
   } else if (shopCategory === 'backgrounds') {
     status.textContent = 'New backgrounds appear here; choose from your collection in Dress Up.';
   } else if (shopCategory === 'hobby') {
@@ -6172,7 +6447,7 @@ function renderShop() {
     empty.textContent = shopCategory === 'wishlist'
       ? 'Your wishlist is empty. Heart a rare find to keep it here for seven days.'
       : shopCategory === 'clothing' ? 'New clothing items will appear here after their replacement artwork is added.'
-        : shopCategory === 'walls-floors' ? 'You own every flooring option. Change it in Decorate.'
+        : shopCategory === 'walls-floors' ? 'You own every wall and floor. Change them in Decorate.'
           : shopCategory === 'backgrounds' ? 'You own every background. Choose one from Dress Up.'
             : 'Nothing in this section right now.';
     grid.appendChild(empty);
@@ -6184,6 +6459,7 @@ function renderShop() {
     const card = document.createElement('article');
     card.className = 'shop-card';
     const variants = Array.isArray(item.variants) ? item.variants : null;
+    const isRoomSurface = item.category === 'wall' || item.category === 'floor';
     const lockedBackground = item.category === 'backgrounds' && !!shopItemCareerLockMessage(item);
     const artFrame = document.createElement('div');
     artFrame.className = 'shop-art-frame' + (lockedBackground ? ' locked-background' : '');
@@ -6193,7 +6469,10 @@ function renderShop() {
     art.height = Math.round((item.category === 'backgrounds' ? 250 : 120) * artPixelRatio);
     art.setAttribute('role', 'img');
     art.setAttribute('aria-label', item.category + ' image');
-    drawStorageThumbnail(art, { catalogId: item.id, verticalOffset: 4 * artPixelRatio });
+    // Wall and floor art is cut on demand, so it comes through its own thumbnail
+    // painter rather than the storage one.
+    if (isRoomSurface) drawSurfaceThumb(art, item.id);
+    else drawStorageThumbnail(art, { catalogId: item.id, verticalOffset: 4 * artPixelRatio });
     artFrame.appendChild(art);
     if (variants) {
       const variantSwatches = document.createElement('div');
@@ -6203,7 +6482,8 @@ function renderShop() {
         const swatch = document.createElement('canvas');
         swatch.width = 44;
         swatch.height = 44;
-        drawStorageThumbnail(swatch, { catalogId: variantId });
+        if (isRoomSurface) drawSurfaceThumb(swatch, variantId);
+        else drawStorageThumbnail(swatch, { catalogId: variantId });
         variantSwatches.appendChild(swatch);
       });
       artFrame.appendChild(variantSwatches);
@@ -6248,7 +6528,9 @@ function renderShop() {
     const owned = S.inventory.includes(item.id);
     const ownedVariants = variants ? variants.filter(([variantId]) => S.inventory.includes(variantId)) : [];
     const allVariantsOwned = !!variants && ownedVariants.length >= variants.length;
-    const isRoomSurface = item.category === 'wall' || item.category === 'floor';
+    // A wall or floor sold as a family is bought through the picker rather than
+    // applied, because which finish you get is the choice being made.
+    const surfaceVariants = isRoomSurface && !!variants;
     const isEquipped = isRoomSurface && (item.category === 'wall'
       ? S.roomWallId === item.id : S.roomFloorId === item.id);
     const unlockedRareFurniture = shopCategory === 'furniture' && S.rareFurnitureShopUnlocked && item.category === 'furniture';
@@ -6258,18 +6540,24 @@ function renderShop() {
     const buy = document.createElement('button');
     buy.type = 'button';
     buy.className = 'shop-buy';
-    buy.textContent = careerLockMessage ? 'Locked' : isRoomSurface
-      ? owned ? isEquipped ? 'Applied' : 'Apply' : available ? 'Buy' : 'Offer ended'
-      : allVariantsOwned ? 'Owned'
-        : variants ? 'Buy'
-          : owned ? 'Owned' : available ? 'Buy' : 'Offer ended';
-    buy.disabled = !!careerLockMessage || (isRoomSurface
-      ? !available || (owned && isEquipped) : variants ? allVariantsOwned : owned || !available);
+    buy.textContent = careerLockMessage ? 'Locked' : surfaceVariants
+      ? allVariantsOwned ? 'Owned' : 'Buy'
+      : isRoomSurface
+        ? owned ? isEquipped ? 'Applied' : 'Apply' : available ? 'Buy' : 'Offer ended'
+        : allVariantsOwned ? 'Owned'
+          : variants ? 'Buy'
+            : owned ? 'Owned' : available ? 'Buy' : 'Offer ended';
+    buy.disabled = !!careerLockMessage || (surfaceVariants
+      ? allVariantsOwned
+      : isRoomSurface
+        ? !available || (owned && isEquipped)
+        : variants ? allVariantsOwned : owned || !available);
     buy.onclick = () => {
-      if (isRoomSurface && owned) equipRoomSurface(item.id);
+      if (surfaceVariants) openJeansColourPicker(item);
+      else if (isRoomSurface && owned) equipRoomSurface(item.id);
       else if (variants) openJeansColourPicker(item);
       else purchaseShopItem(item.id);
-    };  
+    };
     info.appendChild(buy);
     if (wish) {
       const expiry = document.createElement('p');
@@ -6302,67 +6590,112 @@ function toggleWishlist(id) {
   toast('Saved to your wishlist for 7 days');
 }
 
-function canvasHasArt(canvas) {
-  try {
-    const data = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data;
-    for (let index = 0; index < data.length; index += 244) {
-      if (data[index + 3] < 200) continue;
-      if (Math.abs(data[index] - 245) > 6 || Math.abs(data[index + 1] - 239) > 6 || Math.abs(data[index + 2] - 235) > 6) return true;
-    }
-    return false;
-  } catch (error) {
-    return true;
+// The variant picker: one shop card can stand for a product sold in several
+// colours or finishes, and this is where the player picks which one to buy. It
+// started as the jeans colour picker and now serves clothing, pet beds, walls
+// and floors. One option is shown at a time, centred on the console's own screen
+// in its own box, with an arrow either side to flick through the rest and a
+// Cancel/Buy pair under the picture.
+const variantPicker = {
+  item: null,
+  options: [],
+  index: 0,
+};
+
+function variantPickerIsOpen() {
+  const panel = $('#variant-picker');
+  return !!panel && !panel.classList.contains('hidden');
+}
+
+function openJeansColourPicker(item) {
+  if (!S || !item || !Array.isArray(item.variants)) return;
+  // Anything already owned is left out, so the arrows only walk through what is
+  // still on offer.
+  const options = item.variants
+    .filter(([variantId]) => !S.inventory.includes(variantId))
+    .map(([variantId, label]) => ({ id: variantId, label, item: shopItemById(variantId) }));
+  if (!options.length) { toast('You own every version of this item'); return; }
+  variantPicker.item = item;
+  variantPicker.options = options;
+  variantPicker.index = 0;
+  const title = $('#variant-picker-title');
+  if (title) title.textContent = 'Choose a ' + (item.variantsLabel || 'colour');
+  const panel = $('#variant-picker');
+  if (!panel) return;
+  panel.classList.remove('hidden');
+  renderVariantPicker();
+}
+
+function renderVariantPicker() {
+  const item = variantPicker.item;
+  const option = variantPicker.options[variantPicker.index];
+  if (!item || !option) return;
+  const isSurface = item.category === 'wall' || item.category === 'floor';
+  const art = $('#variant-picker-art');
+  if (art) {
+    const pixelRatio = Math.min(3, window.devicePixelRatio || 1);
+    const width = Math.max(120, Math.round((art.clientWidth || 200) * pixelRatio));
+    const height = Math.max(90, Math.round((art.clientHeight || 150) * pixelRatio));
+    if (art.width !== width) art.width = width;
+    if (art.height !== height) art.height = height;
+    if (isSurface) drawSurfaceThumb(art, option.id);
+    else drawStorageThumbnail(art, { catalogId: option.id, verticalOffset: 4 * pixelRatio });
+    art.setAttribute('aria-label', item.name + ', ' + option.label);
+  }
+  const name = $('#variant-picker-name');
+  if (name) name.textContent = option.label;
+  const price = $('#variant-picker-price');
+  if (price) {
+    price.textContent = option.item && option.item.price ? option.item.price + ' coins' : '';
+  }
+  // One option means the arrows have nothing to do, so they step out of the way.
+  const many = variantPicker.options.length > 1;
+  const prev = $('#variant-picker-prev');
+  const next = $('#variant-picker-next');
+  if (prev) prev.classList.toggle('hidden', !many);
+  if (next) next.classList.toggle('hidden', !many);
+  const buy = $('#variant-picker-buy');
+  if (buy) {
+    buy.disabled = false;
+    buy.textContent = 'Buy';
   }
 }
 
-function openJeansColourPicker(item) {  const backdrop = $('#jeans-colour-backdrop');
-  const options = $('#jeans-colour-options');
-  if (!S || !backdrop || !options || !item || !Array.isArray(item.variants)) return;
-  options.innerHTML = '';
-  const artPixelRatio = Math.min(3, window.devicePixelRatio || 1);
-  item.variants.forEach(([variantId, label]) => {
-    if (S.inventory.includes(variantId)) return;
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'jeans-colour-option';
-    const art = document.createElement('canvas');
-    art.className = 'jeans-colour-art';
-    art.width = Math.round(120 * artPixelRatio);
-    art.height = Math.round(90 * artPixelRatio);
-    art.setAttribute('role', 'img');
-    art.setAttribute('aria-label', label + ' jeans');
-    drawStorageThumbnail(art, { catalogId: variantId, verticalOffset: 4 * artPixelRatio });
-    const name = document.createElement('span');
-    name.textContent = label;
-    let preview = art;
-    if (!canvasHasArt(art)) {
-      const crop = ASSET_CROPS[variantId];
-      const source = crop && typeof ASSET_FILES !== 'undefined' ? ASSET_FILES[crop.img] : '';
-      if (source) {
-        const img = document.createElement('img');
-        img.className = 'jeans-colour-art';
-        img.src = source;
-        img.alt = label + ' jeans';
-        img.draggable = false;
-        preview = img;
-      }
-    }
-    button.append(preview, name);
-    button.onclick = () => {
-      closeJeansColourPicker();
-      purchaseShopItem(variantId);
-    };
-    options.appendChild(button);
-  });
-  if (!options.children.length) { toast('You own every version of this item'); return; }
-  const title = $('#jeans-colour-title');
-  if (title) title.textContent = 'Choose a ' + (item.variantsLabel || 'colour');
-  backdrop.classList.remove('hidden');
+function stepVariantPicker(direction) {
+  const count = variantPicker.options.length;
+  if (count < 2) return;
+  variantPicker.index = (variantPicker.index + direction + count) % count;
+  if (window.GameAudio) GameAudio.play('click');
+  renderVariantPicker();
 }
 
 function closeJeansColourPicker() {
-  const backdrop = $('#jeans-colour-backdrop');
-  if (backdrop) backdrop.classList.add('hidden');
+  const panel = $('#variant-picker');
+  if (panel) panel.classList.add('hidden');
+  variantPicker.item = null;
+  variantPicker.options = [];
+  variantPicker.index = 0;
+}
+
+function buyVariantPickerOption() {
+  const option = variantPicker.options[variantPicker.index];
+  if (!option) return;
+  closeJeansColourPicker();
+  purchaseShopItem(option.id);
+}
+
+function initVariantPicker() {
+  const prev = $('#variant-picker-prev');
+  const next = $('#variant-picker-next');
+  const cancel = $('#variant-picker-cancel');
+  const buy = $('#variant-picker-buy');
+  if (prev) prev.onclick = () => stepVariantPicker(-1);
+  if (next) next.onclick = () => stepVariantPicker(1);
+  if (cancel) cancel.onclick = () => {
+    if (window.GameAudio) GameAudio.play('cancel');
+    closeJeansColourPicker();
+  };
+  if (buy) buy.onclick = buyVariantPickerOption;
 }
 
 function purchaseShopItem(id) {
@@ -6767,8 +7100,10 @@ function drawMoodPortrait() {
     ? avatarArt._cropMeta : { mx: 0, my: 0, mw: 1, mh: 1 };
   let faceBox = { x: previewW * 0.2, y: previewH * 0.02, w: previewW * 0.6, h: previewH * 0.34 };
   if (avatarArt) {
-    const topInset = Math.round(previewH * 0.12);
-    const bottomInset = Math.round(previewH * 0.05);
+    // The insets drawAvatarPreview used, so the crop is worked out from where
+    // the character really landed in the preview.
+    const topInset = Math.round(previewH * AVATAR_PREVIEW_TOP_INSET);
+    const bottomInset = Math.round(previewH * AVATAR_PREVIEW_BOTTOM_INSET);
     const availableHeight = previewH - topInset - bottomInset;
     const previewScale = Math.min(
       (previewW - 24) / (avatarArt.width * previewMeta.mw),
@@ -6781,11 +7116,16 @@ function drawMoodPortrait() {
     const frameX = (previewW - contentW) / 2;
     const frameY = topInset + (availableHeight - contentH) / 2;
     const clothingFrame = clothingCanvasFrame(frameX, frameY, contentW, contentH, look);
+    const headTop = clothingFrame.y + clothingFrame.h * 0.005;
+    const headHeight = clothingFrame.h * 0.4;
+    // A little room above the head, so the character sits down in the square
+    // instead of pressing against the portrait's top border.
+    const headroom = headHeight * 0.12;
     faceBox = {
       x: clothingFrame.x + clothingFrame.w * 0.15,
-      y: clothingFrame.y + clothingFrame.h * 0.005,
+      y: headTop - headroom,
       w: clothingFrame.w * 0.7,
-      h: clothingFrame.h * 0.4,
+      h: headHeight + headroom,
     };
   }
   const fit = Math.min(canvas.width / faceBox.w, canvas.height / faceBox.h);
@@ -8585,6 +8925,8 @@ initTasks();
 initShop();
 initDecorate();
 initProfile();
+initDressCategoryTabs();
+initConsoleRoundKeys();
 initWorkPayout();
 initMultiplierCoinOffer();
 initScreenNavScroll();
@@ -9614,23 +9956,16 @@ function redeemMultiplierCoin() {
 
 function renderProfile() {
   if (!S) return;
-  $('#profile-name').textContent = S.name;
-  $('#profile-career').textContent = careerName();
-  $('#unlimitedbadge').classList.toggle('hidden', !S.unlimitedMoney);
+  const nameField = $('#profile-name');
+  if (nameField) nameField.textContent = S.name;
+  const careerField = $('#profile-career');
+  if (careerField) careerField.textContent = careerName();
+  const unlimitedBadge = $('#unlimitedbadge');
+  if (unlimitedBadge) unlimitedBadge.classList.toggle('hidden', !S.unlimitedMoney);
   const wakeInput = $('#waketime');
   if (wakeInput) {
     const minutes = wakeMinutes();
     wakeInput.value = String(Math.floor(minutes / 60)).padStart(2, '0') + ':' + String(minutes % 60).padStart(2, '0');
-  }
-  const giftPanel = $('#gift-panel');
-  if (giftPanel) {
-    const showEntry = !!LIFE_BALANCE.developerCodes;
-    const redeem = $('#redeemgift');
-    const form = $('#giftform');
-    if (redeem) redeem.classList.toggle('hidden', !showEntry);
-    if (!showEntry && form) form.classList.add('hidden');
-    const codesActive = !!(S.unlimitedMoney || S.unlimitedEnergy || S.unlockAllItems || S.unlockNowGiftActive || S.rareFindsGiftActive || S.fillNeedsGiftActive || S.openShopGiftActive);
-    giftPanel.classList.toggle('hidden', !showEntry && !codesActive);
   }
   renderActiveGiftCodes();
   drawProfileAvatar();
@@ -9776,26 +10111,79 @@ function renderStarJar() {
   const button = $('#star-jar-button');
   if (!view || !img) return;
   if (!starJarPopTimer) {
-    // Once it has popped, the last frame stays up for the rest of the day:
-    // full glitter, cork off.
+    // Once it has popped, the bottle stays up for the rest of the day: full of
+    // glitter and standing open, with no cork and nothing floating above it. The
+    // popped frame is cropped down to the bottle itself (see the is-popped rules
+    // in style.css), so the box is back to the level art's shape.
     const src = view.claimed
       ? STAR_JAR_POP_FRAMES[STAR_JAR_POP_FRAMES.length - 1]
       : 'assets/star-jar/level-' + view.level + '.png';
     if (img.getAttribute('src') !== src) img.src = src;
-    img.classList.toggle('is-pop', view.claimed);
   }
   if (button) {
     button.classList.toggle('is-ready', view.ready);
+    // The crop only applies once the animation is over. renderStarJar runs on the
+    // game's one-second tick as well, so the pop timer has to be checked here or
+    // the frame would be cropped to the bottle while the cork is still flying.
+    button.classList.toggle('is-popped', view.claimed && !starJarPopTimer);
     button.setAttribute('aria-label', view.ready
       ? 'Daily star jar, full. Tap to open it.'
       : 'Daily star jar');
   }
   if (note) {
-    if (view.claimed) note.textContent = 'Popped for today. It rests until morning.';
+    if (view.claimed) note.textContent = 'Congrats! You filled your jar today!';
     else if (view.full) note.textContent = 'It\'s full. Give it a little tap.';
     else if (view.jar.fills > 0) note.textContent = 'Filling up, gently. There\'s no rush.';
     else note.textContent = 'It fills as your mood jars do.';
   }
+}
+
+// A full jar, once tapped, leaves its little panel and fills the console's
+// screen, so the pop has the whole display to play in. The panel is pinned over
+// the screen's own rectangle rather than the whole phone, because the plastic
+// shell around it is the console, not the display.
+function beginStarJarPop() {
+  const panel = $('#star-jar-panel');
+  const stage = $('#star-jar-button');
+  const screen = $('#console-screen');
+  if (!panel || !stage || !screen) return;
+  const rect = screen.getBoundingClientRect();
+  if (rect.width < 2 || rect.height < 2) return;
+  // The popped jar is drawn on a 325×446 canvas for the same body width the
+  // level art draws at 280×296, so the body width is what has to fit inside the
+  // screen, with a little air on every side.
+  const room = 0.94;
+  const width = Math.max(80, Math.min(
+    rect.width * room * 280 / 325,
+    rect.height * room * 280 / 446,
+  ));
+  panel.style.setProperty('--jar-pop-top', Math.round(rect.top) + 'px');
+  panel.style.setProperty('--jar-pop-left', Math.round(rect.left) + 'px');
+  panel.style.setProperty('--jar-pop-width', Math.round(rect.width) + 'px');
+  panel.style.setProperty('--jar-pop-height', Math.round(rect.height) + 'px');
+  stage.style.setProperty('--level-w', Math.round(width) + 'px');
+  // The whole popped frame plays here, cork and all, so the crop that leaves
+  // only the bottle is taken off for the duration.
+  stage.classList.remove('is-popped');
+  stage.classList.add('is-pop');
+  panel.classList.add('is-popping');
+}
+
+function endStarJarPop() {
+  const panel = $('#star-jar-panel');
+  const stage = $('#star-jar-button');
+  if (panel) {
+    panel.classList.remove('is-popping');
+    ['--jar-pop-top', '--jar-pop-left', '--jar-pop-width', '--jar-pop-height']
+      .forEach((name) => panel.style.removeProperty(name));
+  }
+  if (!stage) return;
+  // Leaving Profile part way through the pop must not cut the cork's flight
+  // short, so the full frame is only given up once the animation has finished.
+  if (!starJarPopTimer) stage.classList.remove('is-pop');
+  stage.style.removeProperty('--level-w');
+  const view = starJarView();
+  stage.classList.toggle('is-popped', !!(view && view.claimed && !starJarPopTimer));
 }
 
 function playStarJarPop(onDone) {
@@ -9805,7 +10193,6 @@ function playStarJarPop(onDone) {
     return;
   }
   if (starJarPopTimer) clearTimeout(starJarPopTimer);
-  img.classList.add('is-pop');
   let frame = 0;
   const step = () => {
     img.src = STAR_JAR_POP_FRAMES[frame];
@@ -9839,8 +10226,10 @@ function openStarJar() {
   renderStarJar();
   if (window.GameAudio) GameAudio.play('plan', { musical: true });
   toast('The star jar popped. +' + coins + ' coins');
+  beginStarJarPop();
   playStarJarPop(() => {
     renderStarJar();
+    endStarJarPop();
     save();
   });
 }
@@ -9957,9 +10346,30 @@ function initSettings() {
       '<label class="settings-slider" for="settings-sfx"><span><span>Sound effects volume</span><output id="settings-sfx-value" for="settings-sfx">70%</output></span><input id="settings-sfx" type="range" min="0" max="100" step="1" value="70"></label>' +
       '<label class="settings-toggle" for="settings-music-enabled"><span>Music</span><input id="settings-music-enabled" type="checkbox" checked></label>' +
       '<label class="settings-slider" for="settings-music"><span><span>Music volume</span><output id="settings-music-value" for="settings-music">30%</output></span><input id="settings-music" type="range" min="0" max="100" step="1" value="30"></label>' +
+      '<button id="settings-test-sound" class="settings-test-sound" type="button">Test sound</button>' +
+      '<p id="settings-test-sound-status" class="settings-test-sound-status" role="status" aria-live="polite"></p>' +
       '<label class="settings-haptics" for="settings-haptics"><span>Haptic Feedback</span><input id="settings-haptics" type="checkbox" checked></label>' +
+      // Edit Body lives here rather than on the Profile screen, which no longer
+      // shows a character box of its own.
+      '<button id="settings-edit-body" class="settings-edit-body" type="button">Edit Body</button>' +
+      '<p id="settings-edit-body-status" class="settings-edit-body-status" role="status" aria-live="polite"></p>' +
+      // Daily goals moved here from Profile.
+      '<div class="settings-wake">' +
+        '<label for="waketime">Wake-up time</label>' +
+        '<input id="waketime" type="time" value="06:00">' +
+        '<p class="settings-note">Your mood jars reset at your wake-up time. They only fill up, from real tasks.</p>' +
+      '</div>' +
       '<div class="settings-theme"><span id="settings-theme-label">Background</span><div id="settings-theme-picker" class="settings-theme-picker" role="radiogroup" aria-labelledby="settings-theme-label"></div></div>' +
       '<label class="settings-toggle" for="settings-theme-motion"><span>Moving background</span><input id="settings-theme-motion" type="checkbox"></label>' +
+    '</div>' +
+    '<div class="settings-redeem">' +
+      '<label for="settings-gift-code">Redeem a code</label>' +
+      '<div class="settings-redeem-row">' +
+        '<input id="settings-gift-code" maxlength="40" autocomplete="off" autocapitalize="none" placeholder="Gift code">' +
+        '<button id="settings-gift-redeem" class="primary" type="button">Redeem</button>' +
+      '</div>' +
+      '<p id="settings-gift-message" class="settings-gift-message" role="status" aria-live="polite"></p>' +
+      '<div id="active-gift-codes" class="active-gift-codes hidden" aria-live="polite"></div>' +
     '</div>' +
     '<details class="settings-credits"><summary>Audio credits</summary><div id="settings-credits-body" class="settings-credits-body"></div></details>' +
     '<button id="settings-report-bug" class="settings-report-button" type="button">Report Bug</button>' +
@@ -9999,6 +10409,14 @@ function initSettings() {
     syncInterfaceThemeControls();
     $('#settings-sfx-value').textContent = settings.soundEffects + '%';
     $('#settings-music-value').textContent = settings.music + '%';
+    // The wake-up time and the codes that are switched on are read from the save
+    // each time the panel opens, so they always match what the game is doing.
+    const wakeInput = $('#waketime');
+    if (wakeInput && S) {
+      const minutes = wakeMinutes();
+      wakeInput.value = String(Math.floor(minutes / 60)).padStart(2, '0') + ':' + String(minutes % 60).padStart(2, '0');
+    }
+    renderActiveGiftCodes();
   };
   const saveSetting = () => { if (S) save(); };
   const updateVolume = (key, input, output) => {
@@ -10032,6 +10450,67 @@ function initSettings() {
   backdrop.addEventListener('click', (event) => {
     if (event.target === backdrop) closeSettings();
   });
+  const giftCodeInput = $('#settings-gift-code');
+  const giftCodeButton = $('#settings-gift-redeem');
+  const giftCodeMessage = $('#settings-gift-message');
+  const redeemFromSettings = () => {
+    if (!giftCodeInput) return;
+    const result = applyGiftCode(giftCodeInput.value);
+    if (giftCodeMessage) giftCodeMessage.textContent = result.message;
+    if (result.ok) {
+      giftCodeInput.value = '';
+      if (window.GameAudio) GameAudio.play('confirm');
+    } else if (window.GameAudio) {
+      GameAudio.play('error');
+    }
+  };
+  if (giftCodeButton) giftCodeButton.addEventListener('click', redeemFromSettings);
+  const testSoundButton = $('#settings-test-sound');
+  if (testSoundButton) {
+    testSoundButton.addEventListener('click', () => {
+      const output = $('#settings-test-sound-status');
+      const say = (text) => { if (output) output.textContent = text; };
+      if (!window.GameAudio) { say('The audio module did not load.'); return; }
+      if (typeof GameAudio.testSound !== 'function') { say('This build has no sound test.'); return; }
+      say('Playing…');
+      GameAudio.testSound().then(say).catch((error) => say('Sound test failed: ' + error));
+    });
+  }
+  // The sheet opens above Settings, so the player comes back here after pressing
+  // Change and the confirmation lands on the line under the button.
+  const editBodyButton = $('#settings-edit-body');
+  if (editBodyButton) {
+    editBodyButton.addEventListener('click', () => {
+      const status = $('#settings-edit-body-status');
+      if (status) status.textContent = '';
+      openEditBody();
+    });
+  }
+  // The wake-up time decides when the daily mood jars reset, and it is set here
+  // rather than on the Profile screen.
+  const wakeInput = $('#waketime');
+  if (wakeInput) {
+    wakeInput.addEventListener('change', () => {
+      if (!S) return;
+      const parts = String(wakeInput.value || '06:00').split(':').map(Number);
+      const minutes = (parts[0] || 0) * 60 + (parts[1] || 0);
+      S.wakeMinutes = Math.max(0, Math.min(23 * 60 + 59, minutes));
+      ensureGoalDay();
+      noteGoalMorning();
+      save();
+      updateUI();
+      if (window.GameAudio) GameAudio.play('confirm');
+      toast('Wake-up time saved. Daily goals reset then.');
+    });
+  }
+  if (giftCodeInput) {
+    giftCodeInput.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        redeemFromSettings();
+      }
+    });
+  }
   $('#settings-report-bug').addEventListener('click', () => {
     bugReportForm.classList.remove('hidden');
     bugReportStatus.textContent = '';
@@ -10124,7 +10603,14 @@ function initSettings() {
     $('#li-user').focus({ preventScroll: true });
   });
   document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && !backdrop.classList.contains('hidden')) closeSettings();
+    if (event.key !== 'Escape') return;
+    // The Edit Body sheet sits above Settings, so it takes the Escape first.
+    const editBodyBackdrop = $('#editbody-backdrop');
+    if (editBodyBackdrop && !editBodyBackdrop.classList.contains('hidden')) {
+      cancelEditBody();
+      return;
+    }
+    if (!backdrop.classList.contains('hidden')) closeSettings();
   });
   document.addEventListener('pointerdown', unlockAudioPlayback);
   document.addEventListener('keydown', unlockAudioPlayback);

@@ -34,24 +34,35 @@ final class LocalGameServer {
     }
 
     private func startListener() {
+        // A fixed port matters: Web Storage is per origin, and a port that changed
+        // every launch would give the game a brand new origin each time, wiping
+        // the player's save and their sound settings. If the port is taken, fall
+        // back to any free one.
+        listen(on: LocalGameServer.preferredPort, fallbackToAnyPort: true)
+    }
+
+    private func listen(on port: NWEndpoint.Port, fallbackToAnyPort: Bool) {
         do {
             let parameters = NWParameters.tcp
             parameters.allowLocalEndpointReuse = true
-            parameters.requiredLocalEndpoint = .hostPort(host: NWEndpoint.Host("127.0.0.1"), port: .any)
+            parameters.requiredLocalEndpoint = .hostPort(host: NWEndpoint.Host("127.0.0.1"), port: port)
             let listener = try NWListener(using: parameters)
             self.listener = listener
             listener.stateUpdateHandler = { [weak self, weak listener] state in
                 guard let self, let listener else { return }
                 switch state {
                 case .ready:
-                    guard let port = listener.port,
-                          let url = URL(string: "http://127.0.0.1:\(port.rawValue)/index.html")
+                    guard let boundPort = listener.port,
+                          let url = URL(string: "http://127.0.0.1:\(boundPort.rawValue)/index.html")
                     else {
                         self.finish(nil)
                         return
                     }
                     self.pageURL = url
                     self.finish(url)
+                case .failed where fallbackToAnyPort:
+                    self.listener = nil
+                    self.listen(on: .any, fallbackToAnyPort: false)
                 case .failed, .cancelled:
                     self.finish(nil)
                 default:
@@ -63,9 +74,16 @@ final class LocalGameServer {
             }
             listener.start(queue: queue)
         } catch {
-            finish(nil)
+            if fallbackToAnyPort {
+                listen(on: .any, fallbackToAnyPort: false)
+            } else {
+                finish(nil)
+            }
         }
     }
+
+    /// The port the game is always served on, so its saved data keeps its origin.
+    static let preferredPort = NWEndpoint.Port(rawValue: 41723) ?? .any
 
     private func finish(_ url: URL?) {
         let completions = pending
@@ -162,6 +180,11 @@ private extension LocalGameServer {
         all["Content-Length"] = String(body.count)
         all["Connection"] = "close"
         all["Accept-Ranges"] = "bytes"
+        // The files come from inside the app, so they are already local: caching
+        // them only risks WebKit running yesterday's script after an update.
+        all["Cache-Control"] = "no-store, no-cache, must-revalidate"
+        all["Pragma"] = "no-cache"
+        all["Expires"] = "0"
         var head = "HTTP/1.1 \(status)\r\n"
         for (key, value) in all { head += "\(key): \(value)\r\n" }
         head += "\r\n"

@@ -6,6 +6,7 @@
 <title>My Dream Life</title>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="console.css">
+<link rel="stylesheet" href="keyboard.css">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23f7a8c4'/%3E%3C/svg%3E">
 </head>
@@ -77,14 +78,14 @@
   </header>
     </div>
   <nav id="screen-nav" aria-label="Game screens">
-    <button id="roomtab" class="screen-tab console-key on" type="button" data-console-slot="1"><span class="console-key-shadow" aria-hidden="true"></span><span class="console-key-face"><span class="console-key-label">Room</span></span></button>
-    <button id="dressuptab" class="screen-tab console-key" type="button" data-console-slot="2"><span class="console-key-shadow" aria-hidden="true"></span><span class="console-key-face"><span class="console-key-label">Dress Up</span></span></button>
-    <button id="collectiontab" class="screen-tab console-key" type="button" data-console-slot="3"><span class="console-key-shadow" aria-hidden="true"></span><span class="console-key-face"><span class="console-key-label">Collection</span></span></button>
-    <button id="weekly-streak-button" class="screen-tab console-key" type="button" data-console-slot="4"><span class="console-key-shadow" aria-hidden="true"></span><span class="console-key-face"><span class="console-key-label">Streaks</span></span></button>
-    <button id="tasktab" class="screen-tab console-key" type="button" data-console-slot="5"><span class="console-key-shadow" aria-hidden="true"></span><span class="console-key-face"><span class="console-key-label">Tasks</span></span></button>
-    <button id="shoptab" class="screen-tab console-key" type="button" data-console-slot="6"><span class="console-key-shadow" aria-hidden="true"></span><span class="console-key-face"><span class="console-key-label">Shop</span></span></button>
-    <button id="decortab" class="screen-tab console-key" type="button" data-console-slot="7"><span class="console-key-shadow" aria-hidden="true"></span><span class="console-key-face"><span class="console-key-label">Decorate</span></span></button>
-    <button id="profiletab" class="screen-tab console-key" type="button" data-console-slot="8"><span class="console-key-shadow" aria-hidden="true"></span><span class="console-key-face"><span class="console-key-label">Profile</span></span></button>
+    <button id="roomtab" class="screen-tab console-key on" type="button" data-console-slot="1" aria-label="Room"><span class="console-key-shadow" aria-hidden="true"></span><span class="console-key-face"><img class="console-key-icon" src="assets/Button%20Icons/Room%20Button%20Icon.png" alt="" aria-hidden="true" draggable="false"><span class="console-key-label"></span></span></button>
+    <button id="dressuptab" class="screen-tab console-key" type="button" data-console-slot="2" aria-label="Dress Up"><span class="console-key-shadow" aria-hidden="true"></span><span class="console-key-face"><img class="console-key-icon" src="assets/Button%20Icons/dress%20up%20button%20icon.png" alt="" aria-hidden="true" draggable="false"><span class="console-key-label"></span></span></button>
+    <button id="collectiontab" class="screen-tab console-key" type="button" data-console-slot="3" aria-label="Collection"><span class="console-key-shadow" aria-hidden="true"></span><span class="console-key-face"><img class="console-key-icon" src="assets/Button%20Icons/Collection%20Button%20Icon.png" alt="" aria-hidden="true" draggable="false"><span class="console-key-label"></span></span></button>
+    <button id="weekly-streak-button" class="screen-tab console-key" type="button" data-console-slot="4" aria-label="Streaks"><span class="console-key-shadow" aria-hidden="true"></span><span class="console-key-face"><img class="console-key-icon" src="assets/Button%20Icons/Streaks%20Button%20Icon.png" alt="" aria-hidden="true" draggable="false"><span class="console-key-label"></span></span></button>
+    <button id="tasktab" class="screen-tab console-key" type="button" data-console-slot="5" aria-label="Tasks"><span class="console-key-shadow" aria-hidden="true"></span><span class="console-key-face"><img class="console-key-icon" src="assets/Button%20Icons/Tasks%20Button%20Icon.png" alt="" aria-hidden="true" draggable="false"><span class="console-key-label"></span></span></button>
+    <button id="shoptab" class="screen-tab console-key" type="button" data-console-slot="6" aria-label="Shop"><span class="console-key-shadow" aria-hidden="true"></span><span class="console-key-face"><img class="console-key-icon" src="assets/Button%20Icons/Shop%20button%20icon.png" alt="" aria-hidden="true" draggable="false"><span class="console-key-label"></span></span></button>
+    <button id="decortab" class="screen-tab console-key" type="button" data-console-slot="7" aria-label="Decorate"><span class="console-key-shadow" aria-hidden="true"></span><span class="console-key-face"><img class="console-key-icon" src="assets/Button%20Icons/Decorate%20Button%20Icon.png" alt="" aria-hidden="true" draggable="false"><span class="console-key-label"></span></span></button>
+    <button id="profiletab" class="screen-tab console-key" type="button" data-console-slot="8" aria-label="Profile"><span class="console-key-shadow" aria-hidden="true"></span><span class="console-key-face"><img class="console-key-icon" src="assets/Button%20Icons/Profile%20Button%20Icon.png" alt="" aria-hidden="true" draggable="false"><span class="console-key-label"></span></span></button>
   </nav>
   <div id="screen-nav-scroll" aria-hidden="true"><div id="screen-nav-scroll-thumb"></div></div>
   <div id="console-screen">
@@ -299,6 +300,7 @@
     <nav id="shopcats" aria-label="Shop categories">
       <button class="shop-category on" data-shop-category="rare" type="button">Rare Finds</button>
       <button class="shop-category" data-shop-category="furniture" type="button">Furniture</button>
+      <button class="shop-category" data-shop-category="walls-floors" type="button">Walls &amp; Floors</button>
       <button class="shop-category" data-shop-category="backgrounds" type="button">Backgrounds</button>
       <button class="shop-category" data-shop-category="hobby" type="button">Hobby</button>
       <button class="shop-category" data-shop-category="clothing" type="button">Clothing</button>
@@ -326,17 +328,6 @@
         <img id="star-jar-image" alt="" src="assets/star-jar/level-0.png" draggable="false">
       </button>
     </section>
-    <div class="profile-hero profile-panel">
-      <div class="profile-avatar-column">
-        <div class="profile-avatar-frame"><canvas id="profilecv" width="440" height="560"></canvas></div>
-        <button id="editbody" class="edit-body-button" type="button">Edit Body</button>
-      </div>
-      <div class="profile-summary">
-        <h2 id="profile-name"></h2>
-        <p id="profile-career"></p>
-        <span id="unlimitedbadge" class="unlimited-badge hidden">Unlimited funds unlocked</span>
-      </div>
-    </div>
     <section class="profile-panel">
       <div class="profile-section-heading"><div><h3>Hobby Skills</h3></div></div>
       <div id="skilllist"></div>
@@ -345,12 +336,6 @@
       <div class="profile-section-heading"><div><h3 id="careerheading">Career</h3><p id="careerposition"></p></div><span id="careerlevelbadge" class="profile-badge"></span></div>
       <p id="careerprogresslabel" class="profile-muted"></p>
       <div id="careerladder"></div>
-    </section>
-    <section class="profile-panel" id="wake-panel">
-      <div class="profile-section-heading"><div><h3>Daily goals</h3><p>Jars reset at your wake-up time. They only fill up, from real tasks.</p></div></div>
-      <label class="wake-time-label">Wake-up time
-        <input id="waketime" type="time" value="06:00">
-      </label>
     </section>
     <section class="profile-panel">
       <div class="profile-section-heading"><div><h3>Streak Rewards</h3><p id="streaksummary"></p></div></div>
@@ -362,25 +347,10 @@
       <p id="multiplier-coin-status" class="profile-muted" aria-live="polite"></p>
       <button id="redeemmultiplier" class="profile-action" type="button">Use coin</button>
     </section>
-    <section id="gift-panel" class="profile-panel gift-panel">
-      <div class="profile-section-heading"><div><h3>Redeem a Gift</h3><p>Have a special code?</p></div></div>
-      <button id="redeemgift" class="profile-action" type="button">Redeem Gift</button>
-      <form id="giftform" class="inline-form hidden">
-        <label for="giftcode">Gift code</label>
-        <input id="giftcode" maxlength="40" autocomplete="off" required>
-        <div class="taskform-actions">
-          <button class="primary" type="submit">Redeem</button>
-          <button id="giftcancel" type="button">Cancel</button>
-        </div>
-      </form>
-      <div id="active-gift-codes" class="active-gift-codes hidden" aria-live="polite"></div>
-      <p id="giftmessage" class="profile-muted"></p>
-    </section>
   </section>
   <section id="dressupscreen" class="hidden">
-    <div class="dressup-top">
-      <button id="dresscancel" type="button">Cancel</button>
-      <button id="dresssave" class="primary" type="button">Save</button>
+    <div id="dressup-picker" class="dressup-picker">
+      <div id="dressitems"></div>
     </div>
     <div class="dressup-avatar-frame">
       <canvas id="dresscanvas" width="640" height="960"></canvas>
@@ -392,8 +362,6 @@
       </div>
     </div>
     <nav id="dresscategories" aria-label="Dress-up categories"></nav>
-    <div class="dressup-item-heading"><strong id="dresscategorytitle">Hair</strong><button id="dressreset" type="button">Reset</button></div>
-    <div id="dressitems"></div>
   </section>
   <section id="collectionscreen" class="hidden">
     <div class="collection-heading">
@@ -403,15 +371,38 @@
     <div id="collection-grid" class="collection-grid"></div>
   </section>
     </div>
+    <div id="variant-picker" class="variant-picker hidden" role="dialog" aria-modal="true" aria-labelledby="variant-picker-title">
+      <section class="variant-picker-card">
+        <h2 id="variant-picker-title">Choose a colour</h2>
+        <div class="variant-picker-row">
+          <button id="variant-picker-prev" class="variant-picker-arrow" type="button" aria-label="Previous option">‹</button>
+          <div class="variant-picker-stage">
+            <canvas id="variant-picker-art" width="480" height="320" role="img" aria-label="Chosen option"></canvas>
+          </div>
+          <button id="variant-picker-next" class="variant-picker-arrow" type="button" aria-label="Next option">›</button>
+        </div>
+        <p id="variant-picker-name" class="variant-picker-name"></p>
+        <p id="variant-picker-price" class="variant-picker-price"></p>
+        <div class="variant-picker-actions">
+          <button id="variant-picker-cancel" type="button">Cancel</button>
+          <button id="variant-picker-buy" class="primary" type="button">Buy</button>
+        </div>
+      </section>
+    </div>
   </div>
   <div id="console-slider" role="slider" tabindex="0" aria-label="Screen slider" aria-valuemin="0" aria-valuemax="1" aria-valuenow="1" aria-valuetext="Room and mood jars"></div>
   <div id="console-jar-tray">
     <div id="needs"></div>
   </div>
   <div id="console-grip" aria-hidden="true"></div>
-  <button id="console-gear" type="button" aria-label="Settings" aria-haspopup="dialog">
-    <span class="console-gear-shadow" aria-hidden="true"></span>
-    <span class="console-gear-face"></span>
+  <button id="console-back" class="console-round-key" type="button" aria-label="Back">
+    <span class="console-round-face console-round-back" aria-hidden="true"></span>
+  </button>
+  <button id="console-gear" class="console-round-key" type="button" aria-label="Settings" aria-haspopup="dialog">
+    <span class="console-round-face console-round-settings" aria-hidden="true"></span>
+  </button>
+  <button id="console-save" class="console-round-key" type="button" aria-label="Save game">
+    <span class="console-round-face console-round-save" aria-hidden="true"></span>
   </button>
   <button id="console-keychain" type="button" aria-label="Keychain"></button>
   </div>
@@ -508,14 +499,6 @@
   </section>
 </div>
 
-<div id="jeans-colour-backdrop" class="hidden" role="dialog" aria-modal="true" aria-labelledby="jeans-colour-title">
-  <section class="jeans-colour-card">
-    <h2 id="jeans-colour-title">Choose a colour</h2>
-    <div id="jeans-colour-options"></div>
-    <button id="jeans-colour-close" type="button">Cancel</button>
-  </section>
-</div>
-
 <div id="editbody-backdrop" class="hidden" role="dialog" aria-modal="true" aria-labelledby="editbody-title">
   <section class="editbody-card">
     <h2 id="editbody-title">Edit Body</h2>
@@ -523,7 +506,7 @@
     <div id="editbody-skin" class="editbody-choices"></div>
     <p class="editbody-label">Eye colour</p>
     <div id="editbody-eyes" class="editbody-choices"></div>
-    <p class="editbody-hint">Your character behind updates as you choose.</p>
+    <p class="editbody-hint">Your avatar changes when you press Change.</p>
     <div class="editbody-actions">
       <button id="editbody-change" class="primary" type="button">Change</button>
       <button id="editbody-cancel" type="button">Cancel</button>
@@ -574,5 +557,6 @@
 <script src="game.js"></script>
 <script src="weekly-streaks.js"></script>
 <script src="console.js"></script>
+<script src="keyboard.js"></script>
 </body>
 </html>

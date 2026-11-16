@@ -127,15 +127,10 @@
   ];
 
   const settings = loadSettings();
-  const raw = {};
-  const buffers = {};
-  let ctx = null;
-  let sfxBus = null;
-  let musicBus = null;
   let unlocked = false;
   let booted = false;
   let inGame = false;
-  let decoded = false;
+  let decoded = true;
   let screen = 'room';
   let desiredTrack = 'home';
   let currentTrack = '';
@@ -166,105 +161,218 @@
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(settings)); } catch (error) {}
   }
 
-  function ensureContext() {
-    if (ctx) return ctx;
-    const AudioContextType = window.AudioContext || window.webkitAudioContext;
-    if (!AudioContextType) return null;
-    ctx = new AudioContextType();
-    sfxBus = ctx.createGain();
-    musicBus = ctx.createGain();
-    sfxBus.connect(ctx.destination);
-    musicBus.connect(ctx.destination);
-    applyGains();
-    return ctx;
-  }
-
+  // No Web Audio at all: an AudioContext created inside a WKWebView can take
+  // over the app's audio session and leave plain <audio> elements silent, so the
+  // game never creates one. Everything below is elements only.
   function applyGains() {
-    if (!ctx || !sfxBus || !musicBus) return;
-    const sfx = settings.soundEnabled ? settings.soundEffects / 100 : 0;
-    const music = settings.musicEnabled ? settings.music / 100 : 0;
-    const now = ctx.currentTime;
-    sfxBus.gain.setTargetAtTime(sfx, now, 0.03);
-    musicBus.gain.setTargetAtTime(music, now, 0.08);
+    if (active && active.element) active.element.volume = musicVolume();
   }
 
   function listOf(file) {
     return Array.isArray(file) ? file : [file];
   }
 
-  async function fetchBuffer(url) {
-    const response = await fetch(url);
-    if (!response.ok) throw new Error('Could not load ' + url);
-    return response.arrayBuffer();
+  // Nothing is downloaded or decoded up front any more: an <audio> element
+  // fetches its own file the first time it plays, which keeps startup light and
+  // removes the whole "files not ready yet" failure mode.
+  function preload() {
+    decoded = true;
   }
 
-  async function preload() {
-    const jobs = [];
-    Object.keys(SFX).forEach((name) => {
-      jobs.push(Promise.all(listOf(SFX[name]).map((url) => fetchBuffer(url).catch(() => null))).then((items) => {
-        raw[name] = items.filter(Boolean);
-      }));
-    });
-    Object.keys(MUSIC).forEach((name) => {
-      jobs.push(fetchBuffer(MUSIC[name]).then((item) => { raw['music:' + name] = [item]; }).catch(() => {}));
-    });
-    await Promise.all(jobs);
-    if (ctx) await decodeAll();
+  // Every sound plays through a plain <audio> element. Web Audio decodes happily
+  // inside a WKWebView and can still come out silent — a suspended or
+  // interrupted context, a rate the audio session will not carry — and when that
+  // happens there is nothing to hear and nothing to catch. An element either
+  // plays or its promise rejects, so it is the one path worth relying on.
+  function elementAudio(url) {
+    const node = new Audio(url);
+    node.preload = 'auto';
+    return node;
   }
 
-  function decodeAll() {
-    if (!ctx || decoded) return Promise.resolve();
-    const jobs = Object.keys(raw).map((name) => Promise.all(raw[name].map((item) => ctx.decodeAudioData(item.slice(0)))).then((decodedBuffers) => {
-      buffers[name] = decodedBuffers;
-    }).catch(() => {}));
-    return Promise.all(jobs).then(() => {
-      decoded = true;
-      followScene();
-    });
+  function startElement(node) {
+    try {
+      const playing = node.play();
+      if (playing && playing.catch) playing.catch(() => {});
+    } catch (error) {}
+  }
+
+  function sfxVolume() {
+    return settings.soundEnabled ? settings.soundEffects / 100 : 0;
+  }
+
+  function musicVolume() {
+    return settings.musicEnabled ? settings.music / 100 : 0;
   }
 
   function unlock() {
-    const context = ensureContext();
-    if (!context) return;
-    if (context.state === 'suspended') context.resume().catch(() => {});
-    try {
-      const silence = context.createBuffer(1, 1, 22050);
-      const source = context.createBufferSource();
-      source.buffer = silence;
-      source.connect(context.destination);
-      source.start(0);
-    } catch (error) {}
+    const firstUnlock = !unlocked;
     unlocked = true;
-    decodeAll();
+    if (firstUnlock) {
+      // A silent element played inside the gesture satisfies iOS's autoplay rule
+      // for every element that follows.
+      try {
+        const primer = elementAudio(SFX.click);
+        primer.volume = 0;
+        startElement(primer);
+      } catch (error) {}
+    }
     followScene();
   }
 
+  // A test that ignores every setting and every gate: full volume, no volume
+  // slider, no "booted" check. It reports what actually happened so a failure
+  // can be told apart from a silent device.
+  function testSound() {
+    unlocked = true;
+    const url = SFX.coins;
+    const bridge = nativeAudio();
+    if (bridge) return nativeTestSound(bridge, url);
+    return new Promise((resolve) => {
+      let node;
+      try {
+        node = new Audio(url);
+        node.preload = 'auto';
+        node.volume = 1;
+      } catch (error) {
+        resolve('Could not create an audio element: ' + error.name);
+        return;
+      }
+      let settled = false;
+      const finish = (message) => {
+        if (settled) return;
+        settled = true;
+        resolve(message);
+      };
+      node.addEventListener('error', () => {
+        const code = node.error ? node.error.code : 0;
+        const meaning = { 1: 'loading was aborted', 2: 'a network error', 3: 'the file could not be decoded', 4: 'the file is not supported' }[code] || 'an unknown error';
+        finish('The audio file failed: ' + meaning + ' (code ' + code + ').');
+      });
+      node.addEventListener('playing', () => finish('Playing at full volume. If you hear nothing, the device is muted.'));
+      try {
+        const started = node.play();
+        if (started && started.catch) {
+          started.catch((error) => {
+            const name = error && error.name ? error.name : 'Error';
+            const meaning = name === 'NotAllowedError'
+              ? 'iOS blocked playback until the screen is tapped.'
+              : name === 'NotSupportedError'
+                ? 'the audio format was refused.'
+                : name === 'NotFoundError'
+                  ? 'the file could not be found.'
+                  : (error && error.message) || 'unknown.';
+            finish('Playback was refused: ' + meaning);
+          });
+        }
+      } catch (error) {
+        finish('Could not start playback: ' + error.name);
+      }
+      // Nothing reported either way after a moment: the element loaded but the
+      // app produced no sound.
+      setTimeout(() => finish('The file loaded, but nothing was reported as playing.'), 2500);
+    });
+  }
+
+  // Inside the app the test goes through the same native player the game uses,
+  // and the app answers with what it actually did. No <audio> element is asked
+  // here: in the app an element can report "playing" and still be silent, which
+  // is exactly what the test exists to tell apart.
+  function nativeTestSound(bridge, url) {
+    return new Promise((resolve) => {
+      let settled = false;
+      const finish = (message) => {
+        if (settled) return;
+        settled = true;
+        window.__dreamLifeAudioReport = null;
+        resolve(message);
+      };
+      window.__dreamLifeAudioReport = (payload) => {
+        finish(String((payload && payload.message) || 'The app reported nothing.'));
+      };
+      try {
+        bridge.postMessage({ kind: 'test', path: url, volume: 1 });
+      } catch (error) {
+        finish('The app could not be reached: ' + (error && error.name ? error.name : 'unknown error') + '.');
+        return;
+      }
+      setTimeout(() => finish('The app did not answer, so its native player may not be running.'), 5000);
+    });
+  }
+
+  // Inside the iOS app the sound is played natively, by AVAudioPlayer, because a
+  // WKWebView can report every element as playing and still make no sound. The
+  // bridge is installed by the app before this script runs; in a browser it is
+  // absent and the elements below do the work.
+  function nativeAudio() {
+    return window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.dreamLifeAudio
+      ? window.webkit.messageHandlers.dreamLifeAudio
+      : null;
+  }
+
+  function playNatively(name, url, volume, rate) {
+    const bridge = nativeAudio();
+    if (!bridge) return false;
+    try {
+      bridge.postMessage({ kind: 'effect', path: url, volume: volume, rate: rate });
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  function playMusicNatively(url, volume) {
+    const bridge = nativeAudio();
+    if (!bridge) return false;
+    try {
+      bridge.postMessage({ kind: 'music', path: url, volume: volume });
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  function stopMusicNatively() {
+    const bridge = nativeAudio();
+    if (!bridge) return false;
+    try {
+      bridge.postMessage({ kind: 'stopMusic' });
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
   function play(name, options) {
-    if (!booted || !unlocked || !settings.soundEnabled) return;
-    recentPlays.push(name);
-    if (recentPlays.length > 30) recentPlays.shift();
-    const context = ensureContext();
-    const set = buffers[name];
-    if (!context || !set || !set.length) return;
+    if (!unlocked) return;
+    const file = SFX[name];
+    if (!file) return;
     const opts = options || {};
     if (name === 'error') {
       const nowMs = performance.now();
       if (nowMs - lastErrorAt < 280) return;
       lastErrorAt = nowMs;
     }
-    const buffer = set[Math.floor(Math.random() * set.length)];
-    const pitchSpread = opts.pitchVariance != null ? opts.pitchVariance : (opts.musical ? 0.012 : 0.04);
-    const volumeSpread = opts.volumeVariance != null ? opts.volumeVariance : 0.07;
-    const source = context.createBufferSource();
-    source.buffer = buffer;
-    source.playbackRate.value = (opts.pitch || 1) * (1 + (Math.random() * 2 - 1) * pitchSpread);
-    const gain = context.createGain();
-    const volume = Math.max(0, (opts.volume == null ? 1 : opts.volume) * (1 + (Math.random() * 2 - 1) * volumeSpread));
-    const start = context.currentTime + Math.max(0, Number(opts.delay) || 0) / 1000;
-    gain.gain.setValueAtTime(volume, start);
-    source.connect(gain);
-    gain.connect(sfxBus);
-    source.start(start);
+    const volume = Math.max(0, Math.min(1, (opts.volume == null ? 1 : opts.volume) * sfxVolume()));
+    if (volume <= 0) return;
+    recentPlays.push(name);
+    if (recentPlays.length > 30) recentPlays.shift();
+    const urls = listOf(file);
+    const url = urls[Math.floor(Math.random() * urls.length)];
+    const start = () => {
+      const pitchSpread = opts.pitchVariance != null ? opts.pitchVariance : (opts.musical ? 0.012 : 0.04);
+      const rate = (opts.pitch || 1) * (1 + (Math.random() * 2 - 1) * pitchSpread);
+      // Native playback wins wherever the app provides it: WebKit's own audio
+      // can decode and report success while making no sound at all.
+      if (playNatively(name, url, volume, rate)) return;
+      const node = elementAudio(url);
+      node.volume = volume;
+      try { node.playbackRate = Math.max(0.25, Math.min(4, rate)); } catch (error) {}
+      startElement(node);
+    };
+    const delay = Math.max(0, Number(opts.delay) || 0);
+    if (delay) setTimeout(start, delay);
+    else start();
   }
 
   function matchAction(text) {
@@ -331,50 +439,78 @@
   }
 
   function resolveTrack(id) {
-    if (buffers['music:' + id] && buffers['music:' + id].length) return id;
-    if (id !== 'home' && buffers['music:home'] && buffers['music:home'].length) return 'home';
+    if (MUSIC[id]) return id;
+    if (id !== 'home' && MUSIC.home) return 'home';
     return '';
   }
 
   function stopSources() {
+    stopMusicNatively();
     if (!active) return;
-    try { active.source.stop(); } catch (error) {}
+    if (active.source) {
+      try { active.source.stop(); } catch (error) {}
+    }
+    if (active.element) {
+      try { active.element.pause(); } catch (error) {}
+    }
     active = null;
     currentTrack = '';
   }
 
+  // Music is a single looping element, faded by volume rather than by a gain
+  // node, for the same reason the effects are.
+  let musicFade = 0;
   function startTrack(id) {
-    const context = ensureContext();
-    const set = buffers['music:' + id];
-    if (!context || !set || !set.length) return;
-    const now = context.currentTime;
-    const fade = 1.15;
-    const nextGain = context.createGain();
-    nextGain.gain.setValueAtTime(0, now);
-    nextGain.gain.linearRampToValueAtTime(1, now + fade);
-    nextGain.connect(musicBus);
-    const source = context.createBufferSource();
-    source.buffer = set[0];
-    source.loop = true;
-    source.connect(nextGain);
-    source.start(now);
-    if (active) {
-      const previous = active;
-      const current = previous.gain.gain.value;
-      previous.gain.gain.cancelScheduledValues(now);
-      previous.gain.gain.setValueAtTime(current, now);
-      previous.gain.gain.linearRampToValueAtTime(0, now + fade);
-      const oldSource = previous.source;
-      setTimeout(() => { try { oldSource.stop(); } catch (error) {} }, fade * 1000 + 40);
+    const url = MUSIC[id];
+    if (!url) return;
+    const target = musicVolume();
+    // The app plays the track itself when it can; WebKit then does nothing.
+    if (playMusicNatively(url, target)) {
+      if (musicFade) clearInterval(musicFade);
+      if (active && active.element) {
+        try { active.element.pause(); } catch (error) {}
+      }
+      active = { native: true };
+      currentTrack = id;
+      return;
     }
-    active = { source, gain: nextGain };
+    if (active && active.element && currentTrack === id) {
+      active.element.volume = target;
+      return;
+    }
+    const previous = active && active.element ? active.element : null;
+    const element = elementAudio(url);
+    element.loop = true;
+    element.volume = previous ? 0 : target;
+    startElement(element);
+    active = { element };
     currentTrack = id;
+    if (musicFade) clearInterval(musicFade);
+    if (previous && target > 0) {
+      // A short crossfade so a scene change is not a hard cut.
+      let step = 0;
+      musicFade = setInterval(() => {
+        step += 1;
+        const t = Math.min(1, step / 12);
+        try {
+          element.volume = target * t;
+          previous.volume = target * (1 - t);
+        } catch (error) {}
+        if (t >= 1) {
+          clearInterval(musicFade);
+          musicFade = 0;
+          try { previous.pause(); } catch (error) {}
+        }
+      }, 90);
+    } else if (previous) {
+      try { previous.pause(); } catch (error) {}
+    }
   }
 
   function followScene() {
     desiredTrack = resolveTrack(sceneTrack(screen)) || 'home';
     if (!booted || !unlocked || !inGame || !settings.musicEnabled || document.hidden) return;
-    if (!decoded || !desiredTrack) return;
+    if (!desiredTrack) return;
     if (currentTrack === desiredTrack && active) return;
     startTrack(desiredTrack);
   }
@@ -394,7 +530,6 @@
       stopSources();
       return;
     }
-    if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => {});
     followScene();
   });
 
@@ -402,6 +537,7 @@
 
   window.GameAudio = {
     unlock,
+    testSound,
     play,
     playAction,
     playTask(title) { playAction(title, 'confirm'); },
@@ -465,6 +601,10 @@
       settings.music = clamp(value, DEFAULTS.music);
       persist();
       applyGains();
+      const bridge = nativeAudio();
+      if (bridge) {
+        try { bridge.postMessage({ kind: 'musicVolume', volume: musicVolume() }); } catch (error) {}
+      }
     },
     creditsHtml,
     snapshot() {

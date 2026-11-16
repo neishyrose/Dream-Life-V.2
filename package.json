@@ -1,0 +1,9 @@
+{
+  "name": "dream-life",
+  "version": "1.0.0",
+  "private": true,
+  "description": "My Dream Life - a cozy little pixel life game",
+  "scripts": {
+    "build": "node tools/build-preview.js"
+  }
+}

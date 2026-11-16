@@ -1,6 +1,44 @@
 import SwiftUI
 import UIKit
 import WebKit
+import AVFoundation
+
+/// A web view inherits the app's audio session, and the ambient category is muted
+/// by the ring/silent switch. `.playback` on its own makes the app the primary
+/// audio client, which is what a game wants — adding `.mixWithOthers` marks it as
+/// secondary audio, and secondary audio is still silenced by the ring switch.
+enum GameAudioSession {
+    static func activate() {
+        let session = AVAudioSession.sharedInstance()
+        do {
+            try session.setCategory(.playback, mode: .default)
+            try session.setActive(true, options: [])
+        } catch {
+            // Nothing to do: the game simply stays quiet.
+        }
+    }
+
+    /// WebKit can take the session back for itself, or deactivate it, at any
+    /// point, so it is set again before each sound rather than trusted from
+    /// launch time. Setting it twice is harmless.
+    static func ensure() {
+        activate()
+    }
+
+    static func observe() {
+        let centre = NotificationCenter.default
+        centre.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main) { _ in
+            activate()
+        }
+        // A phone call or another app can take the session away; take it back
+        // once the interruption ends, or the game would stay silent afterwards.
+        centre.addObserver(forName: AVAudioSession.interruptionNotification, object: nil, queue: .main) { note in
+            guard let raw = note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt,
+                  let type = AVAudioSession.InterruptionType(rawValue: raw) else { return }
+            if type == .ended { activate() }
+        }
+    }
+}
 
 /// The pastel background from style.css, drawn behind the page so the safe areas
 /// above and below it blend into the game instead of flashing white.
@@ -24,6 +62,11 @@ struct GameWebView: UIViewRepresentable {
     func makeCoordinator() -> Coordinator { Coordinator() }
 
     func makeUIView(context: Context) -> WKWebView {
+        // Set the audio session up before the page can ask for sound, so the
+        // first tap that unlocks audio already has somewhere to play.
+        GameAudioSession.activate()
+        GameAudioSession.observe()
+
         let controller = WKUserContentController()
         controller.addUserScript(StorageBridge.seedScript)
         controller.addUserScript(StorageBridge.shimScript)
@@ -32,6 +75,7 @@ struct GameWebView: UIViewRepresentable {
         controller.add(context.coordinator, name: StorageBridge.messageName)
         controller.add(context.coordinator, name: HapticsBridge.messageName)
         controller.add(context.coordinator, name: ShareBridge.messageName)
+        controller.add(context.coordinator, name: AudioBridge.messageName)
 
         let configuration = WKWebViewConfiguration()
         configuration.userContentController = controller
@@ -67,6 +111,12 @@ struct GameWebView: UIViewRepresentable {
     func updateUIView(_ webView: WKWebView, context: Context) {}
 
     final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler {
+        // WebKit can claim the audio session while the page loads, so it is set
+        // again once the page is in and the first sound is about to be asked for.
+        func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+            GameAudioSession.activate()
+        }
+
         func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
             switch message.name {
             case StorageBridge.messageName:
@@ -75,6 +125,8 @@ struct GameWebView: UIViewRepresentable {
                 UIImpactFeedbackGenerator(style: .light).impactOccurred()
             case ShareBridge.messageName:
                 if let json = message.body as? String { ShareBridge.present(json) }
+            case AudioBridge.messageName:
+                AudioBridge.handle(message.body, webView: message.webView)
             default:
                 break
             }

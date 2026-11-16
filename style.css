@@ -588,27 +588,37 @@ button.primary {
   background: rgba(255, 255, 255, 0.86);
 }
 #profiletab { position: relative; }
-#profiletab.has-star::after {
+/* A full star jar lights up the Profile key itself instead of adding a dot
+   beside it. The lit artwork is cropped from a 2400×1587 sheet, where the key
+   sits at x 347, y 246 and is 1752×1139; the face keeps its own background, so
+   this is laid over it rather than replacing it. It sits under the key's icon
+   (see .console-key-icon in console.css), so the smiley stays visible on top of
+   the glow rather than being covered by it. */
+#console #profiletab.has-star .console-key-face::before {
   content: '';
   position: absolute;
-  top: 5px;
-  right: 7px;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: #e585ae;
-  box-shadow: 0 0 0 2px #fffdfd;
+  inset: 0;
+  z-index: 0;
+  background-image: url('assets/console/Lit up button.png') !important;
+  background-repeat: no-repeat !important;
+  background-size: 136.986% 139.333% !important;
+  background-position: 53.549% 54.911% !important;
+  image-rendering: auto;
   pointer-events: none;
 }
+/* While dress up borrows the keys for its clothing categories the key is not
+   Profile any more, so the lit-up jar has no business showing on it. */
+#console #screen-nav.dress-category-mode #profiletab.has-star .console-key-face::before { display: none; }
 button.star-jar-stage {
-  /* Level art is 280×296. Pop art is 325×446. The star bodies are the same
-     width; the pop canvas sits 8 of those pixels lower so the bottoms meet
-     (level bottom gap 1px, pop bottom gap 9px). */
+  /* Level art is 280×296. Pop art is 325×446. The box takes the shape of
+     whichever frame is on show, so it hugs the jar instead of holding the
+     taller pop frame open all day. */
   --level-w: 200px;
   position: relative;
   display: block;
-  width: 100%;
-  height: calc(var(--level-w) * 446 / 280);
+  width: min(var(--level-w), 100%);
+  height: auto;
+  aspect-ratio: 280 / 296;
   margin: 0 auto;
   padding: 0;
   overflow: hidden;
@@ -617,6 +627,30 @@ button.star-jar-stage {
   background: transparent !important;
   box-shadow: none !important;
   cursor: pointer;
+}
+/* The pop frame, while the cork is still in the air: the whole 325×446 canvas,
+   so the cork and the glitter leaving the neck are all visible. */
+button.star-jar-stage.is-pop {
+  width: min(calc(var(--level-w) * 325 / 280), 100%);
+  aspect-ratio: 325 / 446;
+}
+/* Once the pop has played there is no cork and no loose glitter left, so the
+   box goes back to the level art's shape and the popped frame is cropped to the
+   bottle alone. In the 325×446 frame the bottle sits at 34,181 and is 259×257:
+   scaling the frame to 125.483% of the box makes the bottle exactly as wide as
+   the box, and the translate brings its top-left corner into view, centred. All
+   of it is in percentages, so the crop holds at any width. */
+button.star-jar-stage.is-popped {
+  width: min(var(--level-w), 100%);
+  aspect-ratio: 280 / 296;
+}
+button.star-jar-stage.is-popped img {
+  left: 0;
+  top: 0;
+  bottom: auto;
+  width: 125.483%;
+  height: auto;
+  transform: translate(-10.4615%, -38.68%);
 }
 button.star-jar-stage:hover,
 button.star-jar-stage:active {
@@ -630,7 +664,7 @@ button.star-jar-stage:active {
   left: 50%;
   bottom: 0;
   transform: translateX(-50%);
-  width: var(--level-w);
+  width: 100%;
   height: auto;
   max-width: none;
   background: transparent;
@@ -638,10 +672,28 @@ button.star-jar-stage:active {
   pointer-events: none;
   user-select: none;
 }
-.star-jar-stage img.is-pop {
-  width: calc(var(--level-w) * 325 / 280);
-  bottom: calc(var(--level-w) / 280 * -8);
+/* A full jar, once tapped, leaves its panel and covers the console's screen so
+   the pop has the whole display to play in. The panel is pinned to the screen's
+   own rectangle (set from beginStarJarPop in game.js), not to the phone, so the
+   plastic shell stays around it. */
+#console #star-jar-panel.is-popping {
+  position: fixed;
+  z-index: 40;
+  top: var(--jar-pop-top, 0px);
+  left: var(--jar-pop-left, 0px);
+  width: var(--jar-pop-width, 100%);
+  height: var(--jar-pop-height, 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: #fff6f8;
 }
+#console #star-jar-panel.is-popping .profile-section-heading { display: none; }
+#console #star-jar-panel.is-popping button.star-jar-stage { flex: none; }
 .star-jar-burst {
   position: fixed;
   inset: 0;
@@ -698,9 +750,6 @@ button.star-jar-stage:active {
 .streak-card strong { color: #806b99; font-size: 10px; }
 .streak-card small { font-size: 9px; }
 .streak-card.claimed { border-color: #b8dfc9; background: #eff8f2; }
-.gift-panel .profile-action { width: 100%; }
-#giftform { margin-top: 10px; }
-#giftmessage { margin-top: 8px; }
 
 /* ---------- dress-up screen ---------- */
 #dressupscreen {
@@ -825,8 +874,10 @@ button.star-jar-stage:active {
   border: 2px solid #ecdff2;
   background: #fff;
 }
-.wake-time-label { display: grid; gap: 6px; font-size: 11px; font-weight: 800; }
-.wake-time-label input { font: inherit; padding: 8px; border-radius: 10px; border: 2px solid #ecdff2; }
+/* Daily goals: the wake-up time, set in Settings. */
+.settings-wake { display: grid; gap: 7px; padding-top: 10px; border-top: 1px solid var(--muted-amethyst); }
+.settings-wake label { color: var(--deep-plum); font-size: 12px; font-weight: 800; }
+.settings-wake input { width: 100%; padding: 8px 10px; border: 2px solid var(--muted-amethyst); border-radius: 10px; background: #fff; color: var(--shadow-indigo); font: inherit; font-size: 12px; }
 .welcome-back-backdrop {
   position: fixed;
   inset: 0;
@@ -1687,8 +1738,21 @@ button:focus-visible { outline-color: var(--deep-ocean); }
 
 
 /* ---------- cleaning and pet tasks ---------- */
-.task-category-tabs { display: flex; gap: 8px; margin: 0 0 12px; }
-.task-category-tab { flex: 1; padding: 8px 10px; border-color: #d9c8ec; background: #f5eff9; color: var(--ink-soft); font-size: 11px; }
+.task-category-tabs { display: flex; gap: 6px; margin: 0 0 12px; }
+/* Four labels have to share one row on a narrow console screen, so each tab is
+   allowed to shrink below its text width and wrap instead of pushing the last
+   one off the right edge. */
+.task-category-tab {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 8px 6px;
+  border-color: #d9c8ec;
+  background: #f5eff9;
+  color: var(--ink-soft);
+  font-size: 10px;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
 .task-category-tab.on { border-color: #d879a8; background: #fde9f0; color: var(--ink); }
 .cleaning-task-view { min-height: 0; }
 .cleaning-dashboard-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 2px 0 12px; }
@@ -2300,15 +2364,24 @@ h1, h2, h3, h4, h5, h6,
 #settings-panel {
   display: flex;
   width: min(100%, 380px);
+  max-width: 100%;
   max-height: calc(100vh - 32px);
   flex-direction: column;
+  /* The panel scrolls down only. `overflow-y: auto` alone leaves the other axis
+     computable too, so a child a hair too wide made the whole sheet drag
+     sideways under a finger; pinning the x axis and the touch action stops it,
+     and every child is kept inside the padding. */
+  overflow-x: hidden;
   overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
   padding: 16px;
   border: 3px solid var(--muted-amethyst);
   background: var(--warm-parchment);
   color: var(--shadow-indigo);
   box-shadow: 4px 4px 0 var(--shadow-indigo);
 }
+#settings-panel > * { max-width: 100%; min-width: 0; }
 .settings-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
 .settings-header h2 { margin: 0; color: var(--soft-berry); font-size: 17px; }
 #settings-close { flex: none; width: 34px; height: 34px; padding: 0; border-color: var(--muted-amethyst); background: var(--lavender-mist); color: var(--deep-plum); font-size: 18px; line-height: 1; }
@@ -2317,13 +2390,25 @@ h1, h2, h3, h4, h5, h6,
 .settings-slider > span { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .settings-slider output { color: var(--soft-berry); font-family: 'PixeloidMono', monospace; }
 .settings-slider input[type="range"] { width: 100%; margin: 0; accent-color: var(--soft-berry); }
+.settings-test-sound { width: 100%; border-color: var(--muted-sky); background: var(--soft-ice); color: var(--deep-plum); font-size: 11px; }
+.settings-test-sound-status { min-height: 14px; margin: 0; color: var(--soft-berry); font-size: 10px; line-height: 1.4; }
+/* Edit Body opens from here; its sheet sits above the Settings panel. */
+.settings-edit-body { width: 100%; border-color: var(--dusty-rose); background: var(--light-pastel); color: var(--midnight-rose); font-size: 11px; }
+.settings-edit-body-status { min-height: 14px; margin: -8px 0 0; color: var(--soft-berry); font-size: 10px; line-height: 1.4; }
 .settings-note { margin: -6px 0 0; color: var(--ink-soft); font-size: 10px; line-height: 1.45; }
 .settings-haptics, .settings-toggle { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: var(--deep-plum); font-size: 12px; font-weight: 800; }
 .settings-haptics { padding-top: 10px; border-top: 1px solid var(--muted-amethyst); }
 .settings-haptics input, .settings-toggle input { width: 20px; height: 20px; margin: 0; accent-color: var(--soft-berry); }
 .settings-credits { margin-top: 4px; color: var(--deep-plum); font-size: 10px; font-weight: 600; line-height: 1.45; }
 .settings-credits summary { cursor: pointer; font-size: 12px; font-weight: 800; }
-.settings-credits-body { max-height: 220px; margin-top: 8px; overflow: auto; padding-right: 4px; }
+/* Redeem a gift code, right in Settings. */
+.settings-redeem { display: grid; gap: 7px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--muted-amethyst); }
+.settings-redeem label { color: var(--deep-plum); font-size: 12px; font-weight: 800; }
+.settings-redeem-row { display: flex; gap: 7px; }
+.settings-redeem-row input { flex: 1; min-width: 0; padding: 8px 10px; border: 2px solid var(--muted-amethyst); border-radius: 10px; background: #fff; color: var(--shadow-indigo); font: inherit; font-size: 12px; }
+.settings-redeem-row button { flex: none; width: auto; margin: 0; padding: 8px 14px; font-size: 11px; }
+.settings-gift-message { min-height: 14px; margin: 0; color: var(--soft-berry); font-size: 10px; line-height: 1.4; }
+.settings-credits-body { max-height: 220px; margin-top: 8px; overflow-x: hidden; overflow-y: auto; padding-right: 4px; }
 .settings-credits-body p { margin: 0 0 8px; }
 .settings-credits-body a { color: var(--soft-berry); }
 #settings-logout { width: 100%; margin-top: 20px; border-color: var(--soft-berry); background: var(--light-pastel); color: var(--midnight-rose); }
@@ -2457,18 +2542,6 @@ h1, h2, h3, h4, h5, h6,
 }
 
 
-/* ---------- jeans colour picker ---------- */
-#jeans-colour-backdrop { position: fixed; inset: 0; z-index: 1700; display: grid; place-items: center; padding: 16px; background: rgba(28, 45, 58, .65); }
-.jeans-colour-card { display: grid; gap: 9px; width: min(100%, 320px); padding: 16px; border: 3px solid var(--muted-amethyst); background: var(--warm-parchment); color: var(--shadow-indigo); text-align: center; box-shadow: 5px 5px 0 var(--shadow-indigo); }
-.jeans-colour-card h2 { margin: 0; color: var(--soft-berry); font-size: 14px; }
-#jeans-colour-options { display: grid; gap: 7px; }
-#jeans-colour-options button { display: grid; justify-items: center; gap: 4px; width: 100%; padding: 6px; font-size: 10px; }
-#jeans-colour-options canvas { display: block; width: 100%; max-width: 150px; height: 80px; border: 1px solid var(--soft-putty); background: var(--warm-parchment); image-rendering: pixelated; }
-.jeans-colour-option { display: grid; justify-items: center; gap: 5px; padding: 8px; }
-.jeans-colour-art { width: 100%; max-width: 110px; height: 80px; object-fit: contain; image-rendering: pixelated; }
-.jeans-colour-option span { color: var(--deep-plum); font-size: 10px; }
-
-
 /* ---------- edit body ---------- */
 .profile-avatar-column { flex: none; display: flex; flex-direction: column; align-items: center; gap: 7px; }
 .edit-body-button { padding: 6px 10px; border: 2px solid var(--dusty-rose); border-radius: 10px; background: var(--light-pastel); color: var(--midnight-rose); font: 800 10px/1 'Pixelbasel', sans-serif; box-shadow: 2px 2px 0 var(--shadow-indigo); cursor: pointer; }
@@ -2513,11 +2586,9 @@ h1, h2, h3, h4, h5, h6,
 .collection-card-header { display: flex; align-items: baseline; justify-content: center; gap: 8px; padding: 14px 18px 3px; color: var(--deep-plum); }
 .collection-card-header strong { font: 8px/1.35 'Pixelbasel', sans-serif; }
 .collection-card-header small { color: var(--ink-soft); font-size: 7px; }
-.collection-card-art { position: relative; display: grid; place-items: center; min-height: 104px; margin: 0 6px; overflow: hidden; border-radius: 8px; background: linear-gradient(150deg, #fceaf2, #eee7f8); }
-.collection-card-avatar { display: block; width: 100%; height: 128px; object-fit: contain; image-rendering: auto; }
+.collection-card-art { position: relative; display: grid; place-items: center; min-height: 112px; margin: 0 6px 14px; overflow: hidden; border-radius: 8px; background: linear-gradient(150deg, #fceaf2, #eee7f8); }
+.collection-card-avatar { display: block; width: 100%; height: 140px; object-fit: contain; image-rendering: auto; }
 .collection-card-lock { position: absolute; inset: 0; display: grid; place-items: center; padding: 6px; background: rgba(58, 45, 68, .48); color: #fff; font-size: 9px; font-weight: 800; text-align: center; }
-.collection-card-status { min-height: 26px; padding: 5px 7px 7px; color: var(--ink-soft); font-size: 8px; line-height: 1.35; text-align: center; }
-.collection-card.complete .collection-card-status { color: #57856b; font-weight: 800; }
 .collection-empty { grid-column: 1 / -1; margin: 0; padding: 8px 6px; color: var(--ink-soft); font-size: 9px; text-align: center; }
 #cardviewer-backdrop { position: fixed; inset: 0; z-index: 1750; display: grid; place-items: center; padding: 16px; background: rgba(28, 45, 58, .65); }
 #cardprize-backdrop { position: fixed; inset: 0; z-index: 1800; display: grid; place-items: center; padding: 16px; background: rgba(28, 45, 58, .72); }
