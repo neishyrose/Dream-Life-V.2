@@ -26,7 +26,7 @@ const SCALE = [
   ['assets/Button Icons/Keyboard iphone numbers.png', 1200],
   ['assets/Button Icons/Keyboard iphone emojis.png', 1200],
   ['assets/console/Lit up button.png', 800],
-  ['assets/console/Console Back Settings and Save Buttons.png', 800],
+  ['assets/Button Icons/Back settings and save buttons.png', 800],
 ];
 
 // The wall and floor coverings are the bulk of the art: thirty sheets at about

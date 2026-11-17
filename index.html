@@ -323,9 +323,12 @@
   </section>
   <section id="profilescreen" class="hidden">
     <section id="star-jar-panel" class="profile-panel">
-      <div class="profile-section-heading"><div><h3>Daily Star Jar</h3><p id="star-jar-note">It fills as your mood jars do.</p></div></div>
-      <button id="star-jar-button" class="star-jar-stage" type="button" aria-label="Daily star jar">
-        <img id="star-jar-image" alt="" src="assets/star-jar/level-0.png" draggable="false">
+      <div class="profile-section-heading"><div><h3>Daily Flower Pot</h3><p id="star-jar-note">It grows as your mood jars do.</p></div></div>
+      <button id="star-jar-button" class="star-jar-stage" type="button" aria-label="Daily flower pot">
+        <img id="star-jar-image" class="star-jar-pot" alt="" src="assets/star-jar/Flower Pot.png" draggable="false">
+        <span id="star-jar-flower" class="star-jar-flower is-empty" aria-hidden="true">
+          <img id="star-jar-flower-img" alt="" src="assets/star-jar/Tulip for Flower pot.png" draggable="false">
+        </span>
       </button>
     </section>
     <section class="profile-panel">
@@ -368,7 +371,12 @@
       <div><h2>Collection</h2></div>
       <div id="collection-progress" class="collection-progress" aria-live="polite"></div>
     </div>
+    <div id="collection-tabs" class="collection-tabs" role="tablist" aria-label="Collection sections">
+      <button id="collection-tab-outfits" class="collection-tab on" type="button" role="tab" aria-selected="true" aria-controls="collection-grid">Outfits</button>
+      <button id="collection-tab-charms" class="collection-tab" type="button" role="tab" aria-selected="false" aria-controls="charms-grid">Charms</button>
+    </div>
     <div id="collection-grid" class="collection-grid"></div>
+    <div id="charms-grid" class="charms-grid hidden" role="tabpanel" aria-labelledby="collection-tab-charms"></div>
   </section>
     </div>
     <div id="variant-picker" class="variant-picker hidden" role="dialog" aria-modal="true" aria-labelledby="variant-picker-title">
@@ -404,7 +412,7 @@
   <button id="console-save" class="console-round-key" type="button" aria-label="Save game">
     <span class="console-round-face console-round-save" aria-hidden="true"></span>
   </button>
-  <button id="console-keychain" type="button" aria-label="Keychain"></button>
+  <button id="console-keychain" type="button" aria-label="Keychain"><span id="console-keychain-charm" class="console-keychain-charm" aria-hidden="true"></span></button>
   </div>
 </div>
 

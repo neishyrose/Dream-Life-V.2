@@ -147,6 +147,10 @@ const SHOP_CLOTHING_ITEMS = [
   { id: 'card6-gardening-gloves', name: 'Gardening Gloves', category: 'clothing', clothingSubcategory: 'accessories', price: 90, rarity: 'Basic', icon: '♧', desc: 'A pair of gloves for a day in the garden.', thumbnailId: 'card6-gardening-gloves-thumbnail', shopHidden: true },
   { id: 'card6-pumpkin-gardener-dress', name: 'Pumpkin Gardener Dress', category: 'clothing', clothingSubcategory: 'dresses', price: 350, rarity: 'Basic', icon: '♕', desc: 'An autumn orange dress with leafy details.', shopHidden: true },
   { id: 'card6-pumpkin-gardener-boots', name: 'Pumpkin Gardener Boots', category: 'clothing', clothingSubcategory: 'shoes', price: 145, rarity: 'Basic', icon: '▮', desc: 'Orange boots with green garden laces.', shopHidden: true },
+  // Card 6 amethyst pieces: the dress and hair are here, with the rest of the
+  // outfit still to come.
+  { id: 'amethyst-dress', name: 'Amethyst Dress', category: 'clothing', clothingSubcategory: 'dresses', price: 380, rarity: 'Level 2', icon: '♕', desc: 'A shimmering amethyst gown with crystal shoulders.', playerLevelUnlock: 2 },
+  { id: 'amethyst-hair', name: 'Amethyst Hair', category: 'hair', price: 170, rarity: 'Level 2', icon: '〰', desc: 'Long amethyst hair braided with violet crystals.', playerLevelUnlock: 2 },
   // Collection rewards are not sold: they arrive when a card set is finished.
   { id: 'effect-froggy', name: 'Froggy Aura', category: 'effects', price: 0, rarity: 'Unique', icon: '✦', desc: 'A froggy glow that follows you around.', shopHidden: true, collectionReward: true }
 ];
@@ -246,6 +250,7 @@ const CLOTHING_FULL_FRAME_IDS = [
   'card6-garden-hair', 'card6-gardening-hair-hat', 'card6-gardening-hair-no-hat',
   'card6-garden-dress', 'card6-gardening-gloves',
   'card6-pumpkin-gardener-dress', 'card6-pumpkin-gardener-boots',
+  'amethyst-dress', 'amethyst-hair',
   'cloth-popstar-bodysuit', 'cloth-popstar-boots', 'hair-popstar',
 ];
 // Capped hairstyles are sold as one item that hands over the cap-free style
@@ -517,6 +522,7 @@ const COLLECTION_CARDS = Array.from({ length: COLLECTION_CARD_COUNT }, (_, index
   ] : index === 5 ? [
     'card6-butterfly-dress', 'card6-butterfly-bag', 'card6-butterfly-boots',
     'card6-butterfly-hair', 'card6-butterfly-earrings',
+    'amethyst-dress', 'amethyst-hair',
   ] : [],
   look: index === 0 ? {
     hair: 'card1-mushroom-hair-hat',
@@ -572,7 +578,7 @@ const COLLECTION_CARDS = Array.from({ length: COLLECTION_CARD_COUNT }, (_, index
 // Finishing a card set hands over its prizes (shown in a prize box). A card can
 // carry more than one, so every entry is a list of catalogue ids.
 const COLLECTION_CARD_REWARDS = {
-  1: ['wall-rose-garden-arch', 'floor-green-grass-path'],
+  1: ['wall-rose-garden-arch', 'floor-green-grass-path', 'charm-mushroom'],
   2: ['effect-froggy', 'background-froggy-apartment'],
   3: ['background-honey-market'],
   4: ['background-pumpkin-farm'],
@@ -585,6 +591,19 @@ function collectionCardRewardIds(cardId) {
   if (!reward) return [];
   return (Array.isArray(reward) ? reward : [reward]).filter(Boolean);
 }
+// Charms hang from the console's chain. Their art is drawn on the same
+// 1170x2532 canvas as the chain itself, so when one is worn the chain's crop
+// puts it exactly where the artwork placed it. `crop` is the charm's own pixels
+// on that canvas, used for its tile in the Charms tab.
+const CHARMS = [
+  {
+    id: 'charm-mushroom',
+    name: 'Mushroom Charm',
+    hint: 'Complete the mushroom outfit to earn it.',
+    art: 'assets/Charms/Mushroom Charm.png',
+    crop: { x: 959, y: 686, w: 184, h: 250 },
+  },
+];
 const FURNITURE_ANGLE_ART = {
   'hobby-bookcase': { front: 'multi-bookcase-front', back: 'multi-bookcase-back' },
   'angle-sofa': { front: 'multi-sofa-front', back: 'multi-sofa-back' },
@@ -1101,6 +1120,39 @@ function grantCareerUnlockablesForUnlockNow() {
   });
   S.unlockNowGrantedItems = Array.from(granted);
 }
+// The Unlockables gift code hands over every catalogue item the game can own, so
+// Dress Up and Decorate fill up in one go. Retired ids and anything already in
+// the wardrobe are left alone.
+function grantEveryItemForUnlockables() {
+  if (!S || !Array.isArray(S.inventory)) return 0;
+  const retired = new Set([
+    ...RETIRED_CLOTHING_IDS, ...RETIRED_HAIR_IDS, ...RETIRED_FLOOR_IDS,
+    ...RETIRED_WALL_IDS, ...RETIRED_BACKGROUND_IDS, ...RETIRED_PLACEHOLDER_FURNITURE_IDS,
+  ]);
+  const ids = new Set();
+  SHOP_BASE_ITEMS.concat(SHOP_RARE_ITEMS, ROOM_SURFACE_ITEMS).forEach((item) => {
+    if (item && item.id) ids.add(item.id);
+  });
+  // Card pieces and the cap-free hairstyles a capped style hands over are not
+  // all listed in the shop, so they are added by hand.
+  COLLECTION_CARDS.forEach((card) => {
+    (card.pieceIds || []).forEach((id) => ids.add(id));
+  });
+  Object.entries(HAIR_SWAP_PAIRS).forEach(([cappedId, hairId]) => {
+    ids.add(cappedId);
+    ids.add(hairId);
+  });
+  STARTER_ROOM_FURNITURE_IDS.forEach((id) => ids.add(id));
+  CHARMS.forEach((charm) => ids.add(charm.id));
+  ids.add(DEFAULT_HAIR_ID);
+  let added = 0;
+  ids.forEach((id) => {
+    if (retired.has(id) || S.inventory.includes(id)) return;
+    S.inventory.push(id);
+    added += 1;
+  });
+  return added;
+}
 function normalizeState() {
   migrateGoalSave();
   S.coins = Number.isFinite(S.coins) ? S.coins : 0;
@@ -1234,6 +1286,9 @@ function normalizeState() {
       id === 'card3-butterfly-sunglasses' ? 'cloth-orange-sunnies' : id);
   }
   if (!S.inventory.includes(S.look.hair)) S.inventory.push(S.look.hair);
+  // Only a charm the player actually owns can hang from the chain.
+  S.wornCharm = typeof S.wornCharm === 'string' ? S.wornCharm : '';
+  if (S.wornCharm && !S.inventory.includes(S.wornCharm)) S.wornCharm = '';
   S.taskStreak = S.taskStreak && typeof S.taskStreak === 'object' ? S.taskStreak : {};
   S.taskStreak.count = Number.isFinite(S.taskStreak.count) ? Math.max(0, S.taskStreak.count) : 0;
   S.taskStreak.lastDay = S.taskStreak.lastDay || '';
@@ -1816,13 +1871,37 @@ function careerName() {
   return c ? c.name : 'Citizen';
 }
 
-const MOOD_JAR_COLOR = { health: 'green', comfort: 'purple', social: 'pink', hygiene: 'blue' };
+// One picture per mood and fill stage. The old bottles were replaced by a mug
+// for comfort, a heart jar for health, a speech bubble for social and a diamond
+// for hygiene; the fill stages are the same, so the mechanic has not changed.
+const MOOD_JAR_ART = {
+  health: {
+    empty: 'assets/mood-jars/Health Jar empty.png',
+    half: 'assets/mood-jars/Health jar half.png',
+    full: 'assets/mood-jars/Health Jar full.png',
+  },
+  comfort: {
+    empty: 'assets/mood-jars/Comfoet Mug Empty.png',
+    half: 'assets/mood-jars/Comfort mug half.png',
+    full: 'assets/mood-jars/Comfort mug full.png',
+  },
+  social: {
+    empty: 'assets/mood-jars/Social Bar Empty.png',
+    half: 'assets/mood-jars/Social Bar Half.png',
+    full: 'assets/mood-jars/Social bar full.png',
+  },
+  hygiene: {
+    empty: 'assets/mood-jars/Hygeine diamond empty.png',
+    half: 'assets/mood-jars/Hygeine diamond half.png',
+    full: 'assets/mood-jars/Hygeine diamond full.png',
+  },
+};
 
 function moodJarSrc(key, value) {
   const amount = Math.max(0, Math.min(100, Number(value) || 0));
   const stage = amount >= 100 ? 'full' : amount > 0 ? 'half' : 'empty';
-  if (stage === 'empty') return 'assets/mood-jars/jar-empty.png';
-  return 'assets/mood-jars/jar-' + (MOOD_JAR_COLOR[key] || 'blue') + '-' + stage + '.png';
+  const art = MOOD_JAR_ART[key];
+  return (art && art[stage]) || 'assets/mood-jars/jar-empty.png';
 }
 
 function buildNeeds() {
@@ -1834,13 +1913,12 @@ function buildNeeds() {
     row.dataset.need = key;
     const img = document.createElement('img');
     img.className = 'njar';
+    // The jars carry no caption of their own; the name is kept as the image's
+    // alternative text so it is still read out.
     img.alt = label;
     img.draggable = false;
     img.src = moodJarSrc(key, 0);
-    const name = document.createElement('span');
-    name.className = 'nlabel';
-    name.textContent = label;
-    row.append(img, name);
+    row.append(img);
     box.appendChild(row);
   });
 }
@@ -1963,7 +2041,7 @@ function showScreen(screen) {
   // The variant picker belongs to the shop, so leaving for another screen puts it
   // away rather than leaving it covering the screen you moved to.
   if (currentScreen !== 'shop' && variantPickerIsOpen()) closeJeansColourPicker();
-  // A star jar that was mid-pop when the player left Profile goes back into its
+  // A flower that was mid-bloom when the player left Profile goes back into its
   // own panel rather than staying pinned over the screen.
   if (currentScreen !== 'profile') endStarJarPop();
   const onRoom = currentScreen === 'room' || currentScreen === 'decorate';
@@ -2029,6 +2107,11 @@ function initProfile() {
     showScreen('collection');
     renderCollectionScreen();
   };
+  const collectionOutfitsTab = $('#collection-tab-outfits');
+  if (collectionOutfitsTab) collectionOutfitsTab.onclick = () => selectCollectionTab('outfits');
+  const collectionCharmsTab = $('#collection-tab-charms');
+  if (collectionCharmsTab) collectionCharmsTab.onclick = () => selectCollectionTab('charms');
+  renderChainCharm();
   $('#dressuptab').onclick = () => {
     if (!S || profileDressMode) return;
     profileDressMode = true;
@@ -2193,6 +2276,16 @@ function applyGiftCode(rawCode) {
     if (!added) return { ok: false, message: 'Those tasks are already in your list.' };
     renderTasks();
     return done(added + (added === 1 ? ' task added' : ' tasks added') + ', spread across the four mood jars.');
+  }
+  if (code === 'unlockables') {
+    const added = grantEveryItemForUnlockables();
+    const message = added
+      ? added + (added === 1 ? ' item' : ' items') + ' unlocked for Dress Up and Decorate.'
+      : 'Every item is already in your wardrobe.';
+    const result = done(message);
+    if (profileDressMode && typeof renderDressItems === 'function') renderDressItems();
+    if (currentScreen === 'decorate' && typeof renderDecorPanel === 'function') renderDecorPanel();
+    return result;
   }
   return { ok: false, message: 'That code was not recognized.' };
 }
@@ -2629,6 +2722,14 @@ function revealCardPrize() {
     } else {
       copy.textContent = 'You unlocked a new prize' + destination + '.';
     }
+    // Charms are not dress-up or room items, so they are called out separately.
+    const charmPrizes = collectionCardRewardIds(cardPrizeCardId)
+      .map((rewardId) => CHARMS.find((charm) => charm.id === rewardId))
+      .filter(Boolean);
+    if (charmPrizes.length) {
+      copy.textContent += ' ' + charmPrizes.map((charm) => charm.name).join(' and ') +
+        (charmPrizes.length === 1 ? ' is' : ' are') + ' in your Charms tab.';
+    }
   }
   const collect = $('#cardprize-collect');
   if (collect) { collect.classList.remove('hidden'); collect.focus(); }
@@ -2661,6 +2762,7 @@ function collectCardPrize() {
   updateUI();
   toast('Collected');
   if (currentScreen === 'dressup' && typeof renderDressItems === 'function') renderDressItems();
+  if (currentScreen === 'collection' && typeof renderCollectionScreen === 'function') renderCollectionScreen();
 }
 
 function drawCollectionCardAvatar(canvas, card, isComplete) {
@@ -2733,16 +2835,164 @@ function drawCollectionCardFrame(card) {
   ctx.drawImage(art, 0, 0, width, height);
 }
 
+// The Collection screen has two tabs: the outfit cards and the charms that can
+// hang from the console's chain.
+let collectionTab = 'outfits';
+const charmImages = new Map();
+
+function charmIsOwned(charm) {
+  return !!(charm && S && Array.isArray(S.inventory) && S.inventory.includes(charm.id));
+}
+
+function charmImage(charm) {
+  let image = charmImages.get(charm.id);
+  if (!image) {
+    image = new Image();
+    image.decoding = 'async';
+    image.src = charm.art;
+    charmImages.set(charm.id, image);
+  }
+  return image;
+}
+
+function drawCharmTile(canvas, charm, owned) {
+  if (!canvas || !charm) return;
+  const context = canvas.getContext('2d');
+  if (!context) return;
+  const paint = () => {
+    const image = charmImage(charm);
+    context.clearRect(0, 0, canvas.width, canvas.height);
+    if (!image.naturalWidth) return;
+    const crop = charm.crop;
+    const scale = Math.min(canvas.width / crop.w, canvas.height / crop.h) * 0.94;
+    const drawW = Math.max(1, Math.round(crop.w * scale));
+    const drawH = Math.max(1, Math.round(crop.h * scale));
+    context.imageSmoothingEnabled = true;
+    context.globalAlpha = owned ? 1 : 0.22;
+    context.drawImage(image, crop.x, crop.y, crop.w, crop.h,
+      Math.round((canvas.width - drawW) / 2), Math.round((canvas.height - drawH) / 2),
+      drawW, drawH);
+    context.globalAlpha = 1;
+  };
+  const image = charmImage(charm);
+  if (image.complete && image.naturalWidth) paint();
+  else image.addEventListener('load', paint, { once: true });
+}
+
+// Puts the worn charm on the console's chain. The charm art shares the chain's
+// canvas, so console.js gives both layers the same crop: the charm is locked to
+// the spot the artwork drew it in, and it swings with the chain because it sits
+// inside the chain button.
+function renderChainCharm() {
+  const chain = $('#console-keychain');
+  if (!chain) return;
+  const layer = chain.querySelector('.console-keychain-charm');
+  if (!layer) return;
+  const charm = S ? CHARMS.find((entry) => entry.id === S.wornCharm && charmIsOwned(entry)) : null;
+  if (!charm) {
+    layer.hidden = true;
+    return;
+  }
+  layer.hidden = false;
+  // console.js sizes the chain's crop on layout; until it has, borrow the same
+  // crop so the charm is never drawn at its full canvas size.
+  if (!layer.style.backgroundSize && chain.style.backgroundSize) {
+    layer.style.backgroundSize = chain.style.backgroundSize;
+    layer.style.backgroundPosition = chain.style.backgroundPosition;
+  }
+  if (layer.dataset.charm !== charm.id) {
+    layer.dataset.charm = charm.id;
+    layer.style.backgroundImage = 'url("' + charm.art + '")';
+  }
+}
+
+function toggleCharm(id) {
+  if (!S) return;
+  const charm = CHARMS.find((entry) => entry.id === id);
+  if (!charm) return;
+  if (!charmIsOwned(charm)) {
+    toast(charm.hint || 'Earn this charm first.');
+    return;
+  }
+  const wearing = S.wornCharm === id;
+  S.wornCharm = wearing ? '' : id;
+  save();
+  renderChainCharm();
+  renderCharmsGrid();
+  updateCollectionSummary();
+  if (window.GameAudio) GameAudio.play('click');
+  toast(wearing ? charm.name + ' taken off your chain.' : charm.name + ' is on your chain.');
+}
+
+function renderCharmsGrid() {
+  const grid = $('#charms-grid');
+  if (!grid || !S) return;
+  grid.innerHTML = '';
+  CHARMS.forEach((charm) => {
+    const owned = charmIsOwned(charm);
+    const worn = owned && S.wornCharm === charm.id;
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.className = 'charm-card' + (owned ? '' : ' locked') + (worn ? ' worn' : '');
+    card.setAttribute('aria-pressed', String(worn));
+    card.setAttribute('aria-label', charm.name + (owned
+      ? (worn ? ', worn on your chain' : ', tap to hang it on your chain')
+      : ', not earned yet. ' + (charm.hint || '')));
+    const canvas = document.createElement('canvas');
+    canvas.className = 'charm-thumb';
+    canvas.width = 132;
+    canvas.height = 156;
+    canvas.setAttribute('aria-hidden', 'true');
+    drawCharmTile(canvas, charm, owned);
+    const name = document.createElement('strong');
+    name.textContent = charm.name;
+    const state = document.createElement('small');
+    state.textContent = owned ? (worn ? 'On your chain' : 'Tap to wear') : 'Not earned yet';
+    card.append(canvas, name, state);
+    card.addEventListener('click', () => toggleCharm(charm.id));
+    grid.appendChild(card);
+  });
+}
+
+function updateCollectionSummary() {
+  const summary = $('#collection-progress');
+  if (!summary || !S) return;
+  if (collectionTab === 'charms') {
+    const earned = CHARMS.filter(charmIsOwned).length;
+    summary.textContent = earned + ' / ' + CHARMS.length + ' charms earned';
+    return;
+  }
+  const completed = new Set(S.collectionCompletedCards);
+  summary.textContent = completed.size + ' / ' + COLLECTION_CARD_COUNT +
+    ' sets complete · ' + collectionUnlockedCardCount() + ' / ' + COLLECTION_CARD_COUNT + ' cards unlocked';
+}
+
+function selectCollectionTab(tab) {
+  collectionTab = tab === 'charms' ? 'charms' : 'outfits';
+  const outfitsGrid = $('#collection-grid');
+  const charmsGrid = $('#charms-grid');
+  if (outfitsGrid) outfitsGrid.classList.toggle('hidden', collectionTab !== 'outfits');
+  if (charmsGrid) charmsGrid.classList.toggle('hidden', collectionTab !== 'charms');
+  const outfitsTab = $('#collection-tab-outfits');
+  const charmsTab = $('#collection-tab-charms');
+  if (outfitsTab) {
+    outfitsTab.classList.toggle('on', collectionTab === 'outfits');
+    outfitsTab.setAttribute('aria-selected', String(collectionTab === 'outfits'));
+  }
+  if (charmsTab) {
+    charmsTab.classList.toggle('on', collectionTab === 'charms');
+    charmsTab.setAttribute('aria-selected', String(collectionTab === 'charms'));
+  }
+  if (collectionTab === 'charms') renderCharmsGrid();
+  updateCollectionSummary();
+}
+
 function renderCollectionScreen() {
   if (!S) return;
   checkCollectionCardCompletions();
   const grid = $('#collection-grid');
-  const summary = $('#collection-progress');
   if (!grid) return;
   const unlockedCount = collectionUnlockedCardCount();
-  const completedIds = new Set(S.collectionCompletedCards);
-  if (summary) summary.textContent = completedIds.size + ' / ' + COLLECTION_CARD_COUNT +
-    ' sets complete · ' + unlockedCount + ' / ' + COLLECTION_CARD_COUNT + ' cards unlocked';
   grid.innerHTML = '';
   if (collectionFrameObserver) {
     collectionFrameObserver.disconnect();
@@ -2813,6 +3063,7 @@ function renderCollectionScreen() {
       if (collectionFrameObserver) collectionFrameObserver.observe(card);
     });
   });
+  selectCollectionTab(collectionTab);
 }
 
 // Tapping a card opens a larger look at the outfit: full colour once every
@@ -3044,7 +3295,15 @@ function profileAvatarLook(lookOverride) {
 
 function drawProfileAvatar() {
   drawAvatarPreview($('#profilecv'));
-  drawAvatarPreview($('#dresscanvas'));
+  // The dress-up figure is drawn a little smaller and a little lower than the
+  // plain preview, so a tall hairstyle or a hat has room above it and nothing is
+  // clipped by the box's top or bottom edge.
+  drawAvatarPreview($('#dresscanvas'), 'neutral', {
+    topFraction: 0.035,
+    bottomFraction: 0.015,
+    scaleFactor: 0.93,
+    offsetFraction: 0.02,
+  });
   drawMoodPortrait();
 }
 
@@ -3278,6 +3537,7 @@ function drawAvatarBackdropLayers(ctx, x, y, w, h, look) {
   };
   // Effects glow behind the avatar, so they never cover the outfit.
   if (look.effect && ASSETS[look.effect]) drawFull(ASSETS[look.effect]);
+  if (accessories.includes('card1-mushroom-bag')) drawFull(ASSETS['card1-mushroom-bag-back']);
   if (accessories.includes('card2-froggy-bag')) drawFull(ASSETS['card2-froggy-bag-back']);
   if (accessories.includes('card6-butterfly-bag')) drawFull(ASSETS['card6-butterfly-bag-back']);
   if (accessories.includes('card5-scarecrow-bag')) drawFull(ASSETS['card5-scarecrow-bag-back']);
@@ -3294,6 +3554,7 @@ function drawPreviewAppearance(ctx, x, y, w, h, lookOverride, faceExpression = '
   };
   // The bags' straps sit behind the body; their front pockets are painted
   // over the clothing further down.
+  const wearsMushroomBag = accessories.includes('card1-mushroom-bag');
   const wearsFroggyBag = accessories.includes('card2-froggy-bag');
   const wearsButterflyBag = accessories.includes('card6-butterfly-bag');
   const wearsScarecrowBag = accessories.includes('card5-scarecrow-bag');
@@ -3452,9 +3713,10 @@ function drawPreviewAppearance(ctx, x, y, w, h, lookOverride, faceExpression = '
   }
   if (shoeLayer === 1) drawShoes();
   // The bag's front pocket goes over every clothing layer.
-  if (wearsFroggyBag || wearsButterflyBag || wearsScarecrowBag) {
+  if (wearsMushroomBag || wearsFroggyBag || wearsButterflyBag || wearsScarecrowBag) {
     const bagSmoothing = ctx.imageSmoothingEnabled;
     ctx.imageSmoothingEnabled = true;
+    if (wearsMushroomBag) drawFullFrame(ASSETS['card1-mushroom-bag-front']);
     if (wearsFroggyBag) drawFullFrame(ASSETS['card2-froggy-bag-front']);
     if (wearsButterflyBag) drawFullFrame(ASSETS['card6-butterfly-bag-front']);
     if (wearsScarecrowBag) drawFullFrame(ASSETS['card5-scarecrow-bag-front']);
@@ -3466,7 +3728,7 @@ function drawPreviewAppearance(ctx, x, y, w, h, lookOverride, faceExpression = '
     if (faceArt) drawFullFrame(faceArt);
   }
   const drawAccessory = (accessoryId) => {
-    if (accessoryId === 'card2-froggy-bag' || accessoryId === 'card6-butterfly-bag' ||
+    if (accessoryId === 'card1-mushroom-bag' || accessoryId === 'card2-froggy-bag' || accessoryId === 'card6-butterfly-bag' ||
         accessoryId === 'card5-scarecrow-bag' || accessoryId === 'card5-scarecrow-scarf' ||
         accessoryId === 'card6-butterfly-earrings') return;
     if (accessoryId === 'rare-earrings') {
@@ -3538,6 +3800,10 @@ function drawAvatarPreview(canvas, faceExpression = 'neutral', options) {
   const opts = options || {};
   const topFraction = Number.isFinite(opts.topFraction) ? opts.topFraction : AVATAR_PREVIEW_TOP_INSET;
   const bottomFraction = Number.isFinite(opts.bottomFraction) ? opts.bottomFraction : AVATAR_PREVIEW_BOTTOM_INSET;
+  // Optional nudge down the frame, and an overall size trim, so a caller can make
+  // room for a taller hairstyle without changing the default fit.
+  const offsetFraction = Number.isFinite(opts.offsetFraction) ? opts.offsetFraction : 0;
+  const scaleFactor = Number.isFinite(opts.scaleFactor) ? opts.scaleFactor : 1;
   const look = currentAvatarLook();
   const c = canvas.getContext('2d');
   c.imageSmoothingEnabled = false;
@@ -3553,11 +3819,11 @@ function drawAvatarPreview(canvas, faceExpression = 'neutral', options) {
     const scale = Math.min(
       (canvas.width - 24) / (art.width * meta.mw),
       availableHeight / (art.height * meta.mh),
-    );
+    ) * scaleFactor;
     const frameW = art.width * scale, frameH = art.height * scale;
     const w = frameW * meta.mw, h = frameH * meta.mh;
     const x = (canvas.width - w) / 2;
-    const y = topInset + (availableHeight - h) / 2;
+    const y = topInset + (availableHeight - h) / 2 + Math.round(canvas.height * offsetFraction);
     const frameX = x - meta.mx * frameW, frameY = y - meta.my * frameH;
     drawAvatarBackdropLayers(c, x, y, w, h, look);
     c.drawImage(art, frameX, frameY, frameW, frameH);
@@ -4181,6 +4447,24 @@ function initConsoleRoundKeys() {
     back.addEventListener('click', () => {
       if (window.GameAudio) GameAudio.play('click');
       consoleBack();
+    });
+  }
+  const gear = $('#console-gear');
+  if (gear) {
+    gear.addEventListener('click', () => {
+      if (window.GameAudio) GameAudio.play('click');
+      if (typeof window.openGameSettings === 'function') {
+        window.openGameSettings();
+        return;
+      }
+      // The panel is normally built by initSettings at load; if that has not
+      // run, build it now so the settings key always does something.
+      if (!$('#settings-backdrop') && typeof initSettings === 'function') initSettings();
+      if (typeof window.openGameSettings === 'function') window.openGameSettings();
+      else {
+        const settingsButton = $('#settings-button');
+        if (settingsButton) settingsButton.click();
+      }
     });
   }
   const saveButton = $('#console-save');
@@ -7050,6 +7334,7 @@ function updateUI() {
   applyEnergyLook();
   renderDayPlanBanner();
   renderStarJar();
+  renderChainCharm();
 }
 
 function drawMoodPortrait() {
@@ -7118,14 +7403,17 @@ function drawMoodPortrait() {
     const clothingFrame = clothingCanvasFrame(frameX, frameY, contentW, contentH, look);
     const headTop = clothingFrame.y + clothingFrame.h * 0.005;
     const headHeight = clothingFrame.h * 0.4;
-    // A little room above the head, so the character sits down in the square
-    // instead of pressing against the portrait's top border.
-    const headroom = headHeight * 0.12;
+    // The portrait is a face crop, so the crop's height sets the face size: the
+    // total stays the same, but less of it is spent above the head and the rest
+    // goes below the chin, which lifts her a little inside the frame without
+    // moving or resizing the frame itself.
+    const headroom = headHeight * 0.005;
+    const belowChin = headHeight * 0.035;
     faceBox = {
       x: clothingFrame.x + clothingFrame.w * 0.15,
       y: headTop - headroom,
       w: clothingFrame.w * 0.7,
-      h: headHeight + headroom,
+      h: headHeight + headroom + belowChin,
     };
   }
   const fit = Math.min(canvas.width / faceBox.w, canvas.height / faceBox.h);
@@ -9977,14 +10265,28 @@ function renderProfile() {
   renderStarJar();
 }
 
-const STAR_JAR_POP_FRAMES = [
-  'assets/star-jar/pop-1.png',
-  'assets/star-jar/pop-2.png',
-  'assets/star-jar/pop-3.png',
-  'assets/star-jar/pop-4.png',
-  'assets/star-jar/pop-5.png',
-];
+// The star jar is a flower pot now. The pot is one picture; the flower sheet
+// holds eight growth stages in a row. Each entry in `stems` is where the bottom
+// of that stage's stem sits in the sheet, so every stage can be planted on the
+// same spot in the pot's soil.
+const STAR_FLOWER = {
+  pot: 'assets/star-jar/Flower Pot.png',
+  sheet: 'assets/star-jar/Tulip for Flower pot.png',
+  // A crop 420 wide and 752 tall, with the stem's base 724 pixels below its top.
+  cropHalfWidth: 210,
+  cropHeight: 752,
+  stemFromCropTop: 724,
+  // Where each stage's stem base sits in the sheet, in sheet pixels.
+  stems: [
+    [145, 929], [344.5, 994], [592, 1054], [860, 1079],
+    [1153, 1089], [1449, 1108], [1786.5, 1114], [2155.5, 1119],
+  ],
+  // The stage box as a crop of the pot picture's frame: the pot plus the
+  // tallest flower standing above its soil.
+  boxAspect: 773 / 1559,
+};
 var starJarPopTimer = 0;
+var starJarBloomTimer = 0;
 var starJarBurstFrame = 0;
 var starJarBurstGen = 0;
 
@@ -10003,18 +10305,19 @@ function stopStarJarBurst() {
   if (canvas) canvas.remove();
 }
 
-// A short pixel burst from the jar neck. Only the profile claim starts it,
+// A short pixel burst from the flower head. Only the profile claim starts it,
 // and the canvas is taken down as soon as the sparkles fade.
 function playStarJarBurst() {
   if (typeof currentScreen === 'undefined' || currentScreen !== 'profile') return;
-  const img = $('#star-jar-image');
-  if (!img) return;
+  const target = $('#star-jar-flower') || $('#star-jar-image');
+  if (!target) return;
   stopStarJarBurst();
   const generation = starJarBurstGen;
   const reduced = starJarReducedMotion();
-  const rect = img.getBoundingClientRect();
+  const rect = target.getBoundingClientRect();
   const originX = rect.left + rect.width * 0.5;
-  const originY = rect.top + rect.height * 0.36;
+  // The bloom sits in the top part of the plant crop, above the stem.
+  const originY = rect.top + rect.height * 0.2;
   const canvas = document.createElement('canvas');
   canvas.id = 'star-jar-burst';
   canvas.className = 'star-jar-burst';
@@ -10106,42 +10409,47 @@ function renderStarJar() {
   const view = starJarView();
   const tab = $('#profiletab');
   if (tab) tab.classList.toggle('has-star', !!(view && view.ready));
-  const img = $('#star-jar-image');
+  const pot = $('#star-jar-image');
+  const flower = $('#star-jar-flower');
+  const flowerImg = $('#star-jar-flower-img');
   const note = $('#star-jar-note');
   const button = $('#star-jar-button');
-  if (!view || !img) return;
-  if (!starJarPopTimer) {
-    // Once it has popped, the bottle stays up for the rest of the day: full of
-    // glitter and standing open, with no cork and nothing floating above it. The
-    // popped frame is cropped down to the bottle itself (see the is-popped rules
-    // in style.css), so the box is back to the level art's shape.
-    const src = view.claimed
-      ? STAR_JAR_POP_FRAMES[STAR_JAR_POP_FRAMES.length - 1]
-      : 'assets/star-jar/level-' + view.level + '.png';
-    if (img.getAttribute('src') !== src) img.src = src;
+  if (!view || !pot || !flower || !flowerImg) return;
+  if (pot.getAttribute('src') !== STAR_FLOWER.pot) pot.src = STAR_FLOWER.pot;
+  const level = Math.max(-1, Math.min(7, Number(view.level)));
+  // A level of -1 is the empty pot: the soil shows and no plant has come up yet.
+  flower.classList.toggle('is-empty', level < 0);
+  if (level >= 0) {
+    const [stemX, stemY] = STAR_FLOWER.stems[level] || STAR_FLOWER.stems[0];
+    const halfWidth = STAR_FLOWER.cropHalfWidth;
+    // The crop holds the stem's base 724 px below its top and the sheet is
+    // drawn at the pot's own pixel scale, so the stem always meets the soil.
+    const left = ((((halfWidth - stemX) / (halfWidth * 2)) * 100).toFixed(3)) + '%';
+    const top = ((((STAR_FLOWER.stemFromCropTop - stemY) / STAR_FLOWER.cropHeight) * 100).toFixed(3)) + '%';
+    // renderStarJar also runs on the once-a-second tick, so only touch the styles
+    // when the stage really changed.
+    if (flowerImg.style.left !== left) flowerImg.style.left = left;
+    if (flowerImg.style.top !== top) flowerImg.style.top = top;
+    if (flowerImg.getAttribute('src') !== STAR_FLOWER.sheet) flowerImg.src = STAR_FLOWER.sheet;
   }
   if (button) {
     button.classList.toggle('is-ready', view.ready);
-    // The crop only applies once the animation is over. renderStarJar runs on the
-    // game's one-second tick as well, so the pop timer has to be checked here or
-    // the frame would be cropped to the bottle while the cork is still flying.
-    button.classList.toggle('is-popped', view.claimed && !starJarPopTimer);
     button.setAttribute('aria-label', view.ready
-      ? 'Daily star jar, full. Tap to open it.'
-      : 'Daily star jar');
+      ? 'Daily flower pot, in full bloom. Tap to open it.'
+      : 'Daily flower pot');
   }
   if (note) {
-    if (view.claimed) note.textContent = 'Congrats! You filled your jar today!';
-    else if (view.full) note.textContent = 'It\'s full. Give it a little tap.';
-    else if (view.jar.fills > 0) note.textContent = 'Filling up, gently. There\'s no rush.';
-    else note.textContent = 'It fills as your mood jars do.';
+    if (view.claimed) note.textContent = 'Congrats! Your flower bloomed today!';
+    else if (view.full) note.textContent = 'It\'s in full bloom. Give it a little tap.';
+    else if (view.jar.fills > 0) note.textContent = 'Growing, gently. There\'s no rush.';
+    else note.textContent = 'It grows as your mood jars do.';
   }
 }
 
-// A full jar, once tapped, leaves its little panel and fills the console's
-// screen, so the pop has the whole display to play in. The panel is pinned over
-// the screen's own rectangle rather than the whole phone, because the plastic
-// shell around it is the console, not the display.
+// A full flower, once tapped, leaves its little panel and fills the console's
+// screen, so the bloom has the whole display to play in. The panel is pinned
+// over the screen's own rectangle rather than the whole phone, because the
+// plastic shell around it is the console, not the display.
 function beginStarJarPop() {
   const panel = $('#star-jar-panel');
   const stage = $('#star-jar-button');
@@ -10149,23 +10457,18 @@ function beginStarJarPop() {
   if (!panel || !stage || !screen) return;
   const rect = screen.getBoundingClientRect();
   if (rect.width < 2 || rect.height < 2) return;
-  // The popped jar is drawn on a 325×446 canvas for the same body width the
-  // level art draws at 280×296, so the body width is what has to fit inside the
-  // screen, with a little air on every side.
+  // The stage is a crop of the pot picture's frame, so that shape is what has to
+  // fit inside the screen, with a little air on every side.
   const room = 0.94;
   const width = Math.max(80, Math.min(
-    rect.width * room * 280 / 325,
-    rect.height * room * 280 / 446,
+    rect.width * room,
+    rect.height * room * STAR_FLOWER.boxAspect,
   ));
   panel.style.setProperty('--jar-pop-top', Math.round(rect.top) + 'px');
   panel.style.setProperty('--jar-pop-left', Math.round(rect.left) + 'px');
   panel.style.setProperty('--jar-pop-width', Math.round(rect.width) + 'px');
   panel.style.setProperty('--jar-pop-height', Math.round(rect.height) + 'px');
   stage.style.setProperty('--level-w', Math.round(width) + 'px');
-  // The whole popped frame plays here, cork and all, so the crop that leaves
-  // only the bottle is taken off for the duration.
-  stage.classList.remove('is-popped');
-  stage.classList.add('is-pop');
   panel.classList.add('is-popping');
 }
 
@@ -10178,46 +10481,47 @@ function endStarJarPop() {
       .forEach((name) => panel.style.removeProperty(name));
   }
   if (!stage) return;
-  // Leaving Profile part way through the pop must not cut the cork's flight
-  // short, so the full frame is only given up once the animation has finished.
-  if (!starJarPopTimer) stage.classList.remove('is-pop');
+  // Leaving Profile part way through the bloom must not cut it short, so the
+  // animation class is only given up once it has finished.
+  if (!starJarPopTimer) stage.classList.remove('is-blooming');
   stage.style.removeProperty('--level-w');
-  const view = starJarView();
-  stage.classList.toggle('is-popped', !!(view && view.claimed && !starJarPopTimer));
 }
 
+// A full flower does not pop open like the jar did: it blooms on the spot with a
+// small swell and a burst of sparkles, then stays in full bloom for the day.
 function playStarJarPop(onDone) {
-  const img = $('#star-jar-image');
-  if (!img) {
+  const stage = $('#star-jar-button');
+  if (!stage) {
     if (onDone) onDone();
     return;
   }
   if (starJarPopTimer) clearTimeout(starJarPopTimer);
-  let frame = 0;
-  const step = () => {
-    img.src = STAR_JAR_POP_FRAMES[frame];
-    // Frame 3 is the cork leaving the neck. The glitter leaves with it.
-    if (frame === 2) playStarJarBurst();
-    if (frame < STAR_JAR_POP_FRAMES.length - 1) {
-      frame += 1;
-      starJarPopTimer = setTimeout(step, 120);
-    } else {
-      starJarPopTimer = 0;
-      if (onDone) onDone();
+  if (starJarBloomTimer) clearTimeout(starJarBloomTimer);
+  stage.classList.remove('is-blooming');
+  // Force a reflow so tapping again replays the animation from the start.
+  void stage.offsetWidth;
+  stage.classList.add('is-blooming');
+  starJarBloomTimer = setTimeout(playStarJarBurst, 140);
+  starJarPopTimer = setTimeout(() => {
+    starJarPopTimer = 0;
+    if (starJarBloomTimer) {
+      clearTimeout(starJarBloomTimer);
+      starJarBloomTimer = 0;
     }
-  };
-  step();
+    stage.classList.remove('is-blooming');
+    if (onDone) onDone();
+  }, 900);
 }
 
 function openStarJar() {
   const view = starJarView();
   if (!view || starJarPopTimer) return;
   if (view.claimed) {
-    toast('Already popped for today.');
+    toast('Already opened for today.');
     return;
   }
   if (!view.full) {
-    toast('It\'s still filling. Take your time.');
+    toast('It\'s still growing. Take your time.');
     return;
   }
   const coins = lifeGoals.claimStarJarReward();
@@ -10225,7 +10529,7 @@ function openStarJar() {
   save();
   renderStarJar();
   if (window.GameAudio) GameAudio.play('plan', { musical: true });
-  toast('The star jar popped. +' + coins + ' coins');
+  toast('The flower bloomed. +' + coins + ' coins');
   beginStarJarPop();
   playStarJarPop(() => {
     renderStarJar();
@@ -10385,6 +10689,60 @@ function initSettings() {
   '</section>';
   document.body.appendChild(backdrop);
 
+  // The backdrop follows the visible viewport, so when iOS raises its keyboard
+  // for the gift-code or wake-up field the panel stays above it instead of
+  // hiding behind it.
+  function fitBackdropToViewport() {
+    const viewport = window.visualViewport;
+    if (!viewport || backdrop.classList.contains('hidden')) {
+      backdrop.style.removeProperty('top');
+      backdrop.style.removeProperty('height');
+      return;
+    }
+    backdrop.style.top = Math.round(viewport.offsetTop) + 'px';
+    backdrop.style.height = Math.round(viewport.height) + 'px';
+  }
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', fitBackdropToViewport);
+    window.visualViewport.addEventListener('scroll', fitBackdropToViewport);
+  }
+
+  // Settings can also be opened from the console's middle key, so the panel is
+  // wired up here, before the rest of it is built: a failure in one of the
+  // optional sections below must never leave the settings button dead.
+  const openSettings = () => {
+    if (!S) return;
+    // A missing element in the controls must not stop the panel appearing.
+    try { syncControls(); } catch (error) {}
+    backdrop.classList.remove('hidden');
+    fitBackdropToViewport();
+    const closeButton = $('#settings-close');
+    if (closeButton) closeButton.focus({ preventScroll: true });
+  };
+  const closeSettings = () => {
+    try { saveSetting(); } catch (error) {}
+    backdrop.classList.add('hidden');
+    fitBackdropToViewport();
+    const gear = document.getElementById('console-gear');
+    const target = gear || settingsButton;
+    if (target) target.focus({ preventScroll: true });
+  };
+  window.openGameSettings = openSettings;
+  settingsButton.addEventListener('click', () => {
+    playMenuButtonSound(settingsButton);
+    openSettings();
+  });
+  const settingsCloseButton = $('#settings-close');
+  if (settingsCloseButton) {
+    settingsCloseButton.addEventListener('click', () => {
+      playMenuButtonSound(settingsCloseButton);
+      closeSettings();
+    });
+  }
+  backdrop.addEventListener('click', (event) => {
+    if (event.target === backdrop) closeSettings();
+  });
+
   const sfxInput = $('#settings-sfx');
   const sfxToggle = $('#settings-sfx-enabled');
   const musicInput = $('#settings-music');
@@ -10426,30 +10784,6 @@ function initSettings() {
     if (window.GameAudio && key === 'soundEffects') GameAudio.setSoundVolume(settings[key]);
     if (window.GameAudio && key === 'music') GameAudio.setMusicVolume(settings[key]);
   };
-  const closeSettings = () => {
-    saveSetting();
-    backdrop.classList.add('hidden');
-    const gear = document.getElementById('console-gear');
-    (gear || settingsButton).focus({ preventScroll: true });
-  };
-  const openSettings = () => {
-    if (!S) return;
-    syncControls();
-    backdrop.classList.remove('hidden');
-    $('#settings-close').focus({ preventScroll: true });
-  };
-
-  settingsButton.addEventListener('click', () => {
-    playMenuButtonSound(settingsButton);
-    openSettings();
-  });
-  $('#settings-close').addEventListener('click', () => {
-    playMenuButtonSound($('#settings-close'));
-    closeSettings();
-  });
-  backdrop.addEventListener('click', (event) => {
-    if (event.target === backdrop) closeSettings();
-  });
   const giftCodeInput = $('#settings-gift-code');
   const giftCodeButton = $('#settings-gift-redeem');
   const giftCodeMessage = $('#settings-gift-message');

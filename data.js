@@ -349,13 +349,18 @@ const ASSET_FILES = {
   clothSneakersPink: 'assets/Clothes/Basic clothes/Basic Sneakers Pink.png',
   clothSneakersPurple: 'assets/Clothes/Basic clothes/Basic Sneakers Purple.png',
   clothOmbreDress: 'assets/Clothes/Rare Finds Clothing/Dress Purple pink Ombre Rare.png',
-  card1MushroomBag: 'assets/Card Outfits/Mushroom Outfit Collection 1 Bag.png',
+  // Mushroom bag: the single bag picture is the tile art, and the front and
+  // back straps are halves of the avatar frame, like the froggy bag.
+  card1MushroomBagThumb: 'assets/Card Outfits/Mushroom bag thumbnail.png',
+  card1MushroomBagFront: 'assets/Card Outfits/Mushroom bag front strap.png',
+  card1MushroomBagBack: 'assets/Card Outfits/Mushroom bag back strap.png',
   card1MushroomOveralls: 'assets/Card Outfits/Mushroom Outfit Collection 1 Dress (Overalls).png',
   card1MushroomHair: 'assets/Card Outfits/Mushroom Outfit Collection 1 Hair.png',
   card1MushroomHairHat: 'assets/Card Outfits/Card 1 Mushroom hair.png',
   card1MushroomShoes: 'assets/Card Outfits/Card 1 Mushroom shoes.png',
   card2FroggyHair: 'assets/Card Outfits/Card 2 Froggy Outfit Hair.png',
-  card2FroggyHat: 'assets/Card Outfits/Card 2 froggy hat.png',
+  // The capped froggy hairstyle ships on the newer hat-with-hair art.
+  card2FroggyHat: 'assets/Card Outfits/Froggy hat with hair.png',
   card2FroggyJacket: 'assets/Card Outfits/Card_2_Froggy_Outfit_Jacket.png',
   card2FroggyShirt: 'assets/Card Outfits/Card outfit 2 Froggy Tshirt.png',
   card2FroggyPants: 'assets/Card Outfits/Card 2 Froggy Outfit Pants.png',
@@ -398,6 +403,10 @@ const ASSET_FILES = {
   card6GardeningGloveThumb: 'assets/Card Outfits/Card 4 Gardening gloves thumbnail 2.png',
   card6PumpkinDress: 'assets/Card Outfits/Card 4 Pumpkin gardener outfit dress.png',
   card6PumpkinBoots: 'assets/Card Outfits/Card 4 Pumpkin gardener outfit boots 2.png',
+  // Card 6 amethyst set: dress and hair so far, with the rest of the outfit to
+  // follow. Full avatar frames with transparent backgrounds.
+  amethystHair: 'assets/Card Outfits/Amethyst hair.png',
+  amethystDress: 'assets/Card Outfits/Amethyst dress.png',
   cardFrame: 'assets/Card Frame.png',
   cardFrameIncomplete: 'assets/Card Frame Incomplete.png',
   paycheck: 'assets/Paycheck.png',
@@ -621,7 +630,11 @@ const ASSET_CROPS = {
   'cloth-popstar-bodysuit': { img: 'popstarOutfitBodysuit', x: 0, y: 0, w: 1, h: 1, maxSide: 700, enclosedKey: true, enclosedKeyTolerance: 120, removeGreen: true, despillGreen: true, removeGreenTolerance: 80, removeGreenMinimum: 180, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
   'cloth-popstar-boots': { img: 'popstarOutfitBoots', x: 0, y: 0, w: 1, h: 1, maxSide: 700, enclosedKey: true, enclosedKeyTolerance: 120, removeGreen: true, despillGreen: true, removeGreenTolerance: 80, removeGreenMinimum: 180, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
   'hair-popstar': { img: 'popstarOutfitHair', x: 0, y: 0, w: 1, h: 1, maxSide: 700, enclosedKey: true, enclosedKeyTolerance: 120, removeGreen: true, despillGreen: true, removeGreenTolerance: 80, removeGreenMinimum: 180, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
-  'card1-mushroom-bag': { img: 'card1MushroomBag', x: 0, y: 0, w: 1, h: 1, maxSide: 700, enclosedKey: true, enclosedKeyTolerance: 120, removeGreen: true, despillGreen: true, removeGreenTolerance: 80, removeGreenMinimum: 180, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  // Mushroom bag: the complete bag picture serves the tiles, while the front
+  // and back straps are layered around the avatar like the froggy bag.
+  'card1-mushroom-bag': { img: 'card1MushroomBagThumb', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, preserveBounds: true, preserveComponents: true },
+  'card1-mushroom-bag-front': { img: 'card1MushroomBagFront', x: 0, y: 0, w: 1, h: 1, maxSide: 900, skipBackgroundRemoval: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  'card1-mushroom-bag-back': { img: 'card1MushroomBagBack', x: 0, y: 0, w: 1, h: 1, maxSide: 900, skipBackgroundRemoval: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
   'card1-mushroom-overalls': { img: 'card1MushroomOveralls', x: 0, y: 0, w: 1, h: 1, maxSide: 700, enclosedKey: true, enclosedKeyTolerance: 120, removeGreen: true, despillGreen: true, removeGreenTolerance: 80, removeGreenMinimum: 180, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
   'card1-mushroom-hair': { img: 'card1MushroomHair', x: 0, y: 0, w: 1, h: 1, maxSide: 700, enclosedKey: true, enclosedKeyTolerance: 120, removeGreen: true, despillGreen: true, removeGreenTolerance: 80, removeGreenMinimum: 180, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
   // Cap and hair in one transparent picture, uploaded as a full avatar frame.
@@ -678,6 +691,9 @@ const ASSET_CROPS = {
   'card6-gardening-gloves-thumbnail': { img: 'card6GardeningGloveThumb', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, removeStrongMagenta: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
   'card6-pumpkin-gardener-dress': { img: 'card6PumpkinDress', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, removeStrongMagenta: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
   'card6-pumpkin-gardener-boots': { img: 'card6PumpkinBoots', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, removeStrongMagenta: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  // Amethyst set pieces, full avatar frames with transparent backgrounds.
+  'amethyst-hair': { img: 'amethystHair', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, trimToMainBounds: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  'amethyst-dress': { img: 'amethystDress', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, trimToMainBounds: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
   // Froggy bag: the combined picture is for thumbnails; the front and back
   // parts are halves of the same avatar frame so they line up on the doll.
   'card2-froggy-bag': { img: 'card2FroggyBagThumb', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, removeStrongMagenta: true, preserveBounds: true, preserveComponents: true },
@@ -1903,7 +1919,7 @@ function cutAssetSheet(key, im) {
     if (currentScreen === 'shop' && typeof renderShop === 'function') renderShop();
     if (currentScreen === 'decorate' && typeof renderDecorPanel === 'function') renderDecorPanel();
   }
-  if ((['dressChef', 'dressCream', 'dressRuffle', 'topWhiteLace'].includes(key) || key.startsWith('avatarHand') || key.startsWith('level2') || key.startsWith('hair') || key.startsWith('rare') || key.startsWith('card1Mushroom') ||
+  if ((['dressChef', 'dressCream', 'dressRuffle', 'topWhiteLace'].includes(key) || key.startsWith('avatarHand') || key.startsWith('level2') || key.startsWith('hair') || key.startsWith('rare') || key.startsWith('amethyst') || key.startsWith('card1Mushroom') ||
       key.startsWith('card2Froggy') || key.startsWith('card6Butterfly') || key.startsWith('card3Bee') ||
       key.startsWith('card4PumpkinGardener') || key.startsWith('card5Scarecrow') || key.startsWith('card6')) &&
       typeof S !== 'undefined' && S) {

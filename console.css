@@ -640,23 +640,29 @@ body.theme-on #console-jar-tray {
   width: 100%;
   height: 100%;
   margin: 0;
-  padding: 2px 6px 4px;
-  align-content: end;
+  /* The icons sit up off the bottom of the tray rather than flush with it, so
+     they read as resting in the well rather than falling out of it. */
+  padding: 0 6px calc(16 * var(--s) * 1px);
+  align-content: center;
+  /* One row that fills the tray, so the icons can be sized by its height. */
+  grid-template-rows: 100%;
   background: transparent !important;
   border: 0 !important;
   box-shadow: none !important;
   backdrop-filter: none !important;
 }
 
+/* No caption sits under the icons. They have different proportions (a mug, a
+   heart jar, a speech bubble and a diamond), so each is fitted to the tray's
+   height and keeps its own width: that way they all stand the same size and no
+   width cap can stretch a wide one past the bottom of the tray. */
 #console-jar-tray .njar {
   width: auto;
+  height: 100%;
   max-width: 100%;
-  max-height: calc(100% - 14px);
-  height: auto;
+  aspect-ratio: auto;
   object-fit: contain;
 }
-
-#console-jar-tray .nlabel { font-size: 8px; }
 
 #console-grip {
   position: absolute;
@@ -691,11 +697,11 @@ body.theme-on #console-jar-tray {
 }
 
 /* The three round keys under the screen: back, settings and save. They are one
-   sheet of artwork (assets/console/Console Back Settings and Save Buttons.png),
-   cropped to each key with background-position. In that 1340×2400 sheet each key
-   is 234×225 and they start at x 232, 546 and 858, all at y 1094; the size and
-   positions below are those numbers worked out as percentages, so the crop holds
-   at any console width. */
+   sheet of artwork (assets/Button Icons/Back settings and save buttons.png),
+   cropped to each key with background-position. In that 1342×2400 sheet each key
+   is about 232×226 and they start at x 228, 544 and 854, all around y 1100; the
+   size and positions below are those numbers worked out as percentages, so the
+   crop holds at any console width. */
 #console .console-round-key {
   position: absolute;
   z-index: 6;
@@ -725,18 +731,21 @@ body.theme-on #console-jar-tray {
   inset: 0;
   display: block;
   background-color: transparent !important;
-  background-image: url('assets/console/Console Back Settings and Save Buttons.png') !important;
+  background-image: url('assets/Button Icons/Back settings and save buttons.png') !important;
   background-repeat: no-repeat !important;
-  background-size: 572.65% 1066.667% !important;
+  /* The sheet is 1342 x 2400 and each key is about 232 x 226, starting at
+     x 228, 544 and 854 on y 1100. These percentages crop one key per face and
+     hold at any console width. */
+  background-size: 578.448% 1061.947% !important;
   image-rendering: auto;
   pointer-events: none;
   transform-origin: center center;
   transition: transform 160ms cubic-bezier(.34, 1.56, .64, 1), filter 160ms ease;
 }
 
-.console-round-back { background-position: 20.9765% 50.2989% !important; }
-.console-round-settings { background-position: 49.3671% 50.2989% !important; }
-.console-round-save { background-position: 77.5772% 50.2989% !important; }
+.console-round-back { background-position: 20.5405% 50.5980% !important; }
+.console-round-settings { background-position: 49.0090% 50.6440% !important; }
+.console-round-save { background-position: 76.9369% 50.5520% !important; }
 
 #console .console-round-key.is-down .console-round-face,
 #console .console-round-key:active .console-round-face {
@@ -758,12 +767,24 @@ body.theme-on #console-jar-tray {
   border: 0 !important;
   border-radius: 0 !important;
   background-color: transparent !important;
-  background-image: url('assets/console/keychain.png') !important;
+  background-image: url('assets/console/Chain.png') !important;
   background-repeat: no-repeat !important;
   box-shadow: none !important;
   cursor: pointer;
-  transform-origin: 50% 0;
+  /* Sways from the chain's own top ring, not from the middle of the box. */
+  transform-origin: 61.3% 0;
   transition: none !important;
+}
+
+/* The charm art is drawn on the same 1170 x 2532 canvas as the chain, so the
+   crop that places the chain places the charm exactly where the artwork put it.
+   It sits inside the chain button, which locks it to the chain and swings it
+   with the chain. */
+#console-keychain .console-keychain-charm {
+  position: absolute;
+  inset: 0;
+  background-repeat: no-repeat;
+  pointer-events: none;
 }
 
 #console-keychain:active,

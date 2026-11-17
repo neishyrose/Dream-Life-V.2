@@ -140,6 +140,10 @@
     const tag = field.tagName;
     if (tag !== 'INPUT' && tag !== 'TEXTAREA') return false;
     if (field.closest && field.closest('#auth')) return false;
+    // The settings sheet keeps iOS's own keyboard: it is opened rarely, its
+    // fields (wake-up time, gift codes) sit in a scrolling panel, and a code the
+    // player cannot type would leave the whole gift feature unreachable.
+    if (field.closest && field.closest('#settings-panel')) return false;
     if (tag === 'TEXTAREA') return true;
     const type = String(field.getAttribute('type') || 'text').toLowerCase();
     return ['text', 'search', 'email', 'url', 'tel', ''].includes(type);

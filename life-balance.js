@@ -923,14 +923,16 @@ function starJarNeeded() {
   return starJarNeededForLevel(level);
 }
 
-// Seven pictures, 0 empty through 6 fullest. The last step of the day is
-// always the fullest jar, on a short morning and a long one.
+// The daily jar became a flower pot: -1 is an empty pot with only soil, and 0
+// through 7 are the flower's eight growth stages, from a sprout to full bloom.
+// The last step of the day is always the fullest flower, on a short morning and
+// a long one.
 function starJarImageLevel(fills, needed) {
   const done = Math.max(0, Math.floor(Number(fills) || 0));
   const goal = Math.max(1, Math.floor(Number(needed) || 6));
-  if (done <= 0) return 0;
-  if (done >= goal) return 6;
-  return Math.max(0, Math.min(6, Math.round(6 * done / goal)));
+  if (done <= 0) return -1;
+  if (done >= goal) return 7;
+  return Math.max(0, Math.min(7, Math.round(8 * done / goal) - 1));
 }
 
 function ensureStarJar() {

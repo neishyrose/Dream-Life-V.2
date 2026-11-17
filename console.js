@@ -17,7 +17,10 @@
   const Y_BANDS = [0, 150, 436, 910, 2168, 2532];
   const DRAG_THRESHOLD = 12;
   const DRAG_TRAVEL = 96;
-  const JAR_DESIGN = 300;
+  // The mood jars stand in the well under the screen. This is how tall that well
+  // is allowed to get: well under the art's own height, so the jars read as a row
+  // of small bottles rather than filling the space.
+  const JAR_DESIGN = 180;
   const BAR_X = 58;
   const BAR_Y = 2173;
   const BAR_W = 1057;
@@ -368,7 +371,9 @@
     [backEl, gearEl, saveEl].forEach((keyEl, index) => {
       if (!keyEl) return;
       const keyW = 120;
-      const keyH = 115;
+      // Slightly taller than wide so the round keys keep their circle: the new
+      // artwork's keys are 232 x 226, not square.
+      const keyH = 117;
       const gap = 36;
       const rowW = keyW * 3 + gap * 2;
       const rowLeft = (CANVAS_W - rowW) / 2;
@@ -381,11 +386,30 @@
     });
 
     if (chainEl) {
-      const cw = Math.max(1, Math.round(169 * fit.s));
-      const ch = Math.max(1, Math.round(639 * fit.s));
-      const cx = fit.consoleW - Math.round((CANVAS_W - 992) * fit.s);
+      // The chain and the charms are drawn on one 1170x2532 canvas, so both
+      // layers take the same crop and a charm lands exactly where the artwork
+      // put it on the chain. The box reaches below the chain to hold a charm;
+      // the chain itself keeps its old size on screen.
+      const chainScale = 1.051;
+      const cw = Math.max(1, Math.round(200.7 * fit.s));
+      const ch = Math.max(1, Math.round(864 * fit.s));
+      const cx = fit.consoleW - Math.round((CANVAS_W - 953.5) * fit.s);
       const cy = Math.round(111 * fit.s);
-      placeCrop(chainEl, 992, 111, 169, 639, cx, cy, cw, ch);
+      const bgW = 1170 * chainScale * fit.s;
+      const bgH = 2532 * chainScale * fit.s;
+      const bgX = -959 * chainScale * fit.s;
+      const bgY = -113 * chainScale * fit.s;
+      chainEl.style.left = cx + 'px';
+      chainEl.style.top = cy + 'px';
+      chainEl.style.width = cw + 'px';
+      chainEl.style.height = ch + 'px';
+      chainEl.style.backgroundSize = bgW + 'px ' + bgH + 'px';
+      chainEl.style.backgroundPosition = bgX + 'px ' + bgY + 'px';
+      const charmEl = chainEl.querySelector('.console-keychain-charm');
+      if (charmEl) {
+        charmEl.style.backgroundSize = bgW + 'px ' + bgH + 'px';
+        charmEl.style.backgroundPosition = bgX + 'px ' + bgY + 'px';
+      }
     }
 
     consoleEl.dataset.consoleScale = fit.s.toFixed(4);
@@ -688,7 +712,10 @@
   }
 
   if (gearEl) {
+    // game.js binds the settings key itself; this is only a fallback in case
+    // that binding is missing.
     gearEl.addEventListener('click', function () {
+      if (typeof window.openGameSettings === 'function') return;
       const settingsButton = document.getElementById('settings-button');
       if (settingsButton) settingsButton.click();
     });

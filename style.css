@@ -609,16 +609,17 @@ button.primary {
 /* While dress up borrows the keys for its clothing categories the key is not
    Profile any more, so the lit-up jar has no business showing on it. */
 #console #screen-nav.dress-category-mode #profiletab.has-star .console-key-face::before { display: none; }
+/* The daily flower pot. The pot is one picture and the flower is a separate
+   sheet of eight growth stages. The box is a crop of the pot picture's own
+   frame (773 x 1559 art units): the pot, plus the tallest flower standing above
+   its soil. */
 button.star-jar-stage {
-  /* Level art is 280×296. Pop art is 325×446. The box takes the shape of
-     whichever frame is on show, so it hugs the jar instead of holding the
-     taller pop frame open all day. */
-  --level-w: 200px;
+  --level-w: 170px;
   position: relative;
   display: block;
   width: min(var(--level-w), 100%);
   height: auto;
-  aspect-ratio: 280 / 296;
+  aspect-ratio: 773 / 1559;
   margin: 0 auto;
   padding: 0;
   overflow: hidden;
@@ -628,30 +629,6 @@ button.star-jar-stage {
   box-shadow: none !important;
   cursor: pointer;
 }
-/* The pop frame, while the cork is still in the air: the whole 325×446 canvas,
-   so the cork and the glitter leaving the neck are all visible. */
-button.star-jar-stage.is-pop {
-  width: min(calc(var(--level-w) * 325 / 280), 100%);
-  aspect-ratio: 325 / 446;
-}
-/* Once the pop has played there is no cork and no loose glitter left, so the
-   box goes back to the level art's shape and the popped frame is cropped to the
-   bottle alone. In the 325×446 frame the bottle sits at 34,181 and is 259×257:
-   scaling the frame to 125.483% of the box makes the bottle exactly as wide as
-   the box, and the translate brings its top-left corner into view, centred. All
-   of it is in percentages, so the crop holds at any width. */
-button.star-jar-stage.is-popped {
-  width: min(var(--level-w), 100%);
-  aspect-ratio: 280 / 296;
-}
-button.star-jar-stage.is-popped img {
-  left: 0;
-  top: 0;
-  bottom: auto;
-  width: 125.483%;
-  height: auto;
-  transform: translate(-10.4615%, -38.68%);
-}
 button.star-jar-stage:hover,
 button.star-jar-stage:active {
   transform: none;
@@ -659,18 +636,58 @@ button.star-jar-stage:active {
   background: transparent !important;
   box-shadow: none !important;
 }
-.star-jar-stage img {
+/* The pot picture is 2400 x 1340; these percentages place that whole frame in
+   the stage box so the pot lands exactly where the art drew it. */
+.star-jar-stage .star-jar-pot {
   position: absolute;
-  left: 50%;
-  bottom: 0;
-  transform: translateX(-50%);
-  width: 100%;
+  left: -105.82%;
+  top: 25.66%;
+  width: 310.48%;
   height: auto;
   max-width: none;
   background: transparent;
-  image-rendering: pixelated;
+  image-rendering: auto;
   pointer-events: none;
   user-select: none;
+}
+/* Every growth stage is cropped to a 420 x 752 window of its sheet, with the
+   bottom of the stem 724 px below the window's top, so whichever stage is
+   shown its stem meets the soil in the pot. game.js slides the sheet inside
+   this window for the current stage. */
+.star-jar-stage .star-jar-flower {
+  position: absolute;
+  left: 22.83%;
+  top: 1.28%;
+  width: 54.33%;
+  height: 48.24%;
+  overflow: hidden;
+  pointer-events: none;
+}
+.star-jar-stage .star-jar-flower img {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 571.43%;
+  height: auto;
+  max-width: none;
+  background: transparent;
+  image-rendering: auto;
+  pointer-events: none;
+  user-select: none;
+}
+/* An empty pot shows only its soil; the plant appears with the first fill.
+   Visibility rather than display keeps the flower sheet loaded from the start,
+   so the first stage appears without a flash. */
+.star-jar-stage .star-jar-flower.is-empty { visibility: hidden; }
+/* A full flower does not pop; it blooms on the spot. */
+@keyframes star-flower-bloom {
+  0% { transform: scale(0.96); filter: brightness(1); }
+  45% { transform: scale(1.05); filter: brightness(1.16); }
+  100% { transform: scale(1); filter: brightness(1); }
+}
+button.star-jar-stage.is-blooming .star-jar-flower {
+  animation: star-flower-bloom 780ms cubic-bezier(.34, 1.36, .64, 1);
+  transform-origin: 50% 80%;
 }
 /* A full jar, once tapped, leaves its panel and covers the console's screen so
    the pop has the whole display to play in. The panel is pinned to the screen's
@@ -837,26 +854,22 @@ button.star-jar-stage:active {
   border-radius: 16px;
   backdrop-filter: blur(4px);
 }
-.need { display: grid; justify-items: center; gap: 3px; width: 100%; min-width: 0; }
+.need { display: grid; justify-items: center; width: 100%; min-width: 0; }
 /* The PNG already has a transparent background. Do not key it out.
-   The bottle is taller than it is wide (about 0.85–0.88). Height follows
-   the file so a square box cannot squash the outline or the glass shine. */
+   The mood icons are a mug, a heart jar, a speech bubble and a diamond, so their
+   proportions differ from each other. Each one is fitted inside the same square
+   box instead of being drawn at a fixed width, which would make the squatter
+   icons look bigger than the tall ones. */
 .njar {
   display: block;
   width: min(120px, 100%);
+  aspect-ratio: 1 / 1;
   height: auto;
   object-fit: contain;
   background: transparent;
   image-rendering: auto;
   pointer-events: none;
   user-select: none;
-}
-.nlabel {
-  font-size: 9px;
-  font-weight: 800;
-  letter-spacing: 0.03em;
-  color: var(--ink-soft);
-  text-align: center;
 }
 .task-goal-picker {
   display: flex;
@@ -1292,7 +1305,7 @@ button:focus-visible { outline-color: var(--deep-ocean); }
 .decorate-surface-title, .storage-heading strong, .workeyebrow,
 .workcountdown, .workprogress, .tasks-heading p, .shop-heading p,
 .shop-status, .profile-muted, .dressup-top p, .dressup-item-heading,
-#ujob, .energylbl, #energyval, #playerxplabel, .nlabel {
+#ujob, .energylbl, #energyval, #playerxplabel {
   color: var(--deep-plum) !important;
 }
 
@@ -2365,7 +2378,9 @@ h1, h2, h3, h4, h5, h6,
   display: flex;
   width: min(100%, 380px);
   max-width: 100%;
-  max-height: calc(100vh - 32px);
+  /* The backdrop is fitted to the visible viewport while it is open, so this
+     keeps the whole sheet above an iOS keyboard rather than under it. */
+  max-height: 100%;
   flex-direction: column;
   /* The panel scrolls down only. `overflow-y: auto` alone leaves the other axis
      computable too, so a child a hair too wide made the whole sheet drag
@@ -2578,6 +2593,17 @@ h1, h2, h3, h4, h5, h6,
 .collection-heading h2 { margin: 0; color: #d879a8; font: 13px/1.5 'Pixelbasel', sans-serif; }
 .collection-heading p { margin: 4px 0 0; color: var(--ink-soft); font-size: 11px; line-height: 1.45; }
 .collection-progress { flex: none; padding: 7px 9px; border: 2px solid #d9c9e6; border-radius: 10px; background: #f5effa; color: #806b99; font-size: 9px; font-weight: 800; text-align: center; }
+/* Collection tabs: the outfit cards and the charms earned on the chain. */
+.collection-tabs { display: flex; gap: 6px; margin: 0 0 9px; }
+.collection-tab { flex: 1; padding: 8px 10px; border: 2px solid #e5d6f0; border-radius: 10px; background: rgba(255, 255, 255, .82); color: #806b99; font-size: 10px; font-weight: 800; }
+.collection-tab.on { border-color: #d879a8; background: #ffeef5; color: #b56488; }
+#charms-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+.charm-card { display: grid; justify-items: center; gap: 4px; padding: 10px 8px; border: 2px solid #e5d6f0; border-radius: 13px; background: rgba(255, 255, 255, .88); color: var(--ink); cursor: pointer; }
+.charm-card.worn { border-color: #d879a8; background: #ffeef5; }
+.charm-card.locked { opacity: .74; }
+.charm-thumb { width: 100%; max-width: 132px; height: auto; }
+.charm-card strong { font-size: 11px; text-align: center; }
+.charm-card small { color: var(--ink-soft); font-size: 9px; text-align: center; }
 #collection-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
 .collection-card { position: relative; min-width: 0; overflow: hidden; border: 0; border-radius: 13px; background: rgba(255, 255, 255, .88); cursor: pointer; }
 .collection-card.complete { background: #f1f8f1; }
@@ -2610,7 +2636,8 @@ h1, h2, h3, h4, h5, h6,
 .cardviewer-empty { margin: 0; color: var(--ink-soft); font-size: 9px; }
 #app.is-working #collectiontab { display: none; }
 @media (min-width: 600px) {
-  #collection-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  #collection-grid,
+  #charms-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
 
