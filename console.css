@@ -776,15 +776,48 @@ body.theme-on #console-jar-tray {
   transition: none !important;
 }
 
-/* The charm art is drawn on the same 1170 x 2532 canvas as the chain, so the
-   crop that places the chain places the charm exactly where the artwork put it.
-   It sits inside the chain button, which locks it to the chain and swings it
-   with the chain. */
-#console-keychain .console-keychain-charm {
+/* Charms hang from the chain. Their art shares the chain's 1170 x 2532 canvas,
+   so each one is placed at that canvas's scale inside the chain button: it lands
+   where the artwork drew it, and swings with the chain. Any number can be worn;
+   game.js nudges each extra one up and along the chain. The numbers are the chain
+   box (200.7 x 864 art units) against a 1.051x canvas:
+   image width 1170 x 1.051 / 200.7, offsets -959 x 1.051 / 200.7 and
+   -113 x 1.051 / 864. */
+#console-keychain .console-keychain-charms {
   position: absolute;
   inset: 0;
-  background-repeat: no-repeat;
+  z-index: 1;
   pointer-events: none;
+}
+/* The hidden attribute has to win: an id rule with `display` would otherwise
+   keep charms on the chain after tapping them a second time. */
+#console-keychain .console-keychain-charms[hidden] { display: none; }
+
+/* The chain's own front links, painted over every charm so a charm hangs from
+   the chain instead of lying on top of it. Same canvas and same scale as the
+   chain and the charms. */
+#console-keychain .console-keychain-top {
+  position: absolute;
+  left: -502.2%;
+  top: -13.746%;
+  width: 612.69%;
+  height: auto;
+  max-width: none;
+  z-index: 2;
+  pointer-events: none;
+  user-select: none;
+}
+
+#console-keychain .console-keychain-charms img {
+  position: absolute;
+  left: -502.2%;
+  top: -13.746%;
+  width: 612.69%;
+  height: auto;
+  max-width: none;
+  background: transparent;
+  pointer-events: none;
+  user-select: none;
 }
 
 #console-keychain:active,

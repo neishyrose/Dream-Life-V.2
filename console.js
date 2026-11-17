@@ -405,11 +405,6 @@
       chainEl.style.height = ch + 'px';
       chainEl.style.backgroundSize = bgW + 'px ' + bgH + 'px';
       chainEl.style.backgroundPosition = bgX + 'px ' + bgY + 'px';
-      const charmEl = chainEl.querySelector('.console-keychain-charm');
-      if (charmEl) {
-        charmEl.style.backgroundSize = bgW + 'px ' + bgH + 'px';
-        charmEl.style.backgroundPosition = bgX + 'px ' + bgY + 'px';
-      }
     }
 
     consoleEl.dataset.consoleScale = fit.s.toFixed(4);

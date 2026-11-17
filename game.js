@@ -579,7 +579,7 @@ const COLLECTION_CARDS = Array.from({ length: COLLECTION_CARD_COUNT }, (_, index
 // carry more than one, so every entry is a list of catalogue ids.
 const COLLECTION_CARD_REWARDS = {
   1: ['wall-rose-garden-arch', 'floor-green-grass-path', 'charm-mushroom'],
-  2: ['effect-froggy', 'background-froggy-apartment'],
+  2: ['effect-froggy', 'background-froggy-apartment', 'charm-frog'],
   3: ['background-honey-market'],
   4: ['background-pumpkin-farm'],
   5: ['background-sunflower-field'],
@@ -602,6 +602,13 @@ const CHARMS = [
     hint: 'Complete the mushroom outfit to earn it.',
     art: 'assets/Charms/Mushroom Charm.png',
     crop: { x: 959, y: 686, w: 184, h: 250 },
+  },
+  {
+    id: 'charm-frog',
+    name: 'Frog Charm',
+    hint: 'Complete the froggy outfit to earn it.',
+    art: 'assets/Charms/Frog charm.png',
+    crop: { x: 974, y: 695, w: 179, h: 207 },
   },
 ];
 const FURNITURE_ANGLE_ART = {
@@ -1286,9 +1293,14 @@ function normalizeState() {
       id === 'card3-butterfly-sunglasses' ? 'cloth-orange-sunnies' : id);
   }
   if (!S.inventory.includes(S.look.hair)) S.inventory.push(S.look.hair);
-  // Only a charm the player actually owns can hang from the chain.
-  S.wornCharm = typeof S.wornCharm === 'string' ? S.wornCharm : '';
-  if (S.wornCharm && !S.inventory.includes(S.wornCharm)) S.wornCharm = '';
+  // Any number of owned charms can hang from the chain at once. Saves that wore
+  // a single charm (S.wornCharm) are carried over to the list.
+  S.wornCharms = Array.isArray(S.wornCharms)
+    ? S.wornCharms.filter((id) => typeof id === 'string' && id) : [];
+  if (typeof S.wornCharm === 'string' && S.wornCharm) S.wornCharms.push(S.wornCharm);
+  delete S.wornCharm;
+  S.wornCharms = Array.from(new Set(S.wornCharms)).filter((id) =>
+    S.inventory.includes(id) && CHARMS.some((charm) => charm.id === id));
   S.taskStreak = S.taskStreak && typeof S.taskStreak === 'object' ? S.taskStreak : {};
   S.taskStreak.count = Number.isFinite(S.taskStreak.count) ? Math.max(0, S.taskStreak.count) : 0;
   S.taskStreak.lastDay = S.taskStreak.lastDay || '';
@@ -2111,7 +2123,7 @@ function initProfile() {
   if (collectionOutfitsTab) collectionOutfitsTab.onclick = () => selectCollectionTab('outfits');
   const collectionCharmsTab = $('#collection-tab-charms');
   if (collectionCharmsTab) collectionCharmsTab.onclick = () => selectCollectionTab('charms');
-  renderChainCharm();
+  renderChainCharms();
   $('#dressuptab').onclick = () => {
     if (!S || profileDressMode) return;
     profileDressMode = true;
@@ -2274,6 +2286,10 @@ function applyGiftCode(rawCode) {
   if (code === 'tasks') {
     const added = addGiftTasks();
     if (!added) return { ok: false, message: 'Those tasks are already in your list.' };
+    // The tasks land in one folder, so widen the list's filter or the new ones
+    // would be hidden behind whatever folder the Tasks screen was showing.
+    const folderFilter = $('#folderfilter');
+    if (folderFilter && folderFilter.value && folderFilter.value !== '*') folderFilter.value = '*';
     renderTasks();
     return done(added + (added === 1 ? ' task added' : ' tasks added') + ', spread across the four mood jars.');
   }
@@ -2879,31 +2895,39 @@ function drawCharmTile(canvas, charm, owned) {
   else image.addEventListener('load', paint, { once: true });
 }
 
-// Puts the worn charm on the console's chain. The charm art shares the chain's
-// canvas, so console.js gives both layers the same crop: the charm is locked to
-// the spot the artwork drew it in, and it swings with the chain because it sits
-// inside the chain button.
-function renderChainCharm() {
+// Puts the worn charms on the console's chain. Every charm's art shares the
+// chain's canvas, so each one is placed at that canvas's scale and lands where
+// the artwork drew it; extra charms are nudged up and along the chain so they
+// hang together, and all of them sit under the chain's own top links and swing
+// with it because they live inside the chain button.
+function renderChainCharms() {
   const chain = $('#console-keychain');
   if (!chain) return;
-  const layer = chain.querySelector('.console-keychain-charm');
+  const layer = chain.querySelector('.console-keychain-charms');
   if (!layer) return;
-  const charm = S ? CHARMS.find((entry) => entry.id === S.wornCharm && charmIsOwned(entry)) : null;
-  if (!charm) {
-    layer.hidden = true;
-    return;
+  const worn = S && Array.isArray(S.wornCharms)
+    ? CHARMS.filter((charm) => S.wornCharms.includes(charm.id) && charmIsOwned(charm))
+    : [];
+  // The chain is redrawn only when the set of worn charms changes.
+  const signature = worn.map((charm) => charm.id).join('|');
+  if (layer.dataset.charms !== signature) {
+    layer.dataset.charms = signature;
+    layer.textContent = '';
+    worn.forEach((charm, index) => {
+      const image = document.createElement('img');
+      image.alt = '';
+      image.draggable = false;
+      image.src = charm.art;
+      // Each charm after the first sits a little further up and along the chain,
+      // as though they share one ring. The percentages are of the chain box, the
+      // same crop the first charm uses (see console.css).
+      image.style.left = (-502.2 - index * 26) + '%';
+      image.style.top = (-13.746 - index * 5) + '%';
+      image.style.zIndex = String(20 - index);
+      layer.appendChild(image);
+    });
   }
-  layer.hidden = false;
-  // console.js sizes the chain's crop on layout; until it has, borrow the same
-  // crop so the charm is never drawn at its full canvas size.
-  if (!layer.style.backgroundSize && chain.style.backgroundSize) {
-    layer.style.backgroundSize = chain.style.backgroundSize;
-    layer.style.backgroundPosition = chain.style.backgroundPosition;
-  }
-  if (layer.dataset.charm !== charm.id) {
-    layer.dataset.charm = charm.id;
-    layer.style.backgroundImage = 'url("' + charm.art + '")';
-  }
+  layer.hidden = worn.length === 0;
 }
 
 function toggleCharm(id) {
@@ -2914,10 +2938,12 @@ function toggleCharm(id) {
     toast(charm.hint || 'Earn this charm first.');
     return;
   }
-  const wearing = S.wornCharm === id;
-  S.wornCharm = wearing ? '' : id;
+  const wearing = S.wornCharms.includes(id);
+  S.wornCharms = wearing
+    ? S.wornCharms.filter((entry) => entry !== id)
+    : S.wornCharms.concat(id);
   save();
-  renderChainCharm();
+  renderChainCharms();
   renderCharmsGrid();
   updateCollectionSummary();
   if (window.GameAudio) GameAudio.play('click');
@@ -2930,7 +2956,7 @@ function renderCharmsGrid() {
   grid.innerHTML = '';
   CHARMS.forEach((charm) => {
     const owned = charmIsOwned(charm);
-    const worn = owned && S.wornCharm === charm.id;
+    const worn = owned && S.wornCharms.includes(charm.id);
     const card = document.createElement('button');
     card.type = 'button';
     card.className = 'charm-card' + (owned ? '' : ' locked') + (worn ? ' worn' : '');
@@ -7316,6 +7342,9 @@ function updateUI() {
     $('#workview').classList.add('hidden');
   }
   showScreen(currentScreen);
+  // The worn charms are put on the chain first: the rest of this refresh must
+  // never be able to leave the chain bare while the Charms tab says they are worn.
+  renderChainCharms();
   NEEDS.forEach(([key, label]) => {
     const row = document.querySelector('.need[data-need="' + key + '"]');
     if (!row || !S.needs) return;
@@ -7334,7 +7363,6 @@ function updateUI() {
   applyEnergyLook();
   renderDayPlanBanner();
   renderStarJar();
-  renderChainCharm();
 }
 
 function drawMoodPortrait() {
@@ -9206,6 +9234,55 @@ function buildInterfaceThemePicker(picker) {
   });
 }
 
+// Everything the first call of the game touches has to be declared before that
+// call: starting the preview session boots the game (and draws the profile and
+// the flower pot) straight away, and a top-level `const` that has not been
+// reached yet throws when it is read.
+const HEART_VIDEO_CROP = { x: 130, y: 0, width: 572, height: 480 };
+let lastFocusTickKey = '';
+
+// The star jar is a flower pot now. The pot is one picture; the flower sheet
+// holds eight growth stages in a row. Each entry in `stems` is where the bottom
+// of that stage's stem sits in the sheet, so every stage can be planted on the
+// same spot in the pot's soil.
+const STAR_FLOWER = {
+  pot: 'assets/star-jar/Flower Pot.png',
+  sheet: 'assets/star-jar/Tulip for Flower pot.png',
+  // A crop 420 wide and 752 tall, with the stem's base 724 pixels below its top.
+  cropHalfWidth: 210,
+  cropHeight: 752,
+  stemFromCropTop: 724,
+  // Where each stage's stem base sits in the sheet, in sheet pixels.
+  stems: [
+    [145, 929], [344.5, 994], [592, 1054], [860, 1079],
+    [1153, 1089], [1449, 1108], [1786.5, 1114], [2155.5, 1119],
+  ],
+  // The stage box as a crop of the pot picture's frame: the pot plus the
+  // tallest flower standing above its soil.
+  boxAspect: 773 / 1559,
+};
+var starJarPopTimer = 0;
+var starJarBloomTimer = 0;
+var starJarBurstFrame = 0;
+var starJarBurstGen = 0;
+
+const STAR_BURST_COLORS = ['#3dbe6e', '#b07ae0', '#f48bb8', '#5aa8ee', '#ffffff'];
+const STAR_BURST_MS = 1500;
+
+/* ---------------- settings ---------------- */
+
+const DEFAULT_GAME_SETTINGS = {
+  soundEffects: 70,
+  soundEnabled: true,
+  music: 30,
+  musicEnabled: true,
+  haptics: true,
+  themeId: DEFAULT_THEME_ID,
+  movingBackground: true,
+};
+let settingsAudioBus = null;
+let settingsAudioBusContext = null;
+
 applyInterfaceTheme();
 window.addEventListener('resize', applyInterfaceTheme);
 initAuth();
@@ -9299,7 +9376,6 @@ function drawKeyedMultiplierCoin(source, canvas) {
 // right of x=710 and never overlaps the heart, which stops at x~698)
 // and the green is keyed out, so the modal shows only the heart on the
 // card background.
-const HEART_VIDEO_CROP = { x: 130, y: 0, width: 572, height: 480 };
 
 function drawVideoFrame(source, canvas) {
   if (!source || !canvas) return;
@@ -10015,8 +10091,6 @@ function startWork(durationMinutes, alarmEnabled, alarmSound) {
   toast('Focus started. Tick a real task while it runs for a bonus.');
 }
 
-let lastFocusTickKey = '';
-
 function renderWorkView(now) {
   const work = S && S.work;
   if (!work) return;
@@ -10264,34 +10338,6 @@ function renderProfile() {
   renderMultiplierCoinPanel();
   renderStarJar();
 }
-
-// The star jar is a flower pot now. The pot is one picture; the flower sheet
-// holds eight growth stages in a row. Each entry in `stems` is where the bottom
-// of that stage's stem sits in the sheet, so every stage can be planted on the
-// same spot in the pot's soil.
-const STAR_FLOWER = {
-  pot: 'assets/star-jar/Flower Pot.png',
-  sheet: 'assets/star-jar/Tulip for Flower pot.png',
-  // A crop 420 wide and 752 tall, with the stem's base 724 pixels below its top.
-  cropHalfWidth: 210,
-  cropHeight: 752,
-  stemFromCropTop: 724,
-  // Where each stage's stem base sits in the sheet, in sheet pixels.
-  stems: [
-    [145, 929], [344.5, 994], [592, 1054], [860, 1079],
-    [1153, 1089], [1449, 1108], [1786.5, 1114], [2155.5, 1119],
-  ],
-  // The stage box as a crop of the pot picture's frame: the pot plus the
-  // tallest flower standing above its soil.
-  boxAspect: 773 / 1559,
-};
-var starJarPopTimer = 0;
-var starJarBloomTimer = 0;
-var starJarBurstFrame = 0;
-var starJarBurstGen = 0;
-
-const STAR_BURST_COLORS = ['#3dbe6e', '#b07ae0', '#f48bb8', '#5aa8ee', '#ffffff'];
-const STAR_BURST_MS = 1500;
 
 function starJarReducedMotion() {
   return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -10562,22 +10608,6 @@ function applyBalanceCatalog() {
 $('#redeemmultiplier').addEventListener('click', redeemMultiplierCoin);
 applyBalanceCatalog();
 
-
-
-/* ---------------- settings ---------------- */
-
-const DEFAULT_GAME_SETTINGS = {
-  soundEffects: 70,
-  soundEnabled: true,
-  music: 30,
-  musicEnabled: true,
-  haptics: true,
-  themeId: DEFAULT_THEME_ID,
-  movingBackground: true,
-};
-let settingsAudioBus = null;
-let settingsAudioBusContext = null;
-
 function clampSettingsVolume(value, fallback) {
   const volume = Number(value);
   return Number.isFinite(volume) ? Math.max(0, Math.min(100, Math.round(volume))) : fallback;
@@ -10670,7 +10700,7 @@ function initSettings() {
       '<label for="settings-gift-code">Redeem a code</label>' +
       '<div class="settings-redeem-row">' +
         '<input id="settings-gift-code" maxlength="40" autocomplete="off" autocapitalize="none" placeholder="Gift code">' +
-        '<button id="settings-gift-redeem" class="primary" type="button">Redeem</button>' +
+        '<button id="settings-gift-redeem" class="primary" type="button" onclick="if (!this.dataset.wired && window.redeemGameCode) window.redeemGameCode()">Redeem</button>' +
       '</div>' +
       '<p id="settings-gift-message" class="settings-gift-message" role="status" aria-live="polite"></p>' +
       '<div id="active-gift-codes" class="active-gift-codes hidden" aria-live="polite"></div>' +
@@ -10743,6 +10773,45 @@ function initSettings() {
     if (event.target === backdrop) closeSettings();
   });
 
+  // Redeem is wired with the rest of the core panel, before the optional
+  // sections below are built, so a problem in one of them can never leave the
+  // button dead. The button also carries an inline call in its markup, so the
+  // code applies even if no listener reaches it.
+  const giftCodeInput = $('#settings-gift-code');
+  const giftCodeButton = $('#settings-gift-redeem');
+  const giftCodeMessage = $('#settings-gift-message');
+  function redeemFromSettings() {
+    if (!giftCodeInput) return;
+    let result;
+    try {
+      result = applyGiftCode(giftCodeInput.value);
+    } catch (error) {
+      result = {
+        ok: false,
+        message: 'The code could not be applied: ' + ((error && error.message) || error),
+      };
+    }
+    if (giftCodeMessage) giftCodeMessage.textContent = result.message;
+    if (result.ok) {
+      giftCodeInput.value = '';
+      if (window.GameAudio) GameAudio.play('confirm');
+    } else if (window.GameAudio) {
+      GameAudio.play('error');
+    }
+  }
+  window.redeemGameCode = redeemFromSettings;
+  if (giftCodeButton) {
+    giftCodeButton.dataset.wired = '1';
+    giftCodeButton.addEventListener('click', redeemFromSettings);
+  }
+  if (giftCodeInput) {
+    giftCodeInput.addEventListener('keydown', (event) => {
+      if (event.key !== 'Enter') return;
+      event.preventDefault();
+      redeemFromSettings();
+    });
+  }
+
   const sfxInput = $('#settings-sfx');
   const sfxToggle = $('#settings-sfx-enabled');
   const musicInput = $('#settings-music');
@@ -10784,21 +10853,6 @@ function initSettings() {
     if (window.GameAudio && key === 'soundEffects') GameAudio.setSoundVolume(settings[key]);
     if (window.GameAudio && key === 'music') GameAudio.setMusicVolume(settings[key]);
   };
-  const giftCodeInput = $('#settings-gift-code');
-  const giftCodeButton = $('#settings-gift-redeem');
-  const giftCodeMessage = $('#settings-gift-message');
-  const redeemFromSettings = () => {
-    if (!giftCodeInput) return;
-    const result = applyGiftCode(giftCodeInput.value);
-    if (giftCodeMessage) giftCodeMessage.textContent = result.message;
-    if (result.ok) {
-      giftCodeInput.value = '';
-      if (window.GameAudio) GameAudio.play('confirm');
-    } else if (window.GameAudio) {
-      GameAudio.play('error');
-    }
-  };
-  if (giftCodeButton) giftCodeButton.addEventListener('click', redeemFromSettings);
   const testSoundButton = $('#settings-test-sound');
   if (testSoundButton) {
     testSoundButton.addEventListener('click', () => {
@@ -10835,14 +10889,6 @@ function initSettings() {
       updateUI();
       if (window.GameAudio) GameAudio.play('confirm');
       toast('Wake-up time saved. Daily goals reset then.');
-    });
-  }
-  if (giftCodeInput) {
-    giftCodeInput.addEventListener('keydown', (event) => {
-      if (event.key === 'Enter') {
-        event.preventDefault();
-        redeemFromSettings();
-      }
     });
   }
   $('#settings-report-bug').addEventListener('click', () => {
