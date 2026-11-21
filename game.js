@@ -10341,6 +10341,55 @@ function syncInterfaceThemeControls() {
   if (motion) motion.checked = !!choice.movingBackground;
 }
 
+function syncShellColourControls() {
+  const id = (typeof getGameSettings === 'function' && getGameSettings().shellColour) || DEFAULT_SHELL_COLOUR;
+  document.querySelectorAll('.settings-shell-choice').forEach((button) => {
+    const selected = button.dataset.shell === id;
+    button.setAttribute('aria-checked', selected ? 'true' : 'false');
+    button.classList.toggle('on', selected);
+  });
+}
+
+function rememberShellColour(id) {
+  if (!SHELL_COLOURS.some((entry) => entry.id === id)) return;
+  getGameSettings().shellColour = id;
+  try { localStorage.setItem(SHELL_COLOUR_STORAGE_KEY, id); } catch (error) {}
+  syncShellColourControls();
+  if (window.DreamConsole && typeof DreamConsole.setShellColour === 'function') {
+    DreamConsole.setShellColour(id);
+  }
+  save();
+}
+
+function buildShellColourPicker(picker) {
+  if (!picker || picker.childElementCount) return;
+  SHELL_COLOURS.forEach((entry) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'settings-shell-choice';
+    button.dataset.shell = entry.id;
+    button.setAttribute('role', 'radio');
+    button.setAttribute('aria-checked', 'false');
+    button.setAttribute('aria-label', entry.name);
+    const swatch = document.createElement('span');
+    swatch.className = 'settings-shell-swatch';
+    // The page resets every background-image, so the preview has to opt back in.
+    swatch.style.setProperty('background-image', 'url("assets/console/shells/' + entry.id + '/swatch.png")', 'important');
+    swatch.style.setProperty('background-size', 'cover', 'important');
+    swatch.style.setProperty('background-position', 'center', 'important');
+    const label = document.createElement('span');
+    label.className = 'settings-shell-name';
+    label.textContent = entry.name;
+    button.append(swatch, label);
+    picker.appendChild(button);
+  });
+  picker.addEventListener('click', (event) => {
+    const button = event.target instanceof Element ? event.target.closest('.settings-shell-choice') : null;
+    if (!button || !S) return;
+    rememberShellColour(button.dataset.shell);
+  });
+}
+
 function buildInterfaceThemePicker(picker) {
   if (!picker || picker.childElementCount) return;
   INTERFACE_THEMES.forEach((theme) => {
@@ -10451,6 +10500,16 @@ const STAR_BURST_MS = 1500;
 
 /* ---------------- settings ---------------- */
 
+const DEFAULT_SHELL_COLOUR = 'lilac';
+const SHELL_COLOURS = [
+  { id: 'lilac', name: 'Lilac' },
+  { id: 'soft-ice', name: 'Soft Ice' },
+  { id: 'dusty-rose', name: 'Dusty Rose' },
+  { id: 'mint-cream', name: 'Mint Cream' },
+  { id: 'buttercream', name: 'Buttercream' },
+];
+const SHELL_COLOUR_STORAGE_KEY = 'dreamlife.shellColour';
+
 const DEFAULT_GAME_SETTINGS = {
   soundEffects: 70,
   soundEnabled: true,
@@ -10459,6 +10518,7 @@ const DEFAULT_GAME_SETTINGS = {
   haptics: true,
   themeId: DEFAULT_THEME_ID,
   movingBackground: true,
+  shellColour: DEFAULT_SHELL_COLOUR,
 };
 let settingsAudioBus = null;
 let settingsAudioBusContext = null;
@@ -11973,8 +12033,19 @@ function getGameSettings() {
   delete settings.musicPlaybackVersion;
   settings.haptics = typeof settings.haptics === 'boolean' ? settings.haptics : DEFAULT_GAME_SETTINGS.haptics;
   normalizeThemeSettings(settings);
+  normalizeShellColour(settings);
   S.settings = settings;
   return settings;
+}
+
+function normalizeShellColour(settings) {
+  const known = SHELL_COLOURS.some((entry) => entry.id === settings.shellColour);
+  if (!known) {
+    let stored = '';
+    try { stored = localStorage.getItem(SHELL_COLOUR_STORAGE_KEY) || ''; } catch (error) {}
+    settings.shellColour = SHELL_COLOURS.some((entry) => entry.id === stored) ? stored : DEFAULT_SHELL_COLOUR;
+  }
+  return settings.shellColour;
 }
 
 function soundEffectsOutput(context) {
@@ -12039,6 +12110,7 @@ function initSettings() {
       '</div>' +
       '<div class="settings-theme"><span id="settings-theme-label">Background</span><div id="settings-theme-picker" class="settings-theme-picker" role="radiogroup" aria-labelledby="settings-theme-label"></div></div>' +
       '<label class="settings-toggle" for="settings-theme-motion"><span>Moving background</span><input id="settings-theme-motion" type="checkbox"></label>' +
+      '<div class="settings-shell"><span id="settings-shell-label">Shell colour</span><div id="settings-shell-picker" class="settings-shell-picker" role="radiogroup" aria-labelledby="settings-shell-label"></div></div>' +
     '</div>' +
     '<div class="settings-redeem">' +
       '<label for="settings-gift-code">Redeem a code</label>' +
@@ -12163,6 +12235,7 @@ function initSettings() {
   const hapticsInput = $('#settings-haptics');
   const themeMotionInput = $('#settings-theme-motion');
   buildInterfaceThemePicker($('#settings-theme-picker'));
+  buildShellColourPicker($('#settings-shell-picker'));
   const creditsBody = $('#settings-credits-body');
   if (creditsBody && window.GameAudio) creditsBody.innerHTML = GameAudio.creditsHtml();
   if (window.GameAudio && S) GameAudio.applySettings(getGameSettings());
@@ -12178,6 +12251,7 @@ function initSettings() {
     musicInput.value = String(settings.music);
     hapticsInput.checked = settings.haptics;
     syncInterfaceThemeControls();
+    syncShellColourControls();
     $('#settings-sfx-value').textContent = settings.soundEffects + '%';
     $('#settings-music-value').textContent = settings.music + '%';
     // The wake-up time and the codes that are switched on are read from the save
