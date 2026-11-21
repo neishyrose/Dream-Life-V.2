@@ -53,6 +53,7 @@
   // The volume housing and its thumb share one 189×512 canvas, same as the
   // previous volume art. These are the slot and the thumb measured on it.
   const VOLUME_ART = { w: 189, h: 512, slotY: 65, slotH: 382, thumbY: 68, thumbH: 216 };
+  // Left rail, top to bottom: sound icon, volume slider, mute icon.
   const VOLUME_BOX = { x: 18, y: 990, w: 114, h: Math.round(114 * 512 / 189) };
   const ICON = 78;
   const SOUND_BOX = {
@@ -61,14 +62,30 @@
     w: ICON,
     h: ICON,
   };
-const COIN_BOX = { x: 1048, y: 990, w: 112, h: Math.round(112 * 512 / 203) };
-  // Flower sits on the left rail, above the groove the divider travels in.
-  const FLOWER_BOX = { x: 8, y: 1924, w: 134, h: 134 };
-  // Back, settings and save sit in the chin between the speaker grilles,
-  // above the home indicator.
-  const NAV_SIZE = 112;
-  const NAV_GAP = 18;
-  const NAV_Y = 2400;
+  const MUTE_BOX = {
+    x: SOUND_BOX.x,
+    y: VOLUME_BOX.y + VOLUME_BOX.h + 12,
+    w: ICON,
+    h: ICON,
+  };
+  // The right-rail slot sits level with the volume slider.
+  const COIN_W = 112;
+  const COIN_H = Math.round(COIN_W * 512 / 203);
+  const COIN_BOX = {
+    x: CANVAS_W - 18 - COIN_W,
+    y: VOLUME_BOX.y + (VOLUME_BOX.h - COIN_H) / 2,
+    w: COIN_W,
+    h: COIN_H,
+  };
+  // Chin between the speaker grilles: back, save, flower, gear.
+  // Sized to sit in that gap without covering the grilles or the home indicator.
+  const NAV_SIZE = 86;
+  const NAV_GAP = 12;
+  const NAV_Y = 2396;
+  // Grooves the divider travels in. The bar runs from one groove to the other.
+  const GROOVE_W = 24;
+  const GROOVE_TOP = SEAM_UP - 28;
+  const GROOVE_BOTTOM = 2396;
 
   const shellRoot = document.getElementById('console-shell');
   const consoleEl = document.getElementById('console');
@@ -238,20 +255,12 @@ const COIN_BOX = { x: 1048, y: 990, w: 112, h: Math.round(112 * 512 / 203) };
       if (typeof GameAudio.setMusicVolume === 'function') GameAudio.setMusicVolume(volume);
     }
     if (typeof save === 'function') save();
-    paintSoundToggle();
   }
 
   function consoleVolume() {
     if (typeof getGameSettings !== 'function') return 70;
     const settings = getGameSettings();
     return settings ? Math.max(0, Math.min(100, Number(settings.music) || 0)) : 70;
-  }
-
-  // One toggle: the speaker when there is sound, the crossed speaker when muted.
-  function paintSoundToggle() {
-    const muted = consoleVolume() <= 0;
-    if (controls.icons.sound) controls.icons.sound.classList.toggle('hidden', muted);
-    if (controls.icons.mute) controls.icons.mute.classList.toggle('hidden', !muted);
   }
 
   function placeVolumeThumb() {
@@ -264,7 +273,6 @@ const COIN_BOX = { x: 1048, y: 990, w: 112, h: Math.round(112 * 512 / 203) };
     const artTop = VOLUME_ART.slotY + (1 - amount) * travel;
     thumb.style.top = Math.round((artTop - VOLUME_ART.thumbY) * (height / VOLUME_ART.h)) + 'px';
     controls.volume.setAttribute('aria-valuenow', String(Math.round(amount * 100)));
-    paintSoundToggle();
   }
 
   function buildConsoleControls() {
@@ -329,15 +337,14 @@ const COIN_BOX = { x: 1048, y: 990, w: 112, h: Math.round(112 * 512 / 203) };
       const gear = document.getElementById('console-gear');
       if (gear) gear.click();
     });
-    controls.icons.sound = makeIcon('console-volume-icon', 'sound-icon.png', 'Mute the console', () => {
+    controls.icons.sound = makeIcon('console-volume-icon', 'sound-icon.png', 'Turn the volume up', () => {
+      setConsoleVolume(Math.min(100, consoleVolume() + 20));
+      placeVolumeThumb();
+    });
+    controls.icons.mute = makeIcon('console-mute-icon', 'mute-icon.png', 'Mute the console', () => {
       setConsoleVolume(0);
       placeVolumeThumb();
     });
-    controls.icons.mute = makeIcon('console-mute-icon', 'mute-icon.png', 'Turn the sound on', () => {
-      setConsoleVolume(70);
-      placeVolumeThumb();
-    });
-    paintSoundToggle();
   }
 
   function placeConsoleControls() {
@@ -345,12 +352,11 @@ const COIN_BOX = { x: 1048, y: 990, w: 112, h: Math.round(112 * 512 / 203) };
     placeBox(controls.coinSlot, COIN_BOX);
     placeBox(controls.volume, VOLUME_BOX);
     placeBox(controls.icons.sound, SOUND_BOX);
-    placeBox(controls.icons.mute, SOUND_BOX);
-    placeBox(controls.flower, FLOWER_BOX);
+    placeBox(controls.icons.mute, MUTE_BOX);
 
-    const rowW = NAV_SIZE * 3 + NAV_GAP * 2;
+    const rowW = NAV_SIZE * 4 + NAV_GAP * 3;
     const rowLeft = (CANVAS_W - rowW) / 2;
-    [controls.icons.back, controls.icons.settings, controls.icons.save].forEach((el, index) => {
+    [controls.icons.back, controls.icons.save, controls.flower, controls.icons.settings].forEach((el, index) => {
       placeBox(el, {
         x: rowLeft + index * (NAV_SIZE + NAV_GAP),
         y: NAV_Y,
@@ -572,22 +578,21 @@ const COIN_BOX = { x: 1048, y: 990, w: 112, h: Math.round(112 * 512 / 203) };
 
   function placeTracks() {
     const s = metrics.s;
-    const travelTop = SEAM_UP;
-    const travelBottom = 2396;
-    const grooveW = 22;
     function place(el, x) {
       el.style.left = Math.round(x * s) + 'px';
-      el.style.top = Math.round(travelTop * s) + 'px';
-      el.style.width = Math.max(1, Math.round(grooveW * s)) + 'px';
-      el.style.height = Math.max(1, Math.round((travelBottom - travelTop) * s)) + 'px';
-      const cap = Math.max(3, Math.round(grooveW * s));
+      el.style.top = Math.round(GROOVE_TOP * s) + 'px';
+      el.style.width = Math.max(1, Math.round(GROOVE_W * s)) + 'px';
+      el.style.height = Math.max(1, Math.round((GROOVE_BOTTOM - GROOVE_TOP) * s)) + 'px';
+      const cap = Math.max(3, Math.round(GROOVE_W * s));
       el.style.borderStyle = 'solid';
       el.style.borderWidth = cap + 'px 0';
       el.style.borderImageWidth = cap + 'px 0';
       el.style.boxSizing = 'border-box';
     }
-    place(leftTrack, MAIN.x - grooveW - 8);
-    place(rightTrack, MAIN.r + 8);
+    // Inner edge of each groove meets the screen opening, so the bar that
+    // runs between them lands in the grooves.
+    place(leftTrack, MAIN.x - GROOVE_W);
+    place(rightTrack, MAIN.r);
   }
 
   function applySlider() {
@@ -618,10 +623,12 @@ const COIN_BOX = { x: 1048, y: 990, w: 112, h: Math.round(112 * 512 / 203) };
       trayEl.style.visibility = jarH < 8 ? 'hidden' : 'visible';
     }
     const hitTop = seam - HIT_H / 2 + gripJolt / Math.max(s, 0.0001);
+    const barX = MAIN.x - GROOVE_W;
+    const barW = (MAIN.r + GROOVE_W) - barX;
     if (sliderEl) {
-      sliderEl.style.left = Math.round((MAIN.x - TUCK) * s) + 'px';
+      sliderEl.style.left = Math.round(barX * s) + 'px';
       sliderEl.style.top = Math.round(hitTop * s) + 'px';
-      sliderEl.style.width = Math.max(0, Math.round(((MAIN.r - MAIN.x) + TUCK * 2) * s)) + 'px';
+      sliderEl.style.width = Math.max(0, Math.round(barW * s)) + 'px';
       sliderEl.style.height = Math.max(1, Math.round(HIT_H * s)) + 'px';
     }
     if (gripEl) {
