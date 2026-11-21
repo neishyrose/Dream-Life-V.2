@@ -1,138 +1,74 @@
-/* Lilac plastic console shell.
-   The 1170×2532 painting is sliced on the bands in assets/console/rects.json.
-   Sprites (buttons, gear, grip, keychain, bezel corners, grilles) keep one
-   uniform scale. Only plain plastic — screen interiors, button gaps, the
-   slider's middle, and the straight side rails beside the main screen —
-   absorbs a different phone aspect. Extreme sizes letterbox the rest. */
+/* v3 handheld shell.
+   The painting is assets/console/shells/<colour>/shell.png, 1179×2556, drawn
+   edge to edge on a 393×852 iPhone. Screen and socket holes are transparent.
+   assets/console/shells/rects.json (same for every colour) places the header,
+   the main opening, the jar band, the eight sockets and the slider travel.
+   Screens sit in those rects, a couple of pixels proud, and the shell is
+   painted over them so the bezel itself clips the corners. Nothing is
+   stretched: one scale keeps the art's aspect, and a matching phone fills
+   the viewport with no letterbox. */
 (function () {
-  const CANVAS_W = 1170;
-  const CANVAS_H = 2532;
-  const STRETCH_Y0 = 910;
-  const STRETCH_Y1 = 2168;
-  const STRETCH_SRC = STRETCH_Y1 - STRETCH_Y0;
-  const FIXED_SRC = CANVAS_H - STRETCH_SRC;
-  const MIN_STRETCH = 0.58;
-  const MAX_STRETCH = 1.75;
-  const MAX_EXTRA_X = Math.round(CANVAS_W * 0.42);
-  const Y_BANDS = [0, 150, 436, 910, 2168, 2532];
+  const CANVAS_W = 1179;
+  const CANVAS_H = 2556;
   const DRAG_THRESHOLD = 12;
   const DRAG_TRAVEL = 96;
-  // The mood jars stand in the well under the screen. This is how tall that well
-  // is allowed to get: well under the art's own height, so the jars read as a row
-  // of small bottles rather than filling the space.
-  const JAR_DESIGN = 180;
-  // The slider bar runs between the rail grooves either side of the screen, with
-  // its rounded ends sitting in them. These are console units, like the shell's.
-  const BAR_X = 54;
-  const BAR_Y = 2194;
-  const BAR_W = 1036;
-  const BAR_H = 92;
-  const BAR_CAP = 130;
-  // The bar has its own little picture, 286 x 512, with the bar itself at
-  // (34, 441) to (250, 459). Its slices are mapped onto that picture before they
-  // are painted, the same way the shell's are mapped onto the shell.
-  const BAR_ART = { imageW: 286, imageH: 512, x: 34, y: 441, w: 217, h: 19 };
 
-  /* The shell picture is drawn on its own sheet, 1340 x 2400, with the console
-     body sitting at (117, 50) to (1222, 2349). Everything laid out below still
-     uses the 1170 x 2532 console units the rest of the art shares, so a source
-     rectangle is mapped onto the body of the sheet before it is painted. The
-     body is the same shape in both (0.480 either way), so nothing is distorted. */
-  const SHELL_W = 286;
-  const SHELL_H = 512;
-  const SHELL_BODY = {
-    x: 26,
-    y: 10,
-    // The console body in the layout's own units, for the map.
-    canvasY0: 39,
-    scaleX: 235 / 1170,
-    scaleY: 491 / 2436,
+  // Rects from shells/rects.json, in shell pixels. The alpha holes match them.
+  const HEADER = { x: 162, y: 91, r: 1017, b: 410 };
+  const MAIN = { x: 149, y: 868, r: 1028, b: 2376 };
+  const JAR_TOP = 2089;
+  const TUCK = 3;
+  // How far the divider travels: up shows the jar band, down docks at the
+  // bottom of the opening and the room takes the whole screen.
+  const SEAM_UP = JAR_TOP;
+  const SEAM_DOWN = MAIN.b;
+  const BAR_H = 42;
+  const HIT_H = 96;
+
+  const SOCKETS = [
+    { id: 'roomtab', slot: 1, x: 182, y: 523, r: 365, b: 624 },
+    { id: 'dressuptab', slot: 2, x: 398, y: 523, r: 577, b: 624 },
+    { id: 'collectiontab', slot: 3, x: 612, y: 525, r: 789, b: 624 },
+    { id: 'weekly-streak-button', slot: 4, x: 822, y: 523, r: 1005, b: 624 },
+    { id: 'tasktab', slot: 5, x: 180, y: 668, r: 365, b: 775 },
+    { id: 'shoptab', slot: 6, x: 398, y: 668, r: 577, b: 775 },
+    { id: 'decortab', slot: 7, x: 610, y: 666, r: 789, b: 775 },
+    { id: 'profiletab', slot: 8, x: 822, y: 666, r: 1005, b: 775 },
+  ];
+
+  // Safe content, in shell pixels. The header opening starts under the
+  // Dynamic Island; the chin below the main opening clears the home indicator.
+  const SAFE = { top: 177, bottom: 2454 };
+  const HOLE = { x: 1064, y: 44, r: 1124, b: 113 };
+
+  const SHELLS = {
+    lilac: { name: 'Lilac', bezel: '#2b2c46' },
+    'soft-ice': { name: 'Soft Ice', bezel: '#222528' },
+    'dusty-rose': { name: 'Dusty Rose', bezel: '#2e1f21' },
+    'mint-cream': { name: 'Mint Cream', bezel: '#252b23' },
+    buttercream: { name: 'Buttercream', bezel: '#32261e' },
   };
-  // The upgraded shell paints no bar of its own and has no grooves to fill, so
-  // the pass that strips a baked bar out of the old sheet is not needed.
-  const SHELL_NEEDS_CLEANUP = false;
+  const SHELL_COLOUR_KEY = 'dreamlife.shellColour';
 
-  function shellSourceX(x) {
-    return SHELL_BODY.x + x * SHELL_BODY.scaleX;
-  }
-
-  function shellSourceY(y) {
-    return SHELL_BODY.y + (y - SHELL_BODY.canvasY0) * SHELL_BODY.scaleY;
-  }
-
-  // A null id is a spare socket (ready for a future screen such as Competition).
-  const KEYS = [
-    { id: 'roomtab', slot: 1, x: 181, y: 541, w: 183, h: 121, column: 0 },
-    { id: 'dressuptab', slot: 2, x: 393, y: 541, w: 181, h: 121, column: 1 },
-    { id: 'collectiontab', slot: 3, x: 604, y: 541, w: 180, h: 121, column: 2 },
-    { id: 'weekly-streak-button', slot: 4, x: 813, y: 541, w: 184, h: 121, column: 3 },
-    { id: 'tasktab', slot: 5, x: 179, y: 684, w: 187, h: 121, column: 0 },
-    { id: 'shoptab', slot: 6, x: 393, y: 684, w: 181, h: 120, column: 1 },
-    { id: 'decortab', slot: 7, x: 604, y: 684, w: 180, h: 122, column: 2 },
-    { id: 'profiletab', slot: 8, x: 813, y: 684, w: 183, h: 121, column: 3 },
-  ];
-
-  const BANDS = [
-    {
-      id: 'top',
-      y0: 0,
-      y1: 150,
-      slices: [
-        { x0: 0, x1: 200 },
-        { x0: 200, x1: 970, stretch: true },
-        { x0: 970, x1: 1170 },
-      ],
-    },
-    {
-      id: 'header',
-      y0: 150,
-      y1: 436,
-      slices: [
-        { x0: 0, x1: 186 },
-        { x0: 186, x1: 994, stretch: true },
-        { x0: 994, x1: 1170 },
-      ],
-    },
-    {
-      id: 'buttons',
-      y0: 436,
-      y1: 910,
-      slices: [
-        { x0: 0, x1: 186 },
-        { x0: 186, x1: 368 },
-        { x0: 368, x1: 392, stretch: true },
-        { x0: 392, x1: 577 },
-        { x0: 577, x1: 602, stretch: true },
-        { x0: 602, x1: 788 },
-        { x0: 788, x1: 811, stretch: true },
-        { x0: 811, x1: 994 },
-        { x0: 994, x1: 1170 },
-      ],
-    },
-    {
-      id: 'main',
-      y0: 910,
-      y1: 2168,
-      stretchY: true,
-      slices: [
-        { x0: 0, x1: 186 },
-        { x0: 186, x1: 994, stretch: true },
-        { x0: 994, x1: 1170 },
-      ],
-    },
-    {
-      id: 'bottom',
-      y0: 2168,
-      y1: 2532,
-      slices: [
-        { x0: 0, x1: 250 },
-        { x0: 250, x1: 490, stretch: true },
-        { x0: 490, x1: 680 },
-        { x0: 680, x1: 920, stretch: true },
-        { x0: 920, x1: 1170 },
-      ],
-    },
-  ];
+  // The volume housing and its thumb share one 189×512 canvas, same as the
+  // previous volume art. These are the slot and the thumb measured on it.
+  const VOLUME_ART = { w: 189, h: 512, slotY: 65, slotH: 382, thumbY: 68, thumbH: 216 };
+  const VOLUME_BOX = { x: 18, y: 990, w: 114, h: Math.round(114 * 512 / 189) };
+  const ICON = 78;
+  const SOUND_BOX = {
+    x: VOLUME_BOX.x + (VOLUME_BOX.w - ICON) / 2,
+    y: VOLUME_BOX.y - ICON - 14,
+    w: ICON,
+    h: ICON,
+  };
+const COIN_BOX = { x: 1048, y: 990, w: 112, h: Math.round(112 * 512 / 203) };
+  // Flower sits on the left rail, above the groove the divider travels in.
+  const FLOWER_BOX = { x: 8, y: 1924, w: 134, h: 134 };
+  // Back, settings and save sit in the chin between the speaker grilles,
+  // above the home indicator.
+  const NAV_SIZE = 112;
+  const NAV_GAP = 18;
+  const NAV_Y = 2400;
 
   const shellRoot = document.getElementById('console-shell');
   const consoleEl = document.getElementById('console');
@@ -147,90 +83,56 @@
   const chainEl = document.getElementById('console-keychain');
   if (!shellRoot || !consoleEl) return;
 
-  const sliceEls = [];
-  BANDS.forEach((band) => {
-    band.slices.forEach((slice) => {
-      const el = document.createElement('div');
-      el.className = 'shell-slice';
-      el.dataset.band = band.id;
-      shellRoot.appendChild(el);
-      sliceEls.push({ el, band, slice });
-    });
-  });
+  const shellArt = document.createElement('img');
+  shellArt.id = 'console-shell-art';
+  shellArt.alt = '';
+  shellArt.draggable = false;
+  shellArt.width = CANVAS_W;
+  shellArt.height = CANVAS_H;
+  shellRoot.appendChild(shellArt);
 
-  function makeRailTrack() {
+  function makeRail(side) {
     const el = document.createElement('div');
-    el.className = 'rail-track';
+    el.className = 'rail-track rail-track-' + side;
     el.setAttribute('aria-hidden', 'true');
-    el.innerHTML = '<div class="rail-track-cap rail-track-top"></div><div class="rail-track-mid"></div><div class="rail-track-cap rail-track-bot"></div>';
     consoleEl.appendChild(el);
     return el;
   }
-  const leftTrack = makeRailTrack();
-  const rightTrack = makeRailTrack();
-  const trackArt = { capH: 82 };
-  // The two grooves the mood-jar tray runs in, on the picture made for them: one
-  // bar per rail, each with a rounded end at the top and the bottom.
-  const TRACK_ART = {
-    url: 'assets/console/Console Shell Tracks.png',
-    w: 286,
-    h: 512,
-    left: { x: 34, y: 382, w: 15, h: 85 },
-    right: { x: 236, y: 382, w: 15, h: 85 },
-    cap: 20,
-    mid: 6,
-  };
+  const leftTrack = makeRail('left');
+  const rightTrack = makeRail('right');
 
-  function paintTrack(el, art) {
-    if (!el) return;
-    const width = el.getBoundingClientRect().width;
-    if (width < 1) return;
-    const scale = width / art.w;
-    const url = 'url("' + TRACK_ART.url + '")';
-    el.querySelectorAll('.rail-track-cap').forEach((capEl) => {
-      capEl.style.setProperty('background-image', url, 'important');
-      capEl.style.setProperty('background-size',
-        (TRACK_ART.w * scale) + 'px ' + (TRACK_ART.h * scale) + 'px', 'important');
-      capEl.style.setProperty('background-position',
-        (-art.x * scale) + 'px ' + (-art.y * scale) + 'px', 'important');
-    });
-    const mid = el.querySelector('.rail-track-mid');
-    if (!mid) return;
-    const midH = Math.max(1, mid.getBoundingClientRect().height);
-    const scaleY = midH / TRACK_ART.mid;
-    mid.style.setProperty('background-image', url, 'important');
-    mid.style.setProperty('background-size',
-      (TRACK_ART.w * scale) + 'px ' + (TRACK_ART.h * scaleY) + 'px', 'important');
-    mid.style.setProperty('background-position',
-      (-art.x * scale) + 'px ' + (-(art.y + TRACK_ART.cap) * scaleY) + 'px', 'important');
+  let shellId = 'lilac';
+
+  function piece(file) {
+    return 'assets/console/shells/' + shellId + '/pieces/' + file;
   }
 
-  /* The console's own controls. The skin draws a flower button at the bottom,
-     a coin slot on the right rail and a volume slot on the left; these sit over
-     those places. Every box below is in console units, like the rest of the
-     layout, and is converted to pixels each time the console is laid out. */
-  // The bottom row: back, save, the flower and settings, all one size, evenly
-  // spaced and centred under the screen. ROW_BAND is the strip it hangs in, from
-  // the underside of the slider bar down to the bottom edge of the console body.
-  const ROW_SIZE = 96;
-  const ROW_GAP = 26;
-  const ROW_BAND = 189;
-  const COIN_SLOT_BOX = { x: 1048, y: 861, w: 117, h: 317 };
-  const VOLUME_BOX = { x: 10, y: 863, w: 114, h: 306 };
-  // The mute and volume icons on the left rail.
-  const ICON_SIZE = 56;
-  const VOLUME_ICON_BOX = { x: 10 + (114 - ICON_SIZE) / 2, y: 810, w: ICON_SIZE, h: ICON_SIZE };
-  const MUTE_ICON_BOX = { x: 10 + (114 - ICON_SIZE) / 2, y: 1176, w: ICON_SIZE, h: ICON_SIZE };
+  function savedShellColour() {
+    try {
+      if (typeof getGameSettings === 'function') {
+        const id = getGameSettings().shellColour;
+        if (SHELLS[id]) return id;
+      }
+    } catch (error) {}
+    try {
+      const id = localStorage.getItem(SHELL_COLOUR_KEY) || '';
+      if (SHELLS[id]) return id;
+    } catch (error) {}
+    return 'lilac';
+  }
 
-  // The flower has one pressed picture, used wherever it is pressed.
-  const FLOWER_ART = {
-    up: 'assets/console/Flower Button Unpressed.png',
-    pressed: 'assets/console/Flower Button Pressed middle.png',
+  const controls = {
+    coinSlot: null,
+    flower: null,
+    flowerArt: null,
+    icons: {},
+    volume: null,
+    volumeThumb: null,
+    flowerDown: false,
   };
 
-  const controls = { coinSlot: null, flower: null, flowerArt: null, icons: {}, volume: null, volumeThumb: null };
-
   function placeBox(el, box) {
+    if (!el) return;
     el.style.left = Math.round(box.x * metrics.s) + 'px';
     el.style.top = Math.round(box.y * metrics.s) + 'px';
     el.style.width = Math.max(1, Math.round(box.w * metrics.s)) + 'px';
@@ -243,32 +145,34 @@
     else if (typeof save === 'function') save();
   }
 
-  // The keys are drawn here but do their work through the console's own round
-  // keys, which carry the presses the game is already listening for.
   function consoleBackNow() {
     const el = document.getElementById('console-back');
     if (el) el.click();
     else if (typeof consoleBack === 'function') consoleBack();
   }
 
-  // The flower opens the flower pot. Nothing is scrolled into view, so pressing
-  // it never shifts the console or moves the screen under the finger.
   function openFlowerPotPage() {
     if (typeof showScreen === 'function') showScreen('profile');
     if (typeof renderProfile === 'function') renderProfile();
   }
 
+  function flowerSource() {
+    return piece(controls.flowerDown ? 'flower-button-pressed.png' : 'flower-button.png');
+  }
+
   function bindFlowerButton(button, art) {
     const press = () => {
-      if (art.getAttribute('src') !== FLOWER_ART.pressed) art.src = FLOWER_ART.pressed;
+      controls.flowerDown = true;
+      const next = flowerSource();
+      if (art.getAttribute('src') !== next) art.src = next;
     };
     const rest = () => {
-      if (art.getAttribute('src') !== FLOWER_ART.up) art.src = FLOWER_ART.up;
+      controls.flowerDown = false;
+      const next = flowerSource();
+      if (art.getAttribute('src') !== next) art.src = next;
     };
     button.addEventListener('pointerdown', (event) => {
       press();
-      // Keeping the default would let the tap focus the button and scroll the
-      // page, which drags the whole console up under the finger.
       event.preventDefault();
       if (button.setPointerCapture) {
         try { button.setPointerCapture(event.pointerId); } catch (error) {}
@@ -282,7 +186,7 @@
     button.addEventListener('contextmenu', (event) => event.preventDefault());
   }
 
-  function makeIcon(id, className, file, label, onTap) {
+  function makeIcon(id, file, label, onTap) {
     const button = document.createElement('button');
     button.id = id;
     button.type = 'button';
@@ -291,7 +195,7 @@
     const art = document.createElement('img');
     art.alt = '';
     art.draggable = false;
-    art.src = 'assets/console/' + file;
+    art.src = piece(file);
     button.appendChild(art);
     button.addEventListener('click', (event) => {
       event.preventDefault();
@@ -301,15 +205,17 @@
     return button;
   }
 
-  // The console's own three keys — back, settings and save — are one sheet of
-  // artwork, each cropped out of it by background-position, the same way the
-  // round keys were.
-  function makeSheetIcon(id, key, label, onTap) {
+  function makeNavIcon(id, file, label, onTap) {
     const button = document.createElement('button');
     button.id = id;
     button.type = 'button';
-    button.className = 'console-icon console-sheet-icon console-sheet-' + key;
+    button.className = 'console-icon console-nav-icon';
     button.setAttribute('aria-label', label);
+    const art = document.createElement('img');
+    art.alt = '';
+    art.draggable = false;
+    art.src = piece(file);
+    button.appendChild(art);
     button.addEventListener('click', (event) => {
       event.preventDefault();
       onTap();
@@ -318,8 +224,6 @@
     return button;
   }
 
-  // The console's volume: one slider for the whole thing, so it sets the sound
-  // effects and the music together and the settings screen stays in step.
   function setConsoleVolume(value) {
     const volume = Math.max(0, Math.min(100, Math.round(value)));
     if (typeof getGameSettings !== 'function') return;
@@ -334,6 +238,7 @@
       if (typeof GameAudio.setMusicVolume === 'function') GameAudio.setMusicVolume(volume);
     }
     if (typeof save === 'function') save();
+    paintSoundToggle();
   }
 
   function consoleVolume() {
@@ -342,12 +247,12 @@
     return settings ? Math.max(0, Math.min(100, Number(settings.music) || 0)) : 70;
   }
 
-  // The volume slider is two pictures on one 189 x 512 canvas: the housing with
-  // its dark slot (Volume slider.png) and the ridged thumb on its own
-  // (Volume sliding thumb piece.png). Both are mapped onto the control at 100%,
-  // so moving the thumb is just a matter of shifting its picture down the slot.
-  // The numbers below are measured from those two pictures.
-  const VOLUME_ART = { w: 189, h: 512, slotY: 65, slotH: 382, thumbY: 68, thumbH: 216 };
+  // One toggle: the speaker when there is sound, the crossed speaker when muted.
+  function paintSoundToggle() {
+    const muted = consoleVolume() <= 0;
+    if (controls.icons.sound) controls.icons.sound.classList.toggle('hidden', muted);
+    if (controls.icons.mute) controls.icons.mute.classList.toggle('hidden', !muted);
+  }
 
   function placeVolumeThumb() {
     const thumb = controls.volumeThumb;
@@ -355,12 +260,11 @@
     const height = controls.volume.clientHeight;
     if (height < 1) return;
     const amount = Math.max(0, Math.min(100, consoleVolume())) / 100;
-    // The thumb runs the length of the slot, so at full volume it is at the top
-    // of it and at none at the bottom, and never out on the plastic rim.
     const travel = Math.max(0, VOLUME_ART.slotH - VOLUME_ART.thumbH);
     const artTop = VOLUME_ART.slotY + (1 - amount) * travel;
     thumb.style.top = Math.round((artTop - VOLUME_ART.thumbY) * (height / VOLUME_ART.h)) + 'px';
     controls.volume.setAttribute('aria-valuenow', String(Math.round(amount * 100)));
+    paintSoundToggle();
   }
 
   function buildConsoleControls() {
@@ -371,8 +275,6 @@
     consoleEl.appendChild(coinSlot);
     controls.coinSlot = coinSlot;
 
-    // The volume control: the housing from its own picture, with the thumb's
-    // picture laid over it and moved along the slot.
     const volume = document.createElement('div');
     volume.className = 'console-volume';
     volume.setAttribute('role', 'slider');
@@ -392,7 +294,6 @@
       const ratio = rect.height > 1 ? (event.clientY - rect.top) / rect.height : 1;
       setConsoleVolume((1 - Math.max(0, Math.min(1, ratio))) * 100);
       placeVolumeThumb();
-      volume.setAttribute('aria-valuenow', String(Math.round(consoleVolume())));
     };
     let dragging = false;
     volume.addEventListener('pointerdown', (event) => {
@@ -415,76 +316,93 @@
     const flowerArt = document.createElement('img');
     flowerArt.alt = '';
     flowerArt.draggable = false;
-    flowerArt.src = FLOWER_ART.up;
+    flowerArt.src = piece('flower-button.png');
     flower.appendChild(flowerArt);
     consoleEl.appendChild(flower);
     controls.flower = flower;
     controls.flowerArt = flowerArt;
     bindFlowerButton(flower, flowerArt);
 
-    controls.icons.back = makeSheetIcon('console-back-icon', 'back', 'Go back', () => consoleBackNow());
-    controls.icons.save = makeSheetIcon('console-save-icon', 'save', 'Save game', () => consoleSaveNow());
-    controls.icons.settings = makeSheetIcon('console-settings-icon', 'settings', 'Settings', () => {
+    controls.icons.back = makeNavIcon('console-back-icon', 'nav-back.png', 'Go back', () => consoleBackNow());
+    controls.icons.save = makeNavIcon('console-save-icon', 'nav-save.png', 'Save game', () => consoleSaveNow());
+    controls.icons.settings = makeNavIcon('console-settings-icon', 'nav-gear.png', 'Settings', () => {
       const gear = document.getElementById('console-gear');
       if (gear) gear.click();
     });
-    controls.icons.volume = makeIcon('console-volume-icon', 'console-icon', 'Volume Icon.png',
-      'Turn the volume up', () => {
-        setConsoleVolume(Math.min(100, consoleVolume() + 20));
-        placeVolumeThumb();
-      });
-    controls.icons.mute = makeIcon('console-mute-icon', 'console-icon', 'Mute icon.png',
-      'Mute the console', () => {
-        setConsoleVolume(0);
-        placeVolumeThumb();
-      });
+    controls.icons.sound = makeIcon('console-volume-icon', 'sound-icon.png', 'Mute the console', () => {
+      setConsoleVolume(0);
+      placeVolumeThumb();
+    });
+    controls.icons.mute = makeIcon('console-mute-icon', 'mute-icon.png', 'Turn the sound on', () => {
+      setConsoleVolume(70);
+      placeVolumeThumb();
+    });
+    paintSoundToggle();
   }
 
   function placeConsoleControls() {
     if (!controls.flower) return;
-    placeBox(controls.coinSlot, COIN_SLOT_BOX);
+    placeBox(controls.coinSlot, COIN_BOX);
     placeBox(controls.volume, VOLUME_BOX);
-    placeBox(controls.icons.volume, VOLUME_ICON_BOX);
-    placeBox(controls.icons.mute, MUTE_ICON_BOX);
+    placeBox(controls.icons.sound, SOUND_BOX);
+    placeBox(controls.icons.mute, SOUND_BOX);
+    placeBox(controls.flower, FLOWER_BOX);
 
-    // The row of four is centred in the strip between the bottom of the slider
-    // bar — where the bar sits when the jar tray is closed — and the bottom edge
-    // of the console body, so the space above and below it is the same. All four
-    // are the same square, one gap apart, and the row is centred under the screen.
-    const scale = metrics.s;
-    const stackBottom = Number.isFinite(metrics.stackH) && metrics.stackH > 0
-      ? metrics.stackTop + metrics.stackH
-      : (BAR_Y + BAR_H) * scale;
-    const rowTop = Math.round(stackBottom + Math.max(0, (ROW_BAND - ROW_SIZE) / 2) * scale);
-    const size = Math.max(1, Math.round(ROW_SIZE * scale));
-    const gap = Math.max(1, Math.round(ROW_GAP * scale));
-    const rowLeft = Math.round((metrics.consoleW - (size * 4 + gap * 3)) / 2);
-    [controls.icons.back, controls.icons.save, controls.flower, controls.icons.settings]
-      .forEach((el, index) => {
-        if (!el) return;
-        el.style.left = (rowLeft + index * (size + gap)) + 'px';
-        el.style.top = rowTop + 'px';
-        el.style.width = size + 'px';
-        el.style.height = size + 'px';
+    const rowW = NAV_SIZE * 3 + NAV_GAP * 2;
+    const rowLeft = (CANVAS_W - rowW) / 2;
+    [controls.icons.back, controls.icons.settings, controls.icons.save].forEach((el, index) => {
+      placeBox(el, {
+        x: rowLeft + index * (NAV_SIZE + NAV_GAP),
+        y: NAV_Y,
+        w: NAV_SIZE,
+        h: NAV_SIZE,
       });
-
+    });
     placeVolumeThumb();
   }
 
-  // Every box it uses is declared above, so the controls are built once the
-  // console's own script has reached this point.
-  buildConsoleControls();
-
-
-  const barSliceEls = [];
-  if (sliderEl) {
-    for (let i = 0; i < 3; i += 1) {
-      const el = document.createElement('div');
-      el.className = 'console-slider-slice';
-      sliderEl.appendChild(el);
-      barSliceEls.push(el);
-    }
+  function paintPiece(el, file) {
+    if (!el) return;
+    // style.css sets `* { background-image: none !important }`, so a piece has
+    // to claim its picture the same way the older shell art did.
+    el.style.setProperty('background-image', 'url("' + piece(file) + '")', 'important');
   }
+
+  function applyShellTheme() {
+    const theme = SHELLS[shellId] || SHELLS.lilac;
+    shellArt.src = 'assets/console/shells/' + shellId + '/shell.png';
+    consoleEl.style.setProperty('--shell-bezel', theme.bezel);
+    consoleEl.dataset.shell = shellId;
+    document.documentElement.dataset.shell = shellId;
+    paintPiece(controls.volume, 'slider-track.png');
+    paintPiece(controls.volumeThumb, 'slider-knob.png');
+    paintPiece(controls.coinSlot, 'slot-track.png');
+    if (controls.flowerArt) controls.flowerArt.src = flowerSource();
+    const navFiles = { back: 'nav-back.png', settings: 'nav-gear.png', save: 'nav-save.png' };
+    Object.keys(navFiles).forEach((key) => {
+      const button = controls.icons[key];
+      const img = button && button.querySelector('img');
+      if (img) img.src = piece(navFiles[key]);
+    });
+    const soundImg = controls.icons.sound && controls.icons.sound.querySelector('img');
+    const muteImg = controls.icons.mute && controls.icons.mute.querySelector('img');
+    if (soundImg) soundImg.src = piece('sound-icon.png');
+    if (muteImg) muteImg.src = piece('mute-icon.png');
+    paintPiece(gripEl, 'grip.png');
+    paintTrack(leftTrack, piece('track-left.png'));
+    paintTrack(rightTrack, piece('track-right.png'));
+  }
+
+  function setShellColour(id) {
+    if (!SHELLS[id] || id === shellId) {
+      if (SHELLS[id]) applyShellTheme();
+      return;
+    }
+    shellId = id;
+    applyShellTheme();
+  }
+
+  buildConsoleControls();
 
   function mountTheme(parent) {
     if (!parent || parent.querySelector('.console-theme')) return;
@@ -497,10 +415,25 @@
     parent.insertBefore(wrap, parent.firstChild);
   }
   mountTheme(headerSlot);
-  mountTheme(document.getElementById('console-screen'));
+  mountTheme(screenEl);
   mountTheme(trayEl);
 
-  KEYS.forEach((key) => {
+  function bindPress(el) {
+    const release = function () { el.classList.remove('is-down'); };
+    el.addEventListener('pointerdown', function (event) {
+      if (el.disabled || (event.button != null && event.button !== 0)) return;
+      el.classList.add('is-down');
+    });
+    el.addEventListener('pointerup', release);
+    el.addEventListener('pointercancel', release);
+    el.addEventListener('blur', release);
+    el.addEventListener('keydown', function (event) {
+      if (event.key === ' ' || event.key === 'Enter') el.classList.add('is-down');
+    });
+    el.addEventListener('keyup', release);
+  }
+
+  SOCKETS.forEach((key) => {
     const button = document.getElementById(key.id);
     if (!button) return;
     const face = button.querySelector('.console-key-face');
@@ -513,17 +446,8 @@
 
   const metrics = {
     s: 1 / 3,
-    extraX: 0,
-    extraY: 0,
-    consoleW: 390,
-    consoleH: 844,
-    screen: { x: 0, y: 0, w: 0, h: 0 },
-    gripX: 0,
-    gripShownY: 0,
-    gripW: 0,
-    gripH: 0,
-    gripTravel: 8,
-    openTray: 80,
+    consoleW: 393,
+    consoleH: 852,
   };
 
   let jarAmount = 1;
@@ -537,10 +461,8 @@
   let dragOrigin = 1;
 
   function viewportSize() {
-    // The layout viewport, never the visual one. iOS shrinks the visual viewport
-    // when a keyboard opens, and measuring that made the whole console re-fit and
-    // squash up; the layout viewport stays the same size, so the shell keeps its
-    // shape and the screen scrolls instead.
+    // The layout viewport, never the visual one. iOS shrinks the visual
+    // viewport when a keyboard opens; measuring that squashed the shell.
     const root = document.documentElement;
     const width = root.clientWidth || window.innerWidth;
     const height = root.clientHeight || window.innerHeight;
@@ -551,27 +473,20 @@
   }
 
   function computeFit(vw, vh) {
-    let s = vw / CANVAS_W;
-    let stretch = vh / s - FIXED_SRC;
-    let extraX = 0;
-    const minStretch = STRETCH_SRC * MIN_STRETCH;
-    const maxStretch = STRETCH_SRC * MAX_STRETCH;
-    if (stretch < minStretch) {
-      s = vh / (FIXED_SRC + minStretch);
-      stretch = minStretch;
-      const naturalW = CANVAS_W * s;
-      const leftover = Math.max(0, vw - naturalW);
-      extraX = Math.min(MAX_EXTRA_X, leftover / s);
-    } else if (stretch > maxStretch) {
-      stretch = maxStretch;
+    const scaleW = vw / CANVAS_W;
+    const scaleH = vh / CANVAS_H;
+    let scale = Math.min(scaleW, scaleH);
+    let consoleW = Math.round(CANVAS_W * scale);
+    let consoleH = Math.round(CANVAS_H * scale);
+    // A hairline from rounding is not a letterbox. Snap when both axes are
+    // already within a couple of pixels so a 393×852 iPhone meets the edges.
+    if (vw - consoleW <= 2 && vh - consoleH <= 2) {
+      consoleW = vw;
+      consoleH = vh;
+      scale = consoleW / CANVAS_W;
     }
-    const extraY = stretch - STRETCH_SRC;
-    const consoleW = Math.round((CANVAS_W + extraX) * s);
-    const consoleH = Math.round((CANVAS_H + extraY) * s);
     return {
-      s: s,
-      extraX: extraX,
-      extraY: extraY,
+      s: scale,
       consoleW: consoleW,
       consoleH: consoleH,
       left: Math.max(0, Math.round((vw - consoleW) / 2)),
@@ -579,92 +494,18 @@
     };
   }
 
-  function designY(y, extraY) {
-    return y <= STRETCH_Y0 ? y : y + extraY;
-  }
-
-  function paintSlice(el, srcX, srcY, srcW, srcH, x, y, w, h) {
-    if (w < 1 || h < 1 || srcW < 1 || srcH < 1) {
-      el.style.display = 'none';
-      return;
-    }
-    el.style.display = 'block';
-    // Every rectangle above is in console units, the 1170 x 2532 space the
-    // layout has always been worked out in. The shell is its own picture, so
-    // each one is mapped onto the body of that picture before it is painted.
-    const sx = shellSourceX(srcX);
-    const sy = shellSourceY(srcY);
-    const sw = srcW * SHELL_BODY.scaleX;
-    const sh = srcH * SHELL_BODY.scaleY;
-    const scaleX = w / sw;
-    const scaleY = h / sh;
-    el.style.left = x + 'px';
-    el.style.top = y + 'px';
-    el.style.width = w + 'px';
-    el.style.height = h + 'px';
-    el.style.backgroundSize = (SHELL_W * scaleX) + 'px ' + (SHELL_H * scaleY) + 'px';
-    el.style.backgroundPosition = (-sx * scaleX) + 'px ' + (-sy * scaleY) + 'px';
-  }
-
-  // The slider bar is a picture of its own rather than a part of the shell, so
-  // its slices are measured against its own canvas.
-  function paintBarSlice(el, srcX, srcY, srcW, srcH, x, y, w, h) {
-    if (w < 1 || h < 1 || srcW < 1 || srcH < 1) {
-      el.style.display = 'none';
-      return;
-    }
-    el.style.display = 'block';
-    const ax = BAR_ART.x + (srcX - BAR_X) * BAR_ART.w / BAR_W;
-    const ay = BAR_ART.y + (srcY - BAR_Y) * BAR_ART.h / BAR_H;
-    const aw = srcW * BAR_ART.w / BAR_W;
-    const ah = srcH * BAR_ART.h / BAR_H;
-    const scaleX = w / aw;
-    const scaleY = h / ah;
-    el.style.left = x + 'px';
-    el.style.top = y + 'px';
-    el.style.width = w + 'px';
-    el.style.height = h + 'px';
-    el.style.backgroundSize = (BAR_ART.imageW * scaleX) + 'px ' + (BAR_ART.imageH * scaleY) + 'px';
-    el.style.backgroundPosition = (-ax * scaleX) + 'px ' + (-ay * scaleY) + 'px';
-  }
-
-  function bandBoxes(band, fit, yTop, yBot) {
-    const stretchCount = band.slices.filter((slice) => slice.stretch).length || 1;
-    const share = fit.extraX / stretchCount;
-    let cursor = 0;
-    const rights = band.slices.map((slice) => {
-      cursor += (slice.x1 - slice.x0) + (slice.stretch ? share : 0);
-      return Math.round(cursor * fit.s);
-    });
-    rights[rights.length - 1] = fit.consoleW;
-    let left = 0;
-    return band.slices.map((slice, index) => {
-      const right = rights[index];
-      const box = {
-        x: left,
-        y: yTop,
-        w: Math.max(0, right - left),
-        h: Math.max(0, yBot - yTop),
-        srcX: slice.x0,
-        srcY: band.y0,
-        srcW: slice.x1 - slice.x0,
-        srcH: band.y1 - band.y0,
-      };
-      left = right;
-      return box;
-    });
-  }
-
-  function placeCrop(el, srcX, srcY, srcW, srcH, x, y, w, h) {
-    paintSlice(el, srcX, srcY, srcW, srcH, x, y, w, h);
+  function paintTrack(el, url) {
+    if (!el || !url) return;
+    el.style.borderImageSource = 'url("' + url + '")';
+    el.style.borderImageSlice = '28 0 28 0 fill';
+    el.style.borderImageRepeat = 'stretch';
   }
 
   function layout() {
     const view = viewportSize();
     const fit = computeFit(view.w, view.h);
-    metrics.s = fit.s;
-    metrics.extraX = fit.extraX;
-    metrics.extraY = fit.extraY;
+    const s = fit.s;
+    metrics.s = s;
     metrics.consoleW = fit.consoleW;
     metrics.consoleH = fit.consoleH;
 
@@ -672,118 +513,141 @@
     consoleEl.style.top = fit.top + 'px';
     consoleEl.style.width = fit.consoleW + 'px';
     consoleEl.style.height = fit.consoleH + 'px';
-    consoleEl.style.setProperty('--s', String(fit.s));
+    consoleEl.style.setProperty('--s', String(s));
 
-    const yPx = Y_BANDS.map((y) => Math.round(designY(y, fit.extraY) * fit.s));
-    yPx[0] = 0;
-    yPx[yPx.length - 1] = fit.consoleH;
-
-    let sliceIndex = 0;
-    BANDS.forEach((band, bandIndex) => {
-      const boxes = bandBoxes(band, fit, yPx[bandIndex], yPx[bandIndex + 1]);
-      boxes.forEach((box) => {
-        const entry = sliceEls[sliceIndex++];
-        paintSlice(entry.el, box.srcX, box.srcY, box.srcW, box.srcH, box.x, box.y, box.w, box.h);
-      });
-    });
-
-    const gapShare = fit.extraX / 3;
-    KEYS.forEach((key) => {
-      const button = document.getElementById(key.id);
-      if (!button) return;
-      const x = Math.round((key.x + gapShare * key.column) * fit.s);
-      const y = Math.round(key.y * fit.s);
-      const w = Math.max(1, Math.round((key.x + key.w) * fit.s) - Math.round(key.x * fit.s));
-      const h = Math.max(1, Math.round((key.y + key.h) * fit.s) - Math.round(key.y * fit.s));
-      button.style.left = x + 'px';
-      button.style.top = y + 'px';
-      button.style.width = w + 'px';
-      button.style.height = h + 'px';
-      button.style.setProperty('--bw', w + 'px');
-    });
-
-    const headerLeft = Math.round(169 * fit.s);
-    const headerRight = fit.consoleW - Math.round((CANVAS_W - 1001) * fit.s);
-    const headerTop = Math.round(141 * fit.s);
-    const headerBottom = Math.round(444 * fit.s);
-    headerSlot.style.left = headerLeft + 'px';
-    headerSlot.style.top = headerTop + 'px';
-    headerSlot.style.width = Math.max(0, headerRight - headerLeft) + 'px';
-    headerSlot.style.height = Math.max(0, headerBottom - headerTop) + 'px';
-    headerSlot.style.setProperty('--slot-h', (headerBottom - headerTop) + 'px');
-
-    // The main screen opening, measured off the shell picture: the whole stack,
-    // tray and slider bar included, sits inside it.
-    const screenLeft = Math.round(154 * fit.s);
-    const screenRight = fit.consoleW - Math.round((CANVAS_W - 1001) * fit.s);
-    const stackTop = Math.round(900 * fit.s);
-    const stackBottom = Math.round((BAR_Y + BAR_H + fit.extraY) * fit.s);
-    metrics.stackTop = stackTop;
-    metrics.stackH = Math.max(1, stackBottom - stackTop);
-    metrics.openLeft = screenLeft;
-    metrics.openW = Math.max(0, screenRight - screenLeft);
-    metrics.barH = Math.max(1, Math.round(BAR_H * fit.s));
-    metrics.jarMax = Math.min(
-      Math.round(JAR_DESIGN * fit.s),
-      Math.max(0, metrics.stackH - metrics.barH - Math.round(160 * fit.s))
-    );
-    metrics.barLeft = Math.round(BAR_X * fit.s);
-    metrics.barW = Math.max(1, Math.round(fit.consoleW - (BAR_X + (CANVAS_W - (BAR_X + BAR_W))) * fit.s));
-    metrics.gripW = Math.max(1, Math.round(159 * fit.s));
-    metrics.gripH = Math.max(1, Math.round(46 * fit.s));
-    metrics.gripInset = Math.round(23 * fit.s);
-
-    const centerShift = fit.extraX / 2;
-
-    // Back, settings and save sit in one row where the single gear used to be,
-    // centred under the screen. Their sizes are in the same canvas units the
-    // rest of the shell uses, so they scale with it.
-    [backEl, gearEl, saveEl].forEach((keyEl, index) => {
-      if (!keyEl) return;
-      const keyW = 120;
-      // Slightly taller than wide so the round keys keep their circle: the new
-      // artwork's keys are 232 x 226, not square.
-      const keyH = 117;
-      const gap = 36;
-      const rowW = keyW * 3 + gap * 2;
-      const rowLeft = (CANVAS_W - rowW) / 2;
-      const kx = Math.round((rowLeft + index * (keyW + gap) + centerShift) * fit.s);
-      const ky = Math.round((2299 + fit.extraY) * fit.s);
-      keyEl.style.left = kx + 'px';
-      keyEl.style.top = ky + 'px';
-      keyEl.style.width = Math.max(1, Math.round(keyW * fit.s)) + 'px';
-      keyEl.style.height = Math.max(1, Math.round(keyH * fit.s)) + 'px';
-    });
-
-    if (chainEl) {
-      // The chain and the charms are drawn on one 1170x2532 canvas, so both
-      // layers take the same crop and a charm lands exactly where the artwork
-      // put it on the chain. The box reaches below the chain to hold a charm;
-      // the chain itself keeps its old size on screen.
-      const chainScale = 1.051;
-      const cw = Math.max(1, Math.round(200.7 * fit.s));
-      const ch = Math.max(1, Math.round(864 * fit.s));
-      const cx = fit.consoleW - Math.round((CANVAS_W - 953.5) * fit.s);
-      const cy = Math.round(111 * fit.s);
-      const bgW = 1170 * chainScale * fit.s;
-      const bgH = 2532 * chainScale * fit.s;
-      const bgX = -959 * chainScale * fit.s;
-      const bgY = -113 * chainScale * fit.s;
-      chainEl.style.left = cx + 'px';
-      chainEl.style.top = cy + 'px';
-      chainEl.style.width = cw + 'px';
-      chainEl.style.height = ch + 'px';
-      chainEl.style.backgroundSize = bgW + 'px ' + bgH + 'px';
-      chainEl.style.backgroundPosition = bgX + 'px ' + bgY + 'px';
+    function box(el, x, y, w, h) {
+      if (!el) return;
+      el.style.left = Math.round(x * s) + 'px';
+      el.style.top = Math.round(y * s) + 'px';
+      el.style.width = Math.max(0, Math.round(w * s)) + 'px';
+      el.style.height = Math.max(0, Math.round(h * s)) + 'px';
     }
 
-    consoleEl.dataset.consoleScale = fit.s.toFixed(4);
-    consoleEl.dataset.extraX = String(Math.round(fit.extraX));
-    consoleEl.dataset.extraY = String(Math.round(fit.extraY));
+    SOCKETS.forEach((key) => {
+      const button = document.getElementById(key.id);
+      if (!button) return;
+      box(button, key.x - TUCK, key.y - TUCK, (key.r - key.x) + TUCK * 2, (key.b - key.y) + TUCK * 2);
+      button.style.setProperty('--bw', Math.round((key.r - key.x) * s) + 'px');
+    });
+
+    box(headerSlot, HEADER.x - TUCK, HEADER.y - TUCK, (HEADER.r - HEADER.x) + TUCK * 2, (HEADER.b - HEADER.y) + TUCK * 2);
+    const headerH = (HEADER.b - HEADER.y) * s;
+    headerSlot.style.setProperty('--slot-h', headerH + 'px');
+    // The island covers the top middle of this opening. The portrait and the
+    // energy read sit in the clear bands either side of it.
+    const islandOverlap = Math.max(0, SAFE.top - HEADER.y);
+    headerSlot.style.setProperty('--island', (islandOverlap * s) + 'px');
+
+    metrics.openLeft = MAIN.x;
+    metrics.openTop = MAIN.y;
+    metrics.openW = MAIN.r - MAIN.x;
+    metrics.openH = MAIN.b - MAIN.y;
+
+    if (chainEl) {
+      // The chain art is still the 1170×2532 crop the charms are placed on.
+      // Only the anchor moves, onto the hole in the new shell. The top ring
+      // in that crop sits near canvas (1068, 125); the element's window
+      // starts at canvas (959, 113) and is drawn at 1.051×.
+      const chainScale = 1.051;
+      const elementW = 200.7;
+      const elementH = 864;
+      const ringX = (1068 - 959) * chainScale;
+      const ringY = (125 - 113) * chainScale;
+      const holeX = (HOLE.x + HOLE.r) / 2;
+      const holeY = (HOLE.y + HOLE.b) / 2;
+      const cx = holeX - ringX;
+      const cy = holeY - ringY;
+      box(chainEl, cx, cy, elementW, elementH);
+      chainEl.style.backgroundSize = (1170 * chainScale * s) + 'px ' + (2532 * chainScale * s) + 'px';
+      chainEl.style.backgroundPosition = (-959 * chainScale * s) + 'px ' + (-113 * chainScale * s) + 'px';
+    }
+
+    consoleEl.dataset.consoleScale = s.toFixed(4);
     placeTracks();
     applySlider();
     placeConsoleControls();
     if (typeof resizeRoom === 'function') resizeRoom();
+    if (typeof renderChainCharms === 'function') renderChainCharms();
+  }
+
+  function placeTracks() {
+    const s = metrics.s;
+    const travelTop = SEAM_UP;
+    const travelBottom = 2396;
+    const grooveW = 22;
+    function place(el, x) {
+      el.style.left = Math.round(x * s) + 'px';
+      el.style.top = Math.round(travelTop * s) + 'px';
+      el.style.width = Math.max(1, Math.round(grooveW * s)) + 'px';
+      el.style.height = Math.max(1, Math.round((travelBottom - travelTop) * s)) + 'px';
+      const cap = Math.max(3, Math.round(grooveW * s));
+      el.style.borderStyle = 'solid';
+      el.style.borderWidth = cap + 'px 0';
+      el.style.borderImageWidth = cap + 'px 0';
+      el.style.boxSizing = 'border-box';
+    }
+    place(leftTrack, MAIN.x - grooveW - 8);
+    place(rightTrack, MAIN.r + 8);
+  }
+
+  function applySlider() {
+    const s = metrics.s;
+    const lifted = Math.max(0, Math.min(1, jarAmount));
+    const seam = SEAM_UP + (1 - lifted) * (SEAM_DOWN - SEAM_UP);
+    const roomBottom = seam;
+    const jarTop = seam;
+    const docked = (MAIN.b - seam) < 8;
+    if (screenEl) {
+      const x = MAIN.x - TUCK;
+      const y = MAIN.y - TUCK;
+      const w = (MAIN.r - MAIN.x) + TUCK * 2;
+      // Tuck under the top bezel always, and under the bottom bezel only once
+      // the jar band has closed and this screen reaches the foot of the opening.
+      const h = (roomBottom - MAIN.y) + TUCK + (docked ? TUCK : 0);
+      screenEl.style.left = Math.round(x * s) + 'px';
+      screenEl.style.top = Math.round(y * s) + 'px';
+      screenEl.style.width = Math.max(0, Math.round(w * s)) + 'px';
+      screenEl.style.height = Math.max(0, Math.round(h * s)) + 'px';
+    }
+    if (trayEl) {
+      const jarH = Math.max(0, MAIN.b - jarTop);
+      trayEl.style.left = Math.round((MAIN.x - TUCK) * s) + 'px';
+      trayEl.style.top = Math.round(jarTop * s) + 'px';
+      trayEl.style.width = Math.max(0, Math.round(((MAIN.r - MAIN.x) + TUCK * 2) * s)) + 'px';
+      trayEl.style.height = Math.max(0, Math.round((jarH + TUCK) * s)) + 'px';
+      trayEl.style.visibility = jarH < 8 ? 'hidden' : 'visible';
+    }
+    const hitTop = seam - HIT_H / 2 + gripJolt / Math.max(s, 0.0001);
+    if (sliderEl) {
+      sliderEl.style.left = Math.round((MAIN.x - TUCK) * s) + 'px';
+      sliderEl.style.top = Math.round(hitTop * s) + 'px';
+      sliderEl.style.width = Math.max(0, Math.round(((MAIN.r - MAIN.x) + TUCK * 2) * s)) + 'px';
+      sliderEl.style.height = Math.max(1, Math.round(HIT_H * s)) + 'px';
+    }
+    if (gripEl) {
+      const gripW = 168;
+      const gripH = Math.round(gripW * 39 / 153);
+      const gripX = (MAIN.x + MAIN.r) / 2 - gripW / 2;
+      gripEl.style.left = Math.round(gripX * s) + 'px';
+      gripEl.style.top = Math.round((seam - gripH / 2 + gripJolt / Math.max(s, 0.0001)) * s) + 'px';
+      gripEl.style.width = Math.max(1, Math.round(gripW * s)) + 'px';
+      gripEl.style.height = Math.max(1, Math.round(gripH * s)) + 'px';
+      gripEl.style.backgroundSize = '100% 100%';
+      gripEl.style.backgroundRepeat = 'no-repeat';
+    }
+    const open = jarAmount >= 0.5;
+    consoleEl.dataset.slider = open ? 'up' : 'down';
+    if (sliderEl) {
+      sliderEl.setAttribute('aria-valuenow', open ? '1' : '0');
+      sliderEl.setAttribute('aria-valuetext', open ? 'Room and mood jars' : 'One screen');
+    }
+    if (typeof resizeRoom === 'function' && !applySlider._pending) {
+      applySlider._pending = true;
+      requestAnimationFrame(function () {
+        applySlider._pending = false;
+        if (typeof resizeRoom === 'function') resizeRoom();
+      });
+    }
   }
 
   function reducedMotion() {
@@ -830,83 +694,6 @@
       }
     } catch (error) {}
     detentHaptic();
-  }
-
-  function placeTracks() {
-    const capPx = Math.max(4, Math.round(trackArt.capH * metrics.s));
-    const peek = Math.max(2, Math.round(capPx * 0.62));
-    const upTop = metrics.stackTop + metrics.stackH - metrics.barH - metrics.jarMax;
-    const downBottom = metrics.stackTop + metrics.stackH;
-    const top = upTop - peek;
-    const height = Math.max(capPx * 2 + 4, downBottom + peek - top);
-    const cap = Math.min(capPx, Math.floor((height - 4) / 2));
-    function place(el, x, width) {
-      el.style.left = Math.round(x) + 'px';
-      el.style.top = Math.round(top) + 'px';
-      el.style.width = Math.max(1, Math.round(width)) + 'px';
-      el.style.height = Math.round(height) + 'px';
-      const caps = el.querySelectorAll('.rail-track-cap');
-      caps.forEach(function (capEl) { capEl.style.height = cap + 'px'; });
-    }
-    place(leftTrack, 47 * metrics.s, 62 * metrics.s);
-    place(rightTrack, metrics.consoleW - (1170 - 1052) * metrics.s, 62 * metrics.s);
-    paintTrack(leftTrack, TRACK_ART.left);
-    paintTrack(rightTrack, TRACK_ART.right);
-  }
-
-  function placeBarSlices(top) {
-    if (!sliderEl || !barSliceEls.length) return;
-    const cap = Math.min(Math.round(BAR_CAP * metrics.s), Math.floor(metrics.barW / 3));
-    const widths = [cap, Math.max(0, metrics.barW - cap * 2), cap];
-    const srcXs = [BAR_X, BAR_X + BAR_CAP, BAR_X + BAR_W - BAR_CAP];
-    const srcWs = [BAR_CAP, BAR_W - BAR_CAP * 2, BAR_CAP];
-    sliderEl.style.left = metrics.barLeft + 'px';
-    sliderEl.style.top = top + 'px';
-    sliderEl.style.width = metrics.barW + 'px';
-    sliderEl.style.height = metrics.barH + 'px';
-    let x = 0;
-    barSliceEls.forEach(function (el, index) {
-      paintBarSlice(el, srcXs[index], BAR_Y, srcWs[index], BAR_H, x, 0, widths[index], metrics.barH);
-      x += widths[index];
-    });
-  }
-
-  function applySlider() {
-    const lifted = Math.max(-0.12, jarAmount);
-    const jarPx = Math.max(0, metrics.jarMax * lifted);
-    const roomH = Math.max(Math.round(80 * metrics.s), metrics.stackH - metrics.barH - jarPx);
-    const jarH = Math.max(0, metrics.stackH - metrics.barH - roomH);
-    const barTop = metrics.stackTop + roomH + gripJolt;
-    if (screenEl) {
-      screenEl.style.left = metrics.openLeft + 'px';
-      screenEl.style.top = metrics.stackTop + 'px';
-      screenEl.style.width = metrics.openW + 'px';
-      screenEl.style.height = roomH + 'px';
-    }
-    if (trayEl) {
-      trayEl.style.left = metrics.openLeft + 'px';
-      trayEl.style.top = (metrics.stackTop + roomH + metrics.barH) + 'px';
-      trayEl.style.width = metrics.openW + 'px';
-      trayEl.style.height = jarH + 'px';
-      trayEl.style.visibility = jarH < 2 ? 'hidden' : 'visible';
-    }
-    placeBarSlices(barTop);
-    if (gripEl) {
-      const gripX = metrics.barLeft + Math.round((metrics.barW - metrics.gripW) / 2);
-      placeCrop(gripEl, 508, 2196, 159, 46, gripX, barTop + metrics.gripInset, metrics.gripW, metrics.gripH);
-    }
-    const open = jarAmount >= 0.5;
-    if (sliderEl) {
-      sliderEl.setAttribute('aria-valuenow', open ? '1' : '0');
-      sliderEl.setAttribute('aria-valuetext', open ? 'Room and mood jars' : 'One screen');
-    }
-    if (typeof resizeRoom === 'function' && !applySlider._pending) {
-      applySlider._pending = true;
-      requestAnimationFrame(function () {
-        applySlider._pending = false;
-        if (typeof resizeRoom === 'function') resizeRoom();
-      });
-    }
   }
 
   function settleTo(target, click) {
@@ -956,13 +743,10 @@
   }
 
   let lastScreen = (typeof currentScreen === 'string') ? currentScreen : 'room';
-
   let sliderDrivesScreen = false;
 
   function onScreenChanged() {
     const screen = (typeof currentScreen === 'string') ? currentScreen : 'room';
-    // updateUI calls showScreen on the current tab every tick. Only a real
-    // tab change should move the slider. Slider up is Room; down is any other tab.
     if (screen === lastScreen) return;
     lastScreen = screen;
     if (sliderDrivesScreen) return;
@@ -985,21 +769,6 @@
     } finally {
       sliderDrivesScreen = false;
     }
-  }
-
-  function bindPress(el) {
-    const release = function () { el.classList.remove('is-down'); };
-    el.addEventListener('pointerdown', function (event) {
-      if (el.disabled || (event.button != null && event.button !== 0)) return;
-      el.classList.add('is-down');
-    });
-    el.addEventListener('pointerup', release);
-    el.addEventListener('pointercancel', release);
-    el.addEventListener('blur', release);
-    el.addEventListener('keydown', function (event) {
-      if (event.key === ' ' || event.key === 'Enter') el.classList.add('is-down');
-    });
-    el.addEventListener('keyup', release);
   }
 
   const sliderHandle = sliderEl || gripEl;
@@ -1080,8 +849,6 @@
   }
 
   if (gearEl) {
-    // game.js binds the settings key itself; this is only a fallback in case
-    // that binding is missing.
     gearEl.addEventListener('click', function () {
       if (typeof window.openGameSettings === 'function') return;
       const settingsButton = document.getElementById('settings-button');
@@ -1144,152 +911,6 @@
     applyInterfaceTheme = wrappedTheme;
   }
 
-  function loadConsoleImage(src) {
-    return new Promise(function (resolve, reject) {
-      const img = new Image();
-      img.onload = function () { resolve(img); };
-      img.onerror = function () { reject(new Error(src)); };
-      img.src = src;
-    });
-  }
-
-  // The old sheet had the slider bar and the rail grooves painted into it, and
-  // this pass lifted a clean copy of the plastic out of it. The upgraded shell
-  // paints neither — the bar comes from its own picture and the rails are left
-  // as drawn — so the pass stays off. It is kept for a sheet that has them back.
-  if (SHELL_NEEDS_CLEANUP) Promise.all([
-    loadConsoleImage('assets/console/Console shell 2.0.png'),
-    loadConsoleImage('assets/console/Updated Slider.png'),
-  ]).then(function (images) {
-    const shellImg = images[0];
-    const barImg = images[1];
-    const canvas = document.createElement('canvas');
-    canvas.width = shellImg.width;
-    canvas.height = shellImg.height;
-    const ctx = canvas.getContext('2d', { willReadFrequently: true });
-    ctx.drawImage(shellImg, 0, 0);
-    const barCanvas = document.createElement('canvas');
-    barCanvas.width = barImg.width;
-    barCanvas.height = barImg.height;
-    const bctx = barCanvas.getContext('2d', { willReadFrequently: true });
-    bctx.drawImage(barImg, 0, 0);
-    const shellData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-    const barData = bctx.getImageData(0, 0, barCanvas.width, barCanvas.height);
-    const width = canvas.width;
-    const sd = shellData.data;
-    const original = new Uint8ClampedArray(sd);
-    const bd = barData.data;
-
-    function cutGroove(x0, y0, sw, sh, refX) {
-      const cut = document.createElement('canvas');
-      cut.width = sw;
-      cut.height = sh;
-      const ictx = cut.getContext('2d');
-      const img = ictx.createImageData(sw, sh);
-      for (let y = 0; y < sh; y += 1) {
-        const ri = ((y0 + y) * width + refX) * 4;
-        const fr = original[ri];
-        const fg = original[ri + 1];
-        const fb = original[ri + 2];
-        for (let x = 0; x < sw; x += 1) {
-          const si = ((y0 + y) * width + (x0 + x)) * 4;
-          const dist = Math.abs(original[si] - fr) + Math.abs(original[si + 1] - fg) + Math.abs(original[si + 2] - fb);
-          if (original[si + 3] > 200 && dist > 40) {
-            const di = (y * sw + x) * 4;
-            img.data[di] = original[si];
-            img.data[di + 1] = original[si + 1];
-            img.data[di + 2] = original[si + 2];
-            img.data[di + 3] = 255;
-          }
-        }
-      }
-      ictx.putImageData(img, 0, 0);
-      return cut;
-    }
-
-    function blobURL(source) {
-      return new Promise(function (resolve) {
-        source.toBlob(function (blob) { resolve(blob ? URL.createObjectURL(blob) : ''); });
-      });
-    }
-
-    const leftGroove = cutGroove(68, 1034, 40, 180, 116);
-    const rightGroove = cutGroove(1064, 1034, 44, 180, 1056);
-    trackArt.capH = 72;
-
-    function paintColumn(x0, x1, y0, y1, refX) {
-      for (let y = y0; y < y1 && y < canvas.height; y += 1) {
-        const si = (y * width + refX) * 4;
-        if (original[si + 3] < 220) continue;
-        const lum = (original[si] + original[si + 1] + original[si + 2]) / 3;
-        if (lum < 130) continue;
-        for (let x = x0; x < x1; x += 1) {
-          const i = (y * width + x) * 4;
-          sd[i] = original[si];
-          sd[i + 1] = original[si + 1];
-          sd[i + 2] = original[si + 2];
-          sd[i + 3] = 255;
-        }
-      }
-    }
-    // Upper hairline and the deep slot, both sides, become plain rail.
-    paintColumn(90, 112, 830, 1046, 78);
-    paintColumn(66, 112, 1032, 2192, 116);
-    paintColumn(1056, 1088, 830, 1046, 1112);
-    paintColumn(1058, 1122, 1032, 2192, 1056);
-
-    const sampleY = Math.min(canvas.height - 1, 2296);
-    for (let y = 2140; y < 2295 && y < canvas.height; y += 1) {
-      for (let x = 0; x < width; x += 1) {
-        const i = (y * width + x) * 4;
-        if (bd[i + 3] < 28) continue;
-        if (x > 168 && x < 1002) {
-          sd[i + 3] = 0;
-        } else {
-          const si = (sampleY * width + x) * 4;
-          sd[i] = sd[si];
-          sd[i + 1] = sd[si + 1];
-          sd[i + 2] = sd[si + 2];
-          sd[i + 3] = sd[si + 3] > 16 ? 255 : 0;
-        }
-      }
-    }
-    ctx.putImageData(shellData, 0, 0);
-
-    function applyGrooveArt(groove, capUrl, midUrl) {
-      const caps = groove.querySelectorAll('.rail-track-cap');
-      const mid = groove.querySelector('.rail-track-mid');
-      caps.forEach(function (el) {
-        el.style.setProperty('background-image', 'url("' + capUrl + '")', 'important');
-      });
-      if (mid) mid.style.setProperty('background-image', 'url("' + midUrl + '")', 'important');
-    }
-
-    function sliceCanvas(source, sy, sh) {
-      const piece = document.createElement('canvas');
-      piece.width = source.width;
-      piece.height = sh;
-      piece.getContext('2d').drawImage(source, 0, sy, source.width, sh, 0, 0, source.width, sh);
-      return piece;
-    }
-
-    Promise.all([
-      blobURL(canvas),
-      blobURL(sliceCanvas(leftGroove, 0, trackArt.capH)),
-      blobURL(sliceCanvas(leftGroove, 140, 12)),
-      blobURL(sliceCanvas(rightGroove, 0, trackArt.capH)),
-      blobURL(sliceCanvas(rightGroove, 140, 12)),
-    ]).then(function (urls) {
-      if (urls[0]) {
-        sliceEls.forEach(function (entry) {
-          entry.el.style.setProperty('background-image', 'url("' + urls[0] + '")', 'important');
-        });
-      }
-      if (urls[1] && urls[2]) applyGrooveArt(leftTrack, urls[1], urls[2]);
-      if (urls[3] && urls[4]) applyGrooveArt(rightTrack, urls[3], urls[4]);
-    });
-  }).catch(function () {});
-
   function lockPortrait() {
     try {
       const orientation = window.screen && window.screen.orientation;
@@ -1325,6 +946,13 @@
   syncPortrait();
   syncConsoleTheme();
 
+  shellId = savedShellColour();
+  if (typeof currentScreen === 'string' && currentScreen !== 'room') {
+    jarAmount = 0;
+    jarTarget = 0;
+    lastScreen = currentScreen;
+  }
+  applyShellTheme();
   layout();
   window.addEventListener('resize', function () {
     layout();
@@ -1338,15 +966,17 @@
 
   window.DreamConsole = {
     layout: layout,
+    setShellColour: setShellColour,
+    getShellColour: function () { return shellId; },
+    shells: SHELLS,
     metrics: function () {
       return {
         s: metrics.s,
-        extraX: metrics.extraX,
-        extraY: metrics.extraY,
         consoleW: metrics.consoleW,
         consoleH: metrics.consoleH,
         jarAmount: jarAmount,
         jarTarget: jarTarget,
+        shell: shellId,
       };
     },
   };

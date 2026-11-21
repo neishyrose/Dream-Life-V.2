@@ -1,0 +1,139 @@
+{
+  "canvas": [
+    1179,
+    2556
+  ],
+  "console": [
+    0,
+    0,
+    1179,
+    2556
+  ],
+  "header-screen": [
+    162,
+    91,
+    1017,
+    410
+  ],
+  "main-screen": [
+    149,
+    868,
+    1028,
+    2376
+  ],
+  "jar-screen": [
+    149,
+    2089,
+    1028,
+    2376
+  ],
+  "socket-1": [
+    182,
+    523,
+    365,
+    624
+  ],
+  "socket-2": [
+    398,
+    523,
+    577,
+    624
+  ],
+  "socket-3": [
+    612,
+    525,
+    789,
+    624
+  ],
+  "socket-4": [
+    822,
+    523,
+    1005,
+    624
+  ],
+  "socket-5": [
+    180,
+    668,
+    365,
+    775
+  ],
+  "socket-6": [
+    398,
+    668,
+    577,
+    775
+  ],
+  "socket-7": [
+    610,
+    666,
+    789,
+    775
+  ],
+  "socket-8": [
+    822,
+    666,
+    1005,
+    775
+  ],
+  "track-left": [
+    0,
+    2089,
+    149,
+    2396
+  ],
+  "track-right": [
+    1028,
+    2089,
+    1179,
+    2396
+  ],
+  "slider-up": [
+    0,
+    2089,
+    1179,
+    2099
+  ],
+  "slider-down": [
+    0,
+    2366,
+    1179,
+    2376
+  ],
+  "keychain-hole": [
+    1064,
+    44,
+    1124,
+    113
+  ],
+  "speaker-left": [
+    205,
+    2372,
+    380,
+    2452
+  ],
+  "speaker-right": [
+    803,
+    2372,
+    978,
+    2452
+  ],
+  "safe-area": [
+    0,
+    177,
+    1179,
+    2454
+  ],
+  "safe-area-top-px": 177,
+  "safe-area-bottom-px": 102,
+  "display-corner-radius-px": 165,
+  "notes": {
+    "scale_from_render_body": 2.018835616438356,
+    "uniform_body_height": 2475,
+    "stretched_px": 81,
+    "stretch_zone_uniform_y": [
+      982,
+      2181
+    ],
+    "stretch_what": "Only the straight mid section of the main screen and the side rails / bezel sides beside it. Top cap, keychain hole, header, sockets, bezel corners, bumpers and grilles were moved, not squashed."
+  }
+}
