@@ -53,10 +53,6 @@
     <div class="who">
       <div class="avatar-portrait-stack energy-look-medium" data-energy-look="medium">
         <canvas id="moodportrait" width="256" height="256" role="img" aria-label="Avatar portrait"></canvas>
-        <!-- ART SLOT energy-look-low-robe: assets/energy/look-low-robe.png. The CSS shawl shows until that file is drawn. -->
-        <div class="energy-look-art" data-asset-slot="energy-look-low-robe" data-asset-path="assets/energy/look-low-robe.png" aria-hidden="true"></div>
-        <!-- ART SLOT energy-look-high-sparkle: assets/energy/look-high-sparkle.png. The CSS sparkles show until that file is drawn. -->
-        <div class="energy-look-sparkle" data-asset-slot="energy-look-high-sparkle" data-asset-path="assets/energy/look-high-sparkle.png" aria-hidden="true"><span>✦</span><span>✧</span><span>✦</span></div>
         <p id="avatar-thought" class="avatar-thought hidden" role="status" aria-live="polite"></p>
       </div>
       <div class="who-details">
@@ -92,7 +88,11 @@
     <div id="console-screen-body">
   <section id="roomscreen">
     <div id="roomwrap">
-      <canvas id="roomcv"></canvas>
+      <div id="roomview">
+        <canvas id="roomcv"></canvas>
+      </div>
+      <button id="roompan-left" class="room-pan room-pan-left" type="button" aria-label="Scroll the room left">‹</button>
+      <button id="roompan-right" class="room-pan room-pan-right" type="button" aria-label="Scroll the room right">›</button>
       <button id="roomup" class="room-floor-control room-floor-up" type="button">↑ 500</button>
       <button id="roomdown" class="room-floor-control room-floor-down hidden" type="button">↓</button>
       <div id="decor-room-actions" class="hidden">
@@ -100,26 +100,20 @@
         <button id="storeFurniture" type="button" disabled>Put in storage</button>
       </div>
     </div>
-    <div id="decoratepanel" class="hidden">
-      <nav id="decor-tabs" class="decor-tabs" aria-label="Decorate sections">
-        <button type="button" class="decor-tab on" data-decor-tab="room">Room layout</button>
-        <button type="button" class="decor-tab" data-decor-tab="surfaces">Walls &amp; Floors</button>
-      </nav>
-      <div id="decor-pane-room">
-        <div class="decorate-heading">
-          <div><strong>Room layout</strong></div>
+    <div id="decor-picker-home" class="hidden">
+      <div id="decor-picker">
+        <div class="decor-picker-head">
+          <strong id="decor-picker-title">Bedroom</strong>
+          <button id="decor-sort-button" type="button" aria-haspopup="true" aria-expanded="false">Sort by: <span id="decor-sort-label">Newest</span></button>
         </div>
-        <div id="decoritems"></div>
-        <p id="decorstatus">Select furniture to begin decorating.</p>
-        <div class="storage-section">
-          <div class="storage-heading"><strong>Storage</strong><small>Sorted by category · tap an item to place it</small></div>
-          <div id="storageitems"></div>
+        <div id="decor-sort-menu" class="hidden" role="menu" aria-label="Sort furniture">
+          <button type="button" role="menuitemradio" aria-checked="true" data-decor-sort="newest">Newest → Oldest</button>
+          <button type="button" role="menuitemradio" aria-checked="false" data-decor-sort="oldest">Oldest → Newest</button>
+          <button type="button" role="menuitemradio" aria-checked="false" data-decor-sort="price-desc">Price: Highest → Lowest</button>
+          <button type="button" role="menuitemradio" aria-checked="false" data-decor-sort="price-asc">Price: Lowest → Highest</button>
+          <button type="button" role="menuitemradio" aria-checked="false" data-decor-sort="rare">Only Rare Finds</button>
         </div>
-        <button id="finishDecorating" class="primary" type="button">Done</button>
-      </div>
-      <div id="decor-pane-surfaces" class="hidden">
-        <strong class="decorate-surface-title">Walls &amp; Floors</strong>
-        <div id="decor-surfaces"></div>
+        <div id="decor-picker-items" aria-label="Furniture by category"></div>
       </div>
     </div>
   </section>
@@ -326,9 +320,11 @@
       <div class="profile-section-heading"><div><h3>Daily Flower Pot</h3><p id="star-jar-note">It grows as your mood jars do.</p></div></div>
       <button id="star-jar-button" class="star-jar-stage" type="button" aria-label="Daily flower pot">
         <img id="star-jar-image" class="star-jar-pot" alt="" src="assets/star-jar/Flower Pot.png" draggable="false">
+        <img id="star-jar-scissors-back" class="star-jar-scissors" alt="" aria-hidden="true" draggable="false" hidden>
         <span id="star-jar-flower" class="star-jar-flower is-empty" aria-hidden="true">
-          <img id="star-jar-flower-img" alt="" src="assets/star-jar/Tulip for Flower pot.png" draggable="false">
+          <img id="star-jar-flower-img" alt="" src="assets/Flowers/Rose 1.png" draggable="false">
         </span>
+        <img id="star-jar-scissors-front" class="star-jar-scissors" alt="" aria-hidden="true" draggable="false" hidden>
       </button>
     </section>
     <section class="profile-panel">
@@ -355,9 +351,9 @@
     <div id="dressup-picker" class="dressup-picker">
       <div id="dressitems"></div>
     </div>
+    <button id="onboarding-save-avatar" class="primary onboarding-save-avatar hidden" type="button">Use this Avatar</button>
     <div class="dressup-avatar-frame">
       <canvas id="dresscanvas" width="640" height="960"></canvas>
-      <button id="onboarding-save-avatar" class="primary onboarding-save-avatar hidden" type="button">Save Avatar</button>
       <button id="top-tuck-toggle" class="top-tuck-toggle hidden" type="button">Untuck</button>
       <div id="dress-layer-controls" class="dress-layer-controls hidden">
         <button id="dress-layer-up" class="dress-layer-button" type="button" aria-label="Move shoes up a layer">▲</button>
@@ -374,9 +370,11 @@
     <div id="collection-tabs" class="collection-tabs" role="tablist" aria-label="Collection sections">
       <button id="collection-tab-outfits" class="collection-tab on" type="button" role="tab" aria-selected="true" aria-controls="collection-grid">Outfits</button>
       <button id="collection-tab-charms" class="collection-tab" type="button" role="tab" aria-selected="false" aria-controls="charms-grid">Charms</button>
+      <button id="collection-tab-flowers" class="collection-tab" type="button" role="tab" aria-selected="false" aria-controls="flowers-grid">Flowers</button>
     </div>
     <div id="collection-grid" class="collection-grid"></div>
     <div id="charms-grid" class="charms-grid hidden" role="tabpanel" aria-labelledby="collection-tab-charms"></div>
+    <div id="flowers-grid" class="charms-grid hidden" role="tabpanel" aria-labelledby="collection-tab-flowers"></div>
   </section>
     </div>
     <div id="variant-picker" class="variant-picker hidden" role="dialog" aria-modal="true" aria-labelledby="variant-picker-title">
@@ -435,6 +433,17 @@
     <h2 id="cardprize-title">Card complete!</h2>
     <p id="cardprize-copy" class="profile-muted"></p>
     <button id="cardprize-collect" class="primary hidden" type="button">Collect</button>
+  </section>
+</div>
+
+<div id="flower-reward-backdrop" class="flower-reward-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="flower-reward-title">
+  <section class="flower-reward-card">
+    <h2 id="flower-reward-title">Congrats!</h2>
+    <div class="flower-reward-art-frame">
+      <canvas id="flower-reward-art" width="220" height="260" role="img" aria-label="Your flower"></canvas>
+    </div>
+    <ul id="flower-reward-bonuses" class="flower-reward-bonuses"></ul>
+    <button id="flower-reward-add" class="primary" type="button">Add to collection</button>
   </section>
 </div>
 <video id="cardprize-video" class="hidden" src="./assets/Gift Box Opening.mp4" muted playsinline preload="auto"></video>

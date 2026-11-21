@@ -21,11 +21,44 @@
   // is allowed to get: well under the art's own height, so the jars read as a row
   // of small bottles rather than filling the space.
   const JAR_DESIGN = 180;
-  const BAR_X = 58;
-  const BAR_Y = 2173;
-  const BAR_W = 1057;
-  const BAR_H = 99;
+  // The slider bar runs between the rail grooves either side of the screen, with
+  // its rounded ends sitting in them. These are console units, like the shell's.
+  const BAR_X = 54;
+  const BAR_Y = 2194;
+  const BAR_W = 1036;
+  const BAR_H = 92;
   const BAR_CAP = 130;
+  // The bar has its own little picture, 286 x 512, with the bar itself at
+  // (34, 441) to (250, 459). Its slices are mapped onto that picture before they
+  // are painted, the same way the shell's are mapped onto the shell.
+  const BAR_ART = { imageW: 286, imageH: 512, x: 34, y: 441, w: 217, h: 19 };
+
+  /* The shell picture is drawn on its own sheet, 1340 x 2400, with the console
+     body sitting at (117, 50) to (1222, 2349). Everything laid out below still
+     uses the 1170 x 2532 console units the rest of the art shares, so a source
+     rectangle is mapped onto the body of the sheet before it is painted. The
+     body is the same shape in both (0.480 either way), so nothing is distorted. */
+  const SHELL_W = 286;
+  const SHELL_H = 512;
+  const SHELL_BODY = {
+    x: 26,
+    y: 10,
+    // The console body in the layout's own units, for the map.
+    canvasY0: 39,
+    scaleX: 235 / 1170,
+    scaleY: 491 / 2436,
+  };
+  // The upgraded shell paints no bar of its own and has no grooves to fill, so
+  // the pass that strips a baked bar out of the old sheet is not needed.
+  const SHELL_NEEDS_CLEANUP = false;
+
+  function shellSourceX(x) {
+    return SHELL_BODY.x + x * SHELL_BODY.scaleX;
+  }
+
+  function shellSourceY(y) {
+    return SHELL_BODY.y + (y - SHELL_BODY.canvasY0) * SHELL_BODY.scaleY;
+  }
 
   // A null id is a spare socket (ready for a future screen such as Competition).
   const KEYS = [
@@ -135,7 +168,313 @@
   }
   const leftTrack = makeRailTrack();
   const rightTrack = makeRailTrack();
-  const trackArt = { capH: 72 };
+  const trackArt = { capH: 82 };
+  // The two grooves the mood-jar tray runs in, on the picture made for them: one
+  // bar per rail, each with a rounded end at the top and the bottom.
+  const TRACK_ART = {
+    url: 'assets/console/Console Shell Tracks.png',
+    w: 286,
+    h: 512,
+    left: { x: 34, y: 382, w: 15, h: 85 },
+    right: { x: 236, y: 382, w: 15, h: 85 },
+    cap: 20,
+    mid: 6,
+  };
+
+  function paintTrack(el, art) {
+    if (!el) return;
+    const width = el.getBoundingClientRect().width;
+    if (width < 1) return;
+    const scale = width / art.w;
+    const url = 'url("' + TRACK_ART.url + '")';
+    el.querySelectorAll('.rail-track-cap').forEach((capEl) => {
+      capEl.style.setProperty('background-image', url, 'important');
+      capEl.style.setProperty('background-size',
+        (TRACK_ART.w * scale) + 'px ' + (TRACK_ART.h * scale) + 'px', 'important');
+      capEl.style.setProperty('background-position',
+        (-art.x * scale) + 'px ' + (-art.y * scale) + 'px', 'important');
+    });
+    const mid = el.querySelector('.rail-track-mid');
+    if (!mid) return;
+    const midH = Math.max(1, mid.getBoundingClientRect().height);
+    const scaleY = midH / TRACK_ART.mid;
+    mid.style.setProperty('background-image', url, 'important');
+    mid.style.setProperty('background-size',
+      (TRACK_ART.w * scale) + 'px ' + (TRACK_ART.h * scaleY) + 'px', 'important');
+    mid.style.setProperty('background-position',
+      (-art.x * scale) + 'px ' + (-(art.y + TRACK_ART.cap) * scaleY) + 'px', 'important');
+  }
+
+  /* The console's own controls. The skin draws a flower button at the bottom,
+     a coin slot on the right rail and a volume slot on the left; these sit over
+     those places. Every box below is in console units, like the rest of the
+     layout, and is converted to pixels each time the console is laid out. */
+  // The bottom row: back, save, the flower and settings, all one size, evenly
+  // spaced and centred under the screen. ROW_BAND is the strip it hangs in, from
+  // the underside of the slider bar down to the bottom edge of the console body.
+  const ROW_SIZE = 96;
+  const ROW_GAP = 26;
+  const ROW_BAND = 189;
+  const COIN_SLOT_BOX = { x: 1048, y: 861, w: 117, h: 317 };
+  const VOLUME_BOX = { x: 10, y: 863, w: 114, h: 306 };
+  // The mute and volume icons on the left rail.
+  const ICON_SIZE = 56;
+  const VOLUME_ICON_BOX = { x: 10 + (114 - ICON_SIZE) / 2, y: 810, w: ICON_SIZE, h: ICON_SIZE };
+  const MUTE_ICON_BOX = { x: 10 + (114 - ICON_SIZE) / 2, y: 1176, w: ICON_SIZE, h: ICON_SIZE };
+
+  // The flower has one pressed picture, used wherever it is pressed.
+  const FLOWER_ART = {
+    up: 'assets/console/Flower Button Unpressed.png',
+    pressed: 'assets/console/Flower Button Pressed middle.png',
+  };
+
+  const controls = { coinSlot: null, flower: null, flowerArt: null, icons: {}, volume: null, volumeThumb: null };
+
+  function placeBox(el, box) {
+    el.style.left = Math.round(box.x * metrics.s) + 'px';
+    el.style.top = Math.round(box.y * metrics.s) + 'px';
+    el.style.width = Math.max(1, Math.round(box.w * metrics.s)) + 'px';
+    el.style.height = Math.max(1, Math.round(box.h * metrics.s)) + 'px';
+  }
+
+  function consoleSaveNow() {
+    const el = document.getElementById('console-save');
+    if (el) el.click();
+    else if (typeof save === 'function') save();
+  }
+
+  // The keys are drawn here but do their work through the console's own round
+  // keys, which carry the presses the game is already listening for.
+  function consoleBackNow() {
+    const el = document.getElementById('console-back');
+    if (el) el.click();
+    else if (typeof consoleBack === 'function') consoleBack();
+  }
+
+  // The flower opens the flower pot. Nothing is scrolled into view, so pressing
+  // it never shifts the console or moves the screen under the finger.
+  function openFlowerPotPage() {
+    if (typeof showScreen === 'function') showScreen('profile');
+    if (typeof renderProfile === 'function') renderProfile();
+  }
+
+  function bindFlowerButton(button, art) {
+    const press = () => {
+      if (art.getAttribute('src') !== FLOWER_ART.pressed) art.src = FLOWER_ART.pressed;
+    };
+    const rest = () => {
+      if (art.getAttribute('src') !== FLOWER_ART.up) art.src = FLOWER_ART.up;
+    };
+    button.addEventListener('pointerdown', (event) => {
+      press();
+      // Keeping the default would let the tap focus the button and scroll the
+      // page, which drags the whole console up under the finger.
+      event.preventDefault();
+      if (button.setPointerCapture) {
+        try { button.setPointerCapture(event.pointerId); } catch (error) {}
+      }
+    });
+    button.addEventListener('pointerup', () => {
+      rest();
+      openFlowerPotPage();
+    });
+    button.addEventListener('pointercancel', rest);
+    button.addEventListener('contextmenu', (event) => event.preventDefault());
+  }
+
+  function makeIcon(id, className, file, label, onTap) {
+    const button = document.createElement('button');
+    button.id = id;
+    button.type = 'button';
+    button.className = 'console-icon';
+    button.setAttribute('aria-label', label);
+    const art = document.createElement('img');
+    art.alt = '';
+    art.draggable = false;
+    art.src = 'assets/console/' + file;
+    button.appendChild(art);
+    button.addEventListener('click', (event) => {
+      event.preventDefault();
+      onTap();
+    });
+    consoleEl.appendChild(button);
+    return button;
+  }
+
+  // The console's own three keys — back, settings and save — are one sheet of
+  // artwork, each cropped out of it by background-position, the same way the
+  // round keys were.
+  function makeSheetIcon(id, key, label, onTap) {
+    const button = document.createElement('button');
+    button.id = id;
+    button.type = 'button';
+    button.className = 'console-icon console-sheet-icon console-sheet-' + key;
+    button.setAttribute('aria-label', label);
+    button.addEventListener('click', (event) => {
+      event.preventDefault();
+      onTap();
+    });
+    consoleEl.appendChild(button);
+    return button;
+  }
+
+  // The console's volume: one slider for the whole thing, so it sets the sound
+  // effects and the music together and the settings screen stays in step.
+  function setConsoleVolume(value) {
+    const volume = Math.max(0, Math.min(100, Math.round(value)));
+    if (typeof getGameSettings !== 'function') return;
+    const settings = getGameSettings();
+    if (!settings) return;
+    settings.soundEffects = volume;
+    settings.music = volume;
+    settings.soundEnabled = volume > 0;
+    settings.musicEnabled = volume > 0;
+    if (window.GameAudio) {
+      if (typeof GameAudio.setSoundVolume === 'function') GameAudio.setSoundVolume(volume);
+      if (typeof GameAudio.setMusicVolume === 'function') GameAudio.setMusicVolume(volume);
+    }
+    if (typeof save === 'function') save();
+  }
+
+  function consoleVolume() {
+    if (typeof getGameSettings !== 'function') return 70;
+    const settings = getGameSettings();
+    return settings ? Math.max(0, Math.min(100, Number(settings.music) || 0)) : 70;
+  }
+
+  // The volume slider is two pictures on one 189 x 512 canvas: the housing with
+  // its dark slot (Volume slider.png) and the ridged thumb on its own
+  // (Volume sliding thumb piece.png). Both are mapped onto the control at 100%,
+  // so moving the thumb is just a matter of shifting its picture down the slot.
+  // The numbers below are measured from those two pictures.
+  const VOLUME_ART = { w: 189, h: 512, slotY: 65, slotH: 382, thumbY: 68, thumbH: 216 };
+
+  function placeVolumeThumb() {
+    const thumb = controls.volumeThumb;
+    if (!thumb || !controls.volume) return;
+    const height = controls.volume.clientHeight;
+    if (height < 1) return;
+    const amount = Math.max(0, Math.min(100, consoleVolume())) / 100;
+    // The thumb runs the length of the slot, so at full volume it is at the top
+    // of it and at none at the bottom, and never out on the plastic rim.
+    const travel = Math.max(0, VOLUME_ART.slotH - VOLUME_ART.thumbH);
+    const artTop = VOLUME_ART.slotY + (1 - amount) * travel;
+    thumb.style.top = Math.round((artTop - VOLUME_ART.thumbY) * (height / VOLUME_ART.h)) + 'px';
+    controls.volume.setAttribute('aria-valuenow', String(Math.round(amount * 100)));
+  }
+
+  function buildConsoleControls() {
+    if (!consoleEl) return;
+    const coinSlot = document.createElement('div');
+    coinSlot.className = 'console-coin-slot';
+    coinSlot.setAttribute('aria-hidden', 'true');
+    consoleEl.appendChild(coinSlot);
+    controls.coinSlot = coinSlot;
+
+    // The volume control: the housing from its own picture, with the thumb's
+    // picture laid over it and moved along the slot.
+    const volume = document.createElement('div');
+    volume.className = 'console-volume';
+    volume.setAttribute('role', 'slider');
+    volume.setAttribute('tabindex', '0');
+    volume.setAttribute('aria-label', 'Console volume');
+    volume.setAttribute('aria-valuemin', '0');
+    volume.setAttribute('aria-valuemax', '100');
+    const thumb = document.createElement('div');
+    thumb.className = 'console-volume-thumb';
+    volume.appendChild(thumb);
+    controls.volumeThumb = thumb;
+    consoleEl.appendChild(volume);
+    controls.volume = volume;
+
+    const dragTo = (event) => {
+      const rect = volume.getBoundingClientRect();
+      const ratio = rect.height > 1 ? (event.clientY - rect.top) / rect.height : 1;
+      setConsoleVolume((1 - Math.max(0, Math.min(1, ratio))) * 100);
+      placeVolumeThumb();
+      volume.setAttribute('aria-valuenow', String(Math.round(consoleVolume())));
+    };
+    let dragging = false;
+    volume.addEventListener('pointerdown', (event) => {
+      dragging = true;
+      if (volume.setPointerCapture) {
+        try { volume.setPointerCapture(event.pointerId); } catch (error) {}
+      }
+      dragTo(event);
+    });
+    volume.addEventListener('pointermove', (event) => { if (dragging) dragTo(event); });
+    const endDrag = () => { dragging = false; };
+    volume.addEventListener('pointerup', endDrag);
+    volume.addEventListener('pointercancel', endDrag);
+
+    const flower = document.createElement('button');
+    flower.id = 'console-flower';
+    flower.type = 'button';
+    flower.className = 'console-flower';
+    flower.setAttribute('aria-label', 'Open the flower pot');
+    const flowerArt = document.createElement('img');
+    flowerArt.alt = '';
+    flowerArt.draggable = false;
+    flowerArt.src = FLOWER_ART.up;
+    flower.appendChild(flowerArt);
+    consoleEl.appendChild(flower);
+    controls.flower = flower;
+    controls.flowerArt = flowerArt;
+    bindFlowerButton(flower, flowerArt);
+
+    controls.icons.back = makeSheetIcon('console-back-icon', 'back', 'Go back', () => consoleBackNow());
+    controls.icons.save = makeSheetIcon('console-save-icon', 'save', 'Save game', () => consoleSaveNow());
+    controls.icons.settings = makeSheetIcon('console-settings-icon', 'settings', 'Settings', () => {
+      const gear = document.getElementById('console-gear');
+      if (gear) gear.click();
+    });
+    controls.icons.volume = makeIcon('console-volume-icon', 'console-icon', 'Volume Icon.png',
+      'Turn the volume up', () => {
+        setConsoleVolume(Math.min(100, consoleVolume() + 20));
+        placeVolumeThumb();
+      });
+    controls.icons.mute = makeIcon('console-mute-icon', 'console-icon', 'Mute icon.png',
+      'Mute the console', () => {
+        setConsoleVolume(0);
+        placeVolumeThumb();
+      });
+  }
+
+  function placeConsoleControls() {
+    if (!controls.flower) return;
+    placeBox(controls.coinSlot, COIN_SLOT_BOX);
+    placeBox(controls.volume, VOLUME_BOX);
+    placeBox(controls.icons.volume, VOLUME_ICON_BOX);
+    placeBox(controls.icons.mute, MUTE_ICON_BOX);
+
+    // The row of four is centred in the strip between the bottom of the slider
+    // bar — where the bar sits when the jar tray is closed — and the bottom edge
+    // of the console body, so the space above and below it is the same. All four
+    // are the same square, one gap apart, and the row is centred under the screen.
+    const scale = metrics.s;
+    const stackBottom = Number.isFinite(metrics.stackH) && metrics.stackH > 0
+      ? metrics.stackTop + metrics.stackH
+      : (BAR_Y + BAR_H) * scale;
+    const rowTop = Math.round(stackBottom + Math.max(0, (ROW_BAND - ROW_SIZE) / 2) * scale);
+    const size = Math.max(1, Math.round(ROW_SIZE * scale));
+    const gap = Math.max(1, Math.round(ROW_GAP * scale));
+    const rowLeft = Math.round((metrics.consoleW - (size * 4 + gap * 3)) / 2);
+    [controls.icons.back, controls.icons.save, controls.flower, controls.icons.settings]
+      .forEach((el, index) => {
+        if (!el) return;
+        el.style.left = (rowLeft + index * (size + gap)) + 'px';
+        el.style.top = rowTop + 'px';
+        el.style.width = size + 'px';
+        el.style.height = size + 'px';
+      });
+
+    placeVolumeThumb();
+  }
+
+  // Every box it uses is declared above, so the controls are built once the
+  // console's own script has reached this point.
+  buildConsoleControls();
+
 
   const barSliceEls = [];
   if (sliderEl) {
@@ -250,14 +589,43 @@
       return;
     }
     el.style.display = 'block';
-    const scaleX = w / srcW;
-    const scaleY = h / srcH;
+    // Every rectangle above is in console units, the 1170 x 2532 space the
+    // layout has always been worked out in. The shell is its own picture, so
+    // each one is mapped onto the body of that picture before it is painted.
+    const sx = shellSourceX(srcX);
+    const sy = shellSourceY(srcY);
+    const sw = srcW * SHELL_BODY.scaleX;
+    const sh = srcH * SHELL_BODY.scaleY;
+    const scaleX = w / sw;
+    const scaleY = h / sh;
     el.style.left = x + 'px';
     el.style.top = y + 'px';
     el.style.width = w + 'px';
     el.style.height = h + 'px';
-    el.style.backgroundSize = (CANVAS_W * scaleX) + 'px ' + (CANVAS_H * scaleY) + 'px';
-    el.style.backgroundPosition = (-srcX * scaleX) + 'px ' + (-srcY * scaleY) + 'px';
+    el.style.backgroundSize = (SHELL_W * scaleX) + 'px ' + (SHELL_H * scaleY) + 'px';
+    el.style.backgroundPosition = (-sx * scaleX) + 'px ' + (-sy * scaleY) + 'px';
+  }
+
+  // The slider bar is a picture of its own rather than a part of the shell, so
+  // its slices are measured against its own canvas.
+  function paintBarSlice(el, srcX, srcY, srcW, srcH, x, y, w, h) {
+    if (w < 1 || h < 1 || srcW < 1 || srcH < 1) {
+      el.style.display = 'none';
+      return;
+    }
+    el.style.display = 'block';
+    const ax = BAR_ART.x + (srcX - BAR_X) * BAR_ART.w / BAR_W;
+    const ay = BAR_ART.y + (srcY - BAR_Y) * BAR_ART.h / BAR_H;
+    const aw = srcW * BAR_ART.w / BAR_W;
+    const ah = srcH * BAR_ART.h / BAR_H;
+    const scaleX = w / aw;
+    const scaleY = h / ah;
+    el.style.left = x + 'px';
+    el.style.top = y + 'px';
+    el.style.width = w + 'px';
+    el.style.height = h + 'px';
+    el.style.backgroundSize = (BAR_ART.imageW * scaleX) + 'px ' + (BAR_ART.imageH * scaleY) + 'px';
+    el.style.backgroundPosition = (-ax * scaleX) + 'px ' + (-ay * scaleY) + 'px';
   }
 
   function bandBoxes(band, fit, yTop, yBot) {
@@ -344,8 +712,10 @@
     headerSlot.style.height = Math.max(0, headerBottom - headerTop) + 'px';
     headerSlot.style.setProperty('--slot-h', (headerBottom - headerTop) + 'px');
 
-    const screenLeft = Math.round(160 * fit.s);
-    const screenRight = fit.consoleW - Math.round((CANVAS_W - 1011) * fit.s);
+    // The main screen opening, measured off the shell picture: the whole stack,
+    // tray and slider bar included, sits inside it.
+    const screenLeft = Math.round(154 * fit.s);
+    const screenRight = fit.consoleW - Math.round((CANVAS_W - 1001) * fit.s);
     const stackTop = Math.round(900 * fit.s);
     const stackBottom = Math.round((BAR_Y + BAR_H + fit.extraY) * fit.s);
     metrics.stackTop = stackTop;
@@ -412,6 +782,7 @@
     consoleEl.dataset.extraY = String(Math.round(fit.extraY));
     placeTracks();
     applySlider();
+    placeConsoleControls();
     if (typeof resizeRoom === 'function') resizeRoom();
   }
 
@@ -477,8 +848,10 @@
       const caps = el.querySelectorAll('.rail-track-cap');
       caps.forEach(function (capEl) { capEl.style.height = cap + 'px'; });
     }
-    place(leftTrack, 68 * metrics.s, 40 * metrics.s);
-    place(rightTrack, metrics.consoleW - (1170 - 1064) * metrics.s, 44 * metrics.s);
+    place(leftTrack, 47 * metrics.s, 62 * metrics.s);
+    place(rightTrack, metrics.consoleW - (1170 - 1052) * metrics.s, 62 * metrics.s);
+    paintTrack(leftTrack, TRACK_ART.left);
+    paintTrack(rightTrack, TRACK_ART.right);
   }
 
   function placeBarSlices(top) {
@@ -493,7 +866,7 @@
     sliderEl.style.height = metrics.barH + 'px';
     let x = 0;
     barSliceEls.forEach(function (el, index) {
-      paintSlice(el, srcXs[index], BAR_Y, srcWs[index], BAR_H, x, 0, widths[index], metrics.barH);
+      paintBarSlice(el, srcXs[index], BAR_Y, srcWs[index], BAR_H, x, 0, widths[index], metrics.barH);
       x += widths[index];
     });
   }
@@ -780,14 +1153,13 @@
     });
   }
 
-  // The painted bar stays in shell.png at the down stop. Lift a copy of that
-  // art for the moving divider, and clear the baked pixels so it does not
-  // leave a second bar behind when the divider sits above the jars.
-  // The long rail grooves are filled with the surrounding plastic. A short
-  // track, with the original rounded ends, is drawn only across the slider travel.
-  Promise.all([
-    loadConsoleImage('assets/console/shell.png'),
-    loadConsoleImage('assets/console/slider-bar.png'),
+  // The old sheet had the slider bar and the rail grooves painted into it, and
+  // this pass lifted a clean copy of the plastic out of it. The upgraded shell
+  // paints neither — the bar comes from its own picture and the rails are left
+  // as drawn — so the pass stays off. It is kept for a sheet that has them back.
+  if (SHELL_NEEDS_CLEANUP) Promise.all([
+    loadConsoleImage('assets/console/Console shell 2.0.png'),
+    loadConsoleImage('assets/console/Updated Slider.png'),
   ]).then(function (images) {
     const shellImg = images[0];
     const barImg = images[1];

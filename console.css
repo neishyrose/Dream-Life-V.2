@@ -51,7 +51,7 @@ body:has(#app:not(.hidden)) #theme-layer {
 
 .shell-slice {
   position: absolute;
-  background-image: url('assets/console/shell.png') !important;
+  background-image: url('assets/console/Console shell 2.0.png') !important;
   background-repeat: no-repeat !important;
   image-rendering: auto;
   pointer-events: none;
@@ -303,6 +303,8 @@ body.theme-on #console-jar-tray {
    being worn is marked on the icon itself. */
 #screen-nav.dress-category-mode .console-key-icon { opacity: 0.72; }
 #screen-nav.dress-category-mode .console-key.on .console-key-icon { opacity: 1; }
+#screen-nav.decor-category-mode .console-key-icon { opacity: 0.72; }
+#screen-nav.decor-category-mode .console-key.on .console-key-icon { opacity: 1; }
 
 #console .console-key.is-down .console-key-face,
 #console .console-key:active .console-key-face {
@@ -373,15 +375,8 @@ body.theme-on #console-jar-tray {
 }
 
 #console #roomcv {
-  max-width: 100%;
-  max-height: 100%;
-}
-
-#console #decoratepanel {
-  flex: 0 1 46%;
-  width: calc(100% - 8px);
-  max-height: 48%;
-  margin: 0 auto 4px;
+  max-width: none;
+  max-height: none;
 }
 
 #console #tasksscreen,
@@ -471,6 +466,150 @@ body.theme-on #console-jar-tray {
   font-size: calc(3.2 * var(--s) * 1px);
   line-height: 1.3;
   text-align: center;
+}
+
+/* Decorating borrows the console's top screen the same way: the furniture for the
+   chosen group scrolls along it, with its name and the sort button in the corner. */
+#console #topbar.decor-picker-mode {
+  display: block;
+  padding: calc(3 * var(--s) * 1px) calc(5 * var(--s) * 1px);
+  overflow: hidden;
+}
+#console #topbar.decor-picker-mode .who,
+#console #topbar.decor-picker-mode .energybox,
+#console #topbar.decor-picker-mode #multiplier-coin-badge { display: none !important; }
+#console #topbar.decor-picker-mode #decor-picker {
+  display: flex;
+  flex-direction: column;
+  gap: calc(1.5 * var(--s) * 1px);
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+#console #topbar.decor-picker-mode .decor-picker-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(3 * var(--s) * 1px);
+}
+#console #topbar.decor-picker-mode #decor-picker-title {
+  color: #6b4f7a;
+  font-size: calc(3 * var(--s) * 1px);
+  line-height: 1.1;
+  white-space: nowrap;
+}
+#console #topbar.decor-picker-mode #decor-sort-button {
+  flex: none;
+  padding: calc(1 * var(--s) * 1px) calc(3 * var(--s) * 1px);
+  font-size: calc(2.6 * var(--s) * 1px);
+  line-height: 1.2;
+  white-space: nowrap;
+}
+#console #topbar.decor-picker-mode #decor-sort-menu {
+  display: flex;
+  flex: none;
+  gap: calc(2 * var(--s) * 1px);
+  margin: 0;
+  padding: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  touch-action: pan-x;
+  overscroll-behavior-x: contain;
+}
+#console #topbar.decor-picker-mode #decor-sort-menu.hidden { display: none; }
+#console #topbar.decor-picker-mode #decor-sort-menu button {
+  flex: 0 0 auto;
+  padding: calc(1 * var(--s) * 1px) calc(2.5 * var(--s) * 1px);
+  font-size: calc(2.5 * var(--s) * 1px);
+  line-height: 1.2;
+  white-space: nowrap;
+}
+#console #topbar.decor-picker-mode #decor-picker-items {
+  display: flex;
+  flex: 1;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: calc(2 * var(--s) * 1px);
+  width: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x proximity;
+  touch-action: pan-x;
+  overscroll-behavior-x: contain;
+}
+#console #topbar.decor-picker-mode #decor-picker.sorting #decor-picker-items { display: none; }
+#console #topbar.decor-picker-mode .decor-picker-tile {
+  position: relative;
+  flex: 0 0 auto;
+  width: auto;
+  height: 100%;
+  aspect-ratio: 1;
+  gap: 0;
+  padding: calc(1.5 * var(--s) * 1px);
+  scroll-snap-align: start;
+}
+#console #topbar.decor-picker-mode .decor-picker-tile canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-height: 100%;
+  aspect-ratio: 1;
+  object-fit: contain;
+  border-radius: calc(2 * var(--s) * 1px);
+}
+/* The price label lies over the picture, so it takes none of the thumbnail's height. */
+#console #topbar.decor-picker-mode .decor-picker-price {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 1px 0;
+  background: rgba(255, 255, 255, 0.78);
+  border-radius: 0 0 calc(2 * var(--s) * 1px) calc(2 * var(--s) * 1px);
+  font-size: calc(2.4 * var(--s) * 1px);
+  line-height: 1.1;
+  text-align: center;
+}
+#console #topbar.decor-picker-mode .decor-picker-empty {
+  flex: 0 0 100%;
+  align-self: center;
+  padding: 0 calc(4 * var(--s) * 1px);
+  font-size: calc(3 * var(--s) * 1px);
+  line-height: 1.3;
+  text-align: center;
+}
+/* Walls and floors share the row: the heading sits between the two runs of tiles. */
+#console #topbar.decor-picker-mode .decor-surface-heading {
+  flex: 0 0 auto;
+  align-self: center;
+  padding: 0 calc(2 * var(--s) * 1px);
+  color: #6b4f7a;
+  font-size: calc(2.8 * var(--s) * 1px);
+  line-height: 1.2;
+  white-space: nowrap;
+}
+#console #topbar.decor-picker-mode .decor-surface-choice {
+  flex: 0 0 auto;
+  height: 100%;
+  max-width: none;
+  gap: calc(1 * var(--s) * 1px);
+  padding: calc(1.5 * var(--s) * 1px);
+  font-size: calc(2.4 * var(--s) * 1px);
+  line-height: 1.15;
+  scroll-snap-align: start;
+}
+#console #topbar.decor-picker-mode .decor-surface-thumb {
+  width: auto;
+  max-width: calc(30 * var(--s) * 1px);
+  height: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  border-radius: calc(2 * var(--s) * 1px);
 }
 
 /* The main screen: the avatar in a box that hugs her 2:3 artwork. Reset and Save
@@ -776,13 +915,11 @@ body.theme-on #console-jar-tray {
   transition: none !important;
 }
 
-/* Charms hang from the chain. Their art shares the chain's 1170 x 2532 canvas,
-   so each one is placed at that canvas's scale inside the chain button: it lands
-   where the artwork drew it, and swings with the chain. Any number can be worn;
-   game.js nudges each extra one up and along the chain. The numbers are the chain
-   box (200.7 x 864 art units) against a 1.051x canvas:
-   image width 1170 x 1.051 / 200.7, offsets -959 x 1.051 / 200.7 and
-   -113 x 1.051 / 864. */
+/* Charms hang from the chain. Each one is placed by game.js so the top of its
+   link ring sits on a connector bead, at the chain's own scale; charms painted
+   as tight crops are fitted to the size a charm takes on the chain. They live
+   inside the chain button, so they swing with it. Any number can be worn; a
+   third one swaps out the oldest. */
 #console-keychain .console-keychain-charms {
   position: absolute;
   inset: 0;
@@ -810,9 +947,8 @@ body.theme-on #console-jar-tray {
 
 #console-keychain .console-keychain-charms img {
   position: absolute;
-  left: -502.2%;
-  top: -13.746%;
-  width: 612.69%;
+  left: 0;
+  top: 0;
   height: auto;
   max-width: none;
   background: transparent;
@@ -896,7 +1032,7 @@ body.theme-on .console-theme { display: block; }
   position: absolute;
   top: 0;
   height: 100%;
-  background-image: url('assets/console/slider-bar.png') !important;
+  background-image: url('assets/console/Updated Slider.png') !important;
   background-repeat: no-repeat !important;
   image-rendering: auto;
   pointer-events: none;
@@ -966,3 +1102,236 @@ body.needs-portrait #toasts {
 @media (prefers-reduced-motion: reduce) {
   .portrait-overlay-icon { animation: none; transform: rotate(-12deg); }
 }
+
+
+/* ---------- sign-up dress up ---------- */
+/* The first dress up is a plain form rather than the wardrobe: the portrait in
+   the header band is the only preview, so the avatar frame steps aside and
+   every choice is listed down the screen, one row per slot. */
+#app.onboarding #console #dressupscreen {
+  display: block;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 2px 8px 10px;
+}
+#app.onboarding #console #dressupscreen .dressup-avatar-frame { display: none; }
+#app.onboarding #dressup-picker #dressitems {
+  display: block;
+  width: auto;
+  height: auto;
+  min-height: 0;
+  overflow: visible;
+  touch-action: pan-y;
+  padding: 0 0 4px;
+}
+.dress-section { margin: 0 0 7px; }
+.dress-section-title {
+  display: block;
+  margin: 0 0 4px;
+  color: var(--soft-berry);
+  font: 11px/1.4 'Pixelbasel', sans-serif;
+  font-weight: 800;
+}
+.dress-swatch-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+}
+.dress-swatch-choice {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  min-width: 0;
+  padding: 5px 2px;
+  border: 2px solid var(--muted-amethyst);
+  border-radius: 10px;
+  background-color: #fffdfd;
+}
+.dress-swatch-choice.selected {
+  border-color: var(--soft-berry) !important;
+  background-color: var(--light-pastel) !important;
+}
+.dress-swatch-dot {
+  display: block;
+  width: 30px;
+  height: 30px;
+  border: 2px solid var(--shadow-indigo);
+  border-radius: 50%;
+}
+.dress-swatch-label,
+.dress-hair-colour-label {
+  color: var(--ink-soft);
+  font-size: 9px;
+  font-weight: 800;
+  text-align: center;
+}
+.dress-tile-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+}
+.dress-tile {
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  min-width: 0;
+  padding: 4px;
+  border: 2px solid #e5d6f0;
+  border-radius: 10px;
+  background-color: #faf6fd;
+}
+.dress-tile.selected {
+  border-color: var(--soft-berry) !important;
+  background-color: var(--light-pastel) !important;
+}
+.dress-tile canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 6 / 7;
+  border-radius: 7px;
+  background-color: #f7edf8;
+  image-rendering: pixelated;
+}
+.dress-hair-controls {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) 30px;
+  align-items: center;
+  gap: 4px;
+}
+.dress-hair-arrow {
+  width: 30px;
+  height: 46px;
+  padding: 0;
+  font-size: 13px;
+  line-height: 1;
+}
+.dress-hair-colour-label {
+  display: block;
+  margin: 4px 0 0;
+}
+
+
+/* The console's own controls. The skin draws a flower button at the bottom, a
+   coin slot on the right rail and a volume slot on the left; these sit over
+   them. Positions and sizes come from console.js in the console's own units. */
+#console .console-flower {
+  position: absolute;
+  z-index: 6;
+  margin: 0;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  overflow: visible;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#console .console-flower:active,
+#console .console-flower:active:not(:disabled) {
+  transform: none !important;
+  filter: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+#console .console-flower img,
+#console .console-icon img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: contain;
+  pointer-events: none;
+  user-select: none;
+  image-rendering: auto;
+}
+
+#console .console-icon {
+  position: absolute;
+  z-index: 6;
+  margin: 0;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#console .console-icon:active,
+#console .console-icon:active:not(:disabled) {
+  transform: none !important;
+  filter: brightness(.92) !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+/* The coin slot covers the shallow one the skin draws, and just sits there. */
+#console .console-coin-slot {
+  position: absolute;
+  z-index: 5;
+  display: block;
+  background-image: url('assets/console/IMG_2253-Photoroom-Photoroom.png') !important;
+  background-repeat: no-repeat !important;
+  background-size: 100% 100% !important;
+  image-rendering: auto;
+  pointer-events: none;
+}
+
+/* The volume control is two pictures drawn on one 189 x 512 canvas: the housing
+   with its dark slot (Volume slider.png) and the ridged thumb on its own
+   (Volume sliding thumb piece.png). The housing is the control; the thumb's
+   picture is laid over it at the same size and moved down the slot by its top. */
+#console .console-volume {
+  position: absolute;
+  z-index: 6;
+  touch-action: none;
+  cursor: ns-resize;
+  -webkit-tap-highlight-color: transparent;
+  background-image: url('assets/console/Volume slider.png') !important;
+  background-repeat: no-repeat !important;
+  background-size: 100% 100% !important;
+  image-rendering: auto;
+}
+
+#console .console-volume-thumb {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  background-image: url('assets/console/Volume sliding thumb piece.png') !important;
+  background-repeat: no-repeat !important;
+  background-size: 100% 100% !important;
+  image-rendering: auto;
+  pointer-events: none;
+}
+
+
+/* The flower button and the two icons beside it have taken over from the three
+   round keys at the bottom of the console. */
+#console #console-back,
+#console #console-gear,
+#console #console-save { display: none !important; }
+
+
+/* The console's three keys — back, settings and save — come from one sheet of
+   artwork, cropped to each key with background-position. The sheet is 1342 x 2400
+   and each key is about 232 x 226, starting at x 228, 544 and 854 on y 1100, so
+   these percentages hold at any size the icons are drawn at. */
+#console .console-sheet-icon {
+  background-image: url('assets/console/Back settings and save buttons.png') !important;
+  background-repeat: no-repeat !important;
+  background-size: 578.448% 1061.947% !important;
+}
+
+#console .console-sheet-back { background-position: 20.5405% 50.5980% !important; }
+#console .console-sheet-settings { background-position: 49.0090% 50.6440% !important; }
+#console .console-sheet-save { background-position: 76.9369% 50.5520% !important; }

@@ -44,6 +44,9 @@
     return start;
   }
 
+  // The week runs Monday first, matching weekStartDate/dateForIndex.
+  const DAY_NAMES = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+
   function weekDayIndex(date = new Date()) {
     return (date.getDay() + 6) % 7;
   }
@@ -684,6 +687,10 @@
       const status = beforeStart ? 'not-started' : isFuture ? 'locked' : record ? record.status : 'pending';
       const card = document.createElement('article');
       card.className = 'weekly-streak-day ' + (status === 'pending' && index === todayIndex ? 'today' : status);
+      // The day's name leads each box, big and bold; the date sits under it.
+      const dayName = document.createElement('span');
+      dayName.className = 'weekly-streak-day-name';
+      dayName.textContent = DAY_NAMES[index];
       const dayNumber = document.createElement('span'); dayNumber.className = 'weekly-streak-day-date'; dayNumber.textContent = String(dayDate.getDate());
       const mark = document.createElement('span'); mark.className = 'weekly-streak-day-mark';
       if (status === 'complete') {
@@ -696,7 +703,7 @@
         mark.textContent = status === 'not-started' ? '—' : '';
         if (status === 'locked') mark.setAttribute('aria-label', 'Future day');
       }
-      card.append(dayNumber, mark);
+      card.append(dayName, dayNumber, mark);
       if (status === 'complete' || status === 'missed') {
         mark.classList.add('is-placeholder');
         const content = document.createElement('div');
@@ -718,11 +725,7 @@
     board.className = 'weekly-streak-board';
     const frame = document.createElement('div');
     frame.className = 'weekly-streak-board-frame';
-    const artwork = document.createElement('img');
-    artwork.className = 'weekly-streak-board-image';
-    artwork.src = './assets/Pinboard Calender.JPG';
-    artwork.alt = '';
-    frame.append(artwork, days);
+    frame.append(days);
     board.appendChild(frame);
     const note = document.createElement('p');
     note.className = 'weekly-streak-note';

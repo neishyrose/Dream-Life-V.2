@@ -306,24 +306,97 @@ button.primary {
 }
 #roomwrap {
   position: relative;
-  flex: 0 0 auto;
+  flex: 1 1 auto;
   min-height: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 0 8px;
 }
-#roomcv { display: block; max-width: 100%; touch-action: none; }
-#decoratepanel {
-  width: min(calc(100% - 16px), 520px);
-  max-height: 190px;
-  overflow-y: auto;
-  margin: 3px auto 0;
-  padding: 8px;
-  border: 2px solid #e8d8f0;
-  border-radius: 14px;
-  background: rgba(255, 253, 253, 0.92);
+/* The room is drawn larger than its opening — as tall as the screen and wider
+   than it — so it lives in a sideways scroller that the arrows walk along. */
+#roomview {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-x;
+  overscroll-behavior-x: contain;
 }
+#roomview::-webkit-scrollbar { display: none; }
+#roomcv { display: block; flex: 0 0 auto; margin: 0 auto; max-width: none; max-height: none; touch-action: none; }
+.room-pan {
+  position: absolute;
+  top: 50%;
+  z-index: 7;
+  width: 34px;
+  height: 46px;
+  padding: 0;
+  transform: translateY(-50%);
+  border: 2px solid rgba(198, 168, 214, 0.9);
+  border-radius: 12px;
+  background: rgba(255, 253, 253, 0.74);
+  color: #6b4f7a;
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1;
+  backdrop-filter: blur(3px);
+}
+.room-pan-left { left: 4px; }
+.room-pan-right { right: 4px; }
+.room-pan:disabled { opacity: 0.32; }
+.room-pan.hidden { display: none; }
+/* Decorate borrows the console's top screen the way dress up does: the furniture
+   scroller lives up there with the category keys on the console's buttons, so the
+   lower screen holds nothing but the room. */
+#decor-picker { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.decor-picker-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+#decor-picker-title { color: #9d86b8; font-size: 10px; white-space: nowrap; }
+#decor-sort-button { flex: none; padding: 4px 7px; font-size: 9px; }
+/* The console's top screen is shallow, so the sort choices take the place of the
+   furniture row while they are open rather than dropping down over the keys. */
+#decor-sort-menu {
+  display: flex;
+  gap: 4px;
+  padding: 1px 0 3px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  touch-action: pan-x;
+  overscroll-behavior-x: contain;
+}
+#decor-sort-menu.hidden { display: none; }
+#decor-sort-menu button { flex: 0 0 auto; padding: 4px 7px; font-size: 9px; white-space: nowrap; }
+#decor-sort-menu button.on { border-color: var(--pink); background: var(--pink-soft); color: var(--ink); }
+#decor-picker.sorting #decor-picker-items { display: none; }
+#decor-picker-items {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 6px;
+  padding: 2px 1px 3px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  touch-action: pan-x;
+  overscroll-behavior-x: contain;
+}
+.decor-picker-tile {
+  flex: 0 0 62px;
+  width: 62px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  scroll-snap-align: start;
+}
+.decor-picker-tile canvas { display: block; width: 46px; height: 46px; image-rendering: pixelated; border-radius: 6px; background: #f7edf8; }
+.decor-picker-tile.selected { border-color: var(--pink); background: var(--pink-soft); }
+.decor-picker-price { color: var(--ink-soft); font-size: 8px; line-height: 1.1; white-space: nowrap; }
+.decor-picker-empty { flex: 1 0 100%; padding: 10px 6px; color: var(--ink-soft); font-size: 10px; text-align: center; }
 .decorate-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .decorate-heading strong { display: block; color: #d879a8; font-size: 12px; }
 #decor-room-actions {
@@ -341,42 +414,24 @@ button.primary {
 #decor-room-actions button { pointer-events: auto; }
 #rotateFurniture, #storeFurniture { flex: none; padding: 8px 12px; font-size: 11px; }
 #rotateFurniture:disabled, #storeFurniture:disabled { opacity: 0.5; }
-#decoritems { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }
-.decorate-surface-section { margin-top: 9px; padding-top: 7px; border-top: 1px solid #eadcf2; }
 .decorate-surface-title { display: block; margin-bottom: 6px; color: #9d86b8; font-size: 11px; }
-#decor-surfaces { display: flex; flex-direction: column; gap: 7px; }
-.decor-surface-group { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 5px; }
-.decor-surface-heading { flex: 0 0 42px; padding-top: 5px; color: var(--ink-soft); font-size: 10px; }
-.decor-surface-choices { display: flex; flex: 1; flex-wrap: wrap; gap: 5px; }
-.decor-surface-choice { display: flex; flex-direction: column; align-items: center; gap: 3px; max-width: 96px; padding: 4px; font-size: 8px; line-height: 1.35; }
+.decor-surface-heading { flex: 0 0 auto; align-self: center; color: var(--ink-soft); font-size: 10px; }
+.decor-surface-choice { flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; gap: 3px; max-width: 96px; padding: 4px; font-size: 8px; line-height: 1.35; scroll-snap-align: start; }
+.decor-surface-choice.selected { border-color: var(--pink); background: var(--pink-soft); color: var(--ink); }
 .decor-surface-choice:disabled { opacity: 1; }
 .decor-surface-thumb { display: block; width: 72px; height: 42px; image-rendering: pixelated; background: #f7edf8; }
-.storage-section { margin-top: 9px; padding-top: 7px; border-top: 1px solid #eadcf2; }
-.storage-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; margin-bottom: 6px; }
-.storage-heading strong { color: #9d86b8; font-size: 11px; }
-.storage-heading small { color: var(--ink-soft); font-size: 9px; }
-#storageitems { display: flex; flex-wrap: wrap; gap: 5px; }
-.storage-category { flex: 0 0 100%; margin-top: 3px; color: var(--ink-soft); font-size: 10px; }
-.storage-choice { display: block; padding: 3px; background: #fff8fc; }
 .storage-thumb { display: block; width: 56px; height: 44px; image-rendering: pixelated; border-radius: 6px; background: #f7edf8; }
-.storage-empty { color: var(--ink-soft); font-size: 10px; }
-.decor-current { padding: 5px 7px; border: 1px solid #e8d8f0; border-radius: 9px; background: rgba(255, 255, 255, 0.7); color: var(--ink-soft); font-size: 10px; }
+.decor-current {
+  padding: 5px 7px;
+  border: 1px solid #e8d8f0;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.7);
+  color: var(--ink-soft);
+  font-size: 10px;
+}
 .decor-current.selected { border-color: var(--pink); color: var(--ink); background: var(--pink-soft); }
 .decor-choice { padding: 6px 8px; border-color: #e5d6f0; background: #faf6fd; font-size: 10px; }
 .decor-choice.selected { border-color: var(--pink); background: var(--pink-soft); color: var(--ink); }
-#decorstatus { margin: 6px 0; color: var(--ink-soft); font-size: 10px; }
-#finishDecorating { margin-top: 0; padding: 6px 10px; font-size: 11px; }
-.decor-tabs { display: flex; gap: 5px; margin-bottom: 7px; }
-.decor-tab {
-  flex: 1;
-  padding: 6px 8px;
-  font-size: 10px;
-  color: var(--ink-soft);
-  border-color: #e5d6f0;
-  background: #faf6fd;
-}
-.decor-tab.on { border-color: var(--pink); background: var(--pink-soft); color: var(--ink); }
-#decor-pane-room.hidden, #decor-pane-surfaces.hidden { display: none; }
 
 /* ---------- task screen ---------- */
 #tasksscreen {
@@ -614,7 +669,7 @@ button.primary {
    frame (773 x 1559 art units): the pot, plus the tallest flower standing above
    its soil. */
 button.star-jar-stage {
-  --level-w: 170px;
+  --level-w: 150px;
   position: relative;
   display: block;
   width: min(var(--level-w), 100%);
@@ -650,24 +705,22 @@ button.star-jar-stage:active {
   pointer-events: none;
   user-select: none;
 }
-/* Every growth stage is cropped to a 420 x 752 window of its sheet, with the
-   bottom of the stem 724 px below the window's top, so whichever stage is
-   shown its stem meets the soil in the pot. game.js slides the sheet inside
-   this window for the current stage. */
+/* Every flower is drawn one stage at a time on its own canvas, and game.js pins
+   the bottom centre of that stage's stem to the middle of the soil, so the plant
+   stands in the dirt. The wrapper is the whole stage box, which is what those
+   percentages are worked out against. */
 .star-jar-stage .star-jar-flower {
   position: absolute;
-  left: 22.83%;
-  top: 1.28%;
-  width: 54.33%;
-  height: 48.24%;
-  overflow: hidden;
+  inset: 0;
+  overflow: visible;
   pointer-events: none;
+  transition: transform 420ms cubic-bezier(.22, .9, .3, 1);
 }
 .star-jar-stage .star-jar-flower img {
   position: absolute;
   left: 0;
   top: 0;
-  width: 571.43%;
+  width: 60%;
   height: auto;
   max-width: none;
   background: transparent;
@@ -679,16 +732,6 @@ button.star-jar-stage:active {
    Visibility rather than display keeps the flower sheet loaded from the start,
    so the first stage appears without a flash. */
 .star-jar-stage .star-jar-flower.is-empty { visibility: hidden; }
-/* A full flower does not pop; it blooms on the spot. */
-@keyframes star-flower-bloom {
-  0% { transform: scale(0.96); filter: brightness(1); }
-  45% { transform: scale(1.05); filter: brightness(1.16); }
-  100% { transform: scale(1); filter: brightness(1); }
-}
-button.star-jar-stage.is-blooming .star-jar-flower {
-  animation: star-flower-bloom 780ms cubic-bezier(.34, 1.36, .64, 1);
-  transform-origin: 50% 80%;
-}
 /* A full jar, once tapped, leaves its panel and covers the console's screen so
    the pop has the whole display to play in. The panel is pinned to the screen's
    own rectangle (set from beginStarJarPop in game.js), not to the phone, so the
@@ -720,6 +763,114 @@ button.star-jar-stage.is-blooming .star-jar-flower {
   pointer-events: none;
   background: transparent;
 }
+/* The pruning shears. Two layers, back and front, so the stem is between the
+   blades: eight frames each, closing from the right onto the stem. The tip is
+   the leftmost drawn column of every frame, so the frame is placed once, from
+   its cut point (106, 139 of the 280 x 280 frame) landing on the middle of the
+   pot's soil, where the stem stands. The flower sits between the two in the
+   markup, which is what puts one layer each side of it. */
+.star-jar-stage .star-jar-scissors {
+  position: absolute;
+  left: 30.38%;
+  top: 43.65%;
+  width: 52%;
+  height: auto;
+  max-width: none;
+  background: transparent;
+  image-rendering: auto;
+  pointer-events: none;
+  user-select: none;
+}
+/* The hidden attribute has to win, or the shears stay on the pot after the cut. */
+.star-jar-stage .star-jar-scissors[hidden] { display: none; }
+/* The cut: the blades snap shut on the stem, it shivers where it was cut, and
+   then the whole plant lifts clear of the soil and holds there a moment. */
+@keyframes star-flower-snip {
+  0% { transform: none; }
+  30% { transform: translate(1.4%, -1.6%) rotate(1.2deg); }
+  65% { transform: translate(-1%, 0.6%) rotate(-0.8deg); }
+  100% { transform: none; }
+}
+button.star-jar-stage.is-snipping .star-jar-flower img {
+  animation: star-flower-snip 300ms ease-out;
+}
+button.star-jar-stage .star-jar-flower.is-lifting {
+  transform: translateY(-6%) rotate(-3deg);
+  transform-origin: 50% 56.45%;
+}
+/* The pruning reward. The shears finish, the plant lifts, and this card takes
+   the middle of the screen: the bloom that was grown, what it paid, and one
+   button that puts it away again. */
+.flower-reward-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1850;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(28, 45, 58, .72);
+}
+@keyframes flower-reward-in {
+  0% { opacity: 0; transform: scale(.92) translateY(8px); }
+  100% { opacity: 1; transform: none; }
+}
+.flower-reward-card {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  width: min(100%, 300px);
+  max-height: calc(100% - 24px);
+  overflow-y: auto;
+  padding: 16px;
+  border: 2px solid var(--muted-amethyst);
+  background: var(--warm-parchment);
+  color: var(--shadow-indigo);
+  text-align: center;
+  box-shadow: 5px 5px 0 var(--shadow-indigo);
+  animation: flower-reward-in 260ms cubic-bezier(.34, 1.3, .64, 1);
+}
+.flower-reward-card h2 {
+  margin: 0;
+  color: var(--soft-berry);
+  font: 14px/1.3 'Pixelbasel', sans-serif;
+  text-wrap: balance;
+}
+.flower-reward-art-frame {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  padding: 6px;
+  border: 2px solid var(--soft-putty);
+  background: #fffdfd;
+}
+#flower-reward-art {
+  display: block;
+  width: 100%;
+  max-width: 186px;
+  height: auto;
+  aspect-ratio: 220 / 260;
+}
+.flower-reward-bonuses {
+  display: grid;
+  gap: 5px;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.flower-reward-bonuses li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 8px;
+  border: 2px solid var(--soft-putty);
+  background: var(--light-pastel);
+  font-size: 10px;
+}
+.flower-reward-bonuses strong { color: var(--soft-berry); font-size: 12px; }
+.flower-reward-bonuses span { color: var(--ink-soft); }
+.flower-reward-card .primary { width: 100%; }
 .profile-hero { display: flex; align-items: center; gap: 12px; }
 .profile-avatar-frame {
   flex: none;
@@ -1172,7 +1323,7 @@ button:active:not(:disabled) {
 }
 button:hover:not(:disabled) { filter: none !important; }
 
-.authcard, #topbar, #decoratepanel, .workcard, .inline-form,
+.authcard, #topbar, .workcard, .inline-form,
 .task-card, .task-empty, .shop-card, .profile-panel,
 .dressup-avatar-frame, #needs, #popup {
   border-color: #a99ab4;
@@ -1280,7 +1431,7 @@ button.primary {
 }
 button:focus-visible { outline-color: var(--deep-ocean); }
 
-.authcard, #decoratepanel, .workcard, .task-card, .task-empty,
+.authcard, .workcard, .task-card, .task-empty,
 .shop-card, .profile-panel, #popup {
   color: var(--shadow-indigo);
   border-color: var(--muted-amethyst) !important;
@@ -1397,61 +1548,12 @@ button:focus-visible { outline-color: var(--deep-ocean); }
   min-width: 0;
   position: relative;
 }
-/* Character look for the morning energy check-in.
-   ART SLOT energy-look-low-robe — assets/energy/look-low-robe.png
-   ART SLOT energy-look-high-sparkle — assets/energy/look-high-sparkle.png
-   The shawl and the ✦ marks stay until those files exist. When a drawing
-   is ready, set it as the background-image of [data-asset-path]. */
-.energy-look-art,
-.energy-look-sparkle {
-  display: none;
-  position: absolute;
-  pointer-events: none;
-  image-rendering: pixelated;
-}
+/* Character look for the morning energy check-in. */
 .energy-look-low #moodportrait {
   filter: saturate(0.72) brightness(0.94);
 }
-.energy-look-low .energy-look-art {
-  display: block;
-  left: 22%;
-  right: 22%;
-  bottom: 6px;
-  height: 46px;
-  background: #d7c6ef;
-  border: 3px solid #6a5a7a;
-  box-shadow: inset 0 8px 0 #f4eefe, inset 0 -8px 0 #b7a3d8;
-}
-.energy-look-low .energy-look-art::before,
-.energy-look-low .energy-look-art::after {
-  content: '';
-  position: absolute;
-  top: -10px;
-  width: 14px;
-  height: 10px;
-  background: #d7c6ef;
-  border: 3px solid #6a5a7a;
-  border-bottom: none;
-}
-.energy-look-low .energy-look-art::before { left: 6px; }
-.energy-look-low .energy-look-art::after { right: 6px; }
-.energy-look-sparkle { inset: 0; }
 .energy-look-high #moodportrait {
   filter: saturate(1.22) brightness(1.06);
-}
-.energy-look-high .energy-look-sparkle { display: block; }
-.energy-look-sparkle span {
-  position: absolute;
-  color: #e2b43a;
-  font-size: 14px;
-  line-height: 1;
-  animation: energy-twinkle 1.8s ease-in-out infinite;
-}
-.energy-look-sparkle span:nth-child(1) { top: 8px; right: 10px; }
-.energy-look-sparkle span:nth-child(2) { top: 28px; left: 8px; animation-delay: 0.4s; }
-.energy-look-sparkle span:nth-child(3) { bottom: 36px; right: 16px; animation-delay: 0.8s; }
-@keyframes energy-twinkle {
-  50% { opacity: 0.35; transform: translateY(-2px); }
 }
 .who-details { flex: 1 1 0; min-width: 0; align-self: flex-start; }
 #moodportrait {
@@ -2514,13 +2616,19 @@ h1, h2, h3, h4, h5, h6,
 .weekly-streak-progress { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 8px 0; padding: 8px; border: 2px solid var(--muted-sky); background: var(--soft-ice); font-size: 10px; line-height: 1.6; }
 .weekly-streak-progress strong { color: var(--soft-berry); }
 .weekly-streak-change { margin-left: auto; padding: 3px 7px; font-size: 8px; }.weekly-streak-board { overflow-x: auto; overflow-y: hidden; padding: 0 0 8px; -webkit-overflow-scrolling: touch; }
-.weekly-streak-board-frame { position: relative; width: 1330px; min-height: 380px; border-radius: 14px; }
-.weekly-streak-board-image { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: fill; border-radius: 14px; }
+.weekly-streak-board-frame { position: relative; width: 1330px; min-height: 380px; border-radius: 14px; border: 2px solid var(--muted-amethyst); background: var(--warm-parchment); }
 .weekly-streak-days { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0; width: 100%; min-height: 380px; padding: 0 26px 0 44px; transform: translateX(-10px); }
-.weekly-streak-day { display: flex; min-width: 0; flex-direction: column; align-items: center; justify-content: flex-start; gap: 2px; padding: 26px 12px 10px; border: 0; background: transparent; text-align: center; }
+.weekly-streak-day { display: flex; min-width: 0; flex-direction: column; align-items: center; justify-content: flex-start; gap: 2px; padding: 18px 12px 10px; border: 0; background: transparent; text-align: center; }
 .weekly-streak-day.locked, .weekly-streak-day.not-started { opacity: .6; }
-.weekly-streak-day-name { display: block; color: var(--deep-plum); font-size: 10px; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.75); }
-.weekly-streak-day-date { display: block; margin: 3px 0; color: var(--shadow-indigo); font-size: 10px; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.75); }
+/* The day's name leads each box, big and bold. */
+.weekly-streak-day-name {
+  display: block;
+  margin: 0 0 2px;
+  color: var(--soft-berry);
+  font: 800 17px/1.25 'Pixelbasel', sans-serif;
+  letter-spacing: .02em;
+}
+.weekly-streak-day-date { display: block; margin: 0 0 3px; color: var(--ink-soft); font-size: 10px; }
 .weekly-streak-day-mark { display: block; min-height: 34px; margin-top: 6px; color: var(--deep-plum); font-size: 12px; }
 .weekly-streak-day-mark.is-check, .weekly-streak-day-mark.is-cross { width: 36px; height: 36px; background-image: url('./assets/Check Mark and Cross Mark.png') !important; background-repeat: no-repeat; background-size: 200% 100%; image-rendering: pixelated; }
 .weekly-streak-day-mark.is-check { background-position: 0% 50%; }
@@ -2598,6 +2706,10 @@ h1, h2, h3, h4, h5, h6,
 .collection-tab { flex: 1; padding: 8px 10px; border: 2px solid #e5d6f0; border-radius: 10px; background: rgba(255, 255, 255, .82); color: #806b99; font-size: 10px; font-weight: 800; }
 .collection-tab.on { border-color: #d879a8; background: #ffeef5; color: #b56488; }
 #charms-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+/* The Flowers tab shares the charm card's shape: a bloom, its name, its state. */
+#flowers-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+.flower-card { cursor: default; }
+.flower-card .charm-thumb { max-width: 120px; }
 .charm-card { display: grid; justify-items: center; gap: 4px; padding: 10px 8px; border: 2px solid #e5d6f0; border-radius: 13px; background: rgba(255, 255, 255, .88); color: var(--ink); cursor: pointer; }
 .charm-card.worn { border-color: #d879a8; background: #ffeef5; }
 .charm-card.locked { opacity: .74; }
@@ -2647,17 +2759,14 @@ h1, h2, h3, h4, h5, h6,
 #app.onboarding #screen-nav-scroll { display: none; }
 #app.onboarding .dressup-top { display: none; }
 
-/* Save Avatar sits on the avatar itself during sign-up. */
-.onboarding-save-avatar {
-  position: absolute;
-  right: 8px;
-  bottom: 8px;
-  z-index: 3;
-  width: auto;
-  max-width: calc(100% - 16px);
-  margin: 0;
-  padding: 8px 12px;
-  font-size: 11px;
+/* "Use this Avatar" closes the sign-up form, so it sits at the end of the list
+   rather than over the avatar. */
+#dressupscreen .onboarding-save-avatar {
+  width: 100%;
+  max-width: none;
+  margin: 4px 0 10px;
+  padding: 11px 12px;
+  font-size: 12px;
 }
 
 /* Scrolling interface themes. The sheet is one tile taller than the screen

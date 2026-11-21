@@ -907,6 +907,8 @@ function freshStarJar(day) {
     surprisedClaimed: false,
     rewardCoins: 0,
     surprisedCoins: 0,
+    // Which flower grows in the pot today; game.js picks it from the day.
+    flower: '',
   };
 }
 
@@ -948,6 +950,7 @@ function ensureStarJar() {
     S.starJar.surprisedClaimed = !!jar.surprisedClaimed;
     S.starJar.rewardCoins = Math.max(0, Number(jar.rewardCoins) || 0);
     S.starJar.surprisedCoins = Math.max(0, Number(jar.surprisedCoins) || 0);
+    S.starJar.flower = typeof jar.flower === 'string' ? jar.flower : '';
   }
   return S.starJar;
 }

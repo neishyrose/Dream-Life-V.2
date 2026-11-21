@@ -327,6 +327,20 @@ const ASSET_FILES = {
   hairBraidedUpdo: 'assets/Hair/Hair braided updo.png',
   hairHalfUpdo: 'assets/Hair/Half Updo 1.png',
   hairCornrowUpdo: 'assets/Hair/Hairstyles Cornrow updo.png',
+  // The twelve sign-up ponytails, all on the avatar frame: three fringe shapes
+  // in black, brown, blonde and red.
+  hairBasicPonyBlackFull: 'assets/Clothes/Basic clothes/Basic black ponytail full fringe.png',
+  hairBasicPonyBlackSide: 'assets/Clothes/Basic clothes/Basic black ponytail side fringe.png',
+  hairBasicPonyBlackNone: 'assets/Clothes/Basic clothes/Basic black ponytail no fringe.png',
+  hairBasicPonyBrownFull: 'assets/Clothes/Basic clothes/Basic brown ponytail full fringe.png',
+  hairBasicPonyBrownSide: 'assets/Clothes/Basic clothes/Basic brown ponytail side fringe.png',
+  hairBasicPonyBrownNone: 'assets/Clothes/Basic clothes/Basic brown ponytail no fringe.png',
+  hairBasicPonyBlondeFull: 'assets/Clothes/Basic clothes/Basic blonde ponytail full fringe.png',
+  hairBasicPonyBlondeSide: 'assets/Clothes/Basic clothes/Basic blonde ponytail side fringe.png',
+  hairBasicPonyBlondeNone: 'assets/Clothes/Basic clothes/Basic blonde ponytail no fringe.png',
+  hairBasicPonyRedFull: 'assets/Clothes/Basic clothes/Basic red ponytail full fringe.png',
+  hairBasicPonyRedSide: 'assets/Clothes/Basic clothes/Basic red ponytail side fringe.png',
+  hairBasicPonyRedNone: 'assets/Clothes/Basic clothes/Basic red ponytail no fringe.png',
   dressChef: 'assets/Clothes/Career Unlockables/Dress Chef Outfit.png',
   popstarOutfitBodysuit: 'assets/Clothes/Career Unlockables/Popstar outfit 1 Bodysuit dress.png',
   popstarOutfitBoots: 'assets/Clothes/Career Unlockables/Popstar outfit 1 Boots.png',
@@ -421,6 +435,26 @@ const ASSET_FILES = {
   petFurniBlue: 'assets/Furniture/Pet furni Blue.png',
   petCatTowerBlue: 'assets/Furniture/Cat tower blue.png',
   petCatTowerGreen: 'assets/Furniture/Green Cat Tower.png',
+  // The level 2 furniture: a cosy lounge and a proper kitchen, drawn piece by
+  // piece, each with its own front and back view.
+  l2LoveseatFront: 'assets/Furniture/Level 2 furni/loungeroom_loveseat_front-Photoroom 2.png',
+  l2LoveseatBack: 'assets/Furniture/Level 2 furni/loungeroom_loveseat_back-Photoroom 2.png',
+  l2ArmchairFront: 'assets/Furniture/Level 2 furni/loungeroom_armchair_front-Photoroom 2.png',
+  l2ArmchairBack: 'assets/Furniture/Level 2 furni/loungeroom_armchair_back-Photoroom 2.png',
+  l2CoffeeTableFront: 'assets/Furniture/Level 2 furni/loungeroom_coffee_table_front-Photoroom 2.png',
+  l2CoffeeTableBack: 'assets/Furniture/Level 2 furni/loungeroom_coffee_table_back-Photoroom 2.png',
+  l2TvCabinetFront: 'assets/Furniture/Level 2 furni/loungeroom_tv_cabinet_front-Photoroom 2.png',
+  l2TvCabinetBack: 'assets/Furniture/Level 2 furni/loungeroom_tv_cabinet_back-Photoroom 2.png',
+  l2FloorLamp: 'assets/Furniture/Level 2 furni/loungeroom_floor_lamp-Photoroom 2.png',
+  l2DiningTableFront: 'assets/Furniture/Level 2 furni/kitchen_dining_table_front-Photoroom 2.png',
+  l2DiningTableBack: 'assets/Furniture/Level 2 furni/kitchen_dining_table_back-Photoroom 2.png',
+  l2FridgeFront: 'assets/Furniture/Level 2 furni/kitchen_fridge_front-Photoroom 2.png',
+  l2FridgeBack: 'assets/Furniture/Level 2 furni/kitchen_fridge_back-Photoroom 2.png',
+  l2SinkCounterFront: 'assets/Furniture/Level 2 furni/kitchen_sink_counter_front-Photoroom 2.png',
+  l2SinkCounterBack: 'assets/Furniture/Level 2 furni/kitchen_sink_counter_back-Photoroom 2.png',
+  l2StoveFront: 'assets/Furniture/Level 2 furni/kitchen_stove_front-Photoroom 2.png',
+  l2StoveBack: 'assets/Furniture/Level 2 furni/kitchen_stove_back-Photoroom 2.png',
+  l2PatisserieShelf: 'assets/Furniture/Level 2 furni/kitchen_patisserie_shelf-Photoroom.png',
   ...ROOM_SURFACE_FILES,
   room: 'assets/Basic Room.png',
   cleaningRoomIcons: 'assets/Room Icons.png',
@@ -598,6 +632,20 @@ const ASSET_CROPS = {
   'hair-braided-updo': { img: 'hairBraidedUpdo', x: 0, y: 0, w: 1, h: 1, maxSide: 700, preserveBounds: true, enclosedKey: true, removeGreen: true },
   'hair-half-updo': { img: 'hairHalfUpdo', x: 0, y: 0, w: 1, h: 1, maxSide: 700, preserveBounds: true, enclosedKey: true, removeGreen: true },
   'hair-cornrow-updo': { img: 'hairCornrowUpdo', x: 0, y: 0, w: 1, h: 1, maxSide: 700, preserveBounds: true, enclosedKey: true, removeGreen: true },
+  // The sign-up ponytails are transparent art on the avatar frame, so no keying
+  // is needed: the frame is kept whole and the hair lands on the head.
+  'hair-pony-black-full': { img: 'hairBasicPonyBlackFull', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  'hair-pony-black-side': { img: 'hairBasicPonyBlackSide', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  'hair-pony-black-none': { img: 'hairBasicPonyBlackNone', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  'hair-pony-brown-full': { img: 'hairBasicPonyBrownFull', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  'hair-pony-brown-side': { img: 'hairBasicPonyBrownSide', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  'hair-pony-brown-none': { img: 'hairBasicPonyBrownNone', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  'hair-pony-blonde-full': { img: 'hairBasicPonyBlondeFull', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  'hair-pony-blonde-side': { img: 'hairBasicPonyBlondeSide', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  'hair-pony-blonde-none': { img: 'hairBasicPonyBlondeNone', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  'hair-pony-red-full': { img: 'hairBasicPonyRedFull', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  'hair-pony-red-side': { img: 'hairBasicPonyRedSide', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  'hair-pony-red-none': { img: 'hairBasicPonyRedNone', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
   'cloth-chef-outfit': { img: 'dressChef', x: 0, y: 0, w: 1, h: 1, maxSide: 700, enclosedKey: true, enclosedKeyTolerance: 120, preserveBounds: true, preserveComponents: true, avatarFrame: true },
   // Full-frame dress and top art on the same 738 x 1600 canvas as the avatar.
   // The screen key left a pale green rim on the outlines, so these also run a
@@ -740,6 +788,26 @@ const ASSET_CROPS = {
   'pet-decor-feeder-blue': { img: 'petFurniBlue', x: 0.62, y: 0.54, w: 0.37, h: 0.39, maxSide: 600, enclosedKey: true, preserveBounds: true, preserveComponents: false },
   'pet-decor-tower-blue': { img: 'petCatTowerBlue', x: 0, y: 0, w: 1, h: 1, maxSide: 700, enclosedKey: true, preserveBounds: true, preserveComponents: true },
   'pet-decor-tower-green': { img: 'petCatTowerGreen', x: 0, y: 0, w: 1, h: 1, maxSide: 700, enclosedKey: true, preserveBounds: true, preserveComponents: true },
+  // The level 2 furniture is already cut out, so it is kept whole: each piece
+  // has a back view and a front view of its own.
+  'angle-l2-loveseat-front': { img: 'l2LoveseatFront', x: 0, y: 0, w: 1, h: 1, maxSide: 500, skipBackgroundRemoval: true, preserveBounds: true, preserveComponents: true },
+  'angle-l2-loveseat-back': { img: 'l2LoveseatBack', x: 0, y: 0, w: 1, h: 1, maxSide: 500, skipBackgroundRemoval: true, preserveBounds: true, preserveComponents: true },
+  'angle-l2-armchair-front': { img: 'l2ArmchairFront', x: 0, y: 0, w: 1, h: 1, maxSide: 500, skipBackgroundRemoval: true, preserveBounds: true, preserveComponents: true },
+  'angle-l2-armchair-back': { img: 'l2ArmchairBack', x: 0, y: 0, w: 1, h: 1, maxSide: 500, skipBackgroundRemoval: true, preserveBounds: true, preserveComponents: true },
+  'angle-l2-coffee-table-front': { img: 'l2CoffeeTableFront', x: 0, y: 0, w: 1, h: 1, maxSide: 500, skipBackgroundRemoval: true, preserveBounds: true, preserveComponents: true },
+  'angle-l2-coffee-table-back': { img: 'l2CoffeeTableBack', x: 0, y: 0, w: 1, h: 1, maxSide: 500, skipBackgroundRemoval: true, preserveBounds: true, preserveComponents: true },
+  'angle-l2-tv-cabinet-front': { img: 'l2TvCabinetFront', x: 0, y: 0, w: 1, h: 1, maxSide: 500, skipBackgroundRemoval: true, preserveBounds: true, preserveComponents: true },
+  'angle-l2-tv-cabinet-back': { img: 'l2TvCabinetBack', x: 0, y: 0, w: 1, h: 1, maxSide: 500, skipBackgroundRemoval: true, preserveBounds: true, preserveComponents: true },
+  'angle-l2-floor-lamp': { img: 'l2FloorLamp', x: 0, y: 0, w: 1, h: 1, maxSide: 600, skipBackgroundRemoval: true, preserveBounds: true, preserveComponents: true },
+  'angle-l2-dining-table-front': { img: 'l2DiningTableFront', x: 0, y: 0, w: 1, h: 1, maxSide: 500, skipBackgroundRemoval: true, preserveBounds: true, preserveComponents: true },
+  'angle-l2-dining-table-back': { img: 'l2DiningTableBack', x: 0, y: 0, w: 1, h: 1, maxSide: 500, skipBackgroundRemoval: true, preserveBounds: true, preserveComponents: true },
+  'angle-l2-fridge-front': { img: 'l2FridgeFront', x: 0, y: 0, w: 1, h: 1, maxSide: 500, skipBackgroundRemoval: true, preserveBounds: true, preserveComponents: true },
+  'angle-l2-fridge-back': { img: 'l2FridgeBack', x: 0, y: 0, w: 1, h: 1, maxSide: 500, skipBackgroundRemoval: true, preserveBounds: true, preserveComponents: true },
+  'angle-l2-sink-counter-front': { img: 'l2SinkCounterFront', x: 0, y: 0, w: 1, h: 1, maxSide: 500, skipBackgroundRemoval: true, preserveBounds: true, preserveComponents: true },
+  'angle-l2-sink-counter-back': { img: 'l2SinkCounterBack', x: 0, y: 0, w: 1, h: 1, maxSide: 500, skipBackgroundRemoval: true, preserveBounds: true, preserveComponents: true },
+  'angle-l2-stove-front': { img: 'l2StoveFront', x: 0, y: 0, w: 1, h: 1, maxSide: 500, skipBackgroundRemoval: true, preserveBounds: true, preserveComponents: true },
+  'angle-l2-stove-back': { img: 'l2StoveBack', x: 0, y: 0, w: 1, h: 1, maxSide: 500, skipBackgroundRemoval: true, preserveBounds: true, preserveComponents: true },
+  'angle-l2-patisserie-shelf': { img: 'l2PatisserieShelf', x: 0, y: 0, w: 1, h: 1, maxSide: 500, skipBackgroundRemoval: true, preserveBounds: true, preserveComponents: true },
   ...Object.fromEntries(PET_ANIMAL_CROP_REGIONS.map(([id, img, x, y, w, h]) => [id, { img, x, y, w, h, maxSide: 280, frameHeight: 260, alignBottom: true, preserveBounds: true, removeGreen: true, componentAnchor: { x: 0.5, y: 0.52 } }])), 
 };
 
@@ -1138,6 +1206,23 @@ function processRegion(img, crop, alreadyTransparent) {
       // Real alpha is already in the file. Skip the flood fill and the full
       // colour key, and only tidy the screen-coloured fringe.
       gentleChromaEdgePass(px, sw, sh);
+      // Art cut from a green screen keeps a solid green trim along its outlines,
+      // which the gentle pass leaves alone: a crop can ask for the same green
+      // key the opaque path uses to take that trim off.
+      if (crop.removeGreen) {
+        const trimTolerance = Number.isFinite(crop.removeGreenTolerance) ? crop.removeGreenTolerance : 10;
+        const trimMinimum = Number.isFinite(crop.removeGreenMinimum) ? crop.removeGreenMinimum : 40;
+        for (let p = 0; p < sw * sh; p++) {
+          const i = p * 4;
+          if (!px[i + 3]) continue;
+          const red = px[i], green = px[i + 1], blue = px[i + 2];
+          if (green > red + trimTolerance && green > blue + trimTolerance && green > trimMinimum) {
+            px[i + 3] = 0;
+          } else if (crop.despillGreen && green > red + 8 && green > blue + 8) {
+            px[i + 1] = Math.max(red, blue);
+          }
+        }
+      }
     } else {
     // dominant background color along the crop's border strip
     const counts = {};
@@ -1919,7 +2004,7 @@ function cutAssetSheet(key, im) {
     if (currentScreen === 'shop' && typeof renderShop === 'function') renderShop();
     if (currentScreen === 'decorate' && typeof renderDecorPanel === 'function') renderDecorPanel();
   }
-  if ((['dressChef', 'dressCream', 'dressRuffle', 'topWhiteLace'].includes(key) || key.startsWith('avatarHand') || key.startsWith('level2') || key.startsWith('hair') || key.startsWith('rare') || key.startsWith('amethyst') || key.startsWith('card1Mushroom') ||
+  if ((['dressChef', 'dressCream', 'dressRuffle', 'topWhiteLace'].includes(key) || key.startsWith('cloth') || key.startsWith('avatarHand') || key.startsWith('level2') || key.startsWith('hair') || key.startsWith('rare') || key.startsWith('amethyst') || key.startsWith('card1Mushroom') ||
       key.startsWith('card2Froggy') || key.startsWith('card6Butterfly') || key.startsWith('card3Bee') ||
       key.startsWith('card4PumpkinGardener') || key.startsWith('card5Scarecrow') || key.startsWith('card6')) &&
       typeof S !== 'undefined' && S) {
@@ -1970,3 +2055,69 @@ function loadAssets() {
 
   startNext();
 }
+
+/* ---------------- the level five furniture ----------------
+   One row per piece: its shop id, its name, the icon its shop card shows, what
+   it costs, the file it was drawn as, whether it has a back view, and what it
+   is. The picture, its crop and its shop entry are all worked out from these
+   rows, so a new piece is one line. */
+const LEVEL_FIVE_FURNITURE = [
+  ['angle-l5-bath-bomb-table', 'Bath Bomb Table', '▤', 240, 'bathroom_bath_bomb_table', true, 'A marble table of bath bombs, petals and rolled towels.'],
+  ['angle-l5-cloud-shelf', 'Cloud Shelf', '▤', 150, 'bathroom_cloud_shelf', false, 'A soft little shelf that floats on the wall.'],
+  ['angle-l5-crescent-sconce', 'Crescent Sconce', '✦', 110, 'bathroom_crescent_sconce', false, 'A moon-shaped light for a steamy room.'],
+  ['angle-l5-flower-frame', 'Flower Frame', '▣', 120, 'bathroom_flower_frame', false, 'A little framed flower for the wall.'],
+  ['angle-l5-jacuzzi', 'Bubble Jacuzzi', '◉', 480, 'bathroom_jacuzzi', true, 'A round tub that keeps the water warm and fizzing.'],
+  ['angle-l5-makeup-station', 'Makeup Station', '▣', 300, 'bathroom_makeup_station', true, 'A lit mirror with everything laid out under it.'],
+  ['angle-l5-pedicure-chair', 'Pedicure Chair', '▰', 260, 'bathroom_pedicure_chair', true, 'A reclining chair with a footbath built in.'],
+  ['angle-l5-perfume-organ', 'Perfume Organ', '▤', 340, 'bathroom_perfume_organ', true, 'A tall cabinet of bottles and pretty glass.'],
+  ['angle-l5-sauna-booth', 'Sauna Booth', '▤', 460, 'bathroom_sauna_booth', true, 'A cedar booth for a hot, quiet sit.'],
+  ['angle-l5-shell-sconce', 'Shell Sconce', '✦', 110, 'bathroom_shell_sconce', false, 'A shell light with a pearly glow.'],
+  ['angle-l5-spa-lounger', 'Spa Lounger', '▰', 320, 'bathroom_spa_lounger', true, 'A padded lounger for drying off slowly.'],
+  ['angle-l5-towel-warmer', 'Towel Warmer', '▤', 180, 'bathroom_towel_warmer', true, 'Warm towels, stacked and ready.'],
+  ['angle-l5-cloud-pod', 'Cloud Pod Bed', '▰', 420, 'bedroom_cloud_pod', true, 'A round bed you sink into like a cloud.'],
+  ['angle-l5-fashion-pinboard', 'Fashion Pinboard', '▣', 140, 'bedroom_fashion_pinboard', false, 'Sketches and swatches pinned up for ideas.'],
+  ['angle-l5-jewelry-case', 'Jewelry Case', '▤', 220, 'bedroom_jewelry_case', true, 'A glass case of little sparkling things.'],
+  ['angle-l5-lotus-lamp', 'Lotus Lamp', '✦', 150, 'bedroom_lotus_lamp', false, 'A lamp that opens like a flower.'],
+  ['angle-l5-mannequin', 'Dress Mannequin', '▰', 200, 'bedroom_mannequin', true, 'A dress form to plan an outfit on.'],
+  ['angle-l5-reading-alcove', 'Reading Alcove', '▰', 360, 'bedroom_reading_alcove', true, 'A cushioned nook made for one good book.'],
+  ['angle-l5-ribbon-tapestry', 'Ribbon Tapestry', '▣', 130, 'bedroom_ribbon_tapestry', false, 'Ribbons woven into a soft wall hanging.'],
+  ['angle-l5-runway-podium', 'Runway Podium', '▣', 380, 'bedroom_runway_podium', true, 'A lit podium for a private fashion show.'],
+  ['angle-l5-sewing-desk', 'Sewing Desk', '▣', 300, 'bedroom_sewing_desk', true, 'A desk with a machine and a drawer of thread.'],
+  ['angle-l5-shoe-carousel', 'Shoe Carousel', '▤', 330, 'bedroom_shoe_carousel', true, 'A turning stand for the whole collection.'],
+  ['angle-l5-star-lamp', 'Star Lamp', '✦', 150, 'bedroom_star_lamp', false, 'A little lamp that throws stars on the ceiling.'],
+  ['angle-l5-steamer-trunk', 'Steamer Trunk', '▤', 260, 'bedroom_steamer_trunk', true, 'A travelling trunk with brass corners.'],
+  ['angle-l5-baking-hearth', 'Baking Hearth', '♨', 400, 'kitchen_baking_hearth', true, 'A warm brick hearth for slow baking.'],
+  ['angle-l5-boba-kiosk', 'Boba Kiosk', '♨', 340, 'kitchen_boba_kiosk', true, 'A little counter of bubble tea and straws.'],
+  ['angle-l5-china-hutch', 'China Hutch', '▤', 320, 'kitchen_china_hutch', true, 'A cabinet of cups and good plates.'],
+  ['angle-l5-chocolate-fountain', 'Chocolate Fountain', '♨', 360, 'kitchen_chocolate_fountain', true, 'A tiered fountain of warm chocolate.'],
+  ['angle-l5-gelato-cart', 'Gelato Cart', '♨', 330, 'kitchen_gelato_cart', true, 'A bright cart of little scoops.'],
+  ['angle-l5-herb-terrarium', 'Herb Terrarium', '▤', 240, 'kitchen_herb_terrarium', true, 'Fresh herbs growing under glass.'],
+  ['angle-l5-plate-rack', 'Plate Rack', '▤', 130, 'kitchen_plate_rack', false, 'A rack of plates with painted edges.'],
+  ['angle-l5-tea-trolley', 'Tea Trolley', '▤', 260, 'kitchen_tea_trolley', true, 'A little trolley laid for afternoon tea.'],
+  ['angle-l5-teakettle-shelf', 'Teakettle Shelf', '▤', 160, 'kitchen_teakettle_shelf', false, 'A shelf of kettles, one for every mood.'],
+  ['angle-l5-butterfly-lamp', 'Butterfly Lamp', '✦', 150, 'loungeroom_butterfly_lamp', false, 'A lamp with wings that flutter softly.'],
+  ['angle-l5-chandelier-lamp', 'Chandelier Lamp', '✦', 190, 'loungeroom_chandelier_lamp', false, 'A hanging lamp that scatters little lights.'],
+  ['angle-l5-claw-machine', 'Claw Machine', '▣', 420, 'loungeroom_claw_machine', true, 'A cabinet of plush prizes and one stubborn claw.'],
+  ['angle-l5-fountain', 'Garden Fountain', '◉', 460, 'loungeroom_fountain', true, 'A tiled fountain that never stops murmuring.'],
+  ['angle-l5-gazebo-swing', 'Gazebo Swing', '▰', 440, 'loungeroom_gazebo_swing', true, 'A cushioned swing under a little roof.'],
+  ['angle-l5-grand-piano', 'Grand Piano', '▣', 520, 'loungeroom_grand_piano', true, 'A grand piano with the lid open, waiting.'],
+  ['angle-l5-harp', 'Harp', '▣', 380, 'loungeroom_harp', true, 'A tall harp with a soft, bright ring.'],
+  ['angle-l5-jellyfish-tank', 'Jellyfish Tank', '◉', 340, 'loungeroom_jellyfish_tank', true, 'A glowing tank of drifting jellyfish.'],
+  ['angle-l5-popcorn-cart', 'Popcorn Cart', '♨', 300, 'loungeroom_popcorn_cart', true, 'A striped cart with a warm scoop of popcorn.'],
+  ['angle-l5-ribbon-banner', 'Ribbon Banner', '▣', 120, 'loungeroom_ribbon_banner', false, 'A ribbon banner strung along the wall.'],
+  ['angle-l5-rose-window', 'Rose Window', '◉', 200, 'loungeroom_rose_window', false, 'A round stained window in blush and cream.'],
+];
+
+const LEVEL_FIVE_FOLDER = 'assets/Furniture/Level 5 furni/';
+LEVEL_FIVE_FURNITURE.forEach(([id, , , , file, angle]) => {
+  const sides = angle ? { front: file + '_front', back: file + '_back' } : { front: file, back: file };
+  Object.keys(sides).forEach((side) => {
+    const cropId = id + (angle ? '-' + side : '');
+    if (ASSET_CROPS[cropId]) return;
+    ASSET_FILES[cropId] = LEVEL_FIVE_FOLDER + sides[side] + '-Photoroom.png';
+    ASSET_CROPS[cropId] = {
+      img: cropId, x: 0, y: 0, w: 1, h: 1, maxSide: 500,
+      skipBackgroundRemoval: true, preserveBounds: true, preserveComponents: true,
+    };
+  });
+});
