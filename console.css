@@ -6,7 +6,10 @@ html, body {
   inset: 0;
   width: 100%;
   height: 100%;
+  height: 100dvh;
   max-width: 100%;
+  margin: 0;
+  padding: 0 !important;
   overflow: hidden;
   overscroll-behavior: none;
   background: #000 !important;
@@ -21,11 +24,11 @@ body:has(#app:not(.hidden)) #theme-layer {
   position: fixed;
   inset: 0;
   width: 100%;
-  /* 100%, not 100dvh: the dynamic viewport unit shrinks when a keyboard opens,
-     which squashed the whole console. The layout viewport keeps its size, and
-     the screen scrolls its own content instead. */
   height: 100%;
-  margin: 0;
+  height: 100dvh;
+  margin: 0 !important;
+  /* The shell paints edge to edge, under the island and the home bar. Insets
+     stay off this box; the header and the chin controls clear them instead. */
   padding: 0 !important;
   overflow: hidden;
   display: block;
@@ -34,6 +37,14 @@ body:has(#app:not(.hidden)) #theme-layer {
 
 #console {
   --s: 0.333333;
+  --shell-accent: #b396c8;
+  --shell-image: url('assets/console/v3/lilac/shell.png');
+  --shell-tracks: url('assets/console/v3/lilac/pieces/side-tracks.png');
+  --shell-grip: url('assets/console/v3/lilac/pieces/bottom-grip.png');
+  --shell-nav: url('assets/console/v3/lilac/pieces/nav-buttons.png');
+  --shell-volume: url('assets/console/v3/lilac/pieces/slider-track.png');
+  --shell-knob: url('assets/console/v3/lilac/pieces/slider-knob.png');
+  --shell-slot: url('assets/console/v3/lilac/pieces/slot-track.png');
   position: absolute;
   z-index: 1;
   overflow: visible;
@@ -51,9 +62,10 @@ body:has(#app:not(.hidden)) #theme-layer {
 
 .shell-slice {
   position: absolute;
-  background-image: url('assets/console/Console shell 2.0.png') !important;
+  background-image: var(--shell-image) !important;
   background-repeat: no-repeat !important;
   image-rendering: auto;
+  image-rendering: high-quality;
   pointer-events: none;
 }
 
@@ -61,8 +73,9 @@ body:has(#app:not(.hidden)) #theme-layer {
   position: absolute;
   z-index: 3;
   overflow: hidden;
+  box-sizing: border-box;
   background: #fff6f8;
-  border-radius: calc(11 * var(--s) * 1px);
+  border-radius: calc(16 * var(--s) * 1px);
 }
 
 body.theme-on #console-header-slot,
@@ -340,7 +353,10 @@ body.theme-on #console-jar-tray {
   display: block;
   overflow: hidden;
   background: #fff6f8;
-  border-radius: calc(11 * var(--s) * 1px) calc(11 * var(--s) * 1px) 0 0;
+  border-radius: calc(16 * var(--s) * 1px);
+}
+#console.jars-open #console-screen {
+  border-radius: calc(16 * var(--s) * 1px) calc(16 * var(--s) * 1px) 0 0;
 }
 
 #console-screen-body {
@@ -770,7 +786,7 @@ body.theme-on #console-jar-tray {
   min-height: 0;
   overflow: hidden;
   background: #fff6f8;
-  border-radius: 0 0 calc(11 * var(--s) * 1px) calc(11 * var(--s) * 1px);
+  border-radius: 0 0 calc(16 * var(--s) * 1px) calc(16 * var(--s) * 1px);
 }
 
 #console-jar-tray #needs {
@@ -809,7 +825,7 @@ body.theme-on #console-jar-tray {
   padding: 0;
   border: 0;
   background-color: transparent !important;
-  background-image: url('assets/console/slider-grip.png') !important;
+  background-image: var(--shell-grip) !important;
   background-repeat: no-repeat !important;
   image-rendering: auto;
   touch-action: none;
@@ -870,7 +886,7 @@ body.theme-on #console-jar-tray {
   inset: 0;
   display: block;
   background-color: transparent !important;
-  background-image: url('assets/Button Icons/Back settings and save buttons.png') !important;
+  background-image: var(--shell-nav) !important;
   background-repeat: no-repeat !important;
   /* The sheet is 1342 x 2400 and each key is about 232 x 226, starting at
      x 228, 544 and 854 on y 1100. These percentages crop one key per face and
@@ -1248,6 +1264,12 @@ body.needs-portrait #toasts {
   pointer-events: none;
   user-select: none;
   image-rendering: auto;
+  image-rendering: high-quality;
+}
+/* The speaker glyphs are the same family as the plastic, so a light rim keeps
+   them readable on every colour without redrawing the art. */
+#console .console-icon img {
+  filter: drop-shadow(0 0 1px rgba(255, 255, 255, 0.9)) drop-shadow(0 1px 0 rgba(40, 20, 50, 0.35));
 }
 
 #console .console-icon {
@@ -1277,7 +1299,7 @@ body.needs-portrait #toasts {
   position: absolute;
   z-index: 5;
   display: block;
-  background-image: url('assets/console/IMG_2253-Photoroom-Photoroom.png') !important;
+  background-image: var(--shell-slot) !important;
   background-repeat: no-repeat !important;
   background-size: 100% 100% !important;
   image-rendering: auto;
@@ -1294,7 +1316,7 @@ body.needs-portrait #toasts {
   touch-action: none;
   cursor: ns-resize;
   -webkit-tap-highlight-color: transparent;
-  background-image: url('assets/console/Volume slider.png') !important;
+  background-image: var(--shell-volume) !important;
   background-repeat: no-repeat !important;
   background-size: 100% 100% !important;
   image-rendering: auto;
@@ -1307,7 +1329,7 @@ body.needs-portrait #toasts {
   display: block;
   width: 100%;
   height: 100%;
-  background-image: url('assets/console/Volume sliding thumb piece.png') !important;
+  background-image: var(--shell-knob) !important;
   background-repeat: no-repeat !important;
   background-size: 100% 100% !important;
   image-rendering: auto;
@@ -1327,7 +1349,7 @@ body.needs-portrait #toasts {
    and each key is about 232 x 226, starting at x 228, 544 and 854 on y 1100, so
    these percentages hold at any size the icons are drawn at. */
 #console .console-sheet-icon {
-  background-image: url('assets/console/Back settings and save buttons.png') !important;
+  background-image: var(--shell-nav) !important;
   background-repeat: no-repeat !important;
   background-size: 578.448% 1061.947% !important;
 }

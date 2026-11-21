@@ -10459,6 +10459,7 @@ const DEFAULT_GAME_SETTINGS = {
   haptics: true,
   themeId: DEFAULT_THEME_ID,
   movingBackground: true,
+  shellColour: 'lilac',
 };
 let settingsAudioBus = null;
 let settingsAudioBusContext = null;
@@ -11973,6 +11974,12 @@ function getGameSettings() {
   delete settings.musicPlaybackVersion;
   settings.haptics = typeof settings.haptics === 'boolean' ? settings.haptics : DEFAULT_GAME_SETTINGS.haptics;
   normalizeThemeSettings(settings);
+  const shellColours = ['lilac', 'soft-ice', 'dusty-rose', 'mint-cream', 'buttercream'];
+  let shellColour = settings.shellColour;
+  if (shellColours.indexOf(shellColour) === -1) {
+    try { shellColour = localStorage.getItem('dreamlife-shell-colour'); } catch (error) {}
+  }
+  settings.shellColour = shellColours.indexOf(shellColour) === -1 ? 'lilac' : shellColour;
   S.settings = settings;
   return settings;
 }
@@ -12039,6 +12046,7 @@ function initSettings() {
       '</div>' +
       '<div class="settings-theme"><span id="settings-theme-label">Background</span><div id="settings-theme-picker" class="settings-theme-picker" role="radiogroup" aria-labelledby="settings-theme-label"></div></div>' +
       '<label class="settings-toggle" for="settings-theme-motion"><span>Moving background</span><input id="settings-theme-motion" type="checkbox"></label>' +
+      '<div class="settings-shell"><span id="settings-shell-label">Shell colour</span><div id="settings-shell-picker" class="settings-shell-picker" role="radiogroup" aria-labelledby="settings-shell-label"></div></div>' +
     '</div>' +
     '<div class="settings-redeem">' +
       '<label for="settings-gift-code">Redeem a code</label>' +
@@ -12178,6 +12186,7 @@ function initSettings() {
     musicInput.value = String(settings.music);
     hapticsInput.checked = settings.haptics;
     syncInterfaceThemeControls();
+    if (window.DreamConsole && typeof DreamConsole.syncPicker === 'function') DreamConsole.syncPicker();
     $('#settings-sfx-value').textContent = settings.soundEffects + '%';
     $('#settings-music-value').textContent = settings.music + '%';
     // The wake-up time and the codes that are switched on are read from the save

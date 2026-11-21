@@ -1236,7 +1236,9 @@ button.star-jar-stage .star-jar-flower.is-lifting {
   position: fixed;
   left: 0;
   right: 0;
-  bottom: calc(18px + env(safe-area-inset-bottom));
+  /* Clears the chin controls. The console sets --console-chin to the space
+     those buttons take; without it, toasts sit just above the home bar. */
+  bottom: var(--console-chin, calc(18px + env(safe-area-inset-bottom)));
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -2835,4 +2837,54 @@ body.theme-on .task-controls {
   background: var(--light-pastel) !important;
   color: var(--midnight-rose) !important;
   box-shadow: inset 0 0 0 3px var(--soft-berry) !important;
+}
+
+.settings-shell {
+  display: grid;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--muted-amethyst);
+}
+#settings-shell-label { color: var(--deep-plum); font-size: 12px; font-weight: 800; }
+.settings-shell-picker {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+#settings-panel .settings-shell-choice {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  min-width: 0;
+  margin: 0;
+  padding: 6px 2px 5px;
+  border-color: var(--muted-amethyst);
+  background: #fff;
+  box-shadow: none;
+  font-size: 8px;
+  line-height: 1.15;
+}
+.settings-shell-swatch {
+  display: block;
+  width: 28px;
+  height: 28px;
+  border: 2px solid rgba(70, 40, 80, 0.35);
+  border-radius: 50%;
+  box-shadow: inset 0 -4px 0 rgba(70, 40, 80, 0.12);
+}
+.settings-shell-name {
+  display: block;
+  max-width: 100%;
+  color: var(--deep-plum);
+  font-size: 8px;
+  font-weight: 800;
+  text-align: center;
+}
+#settings-panel .settings-shell-choice[aria-checked="true"] {
+  border-color: var(--shell-accent, var(--soft-berry)) !important;
+  background: var(--light-pastel) !important;
+  box-shadow: inset 0 0 0 2px var(--shell-accent, var(--soft-berry)) !important;
+}
+#settings-panel .settings-shell-choice[aria-checked="true"] .settings-shell-swatch {
+  border-color: var(--shell-accent, var(--soft-berry));
 }
