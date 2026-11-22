@@ -118,6 +118,16 @@
   shellArt.height = CANVAS_H;
   shellRoot.appendChild(shellArt);
 
+  // Socket floors sit behind the keys and under the shell, so a squished key
+  // shows the shell's own colour instead of the empty cutout.
+  const buttonPlate = document.createElement('img');
+  buttonPlate.id = 'console-button-plate';
+  buttonPlate.alt = '';
+  buttonPlate.draggable = false;
+  buttonPlate.width = CANVAS_W;
+  buttonPlate.height = CANVAS_H;
+  consoleEl.appendChild(buttonPlate);
+
   function makeRail(side) {
     const el = document.createElement('div');
     el.className = 'rail-track rail-track-' + side;
@@ -387,6 +397,7 @@
   function applyShellTheme() {
     const theme = SHELLS[shellId] || SHELLS.lilac;
     shellArt.src = 'assets/console/shells/' + shellId + '/shell.png';
+    buttonPlate.src = 'assets/console/shells/' + shellId + '/button-plate.png';
     consoleEl.style.setProperty('--shell-bezel', theme.bezel);
     consoleEl.dataset.shell = shellId;
     document.documentElement.dataset.shell = shellId;
