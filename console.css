@@ -234,9 +234,9 @@ body.theme-on #console-jar-tray {
   padding: 0 !important;
   border: 0 !important;
   border-radius: 0 !important;
-  /* Cream fill shows through the transparent corners of the key art, and the
-     shell bezel masks the square to the socket's real curve. */
-  background: #f3e0bc !important;
+  /* The key art is already transparent around the button. A cream fill here
+     drew a square behind every key, including while it was squished. */
+  background: transparent !important;
   box-shadow: none !important;
   overflow: hidden;
   pointer-events: auto;
