@@ -371,10 +371,27 @@
       <button id="collection-tab-outfits" class="collection-tab on" type="button" role="tab" aria-selected="true" aria-controls="collection-grid">Outfits</button>
       <button id="collection-tab-charms" class="collection-tab" type="button" role="tab" aria-selected="false" aria-controls="charms-grid">Charms</button>
       <button id="collection-tab-flowers" class="collection-tab" type="button" role="tab" aria-selected="false" aria-controls="flowers-grid">Flowers</button>
+      <button id="collection-tab-style" class="collection-tab" type="button" role="tab" aria-selected="false" aria-controls="collection-style">Style</button>
     </div>
     <div id="collection-grid" class="collection-grid"></div>
     <div id="charms-grid" class="charms-grid hidden" role="tabpanel" aria-labelledby="collection-tab-charms"></div>
     <div id="flowers-grid" class="charms-grid hidden" role="tabpanel" aria-labelledby="collection-tab-flowers"></div>
+    <div id="collection-style" class="collection-style hidden" role="tabpanel" aria-labelledby="collection-tab-style">
+      <section class="collection-style-section" id="collection-shell-section">
+        <h3>Shell colours</h3>
+        <div id="collection-shell-picker" class="collection-shell-picker" role="radiogroup" aria-label="Shell colours"></div>
+      </section>
+      <section class="collection-style-section" id="collection-wallpaper-section">
+        <h3>Wallpapers</h3>
+        <p class="collection-style-note">Silhouettes are wallpapers still being painted.</p>
+        <div id="collection-wallpaper-grid" class="collection-wallpaper-grid"></div>
+        <div id="collection-wallpaper-pager" class="collection-wallpaper-pager hidden">
+          <button id="collection-wallpaper-prev" type="button">Back</button>
+          <span id="collection-wallpaper-page"></span>
+          <button id="collection-wallpaper-next" type="button">Next</button>
+        </div>
+      </section>
+    </div>
   </section>
     </div>
     <div id="variant-picker" class="variant-picker hidden" role="dialog" aria-modal="true" aria-labelledby="variant-picker-title">
@@ -571,6 +588,7 @@
 <script src="friends.js"></script>
 <script src="audio.js"></script>
 <script src="life-balance.js"></script>
+<script src="wallpapers.js"></script>
 <script src="game.js"></script>
 <script src="weekly-streaks.js"></script>
 <script src="console.js"></script>
