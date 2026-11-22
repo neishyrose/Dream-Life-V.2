@@ -118,8 +118,8 @@
   shellArt.height = CANVAS_H;
   shellRoot.appendChild(shellArt);
 
-  // Socket floors sit behind the keys and under the shell, so a squished key
-  // shows the shell's own colour instead of the empty cutout.
+  // Dent floors sit behind the keys and under the shell. The shell holes match
+  // each key's resting shape, so a squish shows this floor and stays inside.
   const buttonPlate = document.createElement('img');
   buttonPlate.id = 'console-button-plate';
   buttonPlate.alt = '';

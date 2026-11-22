@@ -292,7 +292,9 @@ body.theme-on #console-jar-tray {
   background-size: 100% 100% !important;
   pointer-events: none;
   transform-origin: center center;
-  opacity: 1;
+  /* The dent is painted into the shell. This shadow used to show as a dark
+     ring in the gap around the squished key. */
+  opacity: 0;
   transition: transform 160ms cubic-bezier(.34, 1.56, .64, 1), opacity 160ms ease;
 }
 
@@ -358,15 +360,17 @@ body.theme-on #console-jar-tray {
 
 #console .console-key.is-down .console-key-face,
 #console .console-key:active .console-key-face {
-  transform: translateY(calc(3 * var(--s) * 1px)) scale(0.95);
+  /* Shrinks inside the resting dent. A 1px drop keeps the press, and the
+     bottom edge stays inside the well. */
+  transform: translateY(calc(1 * var(--s) * 1px)) scale(0.95);
   filter: brightness(0.95);
   transition: transform 70ms ease-out, filter 70ms ease-out;
 }
 
 #console .console-key.is-down .console-key-shadow,
 #console .console-key:active .console-key-shadow {
-  transform: translateY(calc(-2 * var(--s) * 1px)) scale(0.9);
-  opacity: 0.5;
+  transform: none;
+  opacity: 0;
   transition: transform 70ms ease-out, opacity 70ms ease-out;
 }
 
