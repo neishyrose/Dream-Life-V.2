@@ -452,8 +452,6 @@
       energy.appendChild(option);
     });
     const energyLabel = makeLabel('Energy level', energy);
-    const goalSelect = makeGoalBarSelect('', 'friends', '');
-    const goalLabel = makeLabel('Mood bar', goalSelect);
     suggestion.addEventListener('change', () => {
       const recommended = RECOMMENDED_TASKS.find((task) => task.id === suggestion.value);
       if (!recommended) return;
@@ -470,7 +468,7 @@
     const cancelButton = makeButton('Cancel', '', 'Cancel planning task');
     cancelButton.addEventListener('click', () => { host.classList.add('hidden'); host.innerHTML = ''; });
     actions.append(planButton, cancelButton);
-    form.append(heading, suggestionLabel, titleLabel, frequencyLabel, energyLabel, goalLabel, actions);
+    form.append(heading, suggestionLabel, titleLabel, frequencyLabel, energyLabel, actions);
     form.addEventListener('submit', (event) => {
       event.preventDefault();
       const name = title.value.trim();
@@ -479,7 +477,6 @@
       friend.tasks.push({
         id: newFriendId(), title: name, frequency: repeat,
         energy: typeof taskEnergyTag === 'function' ? taskEnergyTag(energy.value) : energy.value,
-        goalCategory: goalSelect.value,
         completed: false, createdAt: Date.now(), completedAt: 0,
       });
       save();
@@ -504,12 +501,6 @@
     const effort = typeof energyLevelLabel === 'function' ? energyLevelLabel(task.energy) : 'Low';
     meta.textContent = effort + ' energy · ' + task.frequency;
     description.append(title, meta);
-    const goalSelect = makeGoalBarSelect(task.goalCategory, 'friends', task.title);
-    goalSelect.addEventListener('change', () => {
-      task.goalCategory = goalSelect.value;
-      save();
-    });
-    description.appendChild(goalSelect);
     const complete = makeButton(task.completed ? 'Completed' : 'Complete', 'friend-task-complete',
       (task.completed ? 'Completed task: ' : 'Complete task: ') + task.title);
     complete.disabled = !!task.completed;

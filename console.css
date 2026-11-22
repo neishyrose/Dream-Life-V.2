@@ -66,6 +66,22 @@ body:has(#app:not(.hidden)) #theme-layer {
   image-rendering: auto !important;
 }
 
+/* Recessed key sockets, one drawing per shell colour. Flat pixel fills,
+   scaled with the shell so the bevel stays crisp and unstretched. */
+#console-button-plate {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
 #console .console-flower img,
 #console .console-nav-icon img,
 #console .console-icon img,
@@ -234,9 +250,9 @@ body.theme-on #console-jar-tray {
   padding: 0 !important;
   border: 0 !important;
   border-radius: 0 !important;
-  /* Cream fill shows through the transparent corners of the key art, and the
-     shell bezel masks the square to the socket's real curve. */
-  background: #f3e0bc !important;
+  /* The key art is already transparent around the button. A cream fill here
+     drew a square behind every key, including while it was squished. */
+  background: transparent !important;
   box-shadow: none !important;
   overflow: hidden;
   pointer-events: auto;
@@ -276,7 +292,9 @@ body.theme-on #console-jar-tray {
   background-size: 100% 100% !important;
   pointer-events: none;
   transform-origin: center center;
-  opacity: 1;
+  /* The dent is painted into the shell. This shadow used to show as a dark
+     ring in the gap around the squished key. */
+  opacity: 0;
   transition: transform 160ms cubic-bezier(.34, 1.56, .64, 1), opacity 160ms ease;
 }
 
@@ -342,15 +360,17 @@ body.theme-on #console-jar-tray {
 
 #console .console-key.is-down .console-key-face,
 #console .console-key:active .console-key-face {
-  transform: translateY(calc(3 * var(--s) * 1px)) scale(0.95);
+  /* Shrinks inside the resting dent. A 1px drop keeps the press, and the
+     bottom edge stays inside the well. */
+  transform: translateY(calc(1 * var(--s) * 1px)) scale(0.95);
   filter: brightness(0.95);
   transition: transform 70ms ease-out, filter 70ms ease-out;
 }
 
 #console .console-key.is-down .console-key-shadow,
 #console .console-key:active .console-key-shadow {
-  transform: translateY(calc(-2 * var(--s) * 1px)) scale(0.9);
-  opacity: 0.5;
+  transform: none;
+  opacity: 0;
   transition: transform 70ms ease-out, opacity 70ms ease-out;
 }
 
@@ -815,10 +835,9 @@ body.theme-on #console-jar-tray {
   width: 100%;
   height: 100%;
   margin: 0;
-  /* The icons sit up off the bottom of the tray rather than flush with it, so
-     they read as resting in the well rather than falling out of it. */
-  padding: 0 6px calc(16 * var(--s) * 1px);
-  align-content: center;
+  /* A small gap under the circles, the same 24 shell pixels as JAR_BREATH. */
+  padding: 0 6px calc(24 * var(--s) * 1px);
+  align-content: end;
   /* One row that fills the tray, so the icons can be sized by its height. */
   grid-template-rows: 100%;
   background: transparent !important;
@@ -827,21 +846,20 @@ body.theme-on #console-jar-tray {
   backdrop-filter: none !important;
 }
 
-/* No caption sits under the icons. They have different proportions (a mug, a
-   heart jar, a speech bubble and a diamond), so each is fitted to the tray's
-   height and keeps its own width: that way they all stand the same size and no
-   width cap can stretch a wide one past the bottom of the tray. */
+/* No caption sits under the icons. They are square badges, fitted to the
+   tray's height with their own width, so the row never stretches them. */
 #console-jar-tray .njar {
   width: auto;
   height: 100%;
   max-width: 100%;
   aspect-ratio: auto;
   object-fit: contain;
+  image-rendering: pixelated;
 }
 
 #console-grip {
   position: absolute;
-  z-index: 7;
+  z-index: 8;
   padding: 0;
   border: 0;
   background-color: transparent !important;
@@ -1019,12 +1037,65 @@ body.theme-on #console-jar-tray {
   outline-offset: 2px;
 }
 
-/* The shell is the page. Dialogs still cover the viewport. */
+/* The shell is the page. Morning dialogs still cover the viewport.
+   The furniture menu and toasts are moved into the display (see console.js)
+   so they sit in the screen hole and the bezel paints over their edges. */
 #popupback,
 #settings-backdrop,
 .energy-checkin-backdrop,
 .welcome-back-backdrop {
   overscroll-behavior: contain;
+}
+
+#console-screen #popupback {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  display: flex;
+  align-items: flex-end;
+  justify-content: stretch;
+  box-sizing: border-box;
+  overflow: hidden;
+  /* Clears the divider that sits on the bottom edge of this opening. */
+  padding: 8px 8px calc(108 * var(--s, 0.33) * 1px);
+  overscroll-behavior: none;
+}
+
+#console-screen #popup {
+  width: 100%;
+  max-height: 100%;
+  box-sizing: border-box;
+  margin: 0;
+  overflow: hidden;
+  border-radius: 18px 18px 0 0;
+  padding: 12px 12px 14px;
+}
+
+#console-screen #popupback.floor-purchase-back {
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+}
+
+#console-screen #popup.floor-purchase-confirm {
+  width: min(100% - 16px, 320px);
+  max-height: calc(100% - 24px);
+}
+
+#console-screen #toasts {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 8px;
+  z-index: 9;
+  max-height: 40%;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+#console-screen .toast {
+  max-width: 100%;
+  text-align: center;
 }
 
 .console-theme {
@@ -1051,7 +1122,7 @@ body.theme-on .console-theme { display: block; }
 
 #console-slider {
   position: absolute;
-  z-index: 4;
+  z-index: 7;
   display: block;
   margin: 0;
   padding: 0;
@@ -1062,8 +1133,8 @@ body.theme-on .console-theme { display: block; }
   cursor: grab;
   border-radius: 0 !important;
 }
-/* The visible divider. It is part of the slider, which sits under the shell,
-   so the bezel clips it to the opening. The grip itself is painted above. */
+/* The visible divider. It is only as wide as the screen hole, so both
+   ends stay on the display. The grip is painted above it. */
 #console-slider::before {
   content: '';
   position: absolute;

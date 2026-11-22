@@ -1351,18 +1351,18 @@ const ROOM_CAL = {
 const OBJ = {
   bed: {
     name: 'Cozy Bed',
-    desc: 'A soft bed with a lavender quilt. A nap spends energy. The bars fill from real-life tasks.',
-    actions: [{ label: 'Take a nap', cost: 2 }],
+    desc: 'A soft bed with a lavender quilt.',
+    actions: [{ label: 'Take a nap', need: 'comfort' }],
   },
   fridge: {
     name: 'Fridge',
-    desc: 'Stocked with pastel snacks. A snack spends energy. The bars fill from real-life tasks.',
-    actions: [{ label: 'Grab a snack', cost: 2 }],
+    desc: 'Stocked with pastel snacks.',
+    actions: [{ label: 'Grab a treat', need: 'fun' }],
   },
   stove: {
     name: 'Stove',
-    desc: 'A mint-green stove. Practise cooking to build the skill. It does not fill a daily goal.',
-    actions: [{ label: 'Practise cooking', cost: 4, skillId: 'cooking', skillName: 'Cooking', xp: 25 }],
+    desc: 'A mint-green stove.',
+    actions: [{ label: 'Cook a meal', skillId: 'cooking', skillName: 'Cooking', xp: 25, cost: 4 }],
   },
   door: {
     name: 'Front Door',
@@ -2063,7 +2063,7 @@ function initAuth() {
     S = {
       name,
       career: pickedCareer,
-      needs: { health: 0, comfort: 0, social: 0, hygiene: 0 },
+      needs: { comfort: 0, fun: 0, social: 0, hygiene: 0 },
       wakeMinutes: LIFE_BALANCE.defaultWakeMinutes,
       goalsSaveVersion: LIFE_BALANCE.goalsSaveVersion,
       dayHistory: [],
@@ -2111,7 +2111,7 @@ function startPreviewSession() {
   S = preview && typeof preview === 'object' && !Array.isArray(preview) ? preview : {
     name: 'Guest',
     career: 'artist',
-    needs: { health: 0, comfort: 0, social: 0, hygiene: 0 },
+    needs: { comfort: 0, fun: 0, social: 0, hygiene: 0 },
     wakeMinutes: LIFE_BALANCE.defaultWakeMinutes,
     goalsSaveVersion: LIFE_BALANCE.goalsSaveVersion,
     dayHistory: [],
@@ -2193,29 +2193,29 @@ function careerName() {
   return c ? c.name : 'Citizen';
 }
 
-// One picture per mood and fill stage. The old bottles were replaced by a mug
-// for comfort, a heart jar for health, a speech bubble for social and a diamond
-// for hygiene; the fill stages are the same, so the mechanic has not changed.
+// One picture per need and fill stage. The ring is part of the art: cream when
+// empty, half coloured at half, and fully coloured when full. The files are
+// square and already transparent outside the badge.
 const MOOD_JAR_ART = {
-  health: {
-    empty: 'assets/mood-jars/Health Jar empty.png',
-    half: 'assets/mood-jars/Health jar half.png',
-    full: 'assets/mood-jars/Health Jar full.png',
-  },
   comfort: {
-    empty: 'assets/mood-jars/Comfoet Mug Empty.png',
-    half: 'assets/mood-jars/Comfort mug half.png',
-    full: 'assets/mood-jars/Comfort mug full.png',
+    empty: 'assets/mood-jars/comfort_empty.png',
+    half: 'assets/mood-jars/comfort_half.png',
+    full: 'assets/mood-jars/comfort_full.png',
+  },
+  fun: {
+    empty: 'assets/mood-jars/fun_empty.png',
+    half: 'assets/mood-jars/fun_half.png',
+    full: 'assets/mood-jars/fun_full.png',
   },
   social: {
-    empty: 'assets/mood-jars/Social Bar Empty.png',
-    half: 'assets/mood-jars/Social Bar Half.png',
-    full: 'assets/mood-jars/Social bar full.png',
+    empty: 'assets/mood-jars/social_empty.png',
+    half: 'assets/mood-jars/social_half.png',
+    full: 'assets/mood-jars/social_full.png',
   },
   hygiene: {
-    empty: 'assets/mood-jars/Hygeine diamond empty.png',
-    half: 'assets/mood-jars/Hygeine diamond half.png',
-    full: 'assets/mood-jars/Hygeine diamond full.png',
+    empty: 'assets/mood-jars/hygiene_empty.png',
+    half: 'assets/mood-jars/hygiene_half.png',
+    full: 'assets/mood-jars/hygiene_full.png',
   },
 };
 
@@ -2629,7 +2629,7 @@ function applyGiftCode(rawCode) {
     const folderFilter = $('#folderfilter');
     if (folderFilter && folderFilter.value && folderFilter.value !== '*') folderFilter.value = '*';
     renderTasks();
-    return done(added + (added === 1 ? ' task added' : ' tasks added') + ', spread across the four mood jars.');
+    return done(added + (added === 1 ? ' task added' : ' tasks added') + '.');
   }
   if (code === 'unlockables') {
     const added = grantEveryItemForUnlockables();
@@ -6931,17 +6931,6 @@ function initTasks() {
     if (!hadNoPets && S && S.petSetup && S.petSetup.complete) window.petTasks.open(true);
   };
   $('#taskrepeat').onchange = () => $('#repeatoptions').classList.toggle('hidden', !$('#taskrepeat').checked);
-  const taskTitleInput = $('#tasktitle');
-  const taskGoalSelect = $('#taskgoal');
-  if (taskTitleInput && taskGoalSelect) {
-    let goalTouched = false;
-    taskGoalSelect.addEventListener('change', () => { goalTouched = true; });
-    taskTitleInput.addEventListener('input', () => {
-      if (goalTouched) return;
-      taskGoalSelect.value = defaultGoalCategory({ title: taskTitleInput.value }, 'personal');
-    });
-    $('#taskform').addEventListener('reset', () => { goalTouched = false; });
-  }
   $('#folderfilter').onchange = renderTasks;
   $('#taskstatusfilter').onchange = renderTasks;
   $('#taskenergyfilter').onchange = renderTasks;
@@ -6978,12 +6967,11 @@ function initTasks() {
         ? 'Every 4 hours'
         : 'Every ' + count + ' ' + $('#repeatunit').value + (count === 1 ? '' : 's'))
       : '';
-    const chosenGoal = goalCategory($('#taskgoal') ? $('#taskgoal').value : 'comfort', 'comfort');
     const subtasks = $('#tasksubtasks').value.split('\n').map((text) => text.trim()).filter(Boolean)
       .map((text) => ({ id: 'step_' + Math.random().toString(36).slice(2), title: text, completed: false, rewarded: false, rewardSnapshot: null }));
     S.tasks.unshift({
       id: 'task_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
-      title, energyLevel, folder, repeatMs, repeatLabel, goalCategory: chosenGoal, completed: false, nextAt: 0, progressPercent: 0,
+      title, energyLevel, folder, repeatMs, repeatLabel, completed: false, nextAt: 0, progressPercent: 0,
       createdAt: Date.now(),
       completionRewarded: false, completionRewardSnapshot: null, subtasks,
     });
@@ -7292,16 +7280,6 @@ function renderTasks() {
     });
     energyLabel.appendChild(energySelect);
     card.appendChild(energyLabel);
-    const goalLabel = document.createElement('label');
-    goalLabel.className = 'task-goal-picker';
-    goalLabel.append('Mood bar');
-    const goalSelect = makeGoalBarSelect(task.goalCategory, 'personal', task.title);
-    goalSelect.addEventListener('change', () => {
-      task.goalCategory = goalSelect.value;
-      save();
-    });
-    goalLabel.appendChild(goalSelect);
-    card.appendChild(goalLabel);
     card.appendChild(makeTaskProgressControl(task, taskProgressPercent(task, done), done,
       (value, slider) => setPersonalTaskProgress(task.id, value, slider), 'task-progress'));
     if (done && task.repeatMs && task.nextAt) {
@@ -11118,9 +11096,24 @@ function grantStandardRealTask(task, source) {
 }
 
 function doAction(action, id) {
-  if (!S || (!S.unlimitedEnergy && action.cost && S.energy < action.cost)) { toast('Not enough energy!'); return; }
+  if (!S || !action) return;
+  if (action.need && action.jarFull) {
+    closePopup();
+    const needName = (NEEDS.find((need) => need[0] === action.need) || [action.need, action.need])[1];
+    toast(needName + ' is already full for today.');
+    return;
+  }
+  if (!S.unlimitedEnergy && action.cost && S.energy < action.cost) { toast('Not enough energy!'); return; }
   if (!S.unlimitedEnergy && action.cost) S.energy = Math.max(0, S.energy - action.cost);
   const changes = [];
+  if (action.need && typeof fillGoalBar === 'function') {
+    const filled = fillGoalBar(action.need, 1);
+    const needName = (NEEDS.find((need) => need[0] === action.need) || [action.need, action.need])[1];
+    if (filled) {
+      const now = typeof moodJarValue === 'function' ? moodJarValue(S.needs[action.need]) : 0;
+      changes.push(needName + (now >= 100 ? ' is full' : ' is halfway there'));
+    }
+  }
   if (action.skillId) {
     const skillXP = Number.isFinite(action.xp) ? Math.max(0, action.xp) : LIFE_BALANCE.hobbySkillXp;
     const previousSkillLevel = careerSkillLevel(action.skillId);
@@ -11133,15 +11126,13 @@ function doAction(action, id) {
     const roomItem = getRoomItems().find((entry) => entry.id === id);
     const catalogId = roomItem ? (roomItem.catalogId || roomItem.id) : '';
     const pet = PET_ANIMAL_IDS.includes(catalogId) ? 'pet' : '';
-    GameAudio.playAction([action.label, action.skillId, action.skillName, catalogId, pet].filter(Boolean).join(' '));
+    GameAudio.playAction([action.label, action.skillId, action.skillName, action.need, catalogId, pet].filter(Boolean).join(' '));
   }
-  showAvatarThought(action.skillId === 'cooking' ? 'cooking' : 'fun');
+  showAvatarThought(action.need || (action.skillId === 'cooking' ? 'cooking' : 'fun'));
   closePopup();
   updateUI();
   save();
-  toast(changes.length
-    ? changes.join(' and ') + '!'
-    : 'A cosy moment in your room. Daily goals fill when you do the real-life task.');
+  toast(changes.length ? changes.join(' and ') + '!' : 'A cosy moment.');
 }
 
 function roomItemInteraction(item) {
@@ -11159,90 +11150,172 @@ function roomItemInteraction(item) {
   return interaction;
 }
 
+// First matching rule wins. Mood rules are checked before skill rules, and a
+// decorative piece (no match, or an explicit decor match) gets no menu.
+const MOOD_PIECE_RULES = [
+  [/jacuzzi/, 'Have a soak', 'hygiene'],
+  [/sauna/, 'Sit in the steam', 'hygiene'],
+  [/pedicure/, 'Soak your feet', 'hygiene'],
+  [/makeup/, 'Do your makeup', 'hygiene'],
+  [/perfume/, 'Spritz some perfume', 'hygiene'],
+  [/towel/, 'Take a warm towel', 'hygiene'],
+  [/bath-bomb|bath bomb/, 'Pick a bath bomb', 'hygiene'],
+  [/sink|basin/, 'Wash up', 'hygiene'],
+  [/cloud-pod|cloud pod|\bbed\b/, 'Take a nap', 'comfort'],
+  [/lounger/, 'Stretch out', 'comfort'],
+  [/\btea\b|kettle/, 'Brew tea', 'comfort'],
+  [/chocolate/, 'Dip a treat', 'fun'],
+  [/fountain/, 'Listen to the water', 'comfort'],
+  [/arcade|claw/, 'Play a game', 'fun'],
+  [/bookcase|bookshelf/, 'Read a while', 'fun'],
+  [/reading/, 'Curl up and read', 'fun'],
+  [/swing/, 'Have a swing', 'fun'],
+  [/fridge/, 'Grab a treat', 'fun'],
+  [/patisserie/, 'Pick a pastry', 'fun'],
+  [/tv-cabinet|media cabinet/, 'Watch a show', 'fun'],
+  [/boba/, 'Order a boba', 'fun'],
+  [/gelato/, 'Have a scoop', 'fun'],
+  [/popcorn/, 'Grab some popcorn', 'fun'],
+  [/jellyfish/, 'Watch them drift', 'fun'],
+  [/shoe/, 'Pick a pair', 'fun'],
+  [/trunk/, 'Peek inside', 'fun'],
+  [/dining-chair|dining chair/, 'Pull up a chair', 'social'],
+  [/sofa|couch|loveseat|armchair/, 'Sit a while', 'social'],
+  [/\bchair\b/, 'Pull up a chair', 'social'],
+  [/coffee/, 'Set down a cup', 'social'],
+  [/dining/, 'Share a meal', 'social'],
+  [/\btable\b/, 'Share the table', 'social'],
+];
+const SKILL_PIECE_RULES = [
+  [/oven|stove|baking|hearth/, 'Cook a meal', 'cooking', 'Cooking'],
+  [/counter/, 'Prep a snack', 'cooking', 'Cooking'],
+  [/sewing/, 'Stitch a seam', 'sewing', 'Sewing'],
+  [/mannequin/, 'Pin a new look', 'sewing', 'Sewing'],
+  [/piano|harp/, 'Play a tune', 'musicality', 'Musicality'],
+  [/runway|podium/, 'Strike a pose', 'charisma', 'Charisma'],
+];
+const HOBBY_LABEL_RULES = [
+  [/treadmill/, 'Go for a jog'],
+  [/yoga/, 'Stretch it out'],
+  [/dumbbell/, 'Lift a little'],
+  [/mirror/, 'Check your form'],
+  [/easel/, 'Paint a while'],
+  [/drafting/, 'Sketch a little'],
+  [/sewing/, 'Stitch a seam'],
+  [/computer/, 'Write a while'],
+  [/bookcase/, 'Write a page'],
+  [/microphone/, 'Sing a line'],
+  [/green-screen|green screen/, 'Film a take'],
+  [/camera/, 'Record a clip'],
+  [/boombox/, 'Dance it out'],
+  [/ballet|barre/, 'Practice a step'],
+  [/drum/, 'Tap a rhythm'],
+  [/guitar-electric|electric guitar/, 'Play a riff'],
+  [/guitar/, 'Strum a tune'],
+  [/piano/, 'Play a tune'],
+  [/sheet-music|music stand/, 'Read the music'],
+  [/mannequin/, 'Pin a new look'],
+  [/television|\btv\b/, 'Watch a cooking show'],
+];
+const DECOR_PIECE_PATTERN = /clock|plant|window|lamp|sconce|tapestry|banner|pinboard|\bframe\b|cloud-shelf|cloud shelf|plate-rack|plate rack|jewelry|china-hutch|china hutch|terrarium|\brug\b/;
+
+function firstPieceRule(rules, text) {
+  for (let index = 0; index < rules.length; index++) {
+    if (rules[index][0].test(text)) return rules[index];
+  }
+  return null;
+}
+
+function moodUseAction(label, need) {
+  const full = !!(S && typeof moodJarValue === 'function' && moodJarValue(S.needs && S.needs[need]) >= 100);
+  const cost = full ? 0 : (typeof needUseEnergyCost === 'function' ? needUseEnergyCost() : 3);
+  return { label, need, cost, jarFull: full };
+}
+
+function skillUseAction(label, skillId, skillName) {
+  return {
+    label,
+    cost: LIFE_BALANCE.hobbyEnergyCost,
+    skillId,
+    skillName,
+    xp: LIFE_BALANCE.hobbySkillXp,
+  };
+}
+
+function hobbyActionLabel(catalogId, catalogItem) {
+  const text = (catalogId + ' ' + (catalogItem && catalogItem.name || '')).toLowerCase();
+  const rule = firstPieceRule(HOBBY_LABEL_RULES, text);
+  if (rule) return rule[1];
+  const skillName = catalogItem && catalogItem.skillName;
+  return skillName ? 'Practice ' + skillName.toLowerCase() : 'Practice a while';
+}
+
+function priceRoomAction(action) {
+  if (!action || action.restore || action.screen) return action;
+  if (action.need) return moodUseAction(action.label, action.need);
+  if (action.skillId) return skillUseAction(action.label, action.skillId, action.skillName);
+  return action;
+}
+
 function baseRoomItemInteraction(item) {
   const catalogId = item.catalogId || item.id;
   const catalogItem = shopItemById(catalogId);
   const itemName = catalogItem ? catalogItem.name : furnitureName(item);
   const searchText = (catalogId + ' ' + itemName).toLowerCase();
-  if ((isWallMountedItem(item) && catalogId !== 'hobby-full-length-mirror') || isWalkableRug(item) || /clock|plant|window/.test(searchText)) return null;
-  const ordinary = (label) => ({ label, cost: LIFE_BALANCE.roomActionEnergyCost });
-  const practice = (label, skillId, skillName) => ({
-    label, cost: LIFE_BALANCE.hobbyEnergyCost, skillId, skillName, xp: LIFE_BALANCE.hobbySkillXp,
-  });
+  const describe = (desc, actions) => ({ name: itemName, desc, hobby: null, actions });
   if (/dresser|wardrobe|closet/.test(searchText)) {
-    return {
-      name: itemName,
-      desc: 'Use this furniture to change your outfit.',
-      hobby: null,
-      actions: [{ label: 'Change Outfit', cost: 0, screen: 'dressup' }],
-    };
+    return describe('Use this furniture to change your outfit.', [{ label: 'Change Outfit', cost: 0, screen: 'dressup' }]);
   }
-  if (OBJ[catalogId]) return { ...OBJ[catalogId], hobby: null };
-  const careerActions = careerObjectPracticeActions(catalogId, searchText);
-  if (careerActions) return { name: itemName, desc: 'Practice here to build your career skills.', hobby: null, actions: careerActions };
+  if ((catalogItem && catalogItem.category === 'pets') || String(catalogId).startsWith('pet-')) {
+    let action;
+    if (PET_ANIMAL_IDS.includes(catalogId)) action = moodUseAction('Spend time together', 'social');
+    else if (/feeder|bowl/.test(searchText)) action = moodUseAction('Fill the bowls', 'social');
+    else if (/tree|tower|scratch/.test(searchText)) action = moodUseAction('Play together', 'social');
+    else action = moodUseAction('Sit with your pet', 'social');
+    return describe(catalogItem ? catalogItem.desc : 'A little time with your pet.', [action]);
+  }
   if (catalogItem && catalogItem.category === 'hobby') {
-    return {
-      name: itemName,
-      desc: 'Practice here to spend 4 energy and earn up to 25 ' + catalogItem.skillName + ' skill XP.',
-      hobby: { ...catalogItem, energyCost: 4, xp: 25 },
-      actions: [{ label: 'Practice ' + catalogItem.skillName, cost: 4 }],
-    };
+    const careerActions = careerObjectPracticeActions(catalogId, searchText);
+    if (careerActions && careerActions.length) {
+      return describe(catalogItem.desc, careerActions.map(priceRoomAction));
+    }
+    return describe(catalogItem.desc, [skillUseAction(
+      hobbyActionLabel(catalogId, catalogItem),
+      catalogItem.skillId,
+      catalogItem.skillName,
+    )]);
   }
-  if (bedGridSize(item)) return {
-    name: itemName,
-    desc: 'A nap here spends a little energy. The bars fill from real-life tasks.',
-    hobby: null,
-    actions: [ordinary('Take a nap')],
-  };
-  if (/fridge/.test(searchText)) return {
-    name: itemName,
-    desc: 'A snack in the game spends a little energy. The bars fill from real-life tasks.',
-    hobby: null,
-    actions: [ordinary('Grab a snack')],
-  };
-  if (/sink/.test(searchText)) return {
-    name: itemName,
-    desc: 'Wash up in the room for a little energy. The bars fill from real-life tasks.',
-    hobby: null,
-    actions: [ordinary('Wash up')],
-  };
-  if (catalogId === 'stove' || /stove|oven/.test(searchText)) return {
-    name: itemName,
-    desc: 'Cooking practice spends energy and builds the skill. It does not fill a daily goal.',
-    hobby: null,
-    actions: [practice('Practise cooking', 'cooking', 'Cooking')],
-  };
-  if (/sofa|couch|armchair|chair|loveseat|swing/.test(searchText)) return {
-    name: itemName,
-    desc: 'Sit for a moment. The bars fill from real-life tasks.',
-    hobby: null,
-    actions: [ordinary('Sit and relax')],
-  };
-  if (catalogItem && catalogItem.category === 'pets') return {
-    name: itemName,
-    desc: catalogItem.desc + ' The bars fill from real-life tasks.',
-    hobby: null,
-    actions: [ordinary('Spend a quiet moment')],
-  };
-  if (catalogId === 'angle-arcade-machine') return {
-    name: itemName,
-    desc: 'A quick game spends a little energy. The bars fill from real-life tasks.',
-    hobby: null,
-    actions: [ordinary('Play arcade games')],
-  };
-  return {
-    name: itemName,
-    desc: (catalogItem ? catalogItem.desc + ' ' : '') + 'Using this spends a little energy. Daily goals fill from real-life tasks.',
-    hobby: null,
-    actions: [ordinary('Spend a moment here')],
-  };
+  if (isWalkableRug(item)) return null;
+  const moodRule = firstPieceRule(MOOD_PIECE_RULES, searchText);
+  if (moodRule) {
+    const needName = (NEEDS.find((need) => need[0] === moodRule[2]) || [, moodRule[2]])[1];
+    return describe(
+      (catalogItem ? catalogItem.desc + ' ' : '') + 'The first use fills ' + needName + ' halfway, and the second fills it.',
+      [moodUseAction(moodRule[1], moodRule[2])],
+    );
+  }
+  const skillRule = firstPieceRule(SKILL_PIECE_RULES, searchText);
+  if (skillRule) {
+    return describe(catalogItem ? catalogItem.desc : 'Practice here a while.', [
+      skillUseAction(skillRule[1], skillRule[2], skillRule[3]),
+    ]);
+  }
+  if (bedGridSize(item)) {
+    return describe(catalogItem ? catalogItem.desc : 'A soft place to rest.', [moodUseAction('Take a nap', 'comfort')]);
+  }
+  if (DECOR_PIECE_PATTERN.test(searchText) || (isWallMountedItem(item) && catalogId !== 'hobby-full-length-mirror')) return null;
+  return null;
 }
 
 function openPopup(id) {
   $('#popup').classList.remove('floor-purchase-confirm');
   $('#popupback').classList.remove('floor-purchase-back');
   const roomItem = getRoomItems().find((item) => item.id === id);
-  const interaction = roomItem ? roomItemInteraction(roomItem) : OBJ[id] ? { ...OBJ[id], hobby: null } : null;
+  const interaction = roomItem ? roomItemInteraction(roomItem) : OBJ[id] ? {
+    ...OBJ[id],
+    hobby: null,
+    actions: (OBJ[id].actions || []).map(priceRoomAction),
+  } : null;
   if (!interaction || (S && S.work)) return;
   const hobby = interaction.hobby;
   const pop = $('#popup');
@@ -11307,9 +11380,15 @@ function openPopup(id) {
   interaction.actions.forEach((action) => {
     const button = document.createElement('button');
     button.className = 'pact';
+    const costLabel = action.restore
+      ? '-' + action.coins + ' coins'
+      : action.jarFull
+        ? 'Full'
+        : action.cost
+          ? '-' + action.cost + ' energy'
+          : '';
     button.innerHTML = '<span>' + action.label + '</span>' +
-      (action.restore ? '<span class="pcost">-' + action.coins + ' coins</span>'
-        : action.cost ? '<span class="pcost">-' + action.cost + ' energy</span>' : '<span class="pcost">&nbsp;</span>');
+      (costLabel ? '<span class="pcost">' + costLabel + '</span>' : '<span class="pcost">&nbsp;</span>');
     button.onclick = () => {
       if (action.restore) { restoreRoomItem(roomItem ? roomItem.id : id); return; }
       if (action.disabled) { toast(action.note); return; }
@@ -11993,17 +12072,12 @@ function applyBalanceCatalog() {
     item.energyCost = LIFE_BALANCE.hobbyEnergyCost;
     item.xp = LIFE_BALANCE.hobbySkillXp;
   });
-  // Room objects no longer refill a daily goal. Any leftover need amounts
-  // are dropped so a snack or a nap cannot pretend to be a real task.
   Object.values(OBJ).forEach((interaction) => {
     (interaction.actions || []).forEach((action) => {
-      delete action.need;
       delete action.amt;
       if (action.skillId) {
         action.cost = LIFE_BALANCE.hobbyEnergyCost;
         action.xp = LIFE_BALANCE.hobbySkillXp;
-      } else if (action.cost) {
-        action.cost = LIFE_BALANCE.roomActionEnergyCost;
       }
     });
   });
@@ -12106,7 +12180,7 @@ function initSettings() {
       '<div class="settings-wake">' +
         '<label for="waketime">Wake-up time</label>' +
         '<input id="waketime" type="time" value="06:00">' +
-        '<p class="settings-note">Your mood jars reset at your wake-up time. They only fill up, from real tasks.</p>' +
+        '<p class="settings-note">Your mood jars reset at your wake-up time. They only fill up, when you use the furniture.</p>' +
       '</div>' +
       '<div class="settings-theme"><span id="settings-theme-label">Background</span><div id="settings-theme-picker" class="settings-theme-picker" role="radiogroup" aria-labelledby="settings-theme-label"></div></div>' +
       '<label class="settings-toggle" for="settings-theme-motion"><span>Moving background</span><input id="settings-theme-motion" type="checkbox"></label>' +
