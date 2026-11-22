@@ -815,10 +815,9 @@ body.theme-on #console-jar-tray {
   width: 100%;
   height: 100%;
   margin: 0;
-  /* The icons sit up off the bottom of the tray rather than flush with it, so
-     they read as resting in the well rather than falling out of it. */
-  padding: 0 6px calc(16 * var(--s) * 1px);
-  align-content: center;
+  /* A small gap under the circles, the same 24 shell pixels as JAR_BREATH. */
+  padding: 0 6px calc(24 * var(--s) * 1px);
+  align-content: end;
   /* One row that fills the tray, so the icons can be sized by its height. */
   grid-template-rows: 100%;
   background: transparent !important;

@@ -11,17 +11,20 @@
   const CANVAS_W = 1179;
   const CANVAS_H = 2556;
   const DRAG_THRESHOLD = 12;
-  const DRAG_TRAVEL = 96;
 
   // Rects from shells/rects.json, in shell pixels. The alpha holes match them.
   const HEADER = { x: 162, y: 91, r: 1017, b: 410 };
   const MAIN = { x: 149, y: 868, r: 1028, b: 2376 };
-  const JAR_TOP = 2089;
   const TUCK = 3;
-  // How far the divider travels: up shows the jar band, down docks at the
-  // bottom of the opening and the room takes the whole screen.
-  const SEAM_UP = JAR_TOP;
+  // The closed stop is the foot of the opening and stays put. The open stop
+  // is lower than it used to be, just above a short jar row, so the travel
+  // is shorter and the circles rest at the bottom with a small gap.
   const SEAM_DOWN = MAIN.b;
+  const JAR_BREATH = 24;
+  const JAR_ROW = 200;
+  const SEAM_UP = SEAM_DOWN - (JAR_ROW + JAR_BREATH);
+  // Finger travel that matches the on-screen travel on a 393-wide phone.
+  const DRAG_TRAVEL = Math.round((SEAM_DOWN - SEAM_UP) * (393 / CANVAS_W));
   const BAR_H = 42;
   const HIT_H = 96;
 
