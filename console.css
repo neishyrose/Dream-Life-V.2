@@ -66,20 +66,23 @@ body:has(#app:not(.hidden)) #theme-layer {
   image-rendering: auto !important;
 }
 
-/* Recessed key sockets, one drawing per shell colour. Flat pixel fills,
-   scaled with the shell so the bevel stays crisp and unstretched. */
+/* The plate the eight keys sit in, one drawing per colour. console.js places it
+   so its wells land under the keys; it stretches into that box, which keeps the
+   bevels crisp instead of scaling the whole sheet. */
 #console-button-plate {
   position: absolute;
-  inset: 0;
+  left: 0;
+  top: 0;
   z-index: 3;
-  width: 100%;
-  height: 100%;
+  width: 1px;
+  height: 1px;
   object-fit: fill;
   pointer-events: none;
   user-select: none;
   -webkit-user-drag: none;
-  image-rendering: pixelated;
-  image-rendering: crisp-edges;
+  /* The plate is a smooth render rather than flat pixel fills, so it is scaled
+     smoothly instead of with hard edges. */
+  image-rendering: auto;
 }
 
 #console .console-flower img,
@@ -328,11 +331,6 @@ body.theme-on #console-jar-tray {
   image-rendering: pixelated;
   pointer-events: none;
   user-select: none;
-  /* The lit-up jar is drawn on the face as an absolutely positioned ::before,
-     which would otherwise paint over this icon. Keeping the icon in its own
-     stacking level above it means the smiley stays on top of the glow. */
-  position: relative;
-  z-index: 1;
 }
 
 #console .console-key-label {
@@ -525,10 +523,12 @@ body.theme-on #console-jar-tray {
 }
 
 /* Decorating borrows the console's top screen the same way: the furniture for the
-   chosen group scrolls along it, with its name and the sort button in the corner. */
+   chosen group scrolls along it, with its name and the sort button in the corner.
+   The name and the button keep to the ends of the band, which leaves the middle
+   clear of the island, so the thumbnails can use the band's whole height. */
 #console #topbar.decor-picker-mode {
   display: block;
-  padding: calc(64 * var(--s) * 1px) calc(8 * var(--s) * 1px) calc(6 * var(--s) * 1px);
+  padding: calc(6 * var(--s) * 1px) calc(8 * var(--s) * 1px) calc(6 * var(--s) * 1px);
   overflow: hidden;
 }
 #console #topbar.decor-picker-mode .who,
@@ -604,14 +604,15 @@ body.theme-on #console-jar-tray {
   flex: 0 0 auto;
   width: auto;
   height: 100%;
-  aspect-ratio: 1;
   gap: 0;
-  padding: calc(1.5 * var(--s) * 1px);
+  padding: 0;
   scroll-snap-align: start;
 }
+/* The thumbnail fills the tile's height, so one row of tiles is as tall as the
+   header band and the art inside them is as large as it can be. */
 #console #topbar.decor-picker-mode .decor-picker-tile canvas {
   display: block;
-  width: 100%;
+  width: auto;
   height: 100%;
   max-height: 100%;
   aspect-ratio: 1;
@@ -812,6 +813,92 @@ body.theme-on #console-jar-tray {
   margin: 0;
   padding: 7px 6px;
   font-size: 11px;
+}
+
+/* The multiplier coin box. A tap on the coin slot in the right rail brings it up
+   on the console's own screen rather than in a page of its own. */
+#console #multiplier-coin-prompt {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  display: grid;
+  place-items: center;
+  padding: 8px;
+  background: rgba(28, 45, 58, 0.3);
+  touch-action: manipulation;
+}
+
+#console .multiplier-coin-prompt-card {
+  display: grid;
+  justify-items: center;
+  gap: 7px;
+  width: 100%;
+  max-height: 100%;
+  padding: 10px 9px;
+  border: 2px solid var(--muted-amethyst);
+  background: var(--warm-parchment);
+  color: var(--shadow-indigo);
+  box-shadow: 3px 3px 0 var(--shadow-indigo);
+  text-align: center;
+  overflow: hidden;
+}
+
+#console .multiplier-coin-prompt-card h2 {
+  margin: 0;
+  color: var(--soft-berry);
+  font-size: 12px;
+}
+
+#console #multiplier-coin-prompt-copy {
+  margin: 0;
+  color: var(--deep-plum);
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.45;
+}
+
+#console .multiplier-coin-prompt-actions {
+  display: flex;
+  gap: 7px;
+  width: 100%;
+}
+
+#console .multiplier-coin-prompt-actions button {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: 7px 6px;
+  font-size: 11px;
+}
+
+/* The two sorry cases show one button instead of the pair, so it takes the
+   whole width rather than half of it. */
+#console #multiplier-coin-prompt-ok {
+  width: 100%;
+  margin: 0;
+  padding: 7px 6px;
+  font-size: 11px;
+}
+
+/* The coin going into the slot, one frame at a time. This box is the whole shell
+   and clips to it, so the coin comes in over the right-hand rail from the edge
+   rather than floating out past the plastic. console.js places the picture inside
+   it so the last frames sit in the middle of the slot. */
+#console #multiplier-coin-play {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 9;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+#console #multiplier-coin-play-frame {
+  position: absolute;
+  display: block;
+  image-rendering: pixelated;
 }
 
 #console #streaksscreen { padding: 0; }
@@ -1115,7 +1202,9 @@ body.theme-on .console-theme { display: block; }
   height: calc(100% + var(--theme-tile-h, 0px));
   background-image: var(--theme-image) !important;
   background-repeat: repeat !important;
-  background-position: 0 0 !important;
+  /* Lined up with the panel's place in the console from console.js, so one tile
+     grid runs through the header, the room and the tray behind the jars. */
+  background-position: 0 0;
   background-size: var(--theme-tile-w) var(--theme-tile-h) !important;
   image-rendering: auto;
 }
@@ -1396,16 +1485,32 @@ body.needs-portrait #toasts {
   box-shadow: none !important;
 }
 
-/* The coin slot covers the shallow one the skin draws, and just sits there. */
+/* The coin slot covers the shallow one the skin draws. It is a button, because a
+   tap on it asks whether to spend a stored multiplier coin. */
 #console .console-coin-slot {
   position: absolute;
   z-index: 7;
   display: block;
+  margin: 0;
+  padding: 0;
+  border: 0 !important;
+  border-radius: 0;
+  background-color: transparent;
   background-repeat: no-repeat !important;
   background-size: 100% 100% !important;
   background-position: center !important;
+  box-shadow: none !important;
   image-rendering: auto;
-  pointer-events: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+#console .console-coin-slot:active {
+  transform: none;
+  filter: none;
 }
 
 /* The volume control is two pictures drawn on one 189 x 512 canvas: the housing

@@ -1381,6 +1381,18 @@ let USERS = loadUsers();
 let S = null;
 let multiplierCoinStillImage = null;
 let multiplierCoinAnimationFrame = 0;
+// The 2× coin going into the console's coin slot, one picture per frame. The last
+// frame is empty, so the coin has vanished by the time the run ends. Each picture
+// is painted on white and the coin spins in a small window of it, so only that
+// window is kept, with the white cleared; console.js places it on the slot.
+const MULTIPLIER_COIN_FRAME_DIR = './assets/console/Coin Animation frames/2x_coin_side_slot_frame_';
+const MULTIPLIER_COIN_FRAME_COUNT = 16;
+const MULTIPLIER_COIN_FRAME_MS = 70;
+const MULTIPLIER_COIN_WINDOW = { x: 440, y: 210, w: 148, h: 300 };
+const MULTIPLIER_COIN_FRAMES = [];
+let multiplierCoinFramesStarted = false;
+let multiplierCoinPlayTimer = 0;
+let multiplierCoinPlayDone = null;
 let isPreviewSession = false;
 let profileDressCategory = 'hair';
 let profileDressMode = false;
@@ -1466,7 +1478,7 @@ function normalizeState() {
   S.coins = Number.isFinite(S.coins) ? S.coins : 0;
   S.multiplierCoins = Math.max(0, Math.floor(Number(S.multiplierCoins) || 0));
   S.earningsMultiplierDay = typeof S.earningsMultiplierDay === 'string' ? S.earningsMultiplierDay : '';
-  const todayCoinLedgerDay = localDayKey(new Date());
+  const todayCoinLedgerDay = wakeDayKey();
   const savedCoinLedger = S.dailyCoinEarnings && typeof S.dailyCoinEarnings === 'object' ? S.dailyCoinEarnings : {};
   S.dailyCoinEarnings = {
     day: todayCoinLedgerDay,
@@ -2370,6 +2382,12 @@ function showScreen(screen) {
   // The variant picker belongs to the shop, so leaving for another screen puts it
   // away rather than leaving it covering the screen you moved to.
   if (currentScreen !== 'shop' && variantPickerIsOpen()) closeJeansColourPicker();
+  // The coin box belongs to the console's screen too, so a move to another screen
+  // puts it away. updateUI re-shows the screen it is already on every second,
+  // which is not a move, so only a real change closes it.
+  if (previousScreen !== currentScreen && typeof closeMultiplierCoinPrompt === 'function') {
+    closeMultiplierCoinPrompt();
+  }
   // A flower that was mid-bloom when the player left Profile goes back into its
   // own panel rather than staying pinned over the screen.
   if (currentScreen !== 'profile') endStarJarPop();
@@ -2658,6 +2676,13 @@ function applyGiftCode(rawCode) {
     if (profileDressMode && typeof renderDressItems === 'function') renderDressItems();
     if (currentScreen === 'decorate' && typeof renderDecorPanel === 'function') renderDecorPanel();
     return result;
+  }
+  if (code === 'coin') {
+    // A stored coin, exactly as if one had been stashed from the earn offer, so
+    // the two counters move together the way normalizeState expects.
+    S.multiplierCoins = Math.max(0, Math.floor(Number(S.multiplierCoins) || 0)) + 1;
+    S.stashedMultiplierCoins = Math.max(0, Math.floor(Number(S.stashedMultiplierCoins) || 0)) + 1;
+    return done('One 2× multiplier coin added.');
   }
   return { ok: false, message: 'That code was not recognized.' };
 }
@@ -5477,7 +5502,6 @@ function syncDecorCategoryTabs() {
     }
   });
   placeDecorPicker();
-  updateRoomPanArrows();
 }
 
 function initDecorCategoryTabs() {
@@ -5503,6 +5527,7 @@ function initDecorCategoryTabs() {
 // form, then dress up — and only then leaves the screen for the room. On the
 // room with nothing open it has nothing left to close, so it does nothing.
 const CONSOLE_BACK_DIALOGS = [
+  ['#multiplier-coin-prompt', '#multiplier-coin-prompt-no'],
   ['#settings-backdrop', '#settings-close'],
   ['#editbody-backdrop', '#editbody-cancel'],
   ['#cardviewer-backdrop', '#cardviewer-close'],
@@ -6361,8 +6386,10 @@ function renderDecorPicker() {
     button.className = 'decor-picker-tile' + (selectedDecorId === entry.key ? ' selected' : '');
     button.setAttribute('aria-label', (catalogItem.name || 'Furniture') + (entry.placed ? ', in the room' : ''));
     const thumbnail = document.createElement('canvas');
-    thumbnail.width = 56;
-    thumbnail.height = 56;
+    // The tile is as tall as the console's header band, so the picture is drawn
+    // at a size that stays sharp when it is stretched up to it.
+    thumbnail.width = 128;
+    thumbnail.height = 128;
     drawStorageThumbnail(thumbnail, entry);
     button.appendChild(thumbnail);
     const price = document.createElement('span');
@@ -8698,9 +8725,9 @@ let avatarThoughtUntil = 0;
 let avatarThoughtTimer = null;
 const lastAvatarThought = {};
 
-// How much larger than the opening the room is drawn. It fills the opening's
-// height and then some, which leaves it wider than the screen: the arrows walk
-// along the rest of it.
+// How much larger than the opening the room is drawn while decorating. It fills
+// the opening's height and then some, which leaves it wider than the screen: a
+// finger on the room drags it along the rest.
 const ROOM_ZOOM = 1.08;
 
 function resizeRoom() {
@@ -8803,56 +8830,15 @@ function resizeRoom() {
     ctx.imageSmoothingEnabled = false;
   }
   centreRoomView();
-  updateRoomPanArrows();
 }
 
-// The room is wider than its opening, so it starts centred with an arrow on each
-// side and the arrows walk along the rest of it.
+// The room is wider than its opening, so it starts centred; dragging it does the
+// rest.
 function centreRoomView() {
   const view = $('#roomview');
   if (!view) return;
   const room = view.scrollWidth - view.clientWidth;
   view.scrollLeft = room > 2 ? Math.round(room / 2) : 0;
-}
-
-function updateRoomPanArrows() {
-  const view = $('#roomview');
-  const left = $('#roompan-left');
-  const right = $('#roompan-right');
-  if (!view || !left || !right) return;
-  const room = view.scrollWidth - view.clientWidth;
-  // The arrows belong to decorating, where the room is drawn larger than its
-  // opening. Everywhere else the room fits and there is nothing to walk along.
-  const scrollable = decorTabsActive() && room > 4;
-  left.classList.toggle('hidden', !scrollable);
-  right.classList.toggle('hidden', !scrollable);
-  if (!scrollable) return;
-  left.disabled = view.scrollLeft <= 1;
-  right.disabled = view.scrollLeft >= room - 1;
-}
-
-// One press is one step: the room moves a little and stays where it is put until
-// the arrow is pressed again.
-function panRoom(direction) {
-  const view = $('#roomview');
-  if (!view) return;
-  const room = view.scrollWidth - view.clientWidth;
-  if (room <= 4) return;
-  const step = Math.max(60, Math.round(view.clientWidth * 0.25));
-  const target = Math.max(0, Math.min(room, view.scrollLeft + direction * step));
-  view.scrollLeft = target;
-  updateRoomPanArrows();
-}
-
-function initRoomPan() {
-  const view = $('#roomview');
-  const left = $('#roompan-left');
-  const right = $('#roompan-right');
-  if (!view || !left || !right) return;
-  left.onclick = () => panRoom(-1);
-  right.onclick = () => panRoom(1);
-  view.addEventListener('scroll', updateRoomPanArrows);
-  updateRoomPanArrows();
 }
 
 window.addEventListener('resize', resizeRoom);
@@ -9998,6 +9984,45 @@ function canvasPointFromEvent(e) {
   return { x: e.clientX - rect.left, y: e.clientY - rect.top };
 }
 
+// While decorating the room is wider than its opening, so a finger held on the
+// picture and dragged sideways slides the room along. A drag that starts on a
+// piece of furniture moves that piece instead.
+let roomPan = null;
+
+function beginRoomPan(e) {
+  const view = $('#roomview');
+  if (!view || !decorTabsActive()) return;
+  roomPan = { pointerId: e.pointerId, startX: e.clientX, startLeft: view.scrollLeft, moved: false };
+  if (typeof cv.setPointerCapture === 'function') {
+    try { cv.setPointerCapture(e.pointerId); } catch (error) {}
+  }
+  e.preventDefault();
+}
+
+function moveRoomPan(e) {
+  if (!roomPan || e.pointerId !== roomPan.pointerId) return;
+  const view = $('#roomview');
+  if (!view) return;
+  const dx = e.clientX - roomPan.startX;
+  if (Math.abs(dx) > 4) roomPan.moved = true;
+  view.scrollLeft = roomPan.startLeft - dx;
+}
+
+function endRoomPan(e) {
+  if (!roomPan || (e && e.pointerId !== roomPan.pointerId)) return;
+  const pointerId = roomPan.pointerId;
+  const moved = roomPan.moved;
+  roomPan = null;
+  if (typeof cv.hasPointerCapture === 'function' && cv.hasPointerCapture(pointerId)) {
+    cv.releasePointerCapture(pointerId);
+  }
+  // Sliding the room is not a tap on whatever the finger happened to stop over.
+  if (moved) {
+    suppressDecorClick = true;
+    setTimeout(() => { suppressDecorClick = false; }, 0);
+  }
+}
+
 function beginDecorDrag(e) {
   if (!S || S.work || currentScreen !== 'decorate') return;
   const point = canvasPointFromEvent(e);
@@ -10005,7 +10030,10 @@ function beginDecorDrag(e) {
   const hit = HIT.slice().sort((a, b) => b.depth - a.depth).find((entry) =>
     itemIds.has(entry.id) && point.x >= entry.x && point.x <= entry.x + entry.w &&
     point.y >= entry.y && point.y <= entry.y + entry.h);
-  if (!hit) return;
+  if (!hit) {
+    beginRoomPan(e);
+    return;
+  }
   const item = getRoomItems().find((entry) => entry.id === hit.id);
   if (!item) return;
   selectedDecorId = item.id;
@@ -10029,6 +10057,10 @@ function beginDecorDrag(e) {
 }
 
 function moveDecorDrag(e) {
+  if (roomPan) {
+    moveRoomPan(e);
+    return;
+  }
   if (!decorDrag || e.pointerId !== decorDrag.pointerId || !S || S.work || currentScreen !== 'decorate') return;
   const point = canvasPointFromEvent(e);
   if (Math.hypot(point.x - decorDrag.startX, point.y - decorDrag.startY) > 4) decorDrag.moved = true;
@@ -10062,6 +10094,10 @@ function moveDecorDrag(e) {
 }
 
 function finishDecorDrag(e) {
+  if (roomPan) {
+    endRoomPan(e);
+    return;
+  }
   if (!decorDrag || (e && e.pointerId !== decorDrag.pointerId)) return;
   const drag = decorDrag;
   decorDrag = null;
@@ -10932,10 +10968,10 @@ initDecorate();
 initProfile();
 initDressCategoryTabs();
 initDecorCategoryTabs();
-initRoomPan();
 initConsoleRoundKeys();
 initWorkPayout();
 initMultiplierCoinOffer();
+initMultiplierCoinPrompt();
 initScreenNavScroll();
 document.addEventListener('click', (event) => {
   const target = event.target;
@@ -10981,12 +11017,15 @@ document.addEventListener('visibilitychange', () => {
 
 
 /* Updated energy, task reward, skill, interaction, and work rules. */
+// The multiplier runs from one wake-up to the next, the same day boundary the
+// goals and the star jar use: a coin spent in the evening keeps doubling the
+// coins earned after midnight, right up to the next wake-up.
 function earningsMultiplierActive() {
-  return !!(S && S.earningsMultiplierDay === localDayKey(new Date()));
+  return !!(S && S.earningsMultiplierDay === wakeDayKey());
 }
 
 function ensureDailyCoinLedger() {
-  const today = localDayKey(new Date());
+  const today = wakeDayKey();
   if (!S.dailyCoinEarnings || S.dailyCoinEarnings.day !== today) {
     S.dailyCoinEarnings = { day: today, baseCoins: 0 };
   } else {
@@ -11145,7 +11184,7 @@ function queueMultiplierCoinOffer(count) {
 function activateMultiplierCoin(fromOffer = false) {
   if (!S) return false;
   if (earningsMultiplierActive()) {
-    toast('A multiplier coin has already been used today.');
+    toast('A multiplier coin is already doubling your coins until your next wake-up.');
     return false;
   }
   if (!fromOffer) {
@@ -11164,7 +11203,7 @@ function activateMultiplierCoin(fromOffer = false) {
   save();
   updateUI();
   renderProfile();
-  toast('All coin earnings today and through midnight are doubled.');
+  toast('All coin earnings today and through your next wake-up are doubled.');
   return true;
 }
 
@@ -11210,6 +11249,194 @@ function initMultiplierCoinOffer() {
     renderProfile();
     toast('Multiplier coin stashed in your Profile.');
   });
+}
+
+// Tapping the coin slot in the console's right rail asks about spending a coin.
+// The box lives on the console's own screen, above the keys, so it reads as part
+// of the toy rather than as a page of its own.
+function storedMultiplierCoinCount() {
+  if (!S) return 0;
+  return Math.max(
+    Math.floor(Number(S.multiplierCoins) || 0),
+    Math.floor(Number(S.stashedMultiplierCoins) || 0));
+}
+
+function openMultiplierCoinPrompt() {
+  const prompt = $('#multiplier-coin-prompt');
+  const copy = $('#multiplier-coin-prompt-copy');
+  const noButton = $('#multiplier-coin-prompt-no');
+  const yesButton = $('#multiplier-coin-prompt-yes');
+  const okButton = $('#multiplier-coin-prompt-ok');
+  if (!prompt || !copy || !noButton || !yesButton || !okButton || !S) return;
+  // The coin is already running into the slot; a tap then has nothing to ask.
+  if (multiplierCoinPlayTimer) return;
+  const coins = storedMultiplierCoinCount();
+  const alreadyDoubling = earningsMultiplierActive();
+  const actions = prompt.querySelector('.multiplier-coin-prompt-actions');
+  // The offer only makes sense with a coin in hand and the day still undoubled;
+  // the other two cases say why there is nothing to ask.
+  const ask = coins > 0 && !alreadyDoubling;
+  if (alreadyDoubling) {
+    copy.textContent = 'A multiplier coin is already doubling every coin you earn, up to your next wake-up.';
+    okButton.textContent = 'Got it';
+  } else if (!coins) {
+    copy.textContent = 'Sorry you don\'t have any multiplier coins yet! Keep playing to earn some.';
+    okButton.textContent = 'I will!';
+  } else {
+    copy.textContent = 'You have ' + coins + (coins === 1 ? ' Multiplier Coin' : ' Multiplier Coins')
+      + ', would you like to use one for today to double your earnings?';
+  }
+  if (actions) actions.classList.toggle('hidden', !ask);
+  noButton.classList.toggle('hidden', !ask);
+  yesButton.classList.toggle('hidden', !ask);
+  okButton.classList.toggle('hidden', ask);
+  preloadMultiplierCoinFrames();
+  prompt.classList.remove('hidden');
+}
+
+function closeMultiplierCoinPrompt() {
+  const prompt = $('#multiplier-coin-prompt');
+  if (prompt) prompt.classList.add('hidden');
+}
+
+function multiplierCoinFrameSrc(index) {
+  return MULTIPLIER_COIN_FRAME_DIR + String(index).padStart(2, '0') + '.png';
+}
+
+// The coin is painted on white, in one small part of each 559 x 1001 picture. The
+// white is flooded out from the window's edge, the one bright pixel rim the flood
+// stops at is faded, and what is left is a coin with nothing around it. Each
+// finished frame is kept, so the run itself never stops to work one out.
+function keyCoinFrame(image) {
+  try {
+    const win = MULTIPLIER_COIN_WINDOW;
+    const canvas = document.createElement('canvas');
+    canvas.width = win.w;
+    canvas.height = win.h;
+    const g = canvas.getContext('2d', { willReadFrequently: true });
+    if (!g) return '';
+    g.drawImage(image, -win.x, -win.y);
+    const frame = g.getImageData(0, 0, win.w, win.h);
+    const px = frame.data;
+    const clear = new Uint8Array(win.w * win.h);
+    const stack = [];
+    for (let x = 0; x < win.w; x += 1) { stack.push(x, (win.h - 1) * win.w + x); }
+    for (let y = 0; y < win.h; y += 1) { stack.push(y * win.w, y * win.w + win.w - 1); }
+    while (stack.length) {
+      const p = stack.pop();
+      if (clear[p]) continue;
+      const i = p * 4;
+      if (px[i] < 246 || px[i + 1] < 246 || px[i + 2] < 246) continue;
+      clear[p] = 1;
+      px[i + 3] = 0;
+      const x = p % win.w;
+      if (x > 0) stack.push(p - 1);
+      if (x < win.w - 1) stack.push(p + 1);
+      if (p >= win.w) stack.push(p - win.w);
+      if (p < win.w * (win.h - 1)) stack.push(p + win.w);
+    }
+    for (let p = 0; p < win.w * win.h; p += 1) {
+      if (clear[p]) continue;
+      const x = p % win.w;
+      const edge = (x > 0 && clear[p - 1]) || (x < win.w - 1 && clear[p + 1]) ||
+        (p >= win.w && clear[p - win.w]) || (p < win.w * (win.h - 1) && clear[p + win.w]);
+      if (!edge) continue;
+      const i = p * 4;
+      const light = Math.min(px[i], px[i + 1], px[i + 2]);
+      if (light > 226) px[i + 3] = Math.round(px[i + 3] * (255 - light) / 29);
+    }
+    g.putImageData(frame, 0, 0);
+    return canvas.toDataURL('image/png');
+  } catch (error) {
+    return '';
+  }
+}
+
+// The frames are keyed while the box is being read, so the run starts on a coin
+// that is already drawn rather than on sixteen white pictures.
+function preloadMultiplierCoinFrames() {
+  if (multiplierCoinFramesStarted) return;
+  multiplierCoinFramesStarted = true;
+  for (let index = 1; index <= MULTIPLIER_COIN_FRAME_COUNT; index += 1) {
+    const image = new Image();
+    image.onload = () => { MULTIPLIER_COIN_FRAMES[index - 1] = keyCoinFrame(image); };
+    image.src = multiplierCoinFrameSrc(index);
+  }
+}
+
+// A frame that is not keyed yet falls back to the last one that was, so the run
+// never goes blank while the rest are still being worked out.
+function multiplierCoinFrameUrl(index) {
+  const ready = MULTIPLIER_COIN_FRAMES[index - 1];
+  if (ready) return ready;
+  for (let back = index - 1; back >= 1; back -= 1) {
+    const earlier = MULTIPLIER_COIN_FRAMES[back - 1];
+    if (earlier) return earlier;
+  }
+  return '';
+}
+
+function clearMultiplierCoinPlay() {
+  const overlay = $('#multiplier-coin-play');
+  if (multiplierCoinPlayTimer) window.clearInterval(multiplierCoinPlayTimer);
+  multiplierCoinPlayTimer = 0;
+  if (overlay) overlay.classList.add('hidden');
+}
+
+// Runs the coin into the slot, then hands back so the coin can be spent once the
+// picture is done rather than the moment Yes is tapped.
+function playMultiplierCoinAnimation(onDone) {
+  const overlay = $('#multiplier-coin-play');
+  const frame = $('#multiplier-coin-play-frame');
+  if (!overlay || !frame) {
+    if (typeof onDone === 'function') onDone();
+    return;
+  }
+  clearMultiplierCoinPlay();
+  multiplierCoinPlayDone = typeof onDone === 'function' ? onDone : null;
+  overlay.classList.remove('hidden');
+  let index = 1;
+  let shown = '';
+  const show = () => {
+    const url = multiplierCoinFrameUrl(index);
+    if (!url || url === shown) return;
+    shown = url;
+    frame.src = url;
+  };
+  show();
+  multiplierCoinPlayTimer = window.setInterval(() => {
+    index += 1;
+    if (index > MULTIPLIER_COIN_FRAME_COUNT) {
+      stopMultiplierCoinPlay();
+      return;
+    }
+    show();
+  }, MULTIPLIER_COIN_FRAME_MS);
+}
+
+function stopMultiplierCoinPlay() {
+  clearMultiplierCoinPlay();
+  const done = multiplierCoinPlayDone;
+  multiplierCoinPlayDone = null;
+  if (typeof done === 'function') done();
+}
+
+function initMultiplierCoinPrompt() {
+  const noButton = $('#multiplier-coin-prompt-no');
+  const yesButton = $('#multiplier-coin-prompt-yes');
+  const okButton = $('#multiplier-coin-prompt-ok');
+  if (!noButton || !yesButton || !okButton) return;
+  noButton.addEventListener('click', closeMultiplierCoinPrompt);
+  okButton.addEventListener('click', closeMultiplierCoinPrompt);
+  yesButton.addEventListener('click', () => {
+    const hasCoin = !!S && storedMultiplierCoinCount() > 0;
+    closeMultiplierCoinPrompt();
+    if (!hasCoin) return;
+    playMultiplierCoinAnimation(() => { activateMultiplierCoin(false); });
+  });
+  // The console's coin slot is built in console.js, which loads after this file.
+  window.openMultiplierCoinPrompt = openMultiplierCoinPrompt;
+  window.closeMultiplierCoinPrompt = closeMultiplierCoinPrompt;
 }
 
 function combinedMoodValue() {
@@ -11359,7 +11586,7 @@ function revokeTaskRewards(reward) {
   const energy = Math.max(0, Number(reward.energy) || 0);
   const xp = Math.max(0, Number(reward.xp) || 0);
   const multiplierCoins = Math.max(0, Number(reward.multiplierCoins) || 0);
-  const today = localDayKey(new Date());
+  const today = wakeDayKey();
   const ledger = ensureDailyCoinLedger();
   const coinAwards = Array.isArray(reward.coinAwards) ? reward.coinAwards : [];
   let todayBaseCoinsToRemove = 0;
@@ -12072,9 +12299,9 @@ function renderMultiplierCoinPanel() {
   const atCap = cap != null && stashed >= cap;
   const chanceCopy = multiplierChanceCopy();
   status.textContent = usedToday
-    ? 'All coin earnings today, including future earnings through midnight, are doubled.'
+    ? 'All coin earnings today, including future earnings up to your next wake-up, are doubled.'
     : stashed > 0
-      ? 'Use one stored coin to double all coin earnings already earned today and all future earnings through midnight.'
+      ? 'Use one stored coin to double all coin earnings already earned today and all future earnings up to your next wake-up.'
         + (atCap ? ' Another coin waits until fewer than ' + cap + ' are stored.' : '')
       : chanceCopy;
   if (Number(S.pendingMultiplierCoinOffers) > 0) showMultiplierCoinOffer();
@@ -12247,8 +12474,11 @@ function placeStarJarFlower(image, flower) {
 
 function renderStarJar() {
   const view = starJarView();
-  const tab = $('#profiletab');
-  if (tab) tab.classList.toggle('has-star', !!(view && view.ready));
+  // A bloom that is ready lights the console's flower button, in the shell's own
+  // colour, rather than marking the Profile key.
+  if (window.DreamConsole && typeof window.DreamConsole.setFlowerReady === 'function') {
+    window.DreamConsole.setFlowerReady(!!(view && view.ready));
+  }
   const pot = $('#star-jar-image');
   const flowerWrap = $('#star-jar-flower');
   const flowerImg = $('#star-jar-flower-img');

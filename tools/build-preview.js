@@ -25,7 +25,6 @@ const SCALE = [
   ['assets/Button Icons/Keyboard iphone.png', 1200],
   ['assets/Button Icons/Keyboard iphone numbers.png', 1200],
   ['assets/Button Icons/Keyboard iphone emojis.png', 1200],
-  ['assets/console/Lit up button.png', 800],
   ['assets/Button Icons/Back settings and save buttons.png', 800],
 ];
 

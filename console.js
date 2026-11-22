@@ -22,7 +22,9 @@
   const SEAM_DOWN = MAIN.b;
   const JAR_BREATH = 24;
   const JAR_ROW = 200;
-  const JAR_GAP = 80;
+  // How far above the jar row the divider rests when the tray is open. Small, so
+  // the bar sits down on the row instead of floating high over the display.
+  const JAR_GAP = 28;
   const JAR_BAND_TOP = SEAM_DOWN - (JAR_ROW + JAR_BREATH);
   const SEAM_UP = JAR_BAND_TOP - JAR_GAP;
   // Finger travel that matches the on-screen travel on a 393-wide phone.
@@ -46,56 +48,103 @@
   const SAFE = { top: 177, bottom: 2454 };
   const HOLE = { x: 1064, y: 44, r: 1124, b: 113 };
 
+  // Each colour has a pack of its own: the plate the eight keys sit in, and the
+  // lit flower for the days the bloom is ready to collect. The pack names do not
+  // always match the shell names — the lilac shell's pack is the lavender one.
   const SHELLS = {
-    lilac: { name: 'Lilac', bezel: '#2b2c46' },
-    'soft-ice': { name: 'Soft Ice', bezel: '#222528' },
-    'dusty-rose': { name: 'Dusty Rose', bezel: '#2e1f21' },
-    'mint-cream': { name: 'Mint Cream', bezel: '#252b23' },
-    buttercream: { name: 'Buttercream', bezel: '#32261e' },
+    lilac: { name: 'Lilac', bezel: '#2b2c46', plate: 'console_purple.png', litFlower: 'flower_button_lavender.png' },
+    'soft-ice': { name: 'Soft Ice', bezel: '#222528', plate: 'console_ice_blue.png', litFlower: 'flower_button_ice_blue.png' },
+    'dusty-rose': { name: 'Dusty Rose', bezel: '#2e1f21', plate: 'console_pink.png', litFlower: 'flower_button_pink.png' },
+    'mint-cream': { name: 'Mint Cream', bezel: '#252b23', plate: 'console_green.png', litFlower: 'flower_button_green.png' },
+    buttercream: { name: 'Buttercream', bezel: '#32261e', plate: 'console_buttercream.png', litFlower: 'flower_button_buttercream.png' },
   };
   const SHELL_COLOUR_KEY = 'dreamlife.shellColour';
+
+  // The key plate is one picture per colour, 900 x 337, with the eight wells at
+  // x 42–850 and y 55–291 of it. Those are measured against the sockets in shell
+  // pixels, so the plate is scaled to land its wells exactly under the keys.
+  const PLATE_ART = { w: 900, h: 337, wx0: 42, wx1: 850, wy0: 55, wy1: 291 };
+  const PLATE_SOCKETS = { x0: 182, x1: 1005, y0: 523, y1: 775 };
+  const PLATE_BOX = (function () {
+    const sx = (PLATE_SOCKETS.x1 - PLATE_SOCKETS.x0) / (PLATE_ART.wx1 - PLATE_ART.wx0);
+    const sy = (PLATE_SOCKETS.y1 - PLATE_SOCKETS.y0) / (PLATE_ART.wy1 - PLATE_ART.wy0);
+    return {
+      x: PLATE_SOCKETS.x0 - PLATE_ART.wx0 * sx,
+      y: PLATE_SOCKETS.y0 - PLATE_ART.wy0 * sy,
+      w: PLATE_ART.w * sx,
+      h: PLATE_ART.h * sy,
+    };
+  })();
 
   // The volume housing and its thumb share one 189×512 canvas, same as the
   // previous volume art. These are the slot and the thumb measured on it.
   const VOLUME_ART = { w: 189, h: 512, slotY: 65, slotH: 382, thumbY: 68, thumbH: 216 };
   // Left rail, top to bottom: sound icon, volume slider, mute icon.
-  // The dark bezel beside the main screen is x 119–149. The slider is scaled
-  // down uniformly so it stays on the plastic and does not meet that bezel.
+  // The dark bezel beside the main screen is x 119–149 and the pink rail runs out
+  // to x 2, so the slider sits out towards the edge of the plastic, well clear of
+  // the bezel, with the icons smaller than the slider's own width.
   const RAIL_W = 90;
-  const VOLUME_BOX = { x: 15, y: 1004, w: RAIL_W, h: Math.round(RAIL_W * 512 / 189) };
-  const ICON = 78;
+  const VOLUME_BOX = { x: 7, y: 1004, w: RAIL_W, h: Math.round(RAIL_W * 512 / 189) };
+  const ICON = 64;
+  const ICON_GAP = 12;
   const SOUND_BOX = {
     x: VOLUME_BOX.x + (VOLUME_BOX.w - ICON) / 2,
-    y: VOLUME_BOX.y - ICON - 14,
+    y: VOLUME_BOX.y - ICON - ICON_GAP,
     w: ICON,
     h: ICON,
   };
   const MUTE_BOX = {
     x: SOUND_BOX.x,
-    y: VOLUME_BOX.y + VOLUME_BOX.h + 12,
+    y: VOLUME_BOX.y + VOLUME_BOX.h + ICON_GAP,
     w: ICON,
     h: ICON,
   };
-  // The right-rail slot sits level with the volume slider. Its bezel is
-  // x 1028–1060, so the same uniform scale keeps the slot on the plastic.
+  // The right-rail slot sits level with the volume slider, out towards the right
+  // edge of the plastic for the same reason.
   const COIN_W = RAIL_W;
   const COIN_H = Math.round(COIN_W * 512 / 203);
   const COIN_BOX = {
-    x: 1074,
+    x: 1080,
     y: VOLUME_BOX.y + (VOLUME_BOX.h - COIN_H) / 2,
     w: COIN_W,
     h: COIN_H,
   };
-  // Chin between the speaker grilles: back, save, flower, gear.
-  // Dropped below the dark bottom bezel (it ends at y 2407) and still above
-  // the home indicator (y 2517).
-  const NAV_SIZE = 86;
+  // The coin run into that slot. The frames are 559 x 1001 with the coin spinning
+  // in their middle-right, and game.js keeps only a 148 x 300 window of each one
+  // (its MULTIPLIER_COIN_WINDOW) with the white it is painted on cleared away.
+  // ax and ay are the middle of the coin in the last frames, within that window.
+  // The dark slit in the slot art is x 80–114 and y 89–418 of its 203 x 512, and
+  // that opening is what the coin lines up with: in its last frames the coin is a
+  // sliver that sits inside the slit, right where it disappears. The window is
+  // drawn at the size the frames were painted for, so the coin is a little wider
+  // than the opening and spins down into it.
+  const COIN_SLIT = {
+    x: COIN_BOX.x + (80 + 114) / 2 * (COIN_BOX.w / 203),
+    y: COIN_BOX.y + (89 + 418) / 2 * (COIN_BOX.h / 512),
+  };
+  const COIN_RUN_ART = { cropW: 148, cropH: 300, ax: 41, ay: 196.5 };
+  const COIN_RUN_SCALE = 1.4;
+  const COIN_RUN_BOX = {
+    x: COIN_SLIT.x - COIN_RUN_ART.ax * COIN_RUN_SCALE,
+    y: COIN_SLIT.y - COIN_RUN_ART.ay * COIN_RUN_SCALE,
+    w: COIN_RUN_ART.cropW * COIN_RUN_SCALE,
+    h: COIN_RUN_ART.cropH * COIN_RUN_SCALE,
+  };
+  // Chin between the speaker grilles: back, save, flower, gear. The shell's
+  // plastic starts to darken into its bottom shadow at about y 2528, so the row
+  // is set to finish just above that and sit on the shadow's edge.
+  const NAV_SIZE = 96;
   const NAV_GAP = 12;
-  const NAV_Y = 2422;
-  // Grooves the divider travels in. The bar runs from one groove to the other.
+  const NAV_Y = 2426;
+  // Grooves the divider travels in. The dark bezel either side of the display is
+  // x 119–148 and 1028–1059, and the pink rail runs out to x 2 and 1175. The
+  // grooves sit on that rail, clear of the bezel, so the divider's ends land on
+  // the plastic rather than on the frame.
   const GROOVE_W = 24;
   const GROOVE_TOP = SEAM_UP - 28;
   const GROOVE_BOTTOM = 2396;
+  const GROOVE_LEFT_X = 119 - GROOVE_W - 7;
+  const GROOVE_RIGHT_X = 1060 + 7;
 
   const shellRoot = document.getElementById('console-shell');
   const consoleEl = document.getElementById('console');
@@ -108,6 +157,7 @@
   const backEl = document.getElementById('console-back');
   const saveEl = document.getElementById('console-save');
   const chainEl = document.getElementById('console-keychain');
+  const coinRunFrame = document.getElementById('multiplier-coin-play-frame');
   if (!shellRoot || !consoleEl) return;
 
   const shellArt = document.createElement('img');
@@ -193,8 +243,105 @@
     if (typeof renderProfile === 'function') renderProfile();
   }
 
+  // The flower button has three faces: pressed, plain, and the lit one for a
+  // bloom that is ready to collect.
+  let flowerReady = false;
+
   function flowerSource() {
-    return piece(controls.flowerDown ? 'flower-button-pressed.png' : 'flower-button.png');
+    if (controls.flowerDown) return piece('flower-button-pressed.png');
+    if (flowerReady) {
+      const lit = litFlowerUrl((SHELLS[shellId] || SHELLS.lilac).litFlower);
+      if (lit) return lit;
+    }
+    return piece('flower-button.png');
+  }
+
+  function setFlowerReady(ready) {
+    const next = !!ready;
+    if (next === flowerReady) return;
+    flowerReady = next;
+    if (controls.flowerArt) {
+      const src = flowerSource();
+      if (controls.flowerArt.getAttribute('src') !== src) controls.flowerArt.src = src;
+    }
+  }
+
+  // The lit flower art was painted on white, so the white is taken out before it
+  // is drawn: a flood from the edges clears the background and the rim it stops
+  // at is faded, while the glow inside the petals stays solid. The finished
+  // picture is kept, since the button is small and the art is not.
+  const litFlowerCache = new Map();
+  const LIT_FLOWER_SIZE = 384;
+
+  function litFlowerUrl(file) {
+    if (!file) return '';
+    const cached = litFlowerCache.get(file);
+    if (cached) return cached;
+    if (cached === null) return '';
+    litFlowerCache.set(file, null);
+    const image = new Image();
+    image.onload = () => {
+      const url = clearWhiteFlower(image);
+      if (url) {
+        litFlowerCache.set(file, url);
+        if (controls.flowerArt) {
+          const src = flowerSource();
+          if (controls.flowerArt.getAttribute('src') !== src) controls.flowerArt.src = src;
+        }
+      } else {
+        litFlowerCache.delete(file);
+      }
+    };
+    image.onerror = () => litFlowerCache.delete(file);
+    image.src = 'assets/console/' + file;
+    return '';
+  }
+
+  function clearWhiteFlower(image) {
+    try {
+      const size = LIT_FLOWER_SIZE;
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      const g = canvas.getContext('2d', { willReadFrequently: true });
+      g.drawImage(image, 0, 0, size, size);
+      const frame = g.getImageData(0, 0, size, size);
+      const px = frame.data;
+      const clear = new Uint8Array(size * size);
+      const stack = [];
+      for (let x = 0; x < size; x++) { stack.push(x, (size - 1) * size + x); }
+      for (let y = 0; y < size; y++) { stack.push(y * size, y * size + size - 1); }
+      while (stack.length) {
+        const p = stack.pop();
+        if (clear[p]) continue;
+        const i = p * 4;
+        if (px[i] < 232 || px[i + 1] < 232 || px[i + 2] < 232) continue;
+        clear[p] = 1;
+        px[i + 3] = 0;
+        const x = p % size;
+        if (x > 0) stack.push(p - 1);
+        if (x < size - 1) stack.push(p + 1);
+        if (p >= size) stack.push(p - size);
+        if (p < size * (size - 1)) stack.push(p + size);
+      }
+      // One pixel of white is left where the flood stopped. Fading just those
+      // pixels, and only from the edge inwards, leaves no pale ring on the
+      // plastic and does not touch the bright glow in the middle of the flower.
+      for (let p = 0; p < size * size; p++) {
+        if (clear[p]) continue;
+        const x = p % size;
+        const edge = (x > 0 && clear[p - 1]) || (x < size - 1 && clear[p + 1]) ||
+          (p >= size && clear[p - size]) || (p < size * (size - 1) && clear[p + size]);
+        if (!edge) continue;
+        const i = p * 4;
+        const light = Math.min(px[i], px[i + 1], px[i + 2]);
+        if (light > 214) px[i + 3] = Math.round(px[i + 3] * (255 - light) / 41);
+      }
+      g.putImageData(frame, 0, 0);
+      return canvas.toDataURL('image/png');
+    } catch (error) {
+      return '';
+    }
   }
 
   function bindFlowerButton(button, art) {
@@ -297,9 +444,15 @@
 
   function buildConsoleControls() {
     if (!consoleEl) return;
-    const coinSlot = document.createElement('div');
+    // The slot in the right rail is the way to the multiplier coins: a tap asks
+    // whether to spend one for the day.
+    const coinSlot = document.createElement('button');
+    coinSlot.type = 'button';
     coinSlot.className = 'console-coin-slot';
-    coinSlot.setAttribute('aria-hidden', 'true');
+    coinSlot.setAttribute('aria-label', 'Multiplier coins');
+    coinSlot.addEventListener('click', () => {
+      if (typeof window.openMultiplierCoinPrompt === 'function') window.openMultiplierCoinPrompt();
+    });
     consoleEl.appendChild(coinSlot);
     controls.coinSlot = coinSlot;
 
@@ -370,6 +523,8 @@
   function placeConsoleControls() {
     if (!controls.flower) return;
     placeBox(controls.coinSlot, COIN_BOX);
+    // The coin run's frames are lined up on the slot, so they follow its box.
+    placeBox(coinRunFrame, COIN_RUN_BOX);
     placeBox(controls.volume, VOLUME_BOX);
     placeBox(controls.icons.sound, SOUND_BOX);
     placeBox(controls.icons.mute, MUTE_BOX);
@@ -397,7 +552,8 @@
   function applyShellTheme() {
     const theme = SHELLS[shellId] || SHELLS.lilac;
     shellArt.src = 'assets/console/shells/' + shellId + '/shell.png';
-    buttonPlate.src = 'assets/console/shells/' + shellId + '/button-plate.png';
+    // The plate behind the eight keys, in that colour's own pack.
+    buttonPlate.src = 'assets/console/shells/' + (theme.plate || 'console_pink.png');
     consoleEl.style.setProperty('--shell-bezel', theme.bezel);
     consoleEl.dataset.shell = shellId;
     document.documentElement.dataset.shell = shellId;
@@ -590,9 +746,12 @@
     }
 
     consoleEl.dataset.consoleScale = s.toFixed(4);
+    // The key plate sits under the eight keys, with its wells lined up on them.
+    placeBox(buttonPlate, PLATE_BOX);
     placeTracks();
     applySlider();
     placeConsoleControls();
+    alignConsoleTheme();
     if (typeof resizeRoom === 'function') resizeRoom();
     if (typeof renderChainCharms === 'function') renderChainCharms();
   }
@@ -610,11 +769,10 @@
       el.style.borderImageWidth = cap + 'px 0';
       el.style.boxSizing = 'border-box';
     }
-    // The grooves sit just inside the screen hole, at the same width as
-    // before, so they do not run onto the bezel.
-    const trackInset = 6;
-    place(leftTrack, MAIN.x + trackInset);
-    place(rightTrack, MAIN.r - GROOVE_W - trackInset);
+    // The grooves run down the bezel strips beside the display, outside the
+    // screen hole, so they are never over the picture.
+    place(leftTrack, GROOVE_LEFT_X);
+    place(rightTrack, GROOVE_RIGHT_X);
   }
 
   function applySlider() {
@@ -648,10 +806,11 @@
       trayEl.style.visibility = jarH < 8 ? 'hidden' : 'visible';
     }
     const hitTop = seam - HIT_H / 2 + gripJolt / Math.max(s, 0.0001);
-    // The bar stays inside the screen hole, so both ends are on the display
-    // and the bezel cannot cut them off.
-    const barX = MAIN.x + 2;
-    const barW = MAIN.r - MAIN.x - 4;
+    // The bar runs from one groove to the other, so both of its ends sit in the
+    // bezel strips and the divider is as wide as the display between them. It is
+    // drawn in CSS at the element's width, so widening it stretches nothing.
+    const barX = GROOVE_LEFT_X;
+    const barW = (GROOVE_RIGHT_X + GROOVE_W) - GROOVE_LEFT_X;
     if (sliderEl) {
       sliderEl.style.left = Math.round(barX * s) + 'px';
       sliderEl.style.top = Math.round(hitTop * s) + 'px';
@@ -682,6 +841,9 @@
         if (typeof resizeRoom === 'function') resizeRoom();
       });
     }
+    // The panels change size as the divider moves, so the wallpaper is lined up
+    // with them again each time.
+    alignConsoleTheme();
   }
 
   function reducedMotion() {
@@ -934,6 +1096,24 @@
       if (source.style.animationPlayState) el.style.animationPlayState = source.style.animationPlayState;
       el.style.imageRendering = source.style.imageRendering || '';
     });
+    alignConsoleTheme();
+  }
+
+  // The wallpaper repeats behind the header, the room and the jar tray, which are
+  // three separate panels. Each sheet is shifted by its panel's place in the
+  // console, so one tile grid runs through all of them and the pattern is not cut
+  // where the room screen meets the tray behind the jars.
+  function alignConsoleTheme() {
+    const sheets = document.querySelectorAll('.console-theme-sheet');
+    if (!sheets.length || !consoleEl) return;
+    const base = consoleEl.getBoundingClientRect();
+    sheets.forEach(function (el) {
+      const panel = el.parentElement;
+      if (!panel) return;
+      const box = panel.getBoundingClientRect();
+      const next = (-Math.round(box.left - base.left)) + 'px ' + (-Math.round(box.top - base.top)) + 'px';
+      if (el.style.backgroundPosition !== next) el.style.backgroundPosition = next;
+    });
   }
 
   if (typeof applyInterfaceTheme === 'function') {
@@ -1011,6 +1191,8 @@
   window.DreamConsole = {
     layout: layout,
     setShellColour: setShellColour,
+    // The daily bloom is ready: light the flower button in the shell's own colour.
+    setFlowerReady: setFlowerReady,
     getShellColour: function () { return shellId; },
     shells: SHELLS,
     metrics: function () {

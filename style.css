@@ -329,27 +329,6 @@ button.primary {
 }
 #roomview::-webkit-scrollbar { display: none; }
 #roomcv { display: block; flex: 0 0 auto; margin: 0 auto; max-width: none; max-height: none; touch-action: none; }
-.room-pan {
-  position: absolute;
-  top: 50%;
-  z-index: 7;
-  width: 34px;
-  height: 46px;
-  padding: 0;
-  transform: translateY(-50%);
-  border: 2px solid rgba(198, 168, 214, 0.9);
-  border-radius: 12px;
-  background: rgba(255, 253, 253, 0.74);
-  color: #6b4f7a;
-  font-size: 22px;
-  font-weight: 800;
-  line-height: 1;
-  backdrop-filter: blur(3px);
-}
-.room-pan-left { left: 4px; }
-.room-pan-right { right: 4px; }
-.room-pan:disabled { opacity: 0.32; }
-.room-pan.hidden { display: none; }
 /* Decorate borrows the console's top screen the way dress up does: the furniture
    scroller lives up there with the category keys on the console's buttons, so the
    lower screen holds nothing but the room. */
@@ -643,27 +622,9 @@ button.primary {
   background: rgba(255, 255, 255, 0.86);
 }
 #profiletab { position: relative; }
-/* A full star jar lights up the Profile key itself instead of adding a dot
-   beside it. The lit artwork is cropped from a 2400×1587 sheet, where the key
-   sits at x 347, y 246 and is 1752×1139; the face keeps its own background, so
-   this is laid over it rather than replacing it. It sits under the key's icon
-   (see .console-key-icon in console.css), so the smiley stays visible on top of
-   the glow rather than being covered by it. */
-#console #profiletab.has-star .console-key-face::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  background-image: url('assets/console/Lit up button.png') !important;
-  background-repeat: no-repeat !important;
-  background-size: 136.986% 139.333% !important;
-  background-position: 53.549% 54.911% !important;
-  image-rendering: auto;
-  pointer-events: none;
-}
-/* While dress up borrows the keys for its clothing categories the key is not
-   Profile any more, so the lit-up jar has no business showing on it. */
-#console #screen-nav.dress-category-mode #profiletab.has-star .console-key-face::before { display: none; }
+/* A bloom that is ready to collect lights the console's flower button in the
+   shell's own colour (see setFlowerReady in console.js), so the Profile key
+   carries no glow of its own any more. */
 /* The daily flower pot. The pot is one picture and the flower is a separate
    sheet of eight growth stages. The box is a crop of the pot picture's own
    frame (773 x 1559 art units): the pot, plus the tallest flower standing above

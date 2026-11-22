@@ -81,7 +81,7 @@
     <button id="tasktab" class="screen-tab console-key" type="button" data-console-slot="5" aria-label="Tasks"><span class="console-key-shadow" aria-hidden="true"></span><span class="console-key-face"><img class="console-key-icon" src="assets/Button%20Icons/Tasks%20Button%20Icon.png" alt="" aria-hidden="true" draggable="false"><span class="console-key-label"></span></span></button>
     <button id="shoptab" class="screen-tab console-key" type="button" data-console-slot="6" aria-label="Shop"><span class="console-key-shadow" aria-hidden="true"></span><span class="console-key-face"><img class="console-key-icon" src="assets/Button%20Icons/Shop%20button%20icon.png" alt="" aria-hidden="true" draggable="false"><span class="console-key-label"></span></span></button>
     <button id="decortab" class="screen-tab console-key" type="button" data-console-slot="7" aria-label="Decorate"><span class="console-key-shadow" aria-hidden="true"></span><span class="console-key-face"><img class="console-key-icon" src="assets/Button%20Icons/Decorate%20Button%20Icon.png" alt="" aria-hidden="true" draggable="false"><span class="console-key-label"></span></span></button>
-    <button id="profiletab" class="screen-tab console-key" type="button" data-console-slot="8" aria-label="Profile"><span class="console-key-shadow" aria-hidden="true"></span><span class="console-key-face"><img class="console-key-icon" src="assets/Button%20Icons/Profile%20Button%20Icon.png" alt="" aria-hidden="true" draggable="false"><span class="console-key-label"></span></span></button>
+    <button id="profiletab" class="screen-tab console-key" type="button" data-console-slot="8" aria-label="Profile"><span class="console-key-shadow" aria-hidden="true"></span><span class="console-key-face"><img class="console-key-icon" src="assets/Button%20Icons/Key%20Icon.png" alt="" aria-hidden="true" draggable="false"><span class="console-key-label"></span></span></button>
   </nav>
   <div id="screen-nav-scroll" aria-hidden="true"><div id="screen-nav-scroll-thumb"></div></div>
   <div id="console-screen">
@@ -91,8 +91,6 @@
       <div id="roomview">
         <canvas id="roomcv"></canvas>
       </div>
-      <button id="roompan-left" class="room-pan room-pan-left" type="button" aria-label="Scroll the room left">‹</button>
-      <button id="roompan-right" class="room-pan room-pan-right" type="button" aria-label="Scroll the room right">›</button>
       <button id="roomup" class="room-floor-control room-floor-up" type="button">↑ 500</button>
       <button id="roomdown" class="room-floor-control room-floor-down hidden" type="button">↓</button>
       <div id="decor-room-actions" class="hidden">
@@ -390,6 +388,17 @@
     </div>
   </section>
     </div>
+    <div id="multiplier-coin-prompt" class="hidden" role="dialog" aria-modal="true" aria-labelledby="multiplier-coin-prompt-title" aria-describedby="multiplier-coin-prompt-copy">
+      <section class="multiplier-coin-prompt-card">
+        <h2 id="multiplier-coin-prompt-title">Multiplier Coins</h2>
+        <p id="multiplier-coin-prompt-copy"></p>
+        <div class="multiplier-coin-prompt-actions">
+          <button id="multiplier-coin-prompt-no" type="button">No</button>
+          <button id="multiplier-coin-prompt-yes" class="primary" type="button">Yes</button>
+        </div>
+        <button id="multiplier-coin-prompt-ok" class="primary hidden" type="button">I will!</button>
+      </section>
+    </div>
     <div id="variant-picker" class="variant-picker hidden" role="dialog" aria-modal="true" aria-labelledby="variant-picker-title">
       <section class="variant-picker-card">
         <h2 id="variant-picker-title">Choose a colour</h2>
@@ -424,6 +433,9 @@
     <span class="console-round-face console-round-save" aria-hidden="true"></span>
   </button>
   <button id="console-keychain" type="button" aria-label="Keychain"><span id="console-keychain-charms" class="console-keychain-charms" aria-hidden="true" hidden></span><img id="console-keychain-top" class="console-keychain-top" src="assets/console/Chain top layer.png" alt="" aria-hidden="true" draggable="false"></button>
+  <div id="multiplier-coin-play" class="hidden" aria-hidden="true">
+    <img id="multiplier-coin-play-frame" alt="" draggable="false">
+  </div>
   </div>
 </div>
 
