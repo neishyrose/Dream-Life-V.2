@@ -827,16 +827,15 @@ body.theme-on #console-jar-tray {
   backdrop-filter: none !important;
 }
 
-/* No caption sits under the icons. They have different proportions (a mug, a
-   heart jar, a speech bubble and a diamond), so each is fitted to the tray's
-   height and keeps its own width: that way they all stand the same size and no
-   width cap can stretch a wide one past the bottom of the tray. */
+/* No caption sits under the icons. They are square badges, fitted to the
+   tray's height with their own width, so the row never stretches them. */
 #console-jar-tray .njar {
   width: auto;
   height: 100%;
   max-width: 100%;
   aspect-ratio: auto;
   object-fit: contain;
+  image-rendering: pixelated;
 }
 
 #console-grip {

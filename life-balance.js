@@ -5,8 +5,9 @@
    LIFE_BALANCE below. The rest of the game reads this object; it does
    not keep a second copy of the payout table.
 
-   Daily goals only ever fill. They reset at the player's wake-up time
-   and nothing about a low bar drains energy or blocks a real task.
+   Daily jars only ever fill, and only from furniture. They reset at the
+   player's wake-up time. Nothing about a low jar drains energy or blocks
+   a real task.
    ============================================================ */
 'use strict';
 
@@ -19,8 +20,7 @@ const LIFE_BALANCE = {
   // 6 * 60 = 6:00 in the morning.
   defaultWakeMinutes: 6 * 60,
 
-  // How a finished real task fills its bar, by effort (1 low, 2 medium, 3 high).
-  // A bar holds 100. Two medium tasks, or one high and a small one, finish it.
+  // Kept for older notes. Tasks no longer pour into a jar.
   barFill: { 1: 25, 2: 40, 3: 60 },
 
   // Habit days fill the matching bar. Water and steps fill in proportion
@@ -61,8 +61,8 @@ const LIFE_BALANCE = {
   // Each effort can roll multiplierChance for one multiplier coin.
   rewards: {
     1: { coins: 8, energy: 2, xp: 10, multiplierChance: 0.03 },
-    2: { coins: 12, energy: 0, xp: 20, multiplierChance: 0.05 },
-    3: { coins: 18, energy: 0, xp: 35, multiplierChance: 0.08 },
+    2: { coins: 12, energy: 3, xp: 20, multiplierChance: 0.05 },
+    3: { coins: 18, energy: 4, xp: 35, multiplierChance: 0.08 },
   },
 
   // Unused multiplier coins kept for another day. A save that already
@@ -107,10 +107,12 @@ const LIFE_BALANCE = {
   // Energy comes back on its own and is only spent on in-room hobbies.
   energyRegenMs: 15 * 60 * 1000,
 
-  // In-room practice. These actions do not fill daily bars.
+  // Hobby practice builds a skill and does not fill a jar.
   hobbyEnergyCost: 4,
   hobbySkillXp: 25,
-  roomActionEnergyCost: 2,
+  // One use of a mood piece. Low, medium (and no morning check-in), high.
+  // A jar that is already full does not charge this.
+  needUseCost: { low: 2, medium: 3, high: 4 },
 
   // Task streak milestones. After day 14 the +100 coin gift repeats every 7 days.
   streakMilestones: [
@@ -121,6 +123,7 @@ const LIFE_BALANCE = {
   streakRepeatAfter: 14,
   streakRepeatEvery: 7,
   streakRepeatCoins: 100,
+  streakRepeatEnergy: 6,
 
   // One automatic streak save per calendar week (Monday to Sunday).
   // It covers a single missed day.
@@ -174,34 +177,31 @@ const LIFE_BALANCE = {
   lowDayWelcome: 'Gentle morning. Do what you can manage, and that is plenty.',
 
   // Bump this if the goal migration below needs to run again.
-  // 2 is the four bars: Health, Comfort, Social, Hygiene.
-  // 3 stores each one as a jar: 0 empty, 50 half, 100 full.
-  goalsSaveVersion: 3,
+  // 3 stores each jar as 0 empty, 50 half, 100 full.
+  // 4 retires Health, brings Fun back, and stops tasks from filling jars.
+  goalsSaveVersion: 4,
 
   // Diary entries kept for a future diary screen.
   dayHistoryLimit: 45,
 };
 
 const GOAL_BARS = [
-  ['health', 'Health', '#E2A3B3'],
   ['comfort', 'Comfort', '#B49CCA'],
+  ['fun', 'Fun', '#E2B15A'],
   ['social', 'Social', '#88BED9'],
   ['hygiene', 'Hygiene', '#589E75'],
 ];
 
-// Older bars, including the first five daily goals, fold into the four above.
+// Older bars fold into the four above. Health is retired and is not poured
+// into Fun, so a full Health jar does not arrive as a full Fun jar.
 const LEGACY_GOAL = {
-  hunger: 'health',
-  hydration: 'health',
-  active: 'health',
-  fun: 'comfort',
+  fun: 'fun',
   cosy: 'comfort',
   comfort: 'comfort',
   heart: 'social',
   social: 'social',
   tidy: 'hygiene',
   hygiene: 'hygiene',
-  health: 'health',
 };
 
 const GOAL_IDS = GOAL_BARS.map(([id]) => id);
@@ -247,7 +247,7 @@ function wakeDayKey(date = new Date()) {
 }
 
 function emptyGoalBars() {
-  return { health: 0, comfort: 0, social: 0, hygiene: 0 };
+  return { comfort: 0, fun: 0, social: 0, hygiene: 0 };
 }
 
 function freshDailyGoals() {
@@ -328,7 +328,7 @@ function defaultGoalCategory(task, kind) {
   if (kind === 'habit') return categoryForHabit(task);
   const title = String((task && (task.title || task.name)) || '').toLowerCase();
   const keywords = LIFE_BALANCE.taskCategoryKeywords || {};
-  const match = ['hygiene', 'health', 'social', 'comfort'].find((id) =>
+  const match = ['hygiene', 'fun', 'social', 'comfort'].find((id) =>
     (keywords[id] || []).some((word) => title.includes(word)));
   return match || 'comfort';
 }
@@ -348,8 +348,8 @@ function categoryForPersonalTask(task) {
 function foldGoalBars(source) {
   const read = (key) => clampNeedValue(source && source[key]);
   return {
-    health: Math.max(read('health'), read('hunger'), read('hydration'), read('active')),
-    comfort: Math.max(read('comfort'), read('cosy'), read('fun')),
+    comfort: Math.max(read('comfort'), read('cosy')),
+    fun: read('fun'),
     social: Math.max(read('social'), read('heart')),
     hygiene: Math.max(read('hygiene'), read('tidy')),
   };
@@ -669,9 +669,7 @@ function listOpenPlanTasks(now) {
   return items;
 }
 
-// A mood jar fills halfway on the first linked task and the rest of the way
-// on the second. A third task on that mood does not pour into the star jar,
-// so a plan keeps at most two tasks on each mood.
+// Kept from when tasks filled the jars. The morning plan no longer uses it.
 function addVariedPlanTasks(picked, pool, count) {
   const cap = 2;
   const seen = new Set(picked.map((item) => item.key));
@@ -728,15 +726,19 @@ function suggestEnergyPlan(level) {
   const min = Math.max(0, Math.floor(Number(spec.min) || 0));
   const max = Math.max(min, Math.floor(Number(spec.max) || min));
   const jarSteps = starJarNeededForLevel(level);
-  const picked = [];
+  // Tasks no longer fill jars, so the plan does not spread itself across moods.
+  // Its length still aims at the flower, because those tasks are what pay for
+  // the furniture uses that grow it.
+  let picked;
   if (matching.length >= min) {
-    // Stay on the matching tag up to the day's maximum. If those tasks
-    // are too few, or too many share one mood, borrow just enough other
-    // tags for the star jar.
-    addVariedPlanTasks(picked, matching, Math.min(max, matching.length));
-    if (picked.length < jarSteps) addVariedPlanTasks(picked, rest, jarSteps);
+    picked = matching.slice(0, Math.min(max, matching.length));
+    if (picked.length < jarSteps) {
+      rest.forEach((item) => {
+        if (picked.length < jarSteps) picked.push(item);
+      });
+    }
   } else {
-    addVariedPlanTasks(picked, pool, Math.min(max, Math.max(min, jarSteps)));
+    picked = pool.slice(0, Math.min(max, Math.max(min, jarSteps)));
   }
   return picked.map(planRecordFromTask);
 }
@@ -923,6 +925,16 @@ function starJarNeeded() {
   const day = S && S.energyCheckIn;
   const level = day && day.day === wakeDayKey() ? day.level : '';
   return starJarNeededForLevel(level);
+}
+
+// What one furniture use costs today. No morning check-in uses the medium cost.
+function needUseEnergyCost() {
+  const costs = LIFE_BALANCE.needUseCost || { low: 2, medium: 3, high: 4 };
+  const day = S && S.energyCheckIn;
+  const level = day && day.day === wakeDayKey() ? day.level : '';
+  if (level === 'low') return costs.low;
+  if (level === 'high') return costs.high;
+  return costs.medium;
 }
 
 // The daily jar became a flower pot: -1 is an empty pot with only soil, and 0
@@ -1131,19 +1143,17 @@ function grantSurpriseCoins(ledger, guaranteed) {
   return award;
 }
 
-// Called once when a real task actually finishes. Fills the bar, then
-// pays combo and surprise coins onto the same snapshot so untick can revoke them.
+// Called once when a real task actually finishes. Pays coins onto the same
+// snapshot so untick can revoke them. The jars are not part of this.
 function noteFullTaskCompletion(task, category, snapshot) {
   if (!S || !snapshot) return snapshot;
   const goals = ensureGoalDay();
-  const key = goalCategory(category, 'heart');
   const scale = task && Number.isFinite(Number(task.payoutScale)) ? Number(task.payoutScale) : 1;
   noteRealTaskTick();
   if (task && task.goalCredit && task.goalCreditDay === S.goalsDay) return snapshot;
 
-  // One completed task linked to this mood. The old point table still
-  // decides that the fill is real; the jar only has empty, half, and full.
-  let filled = fillGoalBar(key, taskBarFill(task && (task.energyLevel || task.energy)));
+  // Jars fill from furniture, not from ticking a task. A low morning still
+  // pays its one kindness on the first finished task. Unticking gives it back.
   let lowDayComfort = 0;
   let lowDayComfortAward = null;
   const checkIn = S.energyCheckIn;
@@ -1155,12 +1165,10 @@ function noteFullTaskCompletion(task, category, snapshot) {
     if (lowDayComfort && typeof toast === 'function') toast(lowDayComfortText(lowDayComfort));
   }
   goals.tasksDone = Math.max(0, Math.floor(Number(goals.tasksDone) || 0)) + 1;
-  goals.categoryCounts = goals.categoryCounts && typeof goals.categoryCounts === 'object' ? goals.categoryCounts : {};
-  goals.categoryCounts[key] = (goals.categoryCounts[key] || 0) + 1;
   snapshot.goalCounted = true;
-  snapshot.goalCategory = key;
+  snapshot.goalCategory = '';
   snapshot.goalDay = S.goalsDay;
-  snapshot.barFilled = filled;
+  snapshot.barFilled = 0;
   snapshot.lowDayComfort = lowDayComfort;
   snapshot.coinAwards = Array.isArray(snapshot.coinAwards) ? snapshot.coinAwards : [];
   if (lowDayComfortAward && lowDayComfort) {
@@ -1175,7 +1183,6 @@ function noteFullTaskCompletion(task, category, snapshot) {
 
   if (!(scale > 0)) return snapshot;
   const ledger = ensureRewardLedger();
-  const distinct = Object.keys(goals.categoryCounts).filter((name) => goals.categoryCounts[name] > 0).length;
   if (goals.tasksDone >= LIFE_BALANCE.comboTaskCount && !goals.comboTasksClaimed) {
     goals.comboTasksClaimed = true;
     snapshot.comboTasks = true;
@@ -1185,38 +1192,13 @@ function noteFullTaskCompletion(task, category, snapshot) {
     if (typeof toast === 'function') toast('Three tasks done today. +' + award.coins + ' coins');
     if (window.GameAudio) GameAudio.play('combo', { musical: true });
   }
-  let varietySurprise = false;
-  if (distinct >= LIFE_BALANCE.comboCategoryCount && !goals.comboVarietyClaimed) {
-    goals.comboVarietyClaimed = true;
-    snapshot.comboVariety = true;
-    const energy = LIFE_BALANCE.comboVarietyEnergy;
-    if (typeof ENERGY_MAX === 'number') {
-      S.energy = Math.min(ENERGY_MAX, (Number(S.energy) || 0) + energy);
-    } else {
-      S.energy = (Number(S.energy) || 0) + energy;
-    }
-    snapshot.energy = (Number(snapshot.energy) || 0) + energy;
-    if (window.GameAudio) GameAudio.play('energy', { volume: 0.55, delay: 90 });
-    const award = grantSurpriseCoins(ledger, true);
-    varietySurprise = !!award;
-    if (award) {
-      snapshot.coins = (Number(snapshot.coins) || 0) + award.coins;
-      snapshot.coinAwards.push(award);
-    }
-    if (typeof toast === 'function') {
-      toast('Three kinds of care today. +' + energy + ' energy' + (award ? ' and a +' + award.coins + ' coin surprise' : ''));
-    }
-    if (window.GameAudio && !snapshot.comboTasks) GameAudio.play('combo', { musical: true });
-  }
-  if (!varietySurprise) {
-    const award = grantSurpriseCoins(ledger, false);
-    if (award) {
-      snapshot.surprise = true;
-      snapshot.coins = (Number(snapshot.coins) || 0) + award.coins;
-      snapshot.coinAwards.push(award);
-      if (typeof toast === 'function') toast('A little surprise. +' + award.coins + ' coins');
-      if (window.GameAudio) GameAudio.play('surprise', { musical: true });
-    }
+  const award = grantSurpriseCoins(ledger, false);
+  if (award) {
+    snapshot.surprise = true;
+    snapshot.coins = (Number(snapshot.coins) || 0) + award.coins;
+    snapshot.coinAwards.push(award);
+    if (typeof toast === 'function') toast('A little surprise. +' + award.coins + ' coins');
+    if (window.GameAudio) GameAudio.play('surprise', { musical: true });
   }
   return snapshot;
 }
@@ -1258,7 +1240,6 @@ function habitFillTarget(goal) {
 function onHabitProgress(goal, record, dateKey) {
   if (!S || !goal || !record) return;
   ensureGoalDay();
-  const category = categoryForHabit(goal);
   const target = Math.max(1, Number(goal.target) || 1);
   const countedTypes = { water: true, steps: true, protein: true };
   let fraction = 0;
@@ -1275,13 +1256,7 @@ function onHabitProgress(goal, record, dateKey) {
     record.goalApplied = applied + delta;
     if (goal.type === 'water' && window.GameAudio) GameAudio.play('water', { volume: 0.7 });
   }
-  // Partial progress stays on the same jar. The stage changes once,
-  // when the habit is actually finished.
-  const habitComplete = record.status === 'complete' || fraction >= 1;
-  if (habitComplete && !record.moodJarApplied) {
-    record.moodJarApplied = true;
-    fillGoalBar(category, Math.max(1, habitFillTarget(goal)));
-  }
+  // Habits keep their own streak and weekly coins. They do not fill a jar.
   const today = balanceDateKey(new Date());
   if (record.status === 'complete' && dateKey === today && !record.streakNoted) {
     record.streakNoted = true;
@@ -1396,7 +1371,7 @@ function streakMilestoneList(count) {
   const every = LIFE_BALANCE.streakRepeatEvery;
   if (count > after && every > 0) {
     for (let day = after + every; day <= count; day += every) {
-      rewards.push({ days: day, coins: LIFE_BALANCE.streakRepeatCoins, energy: 0 });
+      rewards.push({ days: day, coins: LIFE_BALANCE.streakRepeatCoins, energy: LIFE_BALANCE.streakRepeatEnergy });
     }
   }
   return rewards;
@@ -1408,7 +1383,7 @@ function upcomingStreakMilestone(count) {
   const nextRepeat = count < after + every
     ? after + every
     : after + every * (Math.floor((count - after) / every) + 1);
-  return { days: nextRepeat, coins: LIFE_BALANCE.streakRepeatCoins, energy: 0 };
+  return { days: nextRepeat, coins: LIFE_BALANCE.streakRepeatCoins, energy: LIFE_BALANCE.streakRepeatEnergy };
 }
 
 window.LIFE_BALANCE = LIFE_BALANCE;
@@ -1438,6 +1413,7 @@ window.lifeGoals = {
   isLowEnergyDay,
   ensureStarJar,
   starJarNeeded,
+  needUseEnergyCost,
   starJarImageLevel,
   syncStarJarSurprise,
   claimStarJarReward,

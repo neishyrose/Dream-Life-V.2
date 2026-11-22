@@ -811,12 +811,7 @@
     });
     energySelect.value = typeof taskEnergyTag === 'function' ? taskEnergyTag(existing ? existing.energy : 'low') : 'low';
     energyLabelElement.appendChild(energySelect);
-    const goalLabelElement = document.createElement('label');
-    goalLabelElement.className = 'cleaning-edit-field';
-    goalLabelElement.textContent = 'Mood bar';
-    const goalSelect = makeGoalBarSelect(existing && existing.goalCategory, 'cleaning', existing ? existing.title : '');
-    goalLabelElement.appendChild(goalSelect);
-    settings.append(roomLabelElement, energyLabelElement, goalLabelElement);
+    settings.append(roomLabelElement, energyLabelElement);
     form.appendChild(settings);
 
     const frequencyLabel = document.createElement('label');
@@ -940,7 +935,6 @@
         title,
         roomId: roomSelect.value,
         energy: typeof taskEnergyTag === 'function' ? taskEnergyTag(energySelect.value) : energySelect.value,
-        goalCategory: goalSelect.value,
         frequency,
         intervalMs,
         rewardStepCount: texts.length,

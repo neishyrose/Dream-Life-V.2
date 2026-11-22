@@ -1007,10 +1007,8 @@ button.star-jar-stage .star-jar-flower.is-lifting {
 }
 .need { display: grid; justify-items: center; width: 100%; min-width: 0; }
 /* The PNG already has a transparent background. Do not key it out.
-   The mood icons are a mug, a heart jar, a speech bubble and a diamond, so their
-   proportions differ from each other. Each one is fitted inside the same square
-   box instead of being drawn at a fixed width, which would make the squatter
-   icons look bigger than the tall ones. */
+   Each icon is a square badge. It sits inside the same square and keeps its
+   own pixels: nearest-neighbour, and contain so nothing is squashed. */
 .njar {
   display: block;
   width: min(120px, 100%);
@@ -1018,7 +1016,7 @@ button.star-jar-stage .star-jar-flower.is-lifting {
   height: auto;
   object-fit: contain;
   background: transparent;
-  image-rendering: auto;
+  image-rendering: pixelated;
   pointer-events: none;
   user-select: none;
 }
