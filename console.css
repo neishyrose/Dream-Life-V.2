@@ -1018,12 +1018,65 @@ body.theme-on #console-jar-tray {
   outline-offset: 2px;
 }
 
-/* The shell is the page. Dialogs still cover the viewport. */
+/* The shell is the page. Morning dialogs still cover the viewport.
+   The furniture menu and toasts are moved into the display (see console.js)
+   so they sit in the screen hole and the bezel paints over their edges. */
 #popupback,
 #settings-backdrop,
 .energy-checkin-backdrop,
 .welcome-back-backdrop {
   overscroll-behavior: contain;
+}
+
+#console-screen #popupback {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  display: flex;
+  align-items: flex-end;
+  justify-content: stretch;
+  box-sizing: border-box;
+  overflow: hidden;
+  /* Clears the divider that sits on the bottom edge of this opening. */
+  padding: 8px 8px calc(24 * var(--s, 0.33) * 1px);
+  overscroll-behavior: none;
+}
+
+#console-screen #popup {
+  width: 100%;
+  max-height: 100%;
+  box-sizing: border-box;
+  margin: 0;
+  overflow: hidden;
+  border-radius: 18px 18px 0 0;
+  padding: 12px 12px 14px;
+}
+
+#console-screen #popupback.floor-purchase-back {
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+}
+
+#console-screen #popup.floor-purchase-confirm {
+  width: min(100% - 16px, 320px);
+  max-height: calc(100% - 24px);
+}
+
+#console-screen #toasts {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 8px;
+  z-index: 9;
+  max-height: 40%;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+#console-screen .toast {
+  max-width: 100%;
+  text-align: center;
 }
 
 .console-theme {

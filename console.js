@@ -952,6 +952,15 @@
     else overlay.setAttribute('hidden', '');
   }
 
+  // The furniture sheet and the toasts belong to the display, not the phone.
+  // The screen clips them, so they cannot cover the shell or scroll the page.
+  if (screenEl) {
+    ['popupback', 'toasts'].forEach(function (id) {
+      const el = document.getElementById(id);
+      if (el && el.parentElement !== screenEl) screenEl.appendChild(el);
+    });
+  }
+
   lockPortrait();
   document.addEventListener('pointerdown', lockPortrait);
   window.addEventListener('orientationchange', syncPortrait);
