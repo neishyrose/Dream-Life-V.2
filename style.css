@@ -2928,11 +2928,12 @@ body.theme-on .task-controls {
 }
 .collection-style .settings-shell-choice {
   display: grid;
-  justify-items: center;
-  gap: 3px;
+  align-content: start;
+  justify-items: stretch;
+  gap: 2px;
   min-width: 0;
   margin: 0;
-  padding: 4px 1px 5px;
+  padding: 0 0 3px;
   border-color: var(--muted-amethyst);
   background: var(--warm-parchment);
   box-shadow: 2px 2px 0 #B49CCA !important;
@@ -2940,10 +2941,15 @@ body.theme-on .task-controls {
   line-height: 1.15;
 }
 .collection-style .settings-shell-swatch {
+  display: block;
   width: 100%;
+  height: auto;
   max-width: none;
-  max-height: 58px;
-  aspect-ratio: 3 / 4;
+  max-height: none;
+  aspect-ratio: auto;
+  object-fit: contain;
+  image-rendering: auto;
+  align-self: start;
 }
 .collection-style .settings-shell-name {
   color: var(--deep-plum);
@@ -3019,10 +3025,31 @@ body.theme-on .task-controls {
   line-height: 1.2;
 }
 .collection-style-note {
-  margin: 6px 0 0;
+  margin: 4px 0 0;
   color: var(--deep-plum);
   font-size: 8px;
   line-height: 1.35;
+}
+.collection-wallpaper-motion {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  flex: none;
+}
+.collection-wallpaper-motion button {
+  margin: 0;
+  padding: 6px 4px;
+  border-color: var(--muted-amethyst);
+  background: var(--warm-parchment);
+  box-shadow: 2px 2px 0 #B49CCA !important;
+  color: var(--deep-plum);
+  font-size: 9px;
+}
+.collection-wallpaper-motion button[aria-checked="true"] {
+  border-color: var(--soft-berry);
+  background: var(--light-pastel);
+  box-shadow: inset 0 0 0 2px #9F6274 !important;
+  color: var(--midnight-rose);
 }
 .collection-wallpaper-pager {
   display: flex;

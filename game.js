@@ -2468,6 +2468,10 @@ function initProfile() {
   const wallpaperNext = $('#collection-wallpaper-next');
   if (wallpaperPrev) wallpaperPrev.onclick = () => stepWallpaperPage(-1);
   if (wallpaperNext) wallpaperNext.onclick = () => stepWallpaperPage(1);
+  const wallpaperMoving = $('#wallpaper-motion-moving');
+  const wallpaperStill = $('#wallpaper-motion-still');
+  if (wallpaperMoving) wallpaperMoving.onclick = () => setWallpaperMotion(true);
+  if (wallpaperStill) wallpaperStill.onclick = () => setWallpaperMotion(false);
   const consoleScreen = document.getElementById('console-screen');
   if (consoleScreen && typeof ResizeObserver === 'function' && !consoleScreen.dataset.wallpaperFit) {
     consoleScreen.dataset.wallpaperFit = '1';
@@ -3680,6 +3684,7 @@ function wallpaperThemesInCollection() {
 
 function renderStyleCollection() {
   syncShellColourControls();
+  syncInterfaceThemeControls();
   renderWallpaperGrid();
 }
 
@@ -10701,11 +10706,25 @@ function syncInterfaceThemeControls() {
     button.setAttribute('aria-checked', selected ? 'true' : 'false');
     button.classList.toggle('on', selected);
   });
-  const motion = document.getElementById('settings-theme-motion');
-  if (motion) {
-    motion.checked = !!choice.movingBackground;
-    motion.title = choice.movingBackground ? 'The wallpaper drifts up' : 'The wallpaper sits still';
+  const moving = !!choice.movingBackground;
+  const movingButton = document.getElementById('wallpaper-motion-moving');
+  const stillButton = document.getElementById('wallpaper-motion-still');
+  if (movingButton) {
+    movingButton.setAttribute('aria-checked', moving ? 'true' : 'false');
+    movingButton.classList.toggle('on', moving);
   }
+  if (stillButton) {
+    stillButton.setAttribute('aria-checked', moving ? 'false' : 'true');
+    stillButton.classList.toggle('on', !moving);
+  }
+}
+
+function setWallpaperMotion(moving) {
+  if (!S) return;
+  getGameSettings().movingBackground = !!moving;
+  syncInterfaceThemeControls();
+  applyInterfaceTheme();
+  save();
 }
 
 function syncShellColourControls() {
@@ -10738,12 +10757,13 @@ function buildShellColourPicker(picker) {
     button.setAttribute('role', 'radio');
     button.setAttribute('aria-checked', 'false');
     button.setAttribute('aria-label', entry.name);
-    const swatch = document.createElement('span');
+    const swatch = document.createElement('img');
     swatch.className = 'settings-shell-swatch';
-    // The page resets every background-image, so the preview has to opt back in.
-    swatch.style.setProperty('background-image', 'url("assets/console/shells/' + entry.id + '/swatch.png")', 'important');
-    swatch.style.setProperty('background-size', 'cover', 'important');
-    swatch.style.setProperty('background-position', 'center', 'important');
+    swatch.alt = '';
+    swatch.draggable = false;
+    swatch.src = 'assets/console/shells/' + entry.id + '/swatch.png';
+    // The shell painting is smooth artwork. Nearest-neighbour is for the pixel tiles.
+    swatch.style.imageRendering = 'auto';
     const label = document.createElement('span');
     label.className = 'settings-shell-name';
     label.textContent = entry.name;
@@ -12511,9 +12531,6 @@ function initSettings() {
         '<input id="waketime" type="time" value="06:00">' +
         '<p class="settings-note">Your mood jars reset at your wake-up time. They only fill up, from real tasks.</p>' +
       '</div>' +
-      '<div class="settings-theme"><span id="settings-theme-label">Background</span><div id="settings-theme-picker" class="settings-theme-picker" role="radiogroup" aria-labelledby="settings-theme-label"></div></div>' +
-      '<label class="settings-toggle" for="settings-theme-motion"><span>Moving background</span><input id="settings-theme-motion" type="checkbox"></label>' +
-      '<div class="settings-shell"><span id="settings-shell-label">Shell colour</span><div id="settings-shell-picker" class="settings-shell-picker" role="radiogroup" aria-labelledby="settings-shell-label"></div></div>' +
     '</div>' +
     '<div class="settings-redeem">' +
       '<label for="settings-gift-code">Redeem a code</label>' +
@@ -12636,9 +12653,6 @@ function initSettings() {
   const musicInput = $('#settings-music');
   const musicToggle = $('#settings-music-enabled');
   const hapticsInput = $('#settings-haptics');
-  const themeMotionInput = $('#settings-theme-motion');
-  buildInterfaceThemePicker($('#settings-theme-picker'));
-  buildShellColourPicker($('#settings-shell-picker'));
   buildShellColourPicker($('#collection-shell-picker'));
   const creditsBody = $('#settings-credits-body');
   if (creditsBody && window.GameAudio) creditsBody.innerHTML = GameAudio.creditsHtml();
@@ -12776,11 +12790,6 @@ function initSettings() {
   });
   hapticsInput.addEventListener('change', () => {
     getGameSettings().haptics = hapticsInput.checked;
-    saveSetting();
-  });
-  themeMotionInput.addEventListener('change', () => {
-    getGameSettings().movingBackground = themeMotionInput.checked;
-    applyInterfaceTheme();
     saveSetting();
   });
   $('#settings-logout').addEventListener('click', () => {
