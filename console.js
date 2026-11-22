@@ -16,13 +16,15 @@
   const HEADER = { x: 162, y: 91, r: 1017, b: 410 };
   const MAIN = { x: 149, y: 868, r: 1028, b: 2376 };
   const TUCK = 3;
-  // The closed stop is the foot of the opening and stays put. The open stop
-  // is lower than it used to be, just above a short jar row, so the travel
-  // is shorter and the circles rest at the bottom with a small gap.
+  // The closed stop is the foot of the opening and stays put. The jar row
+  // keeps that foot, with a small margin under the circles. The open stop
+  // sits above the row, leaving a clear gap between the slider and the jars.
   const SEAM_DOWN = MAIN.b;
   const JAR_BREATH = 24;
   const JAR_ROW = 200;
-  const SEAM_UP = SEAM_DOWN - (JAR_ROW + JAR_BREATH);
+  const JAR_GAP = 80;
+  const JAR_BAND_TOP = SEAM_DOWN - (JAR_ROW + JAR_BREATH);
+  const SEAM_UP = JAR_BAND_TOP - JAR_GAP;
   // Finger travel that matches the on-screen travel on a 393-wide phone.
   const DRAG_TRAVEL = Math.round((SEAM_DOWN - SEAM_UP) * (393 / CANVAS_W));
   const BAR_H = 42;
@@ -597,18 +599,22 @@
       el.style.borderImageWidth = cap + 'px 0';
       el.style.boxSizing = 'border-box';
     }
-    // Inner edge of each groove meets the screen opening, so the bar that
-    // runs between them lands in the grooves.
-    place(leftTrack, MAIN.x - GROOVE_W);
-    place(rightTrack, MAIN.r);
+    // The grooves sit just inside the screen hole, at the same width as
+    // before, so they do not run onto the bezel.
+    const trackInset = 6;
+    place(leftTrack, MAIN.x + trackInset);
+    place(rightTrack, MAIN.r - GROOVE_W - trackInset);
   }
 
   function applySlider() {
     const s = metrics.s;
     const lifted = Math.max(0, Math.min(1, jarAmount));
     const seam = SEAM_UP + (1 - lifted) * (SEAM_DOWN - SEAM_UP);
-    const roomBottom = seam;
-    const jarTop = seam;
+    // The screen fills down to the jars while the slider is still above them,
+    // so the gap under the slider is part of the display. Once the slider
+    // reaches the row, the screen follows it and the row closes up.
+    const roomBottom = Math.max(seam, JAR_BAND_TOP);
+    const jarTop = Math.max(seam, JAR_BAND_TOP);
     const docked = (MAIN.b - seam) < 8;
     if (screenEl) {
       const x = MAIN.x - TUCK;
@@ -631,8 +637,10 @@
       trayEl.style.visibility = jarH < 8 ? 'hidden' : 'visible';
     }
     const hitTop = seam - HIT_H / 2 + gripJolt / Math.max(s, 0.0001);
-    const barX = MAIN.x - GROOVE_W;
-    const barW = (MAIN.r + GROOVE_W) - barX;
+    // The bar stays inside the screen hole, so both ends are on the display
+    // and the bezel cannot cut them off.
+    const barX = MAIN.x + 2;
+    const barW = MAIN.r - MAIN.x - 4;
     if (sliderEl) {
       sliderEl.style.left = Math.round(barX * s) + 'px';
       sliderEl.style.top = Math.round(hitTop * s) + 'px';
