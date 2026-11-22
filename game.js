@@ -1562,6 +1562,7 @@ function normalizeState() {
   // Flowers grown to full bloom, for the collection's Flowers tab.
   S.flowersGrown = Array.isArray(S.flowersGrown)
     ? Array.from(new Set(S.flowersGrown.filter((id) => FLOWERS.some((flower) => flower.id === id)))) : [];
+  if (typeof normalizeUnlockedWallpapers === 'function') normalizeUnlockedWallpapers();
   S.look = S.look && typeof S.look === 'object' ? S.look : {};
   if (typeof S.onboardingComplete !== 'boolean') S.onboardingComplete = true;
   ['hair', 'top', 'dress', 'outerwear', 'bottom', 'tights', 'shoes', 'makeup', 'effect'].forEach((slot) => { if (!S.look[slot]) S.look[slot] = ''; });
@@ -2461,6 +2462,23 @@ function initProfile() {
   if (collectionCharmsTab) collectionCharmsTab.onclick = () => selectCollectionTab('charms');
   const collectionFlowersTab = $('#collection-tab-flowers');
   if (collectionFlowersTab) collectionFlowersTab.onclick = () => selectCollectionTab('flowers');
+  const collectionStyleTab = $('#collection-tab-style');
+  if (collectionStyleTab) collectionStyleTab.onclick = () => selectCollectionTab('style');
+  const wallpaperPrev = $('#collection-wallpaper-prev');
+  const wallpaperNext = $('#collection-wallpaper-next');
+  if (wallpaperPrev) wallpaperPrev.onclick = () => stepWallpaperPage(-1);
+  if (wallpaperNext) wallpaperNext.onclick = () => stepWallpaperPage(1);
+  const wallpaperMoving = $('#wallpaper-motion-moving');
+  const wallpaperStill = $('#wallpaper-motion-still');
+  if (wallpaperMoving) wallpaperMoving.onclick = () => setWallpaperMotion(true);
+  if (wallpaperStill) wallpaperStill.onclick = () => setWallpaperMotion(false);
+  const consoleScreen = document.getElementById('console-screen');
+  if (consoleScreen && typeof ResizeObserver === 'function' && !consoleScreen.dataset.wallpaperFit) {
+    consoleScreen.dataset.wallpaperFit = '1';
+    new ResizeObserver(() => {
+      if (collectionTab === 'style') fitWallpaperPages();
+    }).observe(consoleScreen);
+  }
   renderChainCharms();
   $('#dressuptab').onclick = () => {
     if (!S || profileDressMode) return;
@@ -2856,6 +2874,7 @@ function checkCollectionCardCompletions() {
   }
   S.collectionCompletedCards = Array.from(completed).sort((left, right) => left - right);
   grantPlayerXP(newlyCompleted.length * 25);
+  newlyCompleted.forEach(() => offerWallpaperUnlock('outfitCard'));
   save();
   // Finishing a card opens its prize box only: the collection gift modal used to
   // be queued behind it and popped up again once the prize was collected.
@@ -3189,8 +3208,9 @@ function drawCollectionCardFrame(card) {
   ctx.drawImage(art, 0, 0, width, height);
 }
 
-// The Collection screen has two tabs: the outfit cards and the charms that can
-// hang from the console's chain.
+// The Collection screen has the outfit cards, the charms that can hang from
+// the console's chain, the flowers, and the Style tab (shell colours and
+// wallpapers).
 let collectionTab = 'outfits';
 
 function charmIsOwned(charm) {
@@ -3610,37 +3630,162 @@ function updateCollectionSummary() {
     summary.textContent = grown + ' / ' + FLOWERS.length + ' flowers grown';
     return;
   }
+  if (collectionTab === 'style') {
+    const themes = wallpaperThemesInCollection();
+    const unlocked = themes.filter((theme) => wallpaperUnlocked(theme.id)).length;
+    summary.textContent = unlocked + ' / ' + themes.length + ' wallpapers';
+    return;
+  }
   const completed = new Set(S.collectionCompletedCards);
   summary.textContent = completed.size + ' / ' + COLLECTION_CARD_COUNT +
     ' sets complete · ' + collectionUnlockedCardCount() + ' / ' + COLLECTION_CARD_COUNT + ' cards unlocked';
 }
 
 function selectCollectionTab(tab) {
-  collectionTab = tab === 'charms' ? 'charms' : tab === 'flowers' ? 'flowers' : 'outfits';
+  collectionTab = tab === 'charms' ? 'charms'
+    : tab === 'flowers' ? 'flowers'
+    : tab === 'style' ? 'style'
+    : 'outfits';
   const outfitsGrid = $('#collection-grid');
   const charmsGrid = $('#charms-grid');
   const flowersGrid = $('#flowers-grid');
+  const styleGrid = $('#collection-style');
   if (outfitsGrid) outfitsGrid.classList.toggle('hidden', collectionTab !== 'outfits');
   if (charmsGrid) charmsGrid.classList.toggle('hidden', collectionTab !== 'charms');
   if (flowersGrid) flowersGrid.classList.toggle('hidden', collectionTab !== 'flowers');
-  const outfitsTab = $('#collection-tab-outfits');
-  const charmsTab = $('#collection-tab-charms');
-  const flowersTab = $('#collection-tab-flowers');
-  if (outfitsTab) {
-    outfitsTab.classList.toggle('on', collectionTab === 'outfits');
-    outfitsTab.setAttribute('aria-selected', String(collectionTab === 'outfits'));
-  }
-  if (charmsTab) {
-    charmsTab.classList.toggle('on', collectionTab === 'charms');
-    charmsTab.setAttribute('aria-selected', String(collectionTab === 'charms'));
-  }
-  if (flowersTab) {
-    flowersTab.classList.toggle('on', collectionTab === 'flowers');
-    flowersTab.setAttribute('aria-selected', String(collectionTab === 'flowers'));
-  }
+  if (styleGrid) styleGrid.classList.toggle('hidden', collectionTab !== 'style');
+  const collectionScreen = $('#collectionscreen');
+  if (collectionScreen) collectionScreen.classList.toggle('is-style', collectionTab === 'style');
+  [
+    ['#collection-tab-outfits', 'outfits'],
+    ['#collection-tab-charms', 'charms'],
+    ['#collection-tab-flowers', 'flowers'],
+    ['#collection-tab-style', 'style'],
+  ].forEach(([selector, name]) => {
+    const button = $(selector);
+    if (!button) return;
+    const on = collectionTab === name;
+    button.classList.toggle('on', on);
+    button.setAttribute('aria-selected', String(on));
+  });
   if (collectionTab === 'charms') renderCharmsGrid();
   if (collectionTab === 'flowers') renderFlowersGrid();
+  if (collectionTab === 'style') renderStyleCollection();
   updateCollectionSummary();
+}
+
+let wallpaperCollectionPage = 0;
+let wallpaperCollectionPageSize = 0;
+
+function wallpaperThemesInCollection() {
+  if (typeof WALLPAPER_THEMES === 'undefined') return [];
+  return WALLPAPER_THEMES.filter((theme) => theme && theme.id !== 'plain');
+}
+
+function renderStyleCollection() {
+  syncShellColourControls();
+  syncInterfaceThemeControls();
+  renderWallpaperGrid();
+}
+
+function renderWallpaperGrid() {
+  const grid = $('#collection-wallpaper-grid');
+  if (!grid || !S) return;
+  normalizeUnlockedWallpapers();
+  const choice = interfaceThemeChoice();
+  grid.textContent = '';
+  wallpaperThemesInCollection().forEach((theme) => {
+    const unlocked = wallpaperUnlocked(theme.id);
+    const ready = typeof wallpaperThemeReady === 'function' && wallpaperThemeReady(theme);
+    const active = unlocked && ready && choice.themeId === theme.id;
+    const card = document.createElement(unlocked && ready ? 'button' : 'div');
+    if (card.tagName === 'BUTTON') card.type = 'button';
+    card.className = 'collection-wallpaper' + (unlocked ? '' : ' is-locked') + (active ? ' is-on' : '') + (unlocked && !ready ? ' is-waiting' : '');
+    const rarity = typeof wallpaperRarityLabel === 'function' ? wallpaperRarityLabel(theme.rarity) : '';
+    card.setAttribute('aria-label', unlocked
+      ? (ready
+        ? theme.name + (active ? ', on your screen' : ', tap to use it')
+        : theme.name + ', unlocked, tile still being painted')
+      : 'Wallpaper still being painted');
+    if (unlocked && ready) card.setAttribute('aria-pressed', active ? 'true' : 'false');
+    const preview = document.createElement('span');
+    preview.className = 'collection-wallpaper-preview' + (ready ? '' : ' is-empty');
+    if (ready) {
+      const image = document.createElement('img');
+      image.alt = '';
+      image.draggable = false;
+      image.src = theme.image;
+      image.style.imageRendering = theme.smooth ? 'auto' : 'pixelated';
+      preview.appendChild(image);
+    } else {
+      preview.textContent = unlocked ? 'Soon' : '???';
+    }
+    const name = document.createElement('strong');
+    name.textContent = unlocked ? theme.name : '???';
+    const state = document.createElement('small');
+    state.textContent = !unlocked ? 'Not found yet'
+      : !ready ? 'Tile coming'
+      : active ? 'On screen' : 'Tap to use';
+    if (unlocked && rarity && rarity !== 'Always yours') {
+      state.textContent = rarity + ' · ' + state.textContent;
+    }
+    card.append(preview, name, state);
+    if (unlocked && ready) {
+      card.addEventListener('click', () => {
+        getGameSettings().themeId = theme.id;
+        syncInterfaceThemeControls();
+        applyInterfaceTheme();
+        save();
+        renderWallpaperGrid();
+        if (window.GameAudio) GameAudio.play('click');
+      });
+    }
+    grid.appendChild(card);
+  });
+  requestAnimationFrame(() => fitWallpaperPages());
+}
+
+function fitWallpaperPages() {
+  const box = $('#collection-style');
+  const grid = $('#collection-wallpaper-grid');
+  const pager = $('#collection-wallpaper-pager');
+  const label = $('#collection-wallpaper-page');
+  const prev = $('#collection-wallpaper-prev');
+  const next = $('#collection-wallpaper-next');
+  if (!box || !grid || collectionTab !== 'style') return;
+  const cards = Array.from(grid.children);
+  if (!cards.length) {
+    if (pager) pager.classList.add('hidden');
+    return;
+  }
+  const apply = (size) => {
+    const pages = Math.max(1, Math.ceil(cards.length / size));
+    if (wallpaperCollectionPage > pages - 1) wallpaperCollectionPage = pages - 1;
+    if (wallpaperCollectionPage < 0) wallpaperCollectionPage = 0;
+    const start = wallpaperCollectionPage * size;
+    cards.forEach((card, index) => {
+      card.hidden = index < start || index >= start + size;
+    });
+    wallpaperCollectionPageSize = size;
+    if (pager) pager.classList.toggle('hidden', pages <= 1);
+    if (label) label.textContent = (wallpaperCollectionPage + 1) + ' / ' + pages;
+    if (prev) prev.disabled = wallpaperCollectionPage <= 0;
+    if (next) next.disabled = wallpaperCollectionPage >= pages - 1;
+  };
+  const overflows = () => box.scrollHeight > box.clientHeight + 2;
+  let size = cards.length > 4 ? 4 : cards.length;
+  apply(size);
+  let guard = 0;
+  while (guard < 8 && size > 2 && overflows()) {
+    size = Math.max(2, size - 2);
+    apply(size);
+    guard += 1;
+  }
+}
+
+function stepWallpaperPage(delta) {
+  wallpaperCollectionPage += delta;
+  fitWallpaperPages();
 }
 
 function renderCollectionScreen() {
@@ -5810,6 +5955,7 @@ function grantPlayerXP(amount) {
       Math.max(Number(S.collectionUnlockedLevel) || 1, S.playerLevel));
     playLevelUpSound();
     showPlayerLevelUpNotification(S.playerLevel);
+    for (let step = 0; step < levelsGained; step++) offerWallpaperUnlock('levelUp');
     if (currentScreen === 'shop') renderShop();
     if (currentScreen === 'collection') renderCollectionScreen();
     // The chain's own charms unlock by level, so that tab is redrawn too.
@@ -5856,6 +6002,7 @@ function advanceCareer(minutes) {
     S.careerLevel++;
     grantPlayerXP(50);
     const careerRewards = grantCareerLevelRewards();
+    offerWallpaperUnlock('promotion');
     toast('Promotion! You are now ' + ladder[S.careerLevel - 1] + '.' +
       (careerRewards.length ? ' A career reward was unlocked.' : ''));
   }
@@ -10184,14 +10331,16 @@ function initScreenNavScroll() {
 }
 
 /* ---------------- interface background themes ----------------
-   Add a pattern by putting an image in assets/themes/ and appending one
-   entry to INTERFACE_THEMES. speed is the file's tile height divided by
-   the seconds one repeat should take (Hearts: one displayed tile every
-   25 seconds). tileWidth and tileHeight are the file size.
-   Each horizontal row of Hearts places one heart per tile, and the next
-   row is offset by half a tile. columnsPerTile 1 and columnsAcross 4 draw
-   the tile at a quarter of the screen width, about 98×89 on a 390px phone,
-   so a row holds about four hearts.
+   Wallpaper themes live in wallpapers.js (WALLPAPER_THEMES). Adding one
+   is a tile in assets/themes/ plus one entry there. This list is the
+   ones that can be painted: Plain, then every theme whose tile is real.
+   Placeholder entries stay out until their art is filled in.
+
+   speed is the file's tile height divided by the seconds one repeat
+   should take (Hearts: one displayed tile every 25 seconds).
+   columnsPerTile 1 and columnsAcross 4 draw the tile at a quarter of
+   the screen width, so a row holds about four tiles, and the tile's
+   own aspect ratio is kept.
    Choose where it shows by editing THEME_SCREENS. Known screen ids:
      menu      log in / sign up
      room      main room (pattern sits around the scene art and panels)
@@ -10204,20 +10353,44 @@ function initScreenNavScroll() {
    and panels stay above the pattern.
 */
 const DEFAULT_THEME_ID = 'hearts';
+
+function wallpaperInterfaceEntry(theme) {
+  const tileHeight = theme.tileHeight;
+  return {
+    id: theme.id,
+    name: theme.name,
+    image: theme.image,
+    tileWidth: theme.tileWidth,
+    tileHeight: tileHeight,
+    columnsPerTile: theme.columnsPerTile > 0 ? theme.columnsPerTile : 1,
+    columnsAcross: theme.columnsAcross > 0 ? theme.columnsAcross : 4,
+    smooth: !!theme.smooth,
+    speed: theme.speed > 0 ? theme.speed : tileHeight / 25,
+  };
+}
+
+const WALLPAPER_THEME_SOURCES = (typeof WALLPAPER_THEMES !== 'undefined' && WALLPAPER_THEMES.length)
+  ? WALLPAPER_THEMES
+  : [{
+      id: 'hearts',
+      name: 'Hearts',
+      rarity: 'starter',
+      alwaysUnlocked: true,
+      image: 'assets/themes/hearts.png',
+      tileWidth: 376,
+      tileHeight: 342,
+      columnsPerTile: 1,
+      columnsAcross: 4,
+      smooth: true,
+      speed: 342 / 25,
+    }];
 const INTERFACE_THEMES = [
   { id: 'plain', name: 'Plain', image: '', tileWidth: 0, tileHeight: 0, speed: 0 },
-  {
-    id: 'hearts',
-    name: 'Hearts',
-    image: 'assets/themes/hearts.png',
-    tileWidth: 376,
-    tileHeight: 342,
-    columnsPerTile: 1,
-    columnsAcross: 4,
-    smooth: true,
-    speed: 342 / 25,
-  },
-];
+].concat(WALLPAPER_THEME_SOURCES.filter((theme) =>
+  typeof wallpaperThemeReady === 'function'
+    ? wallpaperThemeReady(theme)
+    : !!(theme && theme.image && !theme.placeholder)
+).map(wallpaperInterfaceEntry));
 const THEME_SCREENS = ['menu', 'profile', 'room', 'decorate', 'dressup', 'collection', 'streaks', 'tasks', 'shop'];
 let interfaceThemeSession = null;
 let interfaceThemeVisualKey = '';
@@ -10227,11 +10400,205 @@ function defaultThemeMotion() {
 }
 
 function normalizeThemeSettings(settings) {
+  if (typeof normalizeUnlockedWallpapers === 'function') normalizeUnlockedWallpapers();
   const known = INTERFACE_THEMES.some((theme) => theme.id === settings.themeId);
-  settings.themeId = known ? settings.themeId : DEFAULT_THEME_ID;
+  const allowed = known && (settings.themeId === 'plain' || wallpaperUnlocked(settings.themeId));
+  settings.themeId = allowed ? settings.themeId : DEFAULT_THEME_ID;
   if (typeof settings.movingBackground !== 'boolean') settings.movingBackground = defaultThemeMotion();
   return settings;
 }
+
+function normalizeUnlockedWallpapers() {
+  if (!S || typeof WALLPAPER_THEMES === 'undefined') return [];
+  const known = new Set(WALLPAPER_THEMES.map((theme) => theme.id));
+  const next = [];
+  const push = (id) => {
+    if (!known.has(id) || next.indexOf(id) !== -1) return;
+    next.push(id);
+  };
+  WALLPAPER_THEMES.forEach((theme) => {
+    if (theme.alwaysUnlocked) push(theme.id);
+  });
+  const stored = Array.isArray(S.unlockedWallpapers) ? S.unlockedWallpapers : [];
+  stored.forEach(push);
+  S.unlockedWallpapers = next;
+  return next;
+}
+
+function wallpaperUnlocked(id) {
+  const theme = typeof wallpaperThemeById === 'function' ? wallpaperThemeById(id) : null;
+  if (theme && theme.alwaysUnlocked) return true;
+  return !!(S && Array.isArray(S.unlockedWallpapers) && S.unlockedWallpapers.indexOf(id) !== -1);
+}
+
+function lockedWallpaperCandidates(includePlaceholders) {
+  if (typeof WALLPAPER_THEMES === 'undefined') return [];
+  return WALLPAPER_THEMES.filter((theme) => {
+    if (!theme || theme.alwaysUnlocked || wallpaperUnlocked(theme.id)) return false;
+    if (typeof wallpaperThemeReady === 'function' && wallpaperThemeReady(theme)) return true;
+    return !!(includePlaceholders && theme.placeholder);
+  });
+}
+
+// One quiet roll. A miss returns null and changes nothing.
+function offerWallpaperUnlock(event, options) {
+  if (!S || typeof WALLPAPER_UNLOCKS === 'undefined' || typeof pickLockedWallpaper !== 'function') return null;
+  normalizeUnlockedWallpapers();
+  const force = !!(options && options.force);
+  const chance = Number(WALLPAPER_UNLOCKS.events && WALLPAPER_UNLOCKS.events[event]);
+  if (!force && (!(chance > 0) || Math.random() >= chance)) return null;
+  const theme = pickLockedWallpaper(lockedWallpaperCandidates(!!(options && options.includePlaceholders)));
+  if (!theme) return null;
+  return grantWallpaperUnlock(theme, { immediate: force });
+}
+
+function grantWallpaperUnlock(theme, options) {
+  if (!S || !theme) return null;
+  normalizeUnlockedWallpapers();
+  if (S.unlockedWallpapers.indexOf(theme.id) === -1) {
+    S.unlockedWallpapers.push(theme.id);
+    save();
+  }
+  queueWallpaperReveal(theme, { immediate: !!(options && options.immediate) });
+  syncInterfaceThemeControls();
+  if (typeof collectionTab !== 'undefined' && collectionTab === 'style' && typeof renderWallpaperGrid === 'function') {
+    renderWallpaperGrid();
+  }
+  return theme;
+}
+
+// Opens the reveal for a theme the player does not have yet. Used to
+// preview the moment before any painted tile besides Hearts exists.
+function forceWallpaperUnlock(id) {
+  if (!S) return null;
+  normalizeUnlockedWallpapers();
+  let theme = id && typeof wallpaperThemeById === 'function' ? wallpaperThemeById(id) : null;
+  if (!theme) {
+    const waiting = lockedWallpaperCandidates(true);
+    theme = waiting[0] || (typeof WALLPAPER_THEMES !== 'undefined'
+      ? WALLPAPER_THEMES.find((entry) => entry.placeholder) : null);
+  }
+  if (!theme) return null;
+  return grantWallpaperUnlock(theme, { immediate: true });
+}
+
+let wallpaperRevealQueue = [];
+let wallpaperRevealTimer = 0;
+let wallpaperRevealOpen = false;
+
+function wallpaperRevealBlocked() {
+  if (document.querySelector('.level-up-notification')) return true;
+  const prize = document.getElementById('cardprize-backdrop');
+  if (prize && !prize.classList.contains('hidden')) return true;
+  const viewer = document.getElementById('cardviewer-backdrop');
+  if (viewer && !viewer.classList.contains('hidden')) return true;
+  return false;
+}
+
+function queueWallpaperReveal(theme, options) {
+  if (!theme) return;
+  wallpaperRevealQueue.push({ theme: theme, immediate: !!(options && options.immediate) });
+  scheduleWallpaperReveal();
+}
+
+function scheduleWallpaperReveal() {
+  if (wallpaperRevealTimer || wallpaperRevealOpen) return;
+  const step = () => {
+    wallpaperRevealTimer = 0;
+    if (!wallpaperRevealQueue.length || wallpaperRevealOpen) return;
+    const next = wallpaperRevealQueue[0];
+    if (!next.immediate && wallpaperRevealBlocked()) {
+      wallpaperRevealTimer = setTimeout(step, 250);
+      return;
+    }
+    wallpaperRevealQueue.shift();
+    showWallpaperReveal(next.theme);
+  };
+  wallpaperRevealTimer = setTimeout(step, 30);
+}
+
+function wallpaperRevealHost() {
+  return document.getElementById('console-screen') || document.body;
+}
+
+function dismissWallpaperReveal() {
+  const root = document.getElementById('wallpaper-reveal');
+  if (root) root.classList.add('hidden');
+  wallpaperRevealOpen = false;
+  scheduleWallpaperReveal();
+}
+
+function showWallpaperReveal(theme) {
+  const host = wallpaperRevealHost();
+  if (!host || !theme) return;
+  let root = document.getElementById('wallpaper-reveal');
+  if (!root) {
+    root = document.createElement('div');
+    root.id = 'wallpaper-reveal';
+    root.className = 'wallpaper-reveal hidden';
+    root.setAttribute('role', 'dialog');
+    root.setAttribute('aria-modal', 'true');
+    root.setAttribute('aria-labelledby', 'wallpaper-reveal-title');
+    host.appendChild(root);
+    root.addEventListener('click', (event) => {
+      if (event.target === root) dismissWallpaperReveal();
+    });
+  } else if (root.parentElement !== host) {
+    host.appendChild(root);
+  }
+  root.textContent = '';
+  const card = document.createElement('div');
+  card.className = 'wallpaper-reveal-card';
+  const kicker = document.createElement('p');
+  kicker.className = 'wallpaper-reveal-kicker';
+  kicker.textContent = 'A new wallpaper';
+  const swatch = document.createElement('div');
+  swatch.className = 'wallpaper-reveal-swatch';
+  const ready = typeof wallpaperThemeReady === 'function' && wallpaperThemeReady(theme);
+  if (ready) {
+    swatch.style.aspectRatio = theme.tileWidth + ' / ' + theme.tileHeight;
+    const image = document.createElement('img');
+    image.alt = '';
+    image.draggable = false;
+    image.src = theme.image;
+    image.style.imageRendering = theme.smooth ? 'auto' : 'pixelated';
+    swatch.appendChild(image);
+  } else {
+    swatch.classList.add('is-placeholder');
+    swatch.textContent = '???';
+  }
+  const title = document.createElement('h2');
+  title.id = 'wallpaper-reveal-title';
+  title.textContent = theme.placeholder ? 'Placeholder' : theme.name;
+  const rarity = document.createElement('p');
+  rarity.className = 'wallpaper-reveal-rarity';
+  const rarityName = typeof wallpaperRarityLabel === 'function'
+    ? wallpaperRarityLabel(theme.rarity) : (theme.rarity || '');
+  rarity.textContent = rarityName;
+  const message = document.createElement('p');
+  message.className = 'wallpaper-reveal-message';
+  message.textContent = theme.placeholder
+    ? 'This slot is yours. Its tile is still being painted, so Hearts stays on the screen until the art arrives.'
+    : theme.name + ' can drift up the screen, or sit still. It is yours to keep.';
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'wallpaper-reveal-ok';
+  button.textContent = 'Lovely';
+  button.addEventListener('click', dismissWallpaperReveal);
+  card.append(kicker, swatch, title, rarity, message, button);
+  root.appendChild(card);
+  root.classList.remove('hidden');
+  wallpaperRevealOpen = true;
+  button.focus({ preventScroll: true });
+}
+
+window.DreamWallpapers = {
+  themes: typeof WALLPAPER_THEMES !== 'undefined' ? WALLPAPER_THEMES : [],
+  unlocks: typeof WALLPAPER_UNLOCKS !== 'undefined' ? WALLPAPER_UNLOCKS : null,
+  offer: offerWallpaperUnlock,
+  forceUnlock: forceWallpaperUnlock,
+  unlocked: () => (S && Array.isArray(S.unlockedWallpapers) ? S.unlockedWallpapers.slice() : []),
+};
 
 function interfaceThemeById(id) {
   return INTERFACE_THEMES.find((theme) => theme.id === id) || INTERFACE_THEMES[0];
@@ -10309,14 +10676,33 @@ function applyInterfaceTheme() {
 }
 
 function syncInterfaceThemeControls() {
+  const picker = document.getElementById('settings-theme-picker');
+  if (picker) refreshInterfaceThemeChoices(picker);
   const choice = interfaceThemeChoice();
   document.querySelectorAll('.settings-theme-choice').forEach((button) => {
     const selected = button.dataset.themeId === choice.themeId;
     button.setAttribute('aria-checked', selected ? 'true' : 'false');
     button.classList.toggle('on', selected);
   });
-  const motion = document.getElementById('settings-theme-motion');
-  if (motion) motion.checked = !!choice.movingBackground;
+  const moving = !!choice.movingBackground;
+  const movingButton = document.getElementById('wallpaper-motion-moving');
+  const stillButton = document.getElementById('wallpaper-motion-still');
+  if (movingButton) {
+    movingButton.setAttribute('aria-checked', moving ? 'true' : 'false');
+    movingButton.classList.toggle('on', moving);
+  }
+  if (stillButton) {
+    stillButton.setAttribute('aria-checked', moving ? 'false' : 'true');
+    stillButton.classList.toggle('on', !moving);
+  }
+}
+
+function setWallpaperMotion(moving) {
+  if (!S) return;
+  getGameSettings().movingBackground = !!moving;
+  syncInterfaceThemeControls();
+  applyInterfaceTheme();
+  save();
 }
 
 function syncShellColourControls() {
@@ -10349,12 +10735,13 @@ function buildShellColourPicker(picker) {
     button.setAttribute('role', 'radio');
     button.setAttribute('aria-checked', 'false');
     button.setAttribute('aria-label', entry.name);
-    const swatch = document.createElement('span');
+    const swatch = document.createElement('img');
     swatch.className = 'settings-shell-swatch';
-    // The page resets every background-image, so the preview has to opt back in.
-    swatch.style.setProperty('background-image', 'url("assets/console/shells/' + entry.id + '/swatch.png")', 'important');
-    swatch.style.setProperty('background-size', 'cover', 'important');
-    swatch.style.setProperty('background-position', 'center', 'important');
+    swatch.alt = '';
+    swatch.draggable = false;
+    swatch.src = 'assets/console/shells/' + entry.id + '/swatch.png';
+    // The shell painting is smooth artwork. Nearest-neighbour is for the pixel tiles.
+    swatch.style.imageRendering = 'auto';
     const label = document.createElement('span');
     label.className = 'settings-shell-name';
     label.textContent = entry.name;
@@ -10368,26 +10755,61 @@ function buildShellColourPicker(picker) {
   });
 }
 
-function buildInterfaceThemePicker(picker) {
-  if (!picker || picker.childElementCount) return;
-  INTERFACE_THEMES.forEach((theme) => {
+function selectableInterfaceThemes() {
+  return INTERFACE_THEMES.filter((theme) => theme.id === 'plain' || wallpaperUnlocked(theme.id));
+}
+
+function refreshInterfaceThemeChoices(picker) {
+  if (!picker) return;
+  const themes = selectableInterfaceThemes();
+  const signature = themes.map((theme) => theme.id).join('|');
+  if (picker.dataset.signature === signature && picker.childElementCount) return;
+  picker.dataset.signature = signature;
+  picker.textContent = '';
+  themes.forEach((theme) => {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'settings-theme-choice';
     button.dataset.themeId = theme.id;
-    button.textContent = theme.name;
     button.setAttribute('role', 'radio');
     button.setAttribute('aria-checked', 'false');
+    if (theme.image) {
+      const swatch = document.createElement('span');
+      swatch.className = 'settings-theme-swatch';
+      const url = 'url("' + String(theme.image).replace(/"/g, '%22') + '")';
+      // The page clears every background-image, so the preview has to opt back in.
+      swatch.style.setProperty('background-image', url, 'important');
+      swatch.style.setProperty('background-repeat', 'no-repeat', 'important');
+      swatch.style.setProperty('background-position', 'center', 'important');
+      swatch.style.setProperty('background-size', 'contain', 'important');
+      swatch.style.aspectRatio = (theme.tileWidth || 1) + ' / ' + (theme.tileHeight || 1);
+      swatch.style.imageRendering = theme.smooth ? 'auto' : 'pixelated';
+      button.appendChild(swatch);
+    }
+    const label = document.createElement('span');
+    label.textContent = theme.name;
+    button.appendChild(label);
     picker.appendChild(button);
   });
-  picker.addEventListener('click', (event) => {
-    const button = event.target instanceof Element ? event.target.closest('.settings-theme-choice') : null;
-    if (!button || !S) return;
-    getGameSettings().themeId = button.dataset.themeId;
-    syncInterfaceThemeControls();
-    applyInterfaceTheme();
-    save();
-  });
+}
+
+function buildInterfaceThemePicker(picker) {
+  if (!picker) return;
+  if (!picker.dataset.wired) {
+    picker.dataset.wired = '1';
+    picker.addEventListener('click', (event) => {
+      const button = event.target instanceof Element ? event.target.closest('.settings-theme-choice') : null;
+      if (!button || !S) return;
+      const themeId = button.dataset.themeId;
+      if (!themeId || (themeId !== 'plain' && !wallpaperUnlocked(themeId))) return;
+      getGameSettings().themeId = themeId;
+      syncInterfaceThemeControls();
+      applyInterfaceTheme();
+      save();
+      if (collectionTab === 'style') renderWallpaperGrid();
+    });
+  }
+  refreshInterfaceThemeChoices(picker);
 }
 
 // Everything the first call of the game touches has to be declared before that
@@ -10549,6 +10971,7 @@ if (SKIP_LOGIN_FOR_NOW) {
     }
   }
 } else localStorage.removeItem(PREVIEW_STORAGE_KEY);
+applyInterfaceTheme();
 window.addEventListener('beforeunload', save);
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) save();
@@ -12182,9 +12605,6 @@ function initSettings() {
         '<input id="waketime" type="time" value="06:00">' +
         '<p class="settings-note">Your mood jars reset at your wake-up time. They only fill up, when you use the furniture.</p>' +
       '</div>' +
-      '<div class="settings-theme"><span id="settings-theme-label">Background</span><div id="settings-theme-picker" class="settings-theme-picker" role="radiogroup" aria-labelledby="settings-theme-label"></div></div>' +
-      '<label class="settings-toggle" for="settings-theme-motion"><span>Moving background</span><input id="settings-theme-motion" type="checkbox"></label>' +
-      '<div class="settings-shell"><span id="settings-shell-label">Shell colour</span><div id="settings-shell-picker" class="settings-shell-picker" role="radiogroup" aria-labelledby="settings-shell-label"></div></div>' +
     '</div>' +
     '<div class="settings-redeem">' +
       '<label for="settings-gift-code">Redeem a code</label>' +
@@ -12307,9 +12727,7 @@ function initSettings() {
   const musicInput = $('#settings-music');
   const musicToggle = $('#settings-music-enabled');
   const hapticsInput = $('#settings-haptics');
-  const themeMotionInput = $('#settings-theme-motion');
-  buildInterfaceThemePicker($('#settings-theme-picker'));
-  buildShellColourPicker($('#settings-shell-picker'));
+  buildShellColourPicker($('#collection-shell-picker'));
   const creditsBody = $('#settings-credits-body');
   if (creditsBody && window.GameAudio) creditsBody.innerHTML = GameAudio.creditsHtml();
   if (window.GameAudio && S) GameAudio.applySettings(getGameSettings());
@@ -12448,11 +12866,6 @@ function initSettings() {
     getGameSettings().haptics = hapticsInput.checked;
     saveSetting();
   });
-  themeMotionInput.addEventListener('change', () => {
-    getGameSettings().movingBackground = themeMotionInput.checked;
-    applyInterfaceTheme();
-    saveSetting();
-  });
   $('#settings-logout').addEventListener('click', () => {
     if (S) {
       rememberInterfaceTheme();
@@ -12476,6 +12889,11 @@ function initSettings() {
   });
   document.addEventListener('keydown', (event) => {
     if (event.key !== 'Escape') return;
+    const wallpaperReveal = document.getElementById('wallpaper-reveal');
+    if (wallpaperReveal && !wallpaperReveal.classList.contains('hidden')) {
+      dismissWallpaperReveal();
+      return;
+    }
     // The Edit Body sheet sits above Settings, so it takes the Escape first.
     const editBodyBackdrop = $('#editbody-backdrop');
     if (editBodyBackdrop && !editBodyBackdrop.classList.contains('hidden')) {

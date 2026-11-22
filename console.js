@@ -932,6 +932,7 @@
       });
       el.style.animation = on ? (source.style.animation || '') : 'none';
       if (source.style.animationPlayState) el.style.animationPlayState = source.style.animationPlayState;
+      el.style.imageRendering = source.style.imageRendering || '';
     });
   }
 
