@@ -5327,8 +5327,8 @@ function dressItemButton(item) {
   button.setAttribute('aria-label', action + ' this ' + kind);
   const thumbnail = document.createElement('canvas');
   thumbnail.className = 'dress-item-image';
-  thumbnail.width = 96;
-  thumbnail.height = 112;
+  thumbnail.width = item.category === 'hair' ? 112 : 96;
+  thumbnail.height = item.category === 'hair' ? 112 : 112;
   drawStorageThumbnail(thumbnail, { catalogId: shown.id });
   button.append(thumbnail);
   button.onclick = () => applyDressItem(shown);
@@ -5481,8 +5481,8 @@ function renderOnboardingDressItems() {
     button.setAttribute('aria-label', (selected ? 'Wearing ' : 'Choose ') + item.name);
     const thumbnail = document.createElement('canvas');
     thumbnail.className = 'dress-item-image';
-    thumbnail.width = 96;
-    thumbnail.height = 112;
+    thumbnail.width = item.category === 'hair' ? 112 : 96;
+    thumbnail.height = item.category === 'hair' ? 112 : 112;
     thumbnail.setAttribute('role', 'img');
     thumbnail.setAttribute('aria-label', item.name);
     drawStorageThumbnail(thumbnail, { catalogId: item.id });
@@ -6510,9 +6510,47 @@ function storageThumbnailBounds(sprite) {
   return bounds;
 }
 
+function drawHairThumbnail(canvas, hairId) {
+  if (!canvas || !hairId) return false;
+  const g = canvas.getContext('2d');
+  if (!g) return false;
+  const baseLook = currentAvatarLook();
+  const look = { ...baseLook, hair: hairId };
+  const art = avatarCharacterArt(look);
+  if (!art) return false;
+
+  g.imageSmoothingEnabled = false;
+  g.clearRect(0, 0, canvas.width, canvas.height);
+  g.fillStyle = '#F5EFEB';
+  g.fillRect(0, 0, canvas.width, canvas.height);
+
+  const meta = art._cropMeta || { mx: 0, my: 0, mw: 1, mh: 1 };
+  const topInset = Math.round(canvas.height * 0.035);
+  const bottomInset = Math.round(canvas.height * 0.015);
+  const availableHeight = canvas.height - topInset - bottomInset;
+  const scale = Math.min(
+    (canvas.width - 8) / (art.width * meta.mw),
+    availableHeight / (art.height * meta.mh),
+  ) * 0.93;
+  const frameW = art.width * scale;
+  const frameH = art.height * scale;
+  const w = frameW * meta.mw;
+  const h = frameH * meta.mh;
+  const x = (canvas.width - w) / 2;
+  const y = topInset + (availableHeight - h) / 2 + Math.round(canvas.height * 0.02);
+  const frameX = x - meta.mx * frameW;
+  const frameY = y - meta.my * frameH;
+
+  drawAvatarBackdropLayers(g, x, y, w, h, look);
+  g.drawImage(art, frameX, frameY, frameW, frameH);
+  drawPreviewAppearance(g, x, y, w, h, look, 'neutral');
+  return true;
+}
+
 function drawStorageThumbnail(canvas, entry) {
   const g = canvas.getContext('2d');
   const item = shopItemById(entry.catalogId);
+  if (item && item.category === 'hair' && drawHairThumbnail(canvas, item.id)) return;
   // Painted clothing, hair and effect art keeps its thin lines when the
   // thumbnail is smoothed; pixel furniture and pets stay crisp.
   g.imageSmoothingEnabled = !!item && ['clothing', 'hair', 'effects'].includes(item.category);
