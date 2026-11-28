@@ -21,5 +21,10 @@ struct ContentView: View {
             GameBackground()
             GameWebView()
         }
+        // The shell is drawn as a phone in its own right, island and home bar
+        // included, and the page lays itself out for the whole screen. Held inside
+        // the safe area it lost the top and bottom strips to the backdrop, so the
+        // game fills the screen and both strips are gone.
+        .ignoresSafeArea()
     }
 }

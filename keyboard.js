@@ -66,7 +66,7 @@
   }
 
   function digits(keys) {
-    return keys.map((item) => ({ type: 'char', text: item }));
+    return keys.split('').map((item) => ({ type: 'char', text: item }));
   }
 
   // Row 0 and 1 of the numbers picture are the same glyphs as the letters one,

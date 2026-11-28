@@ -81,7 +81,7 @@
     <button id="tasktab" class="screen-tab console-key" type="button" data-console-slot="5" aria-label="Tasks"><span class="console-key-shadow" aria-hidden="true"></span><span class="console-key-face"><img class="console-key-icon" src="assets/Button%20Icons/Tasks%20Button%20Icon.png" alt="" aria-hidden="true" draggable="false"><span class="console-key-label"></span></span></button>
     <button id="shoptab" class="screen-tab console-key" type="button" data-console-slot="6" aria-label="Shop"><span class="console-key-shadow" aria-hidden="true"></span><span class="console-key-face"><img class="console-key-icon" src="assets/Button%20Icons/Shop%20button%20icon.png" alt="" aria-hidden="true" draggable="false"><span class="console-key-label"></span></span></button>
     <button id="decortab" class="screen-tab console-key" type="button" data-console-slot="7" aria-label="Decorate"><span class="console-key-shadow" aria-hidden="true"></span><span class="console-key-face"><img class="console-key-icon" src="assets/Button%20Icons/Decorate%20Button%20Icon.png" alt="" aria-hidden="true" draggable="false"><span class="console-key-label"></span></span></button>
-    <button id="profiletab" class="screen-tab console-key" type="button" data-console-slot="8" aria-label="Profile"><span class="console-key-shadow" aria-hidden="true"></span><span class="console-key-face"><img class="console-key-icon" src="assets/Button%20Icons/Key%20Icon.png" alt="" aria-hidden="true" draggable="false"><span class="console-key-label"></span></span></button>
+    <button id="profiletab" class="screen-tab console-key" type="button" data-console-slot="8" aria-label="Diary"><span class="console-key-shadow" aria-hidden="true"></span><span class="console-key-face"><img class="console-key-icon" src="assets/Diary/Heart%20key%20for%20diary%20icon.png" alt="" aria-hidden="true" draggable="false"><span class="console-key-label"></span></span></button>
   </nav>
   <div id="screen-nav-scroll" aria-hidden="true"><div id="screen-nav-scroll-thumb"></div></div>
   <div id="console-screen">
@@ -136,7 +136,6 @@
       <div><h2>Tasks</h2><p id="tasks-intro">Small steps add up to a lovely life.</p></div>
       <button id="addtask" class="task-add" type="button">+ Task</button>
     </div>
-    <div id="day-plan-banner" class="day-plan-banner hidden" aria-live="polite"></div>
     <nav class="task-category-tabs" aria-label="Task categories">
       <button id="personal-task-category" class="task-category-tab on" type="button" aria-pressed="true">My Tasks</button>
       <button id="cleaning-task-category" class="task-category-tab" type="button" aria-pressed="false">Cleaning</button>
@@ -305,6 +304,34 @@
     <p id="shopstatus" class="shop-status"></p>
     <div id="shopgrid"></div>
   </section>
+  <section id="diaryscreen" class="hidden" aria-label="Diary">
+    <div id="diary-lock" class="diary-lock">
+      <p id="diary-lock-title" class="diary-title">Choose a passcode</p>
+      <div id="diary-lock-art">
+        <img id="diary-lock-image" src="assets/Diary/Diary%20Lock.png" alt="Diary lock" draggable="false">
+      </div>
+      <p id="diary-lock-status" class="diary-lock-status" role="status" aria-live="polite"></p>
+      <button id="diary-lock-submit" class="primary" type="button">Set passcode</button>
+    </div>
+    <div id="diary-page" class="diary-page hidden">
+      <div class="diary-page-head">
+        <strong id="diary-page-date"></strong>
+        <button id="diary-lock-button" type="button">Lock</button>
+      </div>
+      <label class="diary-entry-label" for="diary-entry">Today’s page</label>
+      <textarea id="diary-entry" maxlength="4000" placeholder="Write about your day…"></textarea>
+      <button id="diary-save-button" class="primary" type="button">Save page</button>
+      <div class="diary-past-head"><strong>Past pages</strong><span id="diary-past-count"></span></div>
+      <div id="diary-past-list"></div>
+    </div>
+    <div id="diary-read" class="diary-read hidden">
+      <div class="diary-read-card">
+        <strong id="diary-read-date"></strong>
+        <p id="diary-read-text"></p>
+        <button id="diary-read-close" type="button">Close</button>
+      </div>
+    </div>
+  </section>
   <section id="profilescreen" class="hidden">
     <section id="star-jar-panel" class="profile-panel">
       <div class="profile-section-heading"><div><h3>Daily Flower Pot</h3><p id="star-jar-note">It grows as your mood jars do.</p></div></div>
@@ -331,7 +358,7 @@
       <div id="streakrewards"></div>
     </section>
     <section id="multiplier-coin-panel" class="profile-panel">
-      <div class="profile-section-heading"><div><h3>Multiplier Coins</h3><p>Use a coin to double all coin earnings today, including earnings already collected, through midnight.</p></div></div>
+      <div class="profile-section-heading"><div><h3>Multiplier Coins</h3><p>Use a coin to double all coin earnings today, including earnings already collected, up to your next wake-up.</p></div></div>
       <div class="multiplier-coin-balance"><span aria-hidden="true">✦</span> Stored coins: <strong id="multipliercoinbalance">0</strong></div>
       <p id="multiplier-coin-status" class="profile-muted" aria-live="polite"></p>
       <button id="redeemmultiplier" class="profile-action" type="button">Use coin</button>
@@ -341,7 +368,7 @@
     <div id="dressup-picker" class="dressup-picker">
       <div id="dressitems"></div>
     </div>
-    <button id="onboarding-save-avatar" class="primary onboarding-save-avatar hidden" type="button">Use this Avatar</button>
+    <button id="onboarding-save-avatar" class="primary onboarding-save-avatar hidden" type="button">Save avatar</button>
     <div class="dressup-avatar-frame">
       <canvas id="dresscanvas" width="640" height="960"></canvas>
       <button id="top-tuck-toggle" class="top-tuck-toggle hidden" type="button">Untuck</button>
@@ -385,6 +412,10 @@
           <button id="collection-wallpaper-next" type="button">Next</button>
         </div>
       </section>
+      <section class="collection-style-section" id="collection-frame-section">
+        <h3>Frames</h3>
+        <div id="collection-frame-picker" class="collection-frame-picker" role="radiogroup" aria-label="Avatar frames"></div>
+      </section>
     </div>
   </section>
     </div>
@@ -418,11 +449,9 @@
       </section>
     </div>
   </div>
-  <div id="console-slider" role="slider" tabindex="0" aria-label="Screen slider" aria-valuemin="0" aria-valuemax="1" aria-valuenow="1" aria-valuetext="Room and mood jars"></div>
   <div id="console-jar-tray">
     <div id="needs"></div>
   </div>
-  <div id="console-grip" aria-hidden="true"></div>
   <button id="console-back" class="console-round-key" type="button" aria-label="Back">
     <span class="console-round-face console-round-back" aria-hidden="true"></span>
   </button>
@@ -432,7 +461,11 @@
   <button id="console-save" class="console-round-key" type="button" aria-label="Save game">
     <span class="console-round-face console-round-save" aria-hidden="true"></span>
   </button>
-  <button id="console-keychain" type="button" aria-label="Keychain"><span id="console-keychain-charms" class="console-keychain-charms" aria-hidden="true" hidden></span><img id="console-keychain-top" class="console-keychain-top" src="assets/console/Chain top layer.png" alt="" aria-hidden="true" draggable="false"></button>
+  <div id="console-keychain">
+    <button id="console-keychain-tap" class="console-keychain-tap" type="button" aria-label="Keychain"></button>
+    <span id="console-keychain-charms" class="console-keychain-charms" aria-hidden="true" hidden></span>
+    <span class="console-keychain-front" aria-hidden="true"><img id="console-keychain-top" class="console-keychain-top" src="assets/console/Chain top layer.png" alt="" aria-hidden="true" draggable="false"></span>
+  </div>
   <div id="multiplier-coin-play" class="hidden" aria-hidden="true">
     <img id="multiplier-coin-play-frame" alt="" draggable="false">
   </div>
@@ -489,7 +522,6 @@
   </section>
 </div>
 <video id="multiplier-coin-offer-video" class="hidden" src="./assets/2X coin Multiplier.mp4" muted loop playsinline preload="auto"></video>
-<img id="weekly-streak-icons-source" class="hidden" src="./assets/Icons for Streak Goals 1-6.png" alt="">
 
 <div id="weekly-streak-gift-backdrop" class="hidden" role="dialog" aria-modal="true" aria-labelledby="weekly-streak-gift-title">
   <section class="weekly-streak-modal-card">
@@ -515,7 +547,7 @@
 <div id="weekly-streak-breath-backdrop" class="hidden" role="dialog" aria-modal="true" aria-labelledby="weekly-streak-breath-title">
   <section class="weekly-streak-modal-card weekly-streak-breath-card">
     <h2 id="weekly-streak-breath-title">Heart breathing</h2>
-    <canvas id="weekly-streak-breath-canvas" width="320" height="320" role="img" aria-label="Looping heart breathing animation"></canvas>
+    <canvas id="weekly-streak-breath-canvas" width="512" height="512" role="img" aria-label="Looping heart breathing animation"></canvas>
     <p id="weekly-streak-breath-countdown" aria-live="polite">03:00</p>
     <p id="weekly-streak-breath-status">Breathe along with the heart.</p>
     <div class="weekly-streak-modal-actions">
@@ -596,10 +628,12 @@
 <script src="friends.js"></script>
 <script src="audio.js"></script>
 <script src="life-balance.js"></script>
-<script src="wallpapers.js"></script>
+<script src="assets/wallpapers.js"></script>
 <script src="game.js"></script>
 <script src="weekly-streaks.js"></script>
+<script src="assets/Diary/diary.js"></script>
 <script src="console.js"></script>
 <script src="keyboard.js"></script>
+<script src="assets/Tutorial/tutorial.js"></script>
 </body>
 </html>

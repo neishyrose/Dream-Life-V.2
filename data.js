@@ -280,6 +280,11 @@ const ROOM_SURFACE_IMAGE_KEYS = new Set(Object.keys(ROOM_SURFACE_FILES));
 
 const ASSET_FILES = {
   moodFrame: 'assets/IMG_0691.png',
+  // The avatar frames, all cut out with transparent backgrounds: the plain
+  // wooden frame every new save starts with, and the rose frame that used to be
+  // the only one.
+  frameWarmWood: 'assets/Frames/frame_01_warm_wood.png',
+  frameRosePearl: 'assets/Frames/frame_02_rose_pearl.png',
   avatarSkinLightest: 'assets/Avatars/Final avatar lightest skin .png',
   avatarSkinTan: 'assets/Avatars/Final avatar tan.png',
   avatarSkinBlack: 'assets/Avatars/Final avatar black.png',
@@ -352,6 +357,34 @@ const ASSET_FILES = {
   level2PinkHeels: 'assets/Clothes/Level 2 Clothing/Pink heels shoes.png',
   level2PurpleDress: 'assets/Clothes/Level 2 Clothing/Purple dress for level 2 .png',
   level2GreenBalletShoes: 'assets/Card Outfits/Green ballet shoes.png',
+  // The level 3 wardrobe, drawn at 462 x 1000: the same avatar frame as the
+  // other dresses, at a smaller size.
+  level3Hydrangea: 'assets/Clothes/Level 3 Clothing/24_hydrangea.png',
+  level3Peony: 'assets/Clothes/Level 3 Clothing/25_peony.png',
+  level3EightiesProm: 'assets/Clothes/Level 3 Clothing/26_80s_theme.png',
+  level3NinetiesSlip: 'assets/Clothes/Level 3 Clothing/27_90s_theme.png',
+  level3Y2KParty: 'assets/Clothes/Level 3 Clothing/28_2000s_theme.png',
+  level3TwentyTens: 'assets/Clothes/Level 3 Clothing/29_2010s_theme.png',
+  level3SeventiesDisco: 'assets/Clothes/Level 3 Clothing/30_70s_theme.png',
+  level3ButterflyGarden: 'assets/Clothes/Level 3 Clothing/31_butterfly_outfit.png',
+  level3DragonflyPond: 'assets/Clothes/Level 3 Clothing/32_dragonfly_outfit.png',
+  level3LadybugPicnic: 'assets/Clothes/Level 3 Clothing/33_ladybug_outfit.png',
+  level3IridescentBeetle: 'assets/Clothes/Level 3 Clothing/34_iridescent_beetle.png',
+  level3Spiderweb: 'assets/Clothes/Level 3 Clothing/35_spider_outfit.png',
+  level3RedCape: 'assets/Clothes/Level 3 Clothing/36_red_caped_costume.png',
+  level3SparklingBlue: 'assets/Clothes/Level 3 Clothing/37_sparkly_light_blue_ballgown.png',
+  level3Mermaid: 'assets/Clothes/Level 3 Clothing/38_mermaid.png',
+  level3GoldenRose: 'assets/Clothes/Level 3 Clothing/39_yellow_ballgown_rose.png',
+  level3RenaissanceRose: 'assets/Clothes/Level 3 Clothing/40_pink_purple_renaissance.png',
+  level3Polynesian: 'assets/Clothes/Level 3 Clothing/41_polynesian_outfit.png',
+  level3ParisianChic: 'assets/Clothes/Level 3 Clothing/42_french_outfit.png',
+  level3ChineseSilk: 'assets/Clothes/Level 3 Clothing/43_chinese_outfit.png',
+  level3JapaneseKimono: 'assets/Clothes/Level 3 Clothing/44_japanese_outfit.png',
+  level3AfricanPrint: 'assets/Clothes/Level 3 Clothing/45_african_outfit.png',
+  level3SciFi: 'assets/Clothes/Level 3 Clothing/46_scifi_outfit.png',
+  level3RomanticRuffle: 'assets/Clothes/Level 3 Clothing/47_romantic_outfit.png',
+  level3HistoricalCourt: 'assets/Clothes/Level 3 Clothing/48_historical_outfit.png',
+  level3DetectiveTrench: 'assets/Clothes/Level 3 Clothing/49_detective_outfit.png',
   clothJeansDark: 'assets/Clothes/Basic clothes/High waisted Jeans Dark Blue.png',
   clothJeansLight: 'assets/Clothes/Basic clothes/Pants High Waisted Jeans Light Blue.png',
   clothJeansBlack: 'assets/Clothes/Basic clothes/Pants High waisted Jeans Black.png',
@@ -359,6 +392,11 @@ const ASSET_FILES = {
   clothTshirtPink: 'assets/Clothes/Basic clothes/Loose tshirt pink.png',
   clothTshirtStrawberry: 'assets/Clothes/Basic clothes/Tops Loose Tshirt Strawberry.png',
   clothTshirtBlue: 'assets/Clothes/Basic clothes/Tops Tshirt Loose Blue.png',
+  // The fitted tees the sign-up offers: black, dark blue and white on the same
+  // 738 x 1600 canvas as the rest of the clothing.
+  clothTshirtBlack: 'assets/Clothes/Basic clothes/Basic black tshirt.png',
+  clothTshirtDarkBlue: 'assets/Clothes/Basic clothes/Basic dark blue tshirt.png',
+  clothTshirtWhite: 'assets/Clothes/Basic clothes/Basic Tshirt White.png',
   clothSneakersBlue: 'assets/Clothes/Basic clothes/Basic Sneakers Blue.png',
   clothSneakersPink: 'assets/Clothes/Basic clothes/Basic Sneakers Pink.png',
   clothSneakersPurple: 'assets/Clothes/Basic clothes/Basic Sneakers Purple.png',
@@ -602,6 +640,12 @@ const ASSET_CROPS = {
   'cleaning-room-laundry': { img: 'cleaningUtilityIcons', x: 0.073, y: 0.125, w: 0.414, h: 0.750, maxSide: 256, preserveBounds: true, preserveComponents: true },
   'cleaning-room-hallway': { img: 'cleaningUtilityIcons', x: 0.518, y: 0.125, w: 0.414, h: 0.750, maxSide: 256, preserveBounds: true, preserveComponents: true },
   moodFrame: { img: 'moodFrame', x: 0, y: 0, w: 1, h: 1, maxSide: 256, removeGreen: true, preserveBounds: true, preserveComponents: true },
+  // The portrait frames are cut out with transparent backgrounds — measured: no
+  // alpha in the corners and none in the hollow middle — so nothing is keyed. Each
+  // is kept whole and only scaled, at its own 512 rather than the small 256 the
+  // header used, so the wood and its grain stay sharp in the portrait.
+  'frame-warm-wood': { img: 'frameWarmWood', x: 0, y: 0, w: 1, h: 1, maxSide: 512, skipBackgroundRemoval: true, preserveBounds: true, preserveComponents: true },
+  'frame-rose-pearl': { img: 'frameRosePearl', x: 0, y: 0, w: 1, h: 1, maxSide: 512, skipBackgroundRemoval: true, preserveBounds: true, preserveComponents: true },
   // Collection card borders. Both frames are shot on a bright green screen:
   // the flood fill clears the connected backdrop and removeGreen takes the
   // inner window plus any green left in the edges.
@@ -662,6 +706,35 @@ const ASSET_CROPS = {
   'cloth-green-ballet-shoes': { img: 'level2GreenBalletShoes', x: 0, y: 0, w: 1, h: 1, maxSide: 700, floodFillTolerance: 150, floodFillColorTolerance: 90, removeEnclosedBg: true, enclosedBgTolerance: 28, removeStrongMagenta: true, skipNeonScreenKey: true, trimToMainBounds: true, trimMinComponentRatio: 0.15, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
   'cloth-pink-heels': { img: 'level2PinkHeels', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, removeGreen: true, removeGreenTolerance: 15, removeGreenMinimum: 60, despillGreen: true, edgeGreenCleanup: true, edgeGreenKeyStrength: 200, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
   'cloth-purple-dress': { img: 'level2PurpleDress', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, removeGreen: true, removeGreenTolerance: 15, removeGreenMinimum: 60, despillGreen: true, edgeGreenCleanup: true, edgeGreenKeyStrength: 200, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  // The level 3 outfits are cut-out art like the level 2 dresses, so nothing is
+  // keyed: the avatar frame is kept whole and each outfit is drawn at the size
+  // the rest of the wardrobe is drawn at.
+  'cloth-hydrangea-ballgown': { img: 'level3Hydrangea', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  'cloth-peony-ballgown': { img: 'level3Peony', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  'cloth-eighties-prom-dress': { img: 'level3EightiesProm', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  'cloth-nineties-slip-dress': { img: 'level3NinetiesSlip', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  'cloth-y2k-party-dress': { img: 'level3Y2KParty', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  'cloth-2010s-party-dress': { img: 'level3TwentyTens', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  'cloth-seventies-disco-outfit': { img: 'level3SeventiesDisco', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  'cloth-butterfly-garden-gown': { img: 'level3ButterflyGarden', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  'cloth-dragonfly-pond-gown': { img: 'level3DragonflyPond', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  'cloth-ladybug-picnic-dress': { img: 'level3LadybugPicnic', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  'cloth-iridescent-beetle-gown': { img: 'level3IridescentBeetle', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  'cloth-spiderweb-gown': { img: 'level3Spiderweb', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  'cloth-red-cape-costume': { img: 'level3RedCape', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  'cloth-sparkling-blue-ballgown': { img: 'level3SparklingBlue', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  'cloth-mermaid-lagoon-gown': { img: 'level3Mermaid', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  'cloth-golden-rose-ballgown': { img: 'level3GoldenRose', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  'cloth-renaissance-rose-gown': { img: 'level3RenaissanceRose', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  'cloth-polynesian-island-outfit': { img: 'level3Polynesian', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  'cloth-parisian-chic-outfit': { img: 'level3ParisianChic', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  'cloth-chinese-silk-outfit': { img: 'level3ChineseSilk', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  'cloth-japanese-kimono-outfit': { img: 'level3JapaneseKimono', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  'cloth-african-print-outfit': { img: 'level3AfricanPrint', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  'cloth-sci-fi-space-outfit': { img: 'level3SciFi', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  'cloth-romantic-ruffle-dress': { img: 'level3RomanticRuffle', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  'cloth-historical-court-gown': { img: 'level3HistoricalCourt', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  'cloth-detective-trench-outfit': { img: 'level3DetectiveTrench', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
   // Keep the original 323x700 avatar frame so each garment stays aligned to the body.
   // Key only strongly bright green; pale blue and other garment colours remain intact.
   'cloth-jeans-dark': { img: 'clothJeansDark', x: 0, y: 0, w: 1, h: 1, maxSide: 700, enclosedKey: true, enclosedKeyTolerance: 120, removeGreen: true, removeGreenTolerance: 80, removeGreenMinimum: 180, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
@@ -671,6 +744,13 @@ const ASSET_CROPS = {
   'cloth-tshirt-pink': { img: 'clothTshirtPink', x: 0, y: 0, w: 1, h: 1, maxSide: 700, enclosedKey: true, enclosedKeyTolerance: 120, removeGreen: true, removeGreenTolerance: 80, removeGreenMinimum: 180, trimToMainBounds: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
   'cloth-tshirt-strawberry': { img: 'clothTshirtStrawberry', x: 0, y: 0, w: 1, h: 1, maxSide: 700, enclosedKey: true, enclosedKeyTolerance: 120, removeGreen: true, removeGreenTolerance: 35, removeGreenMinimum: 110, preserveBounds: true, preserveComponents: false, largestComponentOnly: true, avatarFrame: true, frameHeight: 700 },
   'cloth-tshirt-blue': { img: 'clothTshirtBlue', x: 0, y: 0, w: 1, h: 1, maxSide: 700, enclosedKey: true, enclosedKeyTolerance: 120, removeGreen: true, removeGreenTolerance: 80, removeGreenMinimum: 180, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  // The three fitted tees from the same sheet. The art is already cut out (no
+  // backdrop at all, and no green rim), so nothing is keyed: the frame is kept
+  // whole and the tee lands on the torso at the avatar's own size, while the
+  // garment's bounds are kept for the shop and wardrobe thumbnails.
+  'cloth-basic-tee-black': { img: 'clothTshirtBlack', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  'cloth-basic-tee-dark-blue': { img: 'clothTshirtDarkBlue', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  'cloth-basic-tee-white': { img: 'clothTshirtWhite', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
   'cloth-sneakers-blue': { img: 'clothSneakersBlue', x: 0, y: 0, w: 1, h: 1, maxSide: 700, enclosedKey: true, enclosedKeyTolerance: 120, removeGreen: true, removeGreenTolerance: 80, removeGreenMinimum: 180, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
   'cloth-sneakers-pink': { img: 'clothSneakersPink', x: 0, y: 0, w: 1, h: 1, maxSide: 700, enclosedKey: true, enclosedKeyTolerance: 120, removeGreen: true, removeGreenTolerance: 80, removeGreenMinimum: 180, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
   'cloth-sneakers-purple': { img: 'clothSneakersPurple', x: 0, y: 0, w: 1, h: 1, maxSide: 700, enclosedKey: true, enclosedKeyTolerance: 120, removeGreen: true, removeGreenTolerance: 80, removeGreenMinimum: 180, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
@@ -1997,6 +2077,12 @@ function cutAssetSheet(key, im) {
   if (currentScreen === 'collection' && collectionUsesAsset && typeof renderCollectionScreen === 'function') renderCollectionScreen();
   if ((key === 'cardFrame' || key === 'cardFrameIncomplete') && currentScreen === 'collection' &&
       typeof renderCollectionScreen === 'function') renderCollectionScreen();
+  // A portrait frame arriving repaints the header portrait, and the Style tab's
+  // frame tiles if it is open.
+  if (key === 'frameWarmWood' || key === 'frameRosePearl' || key === 'moodFrame') {
+    if (typeof drawMoodPortrait === 'function') drawMoodPortrait();
+    if (currentScreen === 'collection' && typeof renderCollectionScreen === 'function') renderCollectionScreen();
+  }
   if (key === 'paycheck' && typeof drawWorkPaycheck === 'function') drawWorkPaycheck();
   if ((key === 'moodFrame' || key.startsWith('moodFace') || key.startsWith('furnitureBg')) && typeof drawMoodPortrait === 'function') drawMoodPortrait();
   if ((key === 'hobby' || key.startsWith('careerHobby') || key === 'multiFurniture' ||
@@ -2004,7 +2090,7 @@ function cutAssetSheet(key, im) {
     if (currentScreen === 'shop' && typeof renderShop === 'function') renderShop();
     if (currentScreen === 'decorate' && typeof renderDecorPanel === 'function') renderDecorPanel();
   }
-  if ((['dressChef', 'dressCream', 'dressRuffle', 'topWhiteLace'].includes(key) || key.startsWith('cloth') || key.startsWith('avatarHand') || key.startsWith('level2') || key.startsWith('hair') || key.startsWith('rare') || key.startsWith('amethyst') || key.startsWith('card1Mushroom') ||
+  if ((['dressChef', 'dressCream', 'dressRuffle', 'topWhiteLace'].includes(key) || key.startsWith('cloth') || key.startsWith('avatarHand') || key.startsWith('level2') || key.startsWith('level3') || key.startsWith('hair') || key.startsWith('rare') || key.startsWith('amethyst') || key.startsWith('card1Mushroom') ||
       key.startsWith('card2Froggy') || key.startsWith('card6Butterfly') || key.startsWith('card3Bee') ||
       key.startsWith('card4PumpkinGardener') || key.startsWith('card5Scarecrow') || key.startsWith('card6')) &&
       typeof S !== 'undefined' && S) {

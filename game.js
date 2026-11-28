@@ -87,6 +87,34 @@ const SHOP_CLOTHING_ITEMS = [
   { id: 'cloth-pink-heels', name: 'Pink Heels', category: 'clothing', clothingSubcategory: 'shoes', price: 150, rarity: 'Level 2', icon: '▮', desc: 'Pink strappy heels to complete a dressy look.', playerLevelUnlock: 2 },
   { id: 'cloth-orange-sunnies', name: 'Orange Sunnies', category: 'clothing', clothingSubcategory: 'accessories', price: 110, rarity: 'Level 2', icon: '♧', desc: 'Orange gradient sunglasses for sunny days.', playerLevelUnlock: 2 },
   { id: 'cloth-green-ballet-shoes', name: 'Green Ballet Shoes', category: 'clothing', clothingSubcategory: 'shoes', price: 150, rarity: 'Level 2', icon: '▮', desc: 'Green ballet shoes with delicate ribbons.', playerLevelUnlock: 2 },
+  // The level 3 wardrobe: 26 outfits drawn on the avatar frame, on sale once the
+  // player reaches level 3.
+  { id: 'cloth-hydrangea-ballgown', name: 'Hydrangea Ballgown', category: 'clothing', clothingSubcategory: 'dresses', price: 380, rarity: 'Level 3', icon: '♕', desc: 'A ballgown layered in hydrangea petals, pale blue fading into lilac.', playerLevelUnlock: 3 },
+  { id: 'cloth-peony-ballgown', name: 'Peony Ballgown', category: 'clothing', clothingSubcategory: 'dresses', price: 375, rarity: 'Level 3', icon: '♕', desc: 'A peony ballgown in ruffled pink, opening wider at the hem.', playerLevelUnlock: 3 },
+  { id: 'cloth-eighties-prom-dress', name: 'Eighties Prom Dress', category: 'clothing', clothingSubcategory: 'dresses', price: 350, rarity: 'Level 3', icon: '♕', desc: 'An eighties prom dress in vivid purple and pink with a big skirt.', playerLevelUnlock: 3 },
+  { id: 'cloth-nineties-slip-dress', name: 'Nineties Slip Dress', category: 'clothing', clothingSubcategory: 'dresses', price: 340, rarity: 'Level 3', icon: '♕', desc: 'A nineties slip dress in dark satin with a flash of hot pink.', playerLevelUnlock: 3 },
+  { id: 'cloth-y2k-party-dress', name: '2000s Party Dress', category: 'clothing', clothingSubcategory: 'dresses', price: 345, rarity: 'Level 3', icon: '♕', desc: 'A 2000s party dress in white and blue with a shiny finish.', playerLevelUnlock: 3 },
+  { id: 'cloth-2010s-party-dress', name: '2010s Party Dress', category: 'clothing', clothingSubcategory: 'dresses', price: 350, rarity: 'Level 3', icon: '♕', desc: 'A 2010s party dress in white and green with a flared hem.', playerLevelUnlock: 3 },
+  { id: 'cloth-seventies-disco-outfit', name: 'Seventies Disco Outfit', category: 'clothing', clothingSubcategory: 'dresses', price: 355, rarity: 'Level 3', icon: '♕', desc: 'A seventies disco outfit in warm orange with a swinging skirt.', playerLevelUnlock: 3 },
+  { id: 'cloth-butterfly-garden-gown', name: 'Butterfly Garden Gown', category: 'clothing', clothingSubcategory: 'dresses', price: 390, rarity: 'Level 3', icon: '♕', desc: 'A butterfly garden gown in purple and pink, scattered with wings.', playerLevelUnlock: 3 },
+  { id: 'cloth-dragonfly-pond-gown', name: 'Dragonfly Pond Gown', category: 'clothing', clothingSubcategory: 'dresses', price: 385, rarity: 'Level 3', icon: '♕', desc: 'A dragonfly gown in sky blue and soft green with shimmering wings.', playerLevelUnlock: 3 },
+  { id: 'cloth-ladybug-picnic-dress', name: 'Ladybug Picnic Dress', category: 'clothing', clothingSubcategory: 'dresses', price: 360, rarity: 'Level 3', icon: '♕', desc: 'A ladybug picnic dress in bold pink with a full, round skirt.', playerLevelUnlock: 3 },
+  { id: 'cloth-iridescent-beetle-gown', name: 'Iridescent Beetle Gown', category: 'clothing', clothingSubcategory: 'dresses', price: 395, rarity: 'Level 3', icon: '♕', desc: 'An iridescent beetle gown in teal and blue that shifts as it moves.', playerLevelUnlock: 3 },
+  { id: 'cloth-spiderweb-gown', name: 'Spiderweb Gown', category: 'clothing', clothingSubcategory: 'dresses', price: 370, rarity: 'Level 3', icon: '♕', desc: 'A spiderweb gown woven in dark grey and charcoal lace.', playerLevelUnlock: 3 },
+  { id: 'cloth-red-cape-costume', name: 'Red Cape Storybook Costume', category: 'clothing', clothingSubcategory: 'dresses', price: 400, rarity: 'Level 3', icon: '♕', desc: 'A red caped costume with a hood, made for a storybook.', playerLevelUnlock: 3 },
+  { id: 'cloth-sparkling-blue-ballgown', name: 'Sparkling Blue Ballgown', category: 'clothing', clothingSubcategory: 'dresses', price: 415, rarity: 'Level 3', icon: '♕', desc: 'A sparkling ballgown in pale blue, dusted with tiny stars.', playerLevelUnlock: 3 },
+  { id: 'cloth-mermaid-lagoon-gown', name: 'Mermaid Lagoon Gown', category: 'clothing', clothingSubcategory: 'dresses', price: 405, rarity: 'Level 3', icon: '♕', desc: 'A mermaid gown in teal and seafoam that flares into a sweeping tail.', playerLevelUnlock: 3 },
+  { id: 'cloth-golden-rose-ballgown', name: 'Golden Rose Ballgown', category: 'clothing', clothingSubcategory: 'dresses', price: 410, rarity: 'Level 3', icon: '♕', desc: 'A golden ballgown opening into a rose at the waist.', playerLevelUnlock: 3 },
+  { id: 'cloth-renaissance-rose-gown', name: 'Renaissance Rose Gown', category: 'clothing', clothingSubcategory: 'dresses', price: 400, rarity: 'Level 3', icon: '♕', desc: 'A renaissance gown in pink and purple with a jewelled bodice.', playerLevelUnlock: 3 },
+  { id: 'cloth-polynesian-island-outfit', name: 'Polynesian Island Outfit', category: 'clothing', clothingSubcategory: 'dresses', price: 365, rarity: 'Level 3', icon: '♕', desc: 'An island outfit in warm orange over a dark, patterned skirt.', playerLevelUnlock: 3 },
+  { id: 'cloth-parisian-chic-outfit', name: 'Parisian Chic Outfit', category: 'clothing', clothingSubcategory: 'dresses', price: 370, rarity: 'Level 3', icon: '♕', desc: 'A Parisian outfit in white and sky blue with a neat little skirt.', playerLevelUnlock: 3 },
+  { id: 'cloth-chinese-silk-outfit', name: 'Chinese Silk Outfit', category: 'clothing', clothingSubcategory: 'dresses', price: 375, rarity: 'Level 3', icon: '♕', desc: 'A red silk outfit with fine trim and a long, sweeping hem.', playerLevelUnlock: 3 },
+  { id: 'cloth-japanese-kimono-outfit', name: 'Japanese Kimono Outfit', category: 'clothing', clothingSubcategory: 'dresses', price: 375, rarity: 'Level 3', icon: '♕', desc: 'A kimono outfit in soft red with a neatly tied sash.', playerLevelUnlock: 3 },
+  { id: 'cloth-african-print-outfit', name: 'African Print Outfit', category: 'clothing', clothingSubcategory: 'dresses', price: 370, rarity: 'Level 3', icon: '♕', desc: 'A patterned outfit in warm orange and deep charcoal.', playerLevelUnlock: 3 },
+  { id: 'cloth-sci-fi-space-outfit', name: 'Sci-Fi Space Outfit', category: 'clothing', clothingSubcategory: 'dresses', price: 385, rarity: 'Level 3', icon: '♕', desc: 'A sci-fi outfit in deep blue with a metallic, futuristic cut.', playerLevelUnlock: 3 },
+  { id: 'cloth-romantic-ruffle-dress', name: 'Romantic Ruffle Dress', category: 'clothing', clothingSubcategory: 'dresses', price: 380, rarity: 'Level 3', icon: '♕', desc: 'A romantic dress in soft white with a touch of rose.', playerLevelUnlock: 3 },
+  { id: 'cloth-historical-court-gown', name: 'Historical Court Gown', category: 'clothing', clothingSubcategory: 'dresses', price: 395, rarity: 'Level 3', icon: '♕', desc: 'A historical court gown in white and green with a formal cut.', playerLevelUnlock: 3 },
+  { id: 'cloth-detective-trench-outfit', name: 'Detective Trench Outfit', category: 'clothing', clothingSubcategory: 'dresses', price: 360, rarity: 'Level 3', icon: '♕', desc: 'A detective outfit in warm tan with a long coat and neat skirt.', playerLevelUnlock: 3 },
   { id: 'cloth-chef-outfit', name: 'Dress Chef Outfit', category: 'clothing', clothingSubcategory: 'dresses', price: 325, rarity: 'Basic', icon: '♨', desc: 'A complete chef look with a crisp jacket and apron.', careerUnlock: { careerId: 'chef', level: 3 }, careerReward: true, shopHidden: true },
   { id: 'cloth-popstar-bodysuit', name: 'Popstar Stage Bodysuit', category: 'clothing', clothingSubcategory: 'dresses', price: 330, rarity: 'Basic', icon: '♪', desc: 'A sparkling pink stage bodysuit that shines under the lights.', careerUnlock: { careerId: 'popstar', level: 5 }, careerReward: true, shopHidden: true },
   { id: 'cloth-popstar-boots', name: 'Popstar Stage Boots', category: 'clothing', clothingSubcategory: 'shoes', price: 140, rarity: 'Basic', icon: '▮', desc: 'Glittering white heeled boots made for the encore.', careerUnlock: { careerId: 'popstar', level: 5 }, careerReward: true, shopHidden: true },
@@ -98,9 +126,16 @@ const SHOP_CLOTHING_ITEMS = [
   { id: 'cloth-tshirt-pink', name: 'Loose Fitting T-Shirt', category: 'clothing', clothingSubcategory: 'tops', price: 70, rarity: 'Basic', icon: '▮', desc: 'A relaxed tee with a roomy fit. Choose pink, strawberry or blue.', variantsLabel: 'style', variants: [['cloth-tshirt-pink', 'Pink'], ['cloth-tshirt-strawberry', 'Strawberry'], ['cloth-tshirt-blue', 'Blue']] },
   { id: 'cloth-tshirt-strawberry', name: 'Loose Fitting T-Shirt (Strawberry)', category: 'clothing', clothingSubcategory: 'tops', price: 70, rarity: 'Basic', icon: '▮', desc: 'A loose tee with a sweet strawberry print.', shopHidden: true },
   { id: 'cloth-tshirt-blue', name: 'Loose Fitting T-Shirt (Blue)', category: 'clothing', clothingSubcategory: 'tops', price: 70, rarity: 'Basic', icon: '▮', desc: 'A comfy blue tee for everyday wear.', shopHidden: true },
-  { id: 'cloth-sneakers-blue', name: 'Basic Sneakers (Blue)', category: 'clothing', clothingSubcategory: 'shoes', price: 0, rarity: 'Basic', icon: '▮', desc: 'Blue high-top sneakers for everyday wear.', starterOnly: true },
-  { id: 'cloth-sneakers-pink', name: 'Basic Sneakers (Pink)', category: 'clothing', clothingSubcategory: 'shoes', price: 0, rarity: 'Basic', icon: '▮', desc: 'Pink low-top sneakers for everyday wear.', starterOnly: true },
-  { id: 'cloth-sneakers-purple', name: 'Basic Sneakers (Purple)', category: 'clothing', clothingSubcategory: 'shoes', price: 0, rarity: 'Basic', icon: '▮', desc: 'Purple runner sneakers for everyday wear.', starterOnly: true },
+  // The fitted tee the sign-up offers, sold in its three plain colours: black,
+  // dark blue and white, one shop card with a colour picker.
+  { id: 'cloth-basic-tee-black', name: 'Basic T-Shirt', category: 'clothing', clothingSubcategory: 'tops', price: 65, rarity: 'Basic', icon: '▮', desc: 'A plain cotton tee. Choose black, dark blue or white.', variantsLabel: 'colour', variants: [['cloth-basic-tee-black', 'Black'], ['cloth-basic-tee-dark-blue', 'Dark Blue'], ['cloth-basic-tee-white', 'White']] },
+  { id: 'cloth-basic-tee-dark-blue', name: 'Basic T-Shirt (Dark Blue)', category: 'clothing', clothingSubcategory: 'tops', price: 65, rarity: 'Basic', icon: '▮', desc: 'A plain dark blue cotton tee.', shopHidden: true },
+  { id: 'cloth-basic-tee-white', name: 'Basic T-Shirt (White)', category: 'clothing', clothingSubcategory: 'tops', price: 65, rarity: 'Basic', icon: '▮', desc: 'A plain white cotton tee.', shopHidden: true },
+  // The three basic pairs of shoes are offered at sign-up and stay on sale after
+  // it, so the pair that was not picked can still be bought.
+  { id: 'cloth-sneakers-blue', name: 'Basic Sneakers (Blue)', category: 'clothing', clothingSubcategory: 'shoes', price: 45, rarity: 'Basic', icon: '▮', desc: 'Blue high-top sneakers for everyday wear.' },
+  { id: 'cloth-sneakers-pink', name: 'Basic Sneakers (Pink)', category: 'clothing', clothingSubcategory: 'shoes', price: 45, rarity: 'Basic', icon: '▮', desc: 'Pink low-top sneakers for everyday wear.' },
+  { id: 'cloth-sneakers-purple', name: 'Basic Sneakers (Purple)', category: 'clothing', clothingSubcategory: 'shoes', price: 45, rarity: 'Basic', icon: '▮', desc: 'Purple runner sneakers for everyday wear.' },
   { id: 'cloth-ombre-dress', name: 'Purple-Pink Ombre Dress', category: 'clothing', clothingSubcategory: 'dresses', price: 380, rarity: 'Rare', icon: '♕', desc: 'A flowing dress that fades from purple to pink.' },
   { id: 'card1-mushroom-bag', name: 'Mushroom Backpack', category: 'clothing', clothingSubcategory: 'accessories', price: 90, rarity: 'Basic', icon: '♧', desc: 'A tiny red mushroom backpack with a warm brown base.' },
   { id: 'card1-mushroom-overalls', name: 'Mushroom Overalls', category: 'clothing', clothingSubcategory: 'dresses', price: 300, rarity: 'Basic', icon: '▤', desc: 'Cozy mushroom-red sleeves with sturdy brown overalls.' },
@@ -257,8 +292,25 @@ const CLOTHING_FULL_FRAME_IDS = [
   'cloth-chef-outfit', 'cloth-ombre-dress',
   'cloth-cream-dress', 'cloth-vintage-ruffle-dress', 'cloth-white-lace-undershirt',
   'cloth-purple-dress', 'cloth-pink-heels', 'cloth-orange-sunnies', 'cloth-green-ballet-shoes',
+  // The level 3 outfits are on the avatar frame too, so each one is drawn whole
+  // rather than into a box on the body.
+  'cloth-hydrangea-ballgown', 'cloth-peony-ballgown',
+  'cloth-eighties-prom-dress', 'cloth-nineties-slip-dress',
+  'cloth-y2k-party-dress', 'cloth-2010s-party-dress',
+  'cloth-seventies-disco-outfit',
+  'cloth-butterfly-garden-gown', 'cloth-dragonfly-pond-gown',
+  'cloth-ladybug-picnic-dress', 'cloth-iridescent-beetle-gown',
+  'cloth-spiderweb-gown', 'cloth-red-cape-costume',
+  'cloth-sparkling-blue-ballgown', 'cloth-mermaid-lagoon-gown',
+  'cloth-golden-rose-ballgown', 'cloth-renaissance-rose-gown',
+  'cloth-polynesian-island-outfit', 'cloth-parisian-chic-outfit',
+  'cloth-chinese-silk-outfit', 'cloth-japanese-kimono-outfit',
+  'cloth-african-print-outfit', 'cloth-sci-fi-space-outfit',
+  'cloth-romantic-ruffle-dress', 'cloth-historical-court-gown',
+  'cloth-detective-trench-outfit',
   'cloth-jeans-dark', 'cloth-jeans-light', 'cloth-jeans-black', 'cloth-jeans-low',
   'cloth-tshirt-pink', 'cloth-tshirt-strawberry', 'cloth-tshirt-blue',
+  'cloth-basic-tee-black', 'cloth-basic-tee-dark-blue', 'cloth-basic-tee-white',
   'cloth-sneakers-blue', 'cloth-sneakers-pink', 'cloth-sneakers-purple',
   'card1-mushroom-bag', 'card1-mushroom-overalls',
   'card1-mushroom-hair-hat', 'card1-mushroom-hair', 'card1-mushroom-shoes',
@@ -312,8 +364,41 @@ const CLOTHING_HAND_LAYER_MASKS = {
   'cloth-tshirt-pink': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
   'cloth-tshirt-strawberry': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
   'cloth-tshirt-blue': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
+  // The fitted tees from sign-up: the short sleeve is restored over the arm the
+  // same way the loose tees' is.
+  'cloth-basic-tee-black': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
+  'cloth-basic-tee-dark-blue': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
+  'cloth-basic-tee-white': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
   'cloth-white-lace-undershirt': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
   'cloth-purple-dress': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
+  // Every level 3 outfit covers the hand that rests at the hip, so that patch of
+  // fabric is painted back over the redrawn hand.
+  'cloth-hydrangea-ballgown': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
+  'cloth-peony-ballgown': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
+  'cloth-eighties-prom-dress': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
+  'cloth-nineties-slip-dress': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
+  'cloth-y2k-party-dress': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
+  'cloth-2010s-party-dress': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
+  'cloth-seventies-disco-outfit': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
+  'cloth-butterfly-garden-gown': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
+  'cloth-dragonfly-pond-gown': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
+  'cloth-ladybug-picnic-dress': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
+  'cloth-iridescent-beetle-gown': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
+  'cloth-spiderweb-gown': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
+  'cloth-red-cape-costume': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
+  'cloth-sparkling-blue-ballgown': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
+  'cloth-mermaid-lagoon-gown': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
+  'cloth-golden-rose-ballgown': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
+  'cloth-renaissance-rose-gown': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
+  'cloth-polynesian-island-outfit': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
+  'cloth-parisian-chic-outfit': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
+  'cloth-chinese-silk-outfit': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
+  'cloth-japanese-kimono-outfit': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
+  'cloth-african-print-outfit': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
+  'cloth-sci-fi-space-outfit': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
+  'cloth-romantic-ruffle-dress': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
+  'cloth-historical-court-gown': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
+  'cloth-detective-trench-outfit': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
   'card2-froggy-shirt': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
   'card3-bee-jumper': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
   'card4-pumpkin-gardener-dress': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
@@ -334,18 +419,35 @@ const STARTER_HAIR_COLOURS = [
   { id: 'red', name: 'Red', swatch: '#8c3a24' },
 ];
 const starterHairId = (styleId, colourId) => 'hair-pony-' + colourId + '-' + styleId;
-const STARTER_HAIR_ITEMS = STARTER_HAIR_STYLES.flatMap((style) => STARTER_HAIR_COLOURS.map((colour) => ({
-  id: starterHairId(style.id, colour.id),
-  name: 'Basic Ponytail · ' + colour.name + ' ' + style.name,
-  category: 'hair',
-  price: 0,
-  rarity: 'Basic',
-  icon: '〰',
-  desc: 'Your starter ponytail with a ' + style.name.toLowerCase() + ', in ' + colour.name.toLowerCase() + '.',
-  starterOnly: true,
-  starterStyle: style.id,
-  starterColour: colour.id,
-})));
+// The twelve basic ponytails are three products, one per shape, and each one
+// picks its colour the way the jeans and the tees do: the first colour carries
+// the shop card and the other three are reached through its picker. Sign-up still
+// lists all twelve, so a colour that is not picked can be bought afterwards.
+const STARTER_HAIR_ITEMS = STARTER_HAIR_STYLES.flatMap((style) => {
+  const ids = STARTER_HAIR_COLOURS.map((colour) => starterHairId(style.id, colour.id));
+  return STARTER_HAIR_COLOURS.map((colour, index) => {
+    const item = {
+      id: ids[index],
+      name: 'Basic Ponytail ' + style.name + (index ? ' (' + colour.name + ')' : ''),
+      category: 'hair',
+      price: 60,
+      rarity: 'Basic',
+      icon: '〰',
+      desc: 'A simple ponytail with a ' + style.name.toLowerCase() + ', in ' + colour.name.toLowerCase() + '.',
+      starterStyle: style.id,
+      starterColour: colour.id,
+    };
+    if (index === 0) {
+      item.variantsLabel = 'colour';
+      item.variants = ids.map((id, colourIndex) => [id, STARTER_HAIR_COLOURS[colourIndex].name]);
+      item.desc = 'A simple ponytail with a ' + style.name.toLowerCase() +
+        '. Choose black, brown, blonde or red.';
+    } else {
+      item.shopHidden = true;
+    }
+    return item;
+  });
+});
 const SHOP_BASE_ITEMS = BASIC_FURNITURE_ITEMS.concat(SHOP_ADDITIONAL_FURNITURE_ITEMS, SHOP_RUSTIC_FURNITURE_ITEMS, [
   { id: 'hair-black-bob', name: 'Black Bob', category: 'hair', price: 80, rarity: 'Basic', icon: '♧', desc: 'A sleek dark bob with soft, layered bangs.' },
   { id: 'hair-black-pixie', name: 'Black Pixie Cut', category: 'hair', price: 85, rarity: 'Basic', icon: '✦', desc: 'A short, tousled dark pixie cut.' },
@@ -483,6 +585,29 @@ const EYE_COLOR_OPTIONS = [
   { id: 'blue', name: 'Blue', swatch: '#4389d1' },
   { id: 'green', name: 'Green', swatch: '#4c9a57' },
 ];
+// The frame around the header portrait. The plain wooden frame is the one every
+// new save starts with — sign-up included — and the ornate rose frame that used
+// to be the only frame unlocks at level 2. Both are chosen in Collection › Style
+// › Frames, and the art files are the ones in assets/Frames.
+const FRAMES = [
+  { id: 'frame-warm-wood', name: 'Warm Wood', art: 'frame-warm-wood', level: 0 },
+  { id: 'frame-rose-pearl', name: 'Rose Pearl', art: 'frame-rose-pearl', level: 2 },
+];
+const DEFAULT_FRAME_ID = FRAMES[0].id;
+
+function frameIsOwned(frame) {
+  if (!frame) return false;
+  if (!frame.level) return true;
+  const level = Math.max(1, Math.floor(Number(S && S.playerLevel) || 1));
+  return level >= frame.level;
+}
+
+// The frame being worn. A save from before the frames existed, or one whose
+// chosen frame has somehow gone, falls back to the wooden frame.
+function equippedFrame() {
+  const chosen = FRAMES.find((frame) => frame.id === (S && S.avatarFrameId));
+  return chosen && frameIsOwned(chosen) ? chosen : FRAMES[0];
+}
 // Faces are being redrawn. Until the new set is added, avatarFaceAssetId
 // returns nothing, so no face overlay is drawn for any expression or skin tone.
 const LIGHT_SKIN_TONE_IDS = ['lightest', 'tan'];
@@ -492,10 +617,17 @@ const STARTER_HAIR_IDS = STARTER_HAIR_ITEMS.map((item) => item.id);
 // The avatar is never bald: this is the hairstyle every new save starts with
 // (and what an empty or retired style falls back to).
 const DEFAULT_HAIR_ID = STARTER_HAIR_IDS[0];
+// What the first dress up offers: the basic ponytails, the plain tee in black,
+// dark blue and white, the high-waisted jeans in black, dark blue and light
+// blue, and the three basic pairs of shoes, plus the skin and eye colours the
+// form lists itself. Saving the avatar keeps only the pieces that were worn —
+// the rest stay on sale in the shop (the hair as three shapes with a colour
+// picker, the tees and jeans as one card each with a picker, the shoes as three
+// pairs), so an outfit left behind can be bought later.
 const STARTER_DRESS_ITEMS = {
   hair: STARTER_HAIR_IDS,
-  tops: ['cloth-tshirt-pink', 'cloth-tshirt-strawberry', 'cloth-tshirt-blue'],
-  bottoms: ['cloth-jeans-dark', 'cloth-jeans-light', 'cloth-jeans-black'],
+  tops: ['cloth-basic-tee-black', 'cloth-basic-tee-dark-blue', 'cloth-basic-tee-white'],
+  bottoms: ['cloth-jeans-black', 'cloth-jeans-dark', 'cloth-jeans-light'],
   shoes: ['cloth-sneakers-blue', 'cloth-sneakers-pink', 'cloth-sneakers-purple'],
 };
 // The dress-up screen shows eight categories, and the console's eight buttons
@@ -506,8 +638,11 @@ const DRESS_CATEGORY_NAV = {
     ['hair', 'Hair'], ['tops', 'Tops'], ['bottoms', 'Bottoms'], ['outerwear', 'Outerwear'],
     ['dresses', 'Dresses'], ['shoes', 'Shoes'], ['accessories', 'Accessories'], ['backgrounds', 'Backgrounds'],
   ],
+  // Sign-up wears the wardrobe's own eight keys, with the two it has nothing for
+  // (accessories and backgrounds) replaced by the skin and eye pickers.
   onboarding: [
-    ['hair', 'Hair'], ['skin', 'Skin'], ['eyes', 'Eyes'], ['tops', 'Tops'], ['bottoms', 'Bottoms'], ['shoes', 'Shoes'],
+    ['hair', 'Hair'], ['tops', 'Tops'], ['bottoms', 'Bottoms'], ['outerwear', 'Outerwear'],
+    ['dresses', 'Dresses'], ['shoes', 'Shoes'], ['skin', 'Skin'], ['eyes', 'Eyes'],
   ],
 };
 const COLLECTION_CARD_COUNT = 50;
@@ -1402,6 +1537,17 @@ let dressPreviewBackgroundId = null;
 let activeTaskCategory = 'personal';
 
 function saveUsers() { localStorage.setItem('pastel_users_v1', JSON.stringify(USERS)); }
+
+// TEMPORARY, while the Beetle outfit is being drawn: at the player's request
+// every piece of clothing, furniture and charm the game can own is handed over as
+// if it had been bought, so the wardrobe, Decorate and the Charms tab are full
+// while the new art is tried out. It is on now — flip it to false (or ask for it
+// to be undone) and the next load takes back everything it handed over, leaving
+// what was bought, earned, worn or standing in the room. The Beetle outfit's own
+// art is not in the catalogue yet, so there is no card for it and nothing here
+// grants it.
+const TEMP_UNLOCK_ALL_OWNED = true;
+
 function careerUnlockableItems() {
   return SHOP_BASE_ITEMS.concat(SHOP_RARE_ITEMS, ROOM_SURFACE_ITEMS).filter((item) => item.careerUnlock);
 }
@@ -1465,13 +1611,90 @@ function grantEveryItemForUnlockables() {
   // without growing them one morning at a time.
   S.flowersGrown = FLOWERS.map((flower) => flower.id);
   ids.add(DEFAULT_HAIR_ID);
+  // What the code itself handed over is remembered, so switching it off can take
+  // back only those pieces and leave bought and earned ones alone.
+  const grantedItems = new Set(Array.isArray(S.unlockablesGrantedItems) ? S.unlockablesGrantedItems : []);
   let added = 0;
   ids.forEach((id) => {
     if (retired.has(id) || S.inventory.includes(id)) return;
     S.inventory.push(id);
+    grantedItems.add(id);
     added += 1;
   });
+  S.unlockablesGrantedItems = Array.from(grantedItems);
   return added;
+}
+// The temporary switch hands over every piece of clothing, furniture and charm
+// the game can own, so Dress Up, Decorate and the Charms tab fill up: the shop's
+// clothing, wall, floor and furniture, the card pieces, the two versions of every
+// capped hairstyle and every charm that would otherwise unlock by levelling up.
+// Retired ids and anything already owned are left alone, and what this handed
+// over is remembered so it can be taken back again.
+function grantEveryItemForTemporaryUnlock() {
+  if (!S || !Array.isArray(S.inventory)) return 0;
+  const retired = new Set([
+    ...RETIRED_CLOTHING_IDS, ...RETIRED_HAIR_IDS, ...RETIRED_FLOOR_IDS,
+    ...RETIRED_WALL_IDS, ...RETIRED_BACKGROUND_IDS, ...RETIRED_PLACEHOLDER_FURNITURE_IDS,
+  ]);
+  const ids = new Set();
+  SHOP_BASE_ITEMS.concat(SHOP_RARE_ITEMS, ROOM_SURFACE_ITEMS).forEach((item) => {
+    if (item && item.id) ids.add(item.id);
+  });
+  // Card pieces and the cap-free hairstyles a capped style hands over are not
+  // all listed in the shop, so they are added by hand.
+  COLLECTION_CARDS.forEach((card) => {
+    (card.pieceIds || []).forEach((id) => ids.add(id));
+  });
+  Object.entries(HAIR_SWAP_PAIRS).forEach(([cappedId, hairId]) => {
+    ids.add(cappedId);
+    ids.add(hairId);
+  });
+  STARTER_ROOM_FURNITURE_IDS.forEach((id) => ids.add(id));
+  // The chain's charms are otherwise earned one every few levels, so they are
+  // handed over here too and every one can be hung from the chain.
+  CHARMS.forEach((charm) => ids.add(charm.id));
+  ids.add(DEFAULT_HAIR_ID);
+  const grantedItems = new Set(Array.isArray(S.tempUnlockGrantedItems) ? S.tempUnlockGrantedItems : []);
+  let added = 0;
+  ids.forEach((id) => {
+    if (retired.has(id) || S.inventory.includes(id)) return;
+    S.inventory.push(id);
+    grantedItems.add(id);
+    added += 1;
+  });
+  S.tempUnlockGrantedItems = Array.from(grantedItems);
+  return added;
+}
+// Switching the temporary switch off takes back only the pieces it handed over.
+// Anything bought, earned, worn or standing in the room or on the wall stays.
+function removeTemporaryUnlock() {
+  if (!S || !Array.isArray(S.tempUnlockGrantedItems)) return;
+  const grantedItems = new Set(S.tempUnlockGrantedItems);
+  const usedItems = new Set();
+  (Array.isArray(S.storage) ? S.storage : []).concat(Array.isArray(S.roomItems) ? S.roomItems : [])
+    .forEach((item) => usedItems.add(item.catalogId || item.id));
+  if (S.roomWallId) usedItems.add(S.roomWallId);
+  if (S.roomFloorId) usedItems.add(S.roomFloorId);
+  if (S.avatarBackgroundId) usedItems.add(S.avatarBackgroundId);
+  const removedItems = new Set();
+  S.inventory = S.inventory.filter((id) => {
+    if (!grantedItems.has(id) || usedItems.has(id)) return true;
+    removedItems.add(id);
+    return false;
+  });
+  S.tempUnlockGrantedItems = [];
+  // A charm it handed over comes off the chain as well as out of the wardrobe,
+  // so the chain is not left holding one that is no longer owned.
+  S.wornCharms = (Array.isArray(S.wornCharms) ? S.wornCharms : [])
+    .filter((id) => !removedItems.has(id));
+  if (S.look) {
+    ['hair', 'top', 'dress', 'bottom', 'tights', 'shoes', 'makeup', 'effect'].forEach((slot) => {
+      if (removedItems.has(S.look[slot])) S.look[slot] = '';
+    });
+    if (!S.look.hair) S.look.hair = DEFAULT_HAIR_ID;
+    S.look.accessories = (Array.isArray(S.look.accessories) ? S.look.accessories : [])
+      .filter((id) => !removedItems.has(id));
+  }
 }
 function normalizeState() {
   migrateGoalSave();
@@ -1718,10 +1941,25 @@ function normalizeState() {
   S.unlockAllGrantedItems = S.unlockAllItems && Array.isArray(S.unlockAllGrantedItems)
     ? Array.from(new Set(S.unlockAllGrantedItems.map(migrateCollectionItemId).filter((id) => typeof id === 'string' && S.inventory.includes(id)))) : [];
   if (S.unlockAllItems) grantRareFurnitureForUnlockAll();
+  // The unlockables code is a switch of its own: once it has been redeemed the
+  // wardrobe, the flowers and the charms stay filled on every load, which is what
+  // the code promises. The list of what it handed over is pruned to what is
+  // still owned, so a deactivation later takes back the right pieces.
+  S.unlockablesGiftActive = !!S.unlockablesGiftActive;
+  S.unlockablesGrantedItems = S.unlockablesGiftActive && Array.isArray(S.unlockablesGrantedItems)
+    ? Array.from(new Set(S.unlockablesGrantedItems
+      .filter((id) => typeof id === 'string' && S.inventory.includes(id)))) : [];
+  if (S.unlockablesGiftActive) grantEveryItemForUnlockables();
   S.unlockNowGiftActive = !!S.unlockNowGiftActive;
   S.unlockNowGrantedItems = S.unlockNowGiftActive && Array.isArray(S.unlockNowGrantedItems)
     ? Array.from(new Set(S.unlockNowGrantedItems.map(migrateCollectionItemId).filter((id) => typeof id === 'string' && S.inventory.includes(id)))) : [];
   if (S.unlockNowGiftActive) grantCareerUnlockablesForUnlockNow();
+  // TEMPORARY, for testing: every piece of clothing and furniture is handed
+  // over while TEMP_UNLOCK_ALL_OWNED is on, and taken back once it is off.
+  S.tempUnlockGrantedItems = Array.isArray(S.tempUnlockGrantedItems)
+    ? Array.from(new Set(S.tempUnlockGrantedItems.filter((id) => typeof id === 'string'))) : [];
+  if (TEMP_UNLOCK_ALL_OWNED) grantEveryItemForTemporaryUnlock();
+  else removeTemporaryUnlock();
   grantCareerLevelRewards();
   // Every player owns the starter room pieces, even on a save made before they
   // existed — unless that piece has already been restored to its clean version,
@@ -1747,6 +1985,10 @@ function normalizeState() {
   S.avatarBackgroundId = SHOP_BACKGROUND_ITEMS.some((item) => item.id === savedAvatarBackgroundId && S.inventory.includes(item.id))
     ? savedAvatarBackgroundId : '';
   delete S.roomBackgroundId;
+  // A save keeps the frame it chose; anything else (including every save made
+  // before the frames existed) starts on the wooden frame.
+  S.avatarFrameId = FRAMES.some((frame) => frame.id === S.avatarFrameId)
+    ? S.avatarFrameId : DEFAULT_FRAME_ID;
   S.wishlist = Array.isArray(S.wishlist) ? S.wishlist
     .map((entry) => ({ ...entry, id: migrateCollectionItemId(entry.id) }))
     .filter((entry, index, entries) => entries.findIndex((candidate) => candidate.id === entry.id) === index)
@@ -2072,6 +2314,17 @@ function initAuth() {
     if (!name || !pass) { toast('Please fill in your username and password'); return; }
     if (USERS[name]) { toast('That username is taken'); return; }
     if (!pickedCareer) { toast('Pick a career to start your life'); return; }
+    // Testing: a sign up starts a fresh guest preview rather than a stored
+    // account, so the first dress up and Neish's tutorial can be walked through
+    // from the very beginning as often as they are needed. With the login
+    // skipped, there is nothing to sign in to afterwards anyway.
+    if (SKIP_LOGIN_FOR_NOW) {
+      try { localStorage.removeItem(PREVIEW_STORAGE_KEY); } catch (error) {}
+      S = null;
+      isPreviewSession = false;
+      startPreviewSession(pickedCareer);
+      return;
+    }
     isPreviewSession = false;
     S = {
       name,
@@ -2093,6 +2346,9 @@ function initAuth() {
       flowersGrown: [],
       unlimitedMoney: false,
       onboardingComplete: false,
+      // The first-launch tutorial has not been seen yet, so Neish walks the
+      // player through the basics the first time this save is opened.
+      tutorialCompleted: false,
       rareFurnitureShopUnlocked: false,
       skills: {},
       look: { hair: DEFAULT_HAIR_ID, top: '', dress: '', outerwear: '', bottom: '', tights: '', shoes: '', makeup: '', effect: '', accessories: [], topTucked: false, skinTone: 'lightest', eyeColor: DEFAULT_EYE_COLOR_ID },
@@ -2112,18 +2368,23 @@ function initAuth() {
       lastSeen: Date.now(),
     };
     S._pass = pass;
+    // A new save is filled in exactly the way a login fills an old one — the
+    // daily goals, the energy clock, the rooms, the frame and the rest — because
+    // the game reads those fields straight away. It keeps onboardingComplete
+    // false, which is what sends the player to the first dress up.
+    normalizeState();
     save();
     enterApp();
   };
 }
 
-function startPreviewSession() {
+function startPreviewSession(career) {
   let preview = null;
   try { preview = JSON.parse(localStorage.getItem(PREVIEW_STORAGE_KEY)); }
   catch (e) {}
   S = preview && typeof preview === 'object' && !Array.isArray(preview) ? preview : {
     name: 'Guest',
-    career: 'artist',
+    career: career || 'artist',
     needs: { comfort: 0, fun: 0, social: 0, hygiene: 0 },
     wakeMinutes: LIFE_BALANCE.defaultWakeMinutes,
     goalsSaveVersion: LIFE_BALANCE.goalsSaveVersion,
@@ -2140,6 +2401,10 @@ function startPreviewSession() {
       collectionRewardsClaimed: [],
       flowersGrown: [],
     unlimitedMoney: false,
+    // A guest starts as a brand new player too: the first dress up and Neish's
+    // tutorial open on the first run, which is what a fresh sign up is testing.
+    onboardingComplete: false,
+    tutorialCompleted: false,
     skills: {},
     look: { hair: DEFAULT_HAIR_ID, top: '', dress: '', outerwear: '', bottom: '', tights: '', shoes: '', makeup: '', effect: '', accessories: [], topTucked: false, skinTone: 'lightest', eyeColor: DEFAULT_EYE_COLOR_ID },
     taskStreak: { count: 0, lastDay: '', startDay: '', claimed: [] },
@@ -2193,6 +2458,9 @@ function enterApp() {
   if (geo) drawRoom();
   lastFrame = performance.now();
   raf = requestAnimationFrame(loop);
+  // A new save goes to the first dress up last, once everything else has been
+  // drawn and the room is live, so nothing in this refresh can put another
+  // screen over it. Every other save is left where it was.
   if (S.onboardingComplete === false) startOnboardingDressUp();
   else maybeShowEnergyCheckIn();
   if (window.GameAudio) {
@@ -2373,7 +2641,10 @@ function showScreen(screen) {
     drawProfileAvatar();
   }
   const previousScreen = currentScreen;
-  currentScreen = ['tasks', 'shop', 'decorate', 'profile', 'dressup', 'collection', 'streaks'].includes(screen) ? screen : 'room';
+  currentScreen = ['tasks', 'shop', 'decorate', 'profile', 'dressup', 'collection', 'streaks', 'diary'].includes(screen) ? screen : 'room';
+  // The pinch belongs to looking around the room, so any other screen lets it go
+  // and the room opens whole again.
+  if (currentScreen !== 'room' && currentScreen !== 'decorate') resetRoomZoom();
   // Decorating is a session: the room as it was is kept from the moment the screen
   // opens, so the back key can put it all back. Any other way out keeps what was
   // done and writes it.
@@ -2388,6 +2659,8 @@ function showScreen(screen) {
   if (previousScreen !== currentScreen && typeof closeMultiplierCoinPrompt === 'function') {
     closeMultiplierCoinPrompt();
   }
+  // Leaving the diary locks it again, so the passcode is asked for next time.
+  if (previousScreen !== currentScreen && previousScreen === 'diary' && window.diaryPage) window.diaryPage.close();
   // A flower that was mid-bloom when the player left Profile goes back into its
   // own panel rather than staying pinned over the screen.
   if (currentScreen !== 'profile') endStarJarPop();
@@ -2398,6 +2671,7 @@ function showScreen(screen) {
   $('#tasksscreen').classList.toggle('hidden', currentScreen !== 'tasks');
   $('#shopscreen').classList.toggle('hidden', currentScreen !== 'shop');
   $('#profilescreen').classList.toggle('hidden', currentScreen !== 'profile');
+  $('#diaryscreen').classList.toggle('hidden', currentScreen !== 'diary');
   $('#dressupscreen').classList.toggle('hidden', currentScreen !== 'dressup');
   $('#collectionscreen').classList.toggle('hidden', currentScreen !== 'collection');
   $('#streaksscreen').classList.toggle('hidden', currentScreen !== 'streaks');
@@ -2409,10 +2683,17 @@ function showScreen(screen) {
   $('#tasktab').classList.toggle('on', currentScreen === 'tasks');
   $('#shoptab').classList.toggle('on', currentScreen === 'shop');
   $('#decortab').classList.toggle('on', currentScreen === 'decorate');
-  $('#profiletab').classList.toggle('on', currentScreen === 'profile');
+  $('#profiletab').classList.toggle('on', currentScreen === 'diary');
   $('#dressuptab').classList.toggle('on', currentScreen === 'dressup');
   $('#collectiontab').classList.toggle('on', currentScreen === 'collection');
   $('#roomtab').disabled = !!(S && S.work);
+  // The mood jars only fill the foot of the lower screen on the room, so every
+  // other tab gets the whole of it. The console's screens are fitted here, before
+  // the room is measured again below, so the room is fitted to the height it is
+  // going to have.
+  if (window.DreamConsole && typeof window.DreamConsole.refreshScreens === 'function') {
+    window.DreamConsole.refreshScreens();
+  }
   renderRoomControls();
   if (onRoom && roomWasHidden) resizeRoom();
   // Decorating takes the furniture out of the lower screen and puts the room's
@@ -2461,10 +2742,12 @@ function initDecorate() {
 }
 
 function initProfile() {
+  // The key opens the diary; the flower button is the way to Profile and the plant
+  // pot now, so this key no longer goes there.
   $('#profiletab').onclick = () => {
     if (profileDressMode) { cancelDressUp(); return; }
-    showScreen('profile');
-    renderProfile();
+    showScreen('diary');
+    if (window.diaryPage) window.diaryPage.open();
   };
   const starJarButton = $('#star-jar-button');
   if (starJarButton) starJarButton.onclick = openStarJar;
@@ -2668,14 +2951,19 @@ function applyGiftCode(rawCode) {
     return done(added + (added === 1 ? ' task added' : ' tasks added') + '.');
   }
   if (code === 'unlockables') {
+    S.unlockablesGiftActive = true;
     const added = grantEveryItemForUnlockables();
     const message = added
       ? added + (added === 1 ? ' item' : ' items') + ' unlocked for Dress Up and Decorate.'
-      : 'Every item is already in your wardrobe.';
-    const result = done(message);
-    if (profileDressMode && typeof renderDressItems === 'function') renderDressItems();
-    if (currentScreen === 'decorate' && typeof renderDecorPanel === 'function') renderDecorPanel();
-    return result;
+      : 'The unlockables code is on: every item is already in your wardrobe.';
+    // Every list the code fills is redrawn, so the wardrobe, the room's
+    // furniture, the flowers and the charms are all there straight away.
+    if (typeof renderDressItems === 'function' && profileDressMode) renderDressItems();
+    if (typeof renderDecorPanel === 'function' && currentScreen === 'decorate') renderDecorPanel();
+    if (typeof renderFlowersGrid === 'function' && currentScreen === 'collection' && collectionTab === 'flowers') renderFlowersGrid();
+    if (typeof renderCharmsGrid === 'function' && currentScreen === 'collection' && collectionTab === 'charms') renderCharmsGrid();
+    if (typeof updateCollectionSummary === 'function' && currentScreen === 'collection') updateCollectionSummary();
+    return done(message);
   }
   if (code === 'coin') {
     // A stored coin, exactly as if one had been stashed from the earn offer, so
@@ -2718,6 +3006,13 @@ function renderActiveGiftCodes() {
       label: 'Unlocknow · Career unlockables in Dress Up',
       ariaLabel: 'Deactivate Unlocknow code',
       remove: removeUnlockNowGift,
+    });
+  }
+  if (S && S.unlockablesGiftActive) {
+    activeCodes.push({
+      label: 'Unlockables · Every item in Dress Up and Decorate',
+      ariaLabel: 'Deactivate Unlockables code',
+      remove: removeUnlockablesGift,
     });
   }
   if (S && S.fillNeedsGiftActive) {
@@ -2772,6 +3067,41 @@ function removeRareFindsGift() {
   renderProfile();
   setGiftMessage('RareFinds code deactivated.');
   toast('Rare furniture access removed');
+}
+
+// Switching the unlockables code off takes back the pieces it handed over and
+// leaves everything bought, earned or standing in the room alone.
+function removeUnlockablesGift() {
+  if (!S) return;
+  S.unlockablesGiftActive = false;
+  const grantedItems = new Set(Array.isArray(S.unlockablesGrantedItems) ? S.unlockablesGrantedItems : []);
+  const usedItems = new Set();
+  (Array.isArray(S.storage) ? S.storage : []).concat(Array.isArray(S.roomItems) ? S.roomItems : [])
+    .forEach((item) => usedItems.add(item.catalogId || item.id));
+  const removedItems = new Set();
+  S.inventory = S.inventory.filter((id) => {
+    if (!grantedItems.has(id) || usedItems.has(id)) return true;
+    removedItems.add(id);
+    return false;
+  });
+  S.unlockablesGrantedItems = [];
+  if (S.look) {
+    ['hair', 'top', 'dress', 'bottom', 'tights', 'shoes', 'makeup', 'effect'].forEach((slot) => {
+      if (removedItems.has(S.look[slot])) S.look[slot] = '';
+    });
+    if (!S.look.hair) S.look.hair = DEFAULT_HAIR_ID;
+    S.look.accessories = (Array.isArray(S.look.accessories) ? S.look.accessories : [])
+      .filter((id) => !removedItems.has(id));
+  }
+  if (removedItems.has(S.avatarBackgroundId)) S.avatarBackgroundId = '';
+  save();
+  updateUI();
+  renderAvatarBackground();
+  renderProfile();
+  if (currentScreen === 'shop') renderShop();
+  if (currentScreen === 'decorate' && typeof renderDecorPanel === 'function') renderDecorPanel();
+  if (window.GameAudio) GameAudio.play('click');
+  toast('Unlockables code deactivated');
 }
 
 function removeUnlockAllGift() {
@@ -3711,6 +4041,64 @@ function renderStyleCollection() {
   syncShellColourControls();
   syncInterfaceThemeControls();
   renderWallpaperGrid();
+  renderFramePicker();
+}
+
+// Collection › Style · Frames: the portrait frame in use and every frame the
+// player can swap in. The wooden frame is there from the start; the rose frame
+// arrives at level 2, so its tile shows locked until then.
+function renderFramePicker() {
+  const picker = $('#collection-frame-picker');
+  if (!picker || !S) return;
+  const worn = equippedFrame();
+  picker.textContent = '';
+  FRAMES.forEach((frame) => {
+    const owned = frameIsOwned(frame);
+    const active = owned && frame.id === worn.id;
+    const card = document.createElement(owned ? 'button' : 'div');
+    if (card.tagName === 'BUTTON') card.type = 'button';
+    card.className = 'collection-frame-choice' + (owned ? '' : ' locked') + (active ? ' on' : '');
+    card.setAttribute('role', 'radio');
+    card.setAttribute('aria-checked', String(active));
+    card.setAttribute('aria-label', owned
+      ? frame.name + (active ? ', on your portrait' : ', tap to wear it')
+      : frame.name + ', unlocks at level ' + frame.level);
+    const art = document.createElement('canvas');
+    art.width = 96;
+    art.height = 96;
+    drawFrameThumbnail(art, frame);
+    card.appendChild(art);
+    const label = document.createElement('span');
+    label.className = 'collection-frame-label';
+    label.textContent = owned ? frame.name : frame.name + ' · Lv ' + frame.level;
+    card.appendChild(label);
+    if (owned) {
+      card.onclick = () => {
+        if (S.avatarFrameId === frame.id) return;
+        S.avatarFrameId = frame.id;
+        save();
+        drawMoodPortrait();
+        renderFramePicker();
+        if (window.GameAudio) GameAudio.play('click');
+      };
+    }
+    picker.appendChild(card);
+  });
+}
+
+function drawFrameThumbnail(canvas, frame) {
+  const g = canvas.getContext('2d');
+  if (!g) return;
+  const w = canvas.width;
+  const h = canvas.height;
+  g.clearRect(0, 0, w, h);
+  g.fillStyle = '#F5EFEB';
+  g.fillRect(0, 0, w, h);
+  const art = ASSETS[frame.art];
+  if (!art || !art.width) return;
+  g.imageSmoothingEnabled = false;
+  const scale = w / art.width;
+  g.drawImage(art, 0, 0, w, art.height * scale);
 }
 
 function renderWallpaperGrid() {
@@ -4986,55 +5374,11 @@ function cancelEditBody() {
 }
 
 /* ---------- sign-up dress up ---------- */
-// The first dress up is one scrolling form: skin, eyes, hair, a top, jeans and
-// shoes. The header portrait is the only preview, so a tap wears the choice
-// straight away, and each row replaces the item in its slot rather than
-// removing it.
-function onboardingSection(title) {
-  const section = document.createElement('section');
-  section.className = 'dress-section';
-  const heading = document.createElement('span');
-  heading.className = 'dress-section-title';
-  heading.textContent = title;
-  section.appendChild(heading);
-  return section;
-}
-
-function onboardingSwatchButton(name, colour, label, selected, onPick) {
-  const button = document.createElement('button');
-  button.type = 'button';
-  button.className = 'dress-swatch-choice' + (selected ? ' selected' : '');
-  button.setAttribute('aria-label', label);
-  button.setAttribute('aria-pressed', String(selected));
-  const dot = document.createElement('span');
-  dot.className = 'dress-swatch-dot';
-  dot.style.backgroundColor = colour;
-  const text = document.createElement('span');
-  text.className = 'dress-swatch-label';
-  text.textContent = name;
-  button.append(dot, text);
-  button.onclick = onPick;
-  return button;
-}
-
-function onboardingTile(item, look) {
-  const selected = equippedItem(item, look);
-  const button = document.createElement('button');
-  button.type = 'button';
-  button.className = 'dress-tile' + (selected ? ' selected' : '');
-  button.setAttribute('aria-label', item.name);
-  button.setAttribute('aria-pressed', String(selected));
-  const thumbnail = document.createElement('canvas');
-  thumbnail.width = 96;
-  thumbnail.height = 112;
-  thumbnail.setAttribute('role', 'img');
-  thumbnail.setAttribute('aria-label', item.name);
-  drawStorageThumbnail(thumbnail, { catalogId: item.id });
-  button.appendChild(thumbnail);
-  button.onclick = () => chooseOnboardingItem(item);
-  return button;
-}
-
+// The first dress up is the dress-up screen wearing only the starter set: the
+// console's eight keys pick a category, that category's clothes scroll along
+// the header band, and the main screen shows the avatar with "Save avatar"
+// under her. Skin and eyes pick a colour rather than a garment. A tap wears
+// the choice straight away, replacing what was in that slot.
 function chooseOnboardingItem(item) {
   if (!S || !item) return;
   const look = dressPreviewLook || (dressPreviewLook = { ...S.look });
@@ -5051,120 +5395,75 @@ function chooseOnboardingItem(item) {
   renderDressItems();
 }
 
-// The sign-up ponytails: a shape tile picks the style, and the arrows beside
-// the row step every shape through the four basic colours.
-function currentStarterHair(look) {
-  const item = shopItemById(look && look.hair);
-  return {
-    style: item && item.starterStyle ? item.starterStyle : STARTER_HAIR_STYLES[0].id,
-    colour: item && item.starterColour ? item.starterColour : STARTER_HAIR_COLOURS[0].id,
-  };
-}
-
-function starterHairColourName(look) {
-  const current = currentStarterHair(look);
-  const colour = STARTER_HAIR_COLOURS.find((entry) => entry.id === current.colour);
-  return colour ? colour.name : STARTER_HAIR_COLOURS[0].name;
-}
-
-function stepStarterHairColour(delta) {
-  if (!S) return;
-  const look = dressPreviewLook || (dressPreviewLook = { ...S.look });
-  const current = currentStarterHair(look);
-  const count = STARTER_HAIR_COLOURS.length;
-  const index = Math.max(0, STARTER_HAIR_COLOURS.findIndex((colour) => colour.id === current.colour));
-  const next = STARTER_HAIR_COLOURS[(index + (delta < 0 ? -1 : 1) + count) % count];
-  const item = shopItemById(starterHairId(current.style, next.id));
-  if (!item) return;
-  if (window.GameAudio) GameAudio.play('click');
-  look.hair = item.id;
-  drawProfileAvatar();
-  renderDressItems();
-}
-
-function starterHairArrow(glyph, label, delta) {
-  const button = document.createElement('button');
-  button.type = 'button';
-  button.className = 'dress-hair-arrow';
-  button.textContent = glyph;
-  button.setAttribute('aria-label', label);
-  button.onclick = () => stepStarterHairColour(delta);
-  return button;
-}
-
+// The first dress up is the dress-up screen wearing only the starter set: the
+// console's eight keys pick a category, that category's clothes scroll by in the
+// header band, and the main screen shows the avatar with "Save avatar" under her.
+// Skin and eyes pick a colour instead of a garment.
 function renderOnboardingDressItems() {
   const list = $('#dressitems');
   if (!list || !S) return;
   const look = dressPreviewLook || (dressPreviewLook = { ...S.look });
-  const refresh = () => {
-    drawProfileAvatar();
-    renderDressItems();
-  };
+  const category = profileDressCategory;
 
-  const skinSection = onboardingSection('Skin Colour');
-  const skinRow = document.createElement('div');
-  skinRow.className = 'dress-swatch-row';
-  SKIN_TONE_OPTIONS.forEach((option) => {
-    skinRow.appendChild(onboardingSwatchButton(
-      option.name, option.swatch, 'Skin colour ' + option.name, look.skinTone === option.id,
-      () => {
+  if (category === 'skin' || category === 'eyes') {
+    const options = category === 'skin' ? SKIN_TONE_OPTIONS : EYE_COLOR_OPTIONS;
+    const chosen = (category === 'skin' ? look.skinTone : look.eyeColor) || options[0].id;
+    options.forEach((option) => {
+      const selected = option.id === chosen;
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'dress-item dress-colour-item' + (selected ? ' equipped' : '');
+      button.setAttribute('aria-pressed', String(selected));
+      button.setAttribute('aria-label', (category === 'skin' ? 'Skin colour ' : 'Eye colour ') + option.name);
+      const dot = document.createElement('span');
+      dot.className = 'dress-swatch-dot';
+      dot.style.backgroundColor = option.swatch;
+      const status = document.createElement('small');
+      status.className = 'dress-item-status';
+      status.textContent = option.name;
+      button.append(dot, status);
+      button.onclick = () => {
         if (window.GameAudio) GameAudio.play('click');
-        look.skinTone = option.id;
-        refresh();
-      },
-    ));
-  });
-  skinSection.appendChild(skinRow);
-  list.appendChild(skinSection);
-
-  const eyeSection = onboardingSection('Eye Colour');
-  const eyeRow = document.createElement('div');
-  eyeRow.className = 'dress-swatch-row';
-  EYE_COLOR_OPTIONS.forEach((option) => {
-    eyeRow.appendChild(onboardingSwatchButton(
-      option.name, option.swatch, 'Eye colour ' + option.name, look.eyeColor === option.id,
-      () => {
-        if (window.GameAudio) GameAudio.play('click');
-        look.eyeColor = option.id;
-        refresh();
-      },
-    ));
-  });
-  eyeSection.appendChild(eyeRow);
-  list.appendChild(eyeSection);
-
-  const hairSection = onboardingSection('Hair');
-  const hairColour = currentStarterHair(look).colour;
-  const hairControls = document.createElement('div');
-  hairControls.className = 'dress-hair-controls';
-  const styleRow = document.createElement('div');
-  styleRow.className = 'dress-tile-row';
-  STARTER_HAIR_STYLES.forEach((style) => {
-    const item = shopItemById(starterHairId(style.id, hairColour));
-    if (item) styleRow.appendChild(onboardingTile(item, look));
-  });
-  hairControls.append(
-    starterHairArrow('◀', 'Previous hair colour', -1),
-    styleRow,
-    starterHairArrow('▶', 'Next hair colour', 1),
-  );
-  hairSection.appendChild(hairControls);
-  const colourLabel = document.createElement('span');
-  colourLabel.className = 'dress-hair-colour-label';
-  colourLabel.textContent = 'Colour: ' + starterHairColourName(look);
-  hairSection.appendChild(colourLabel);
-  list.appendChild(hairSection);
-
-  [['Tops', 'tops'], ['Jeans', 'bottoms'], ['Shoes', 'shoes']].forEach(([title, slot]) => {
-    const section = onboardingSection(title);
-    const row = document.createElement('div');
-    row.className = 'dress-tile-row';
-    (STARTER_DRESS_ITEMS[slot] || []).forEach((id) => {
-      const item = shopItemById(id);
-      if (item) row.appendChild(onboardingTile(item, look));
+        if (category === 'skin') look.skinTone = option.id;
+        else look.eyeColor = option.id;
+        drawProfileAvatar();
+        renderDressItems();
+      };
+      list.appendChild(button);
     });
-    section.appendChild(row);
-    list.appendChild(section);
+    return;
+  }
+
+  const ids = STARTER_DRESS_ITEMS[category] || [];
+  if (!ids.length) {
+    const empty = document.createElement('p');
+    empty.className = 'dress-empty';
+    empty.textContent = 'Nothing here yet — this arrives with the shop.';
+    list.appendChild(empty);
+    return;
+  }
+  ids.forEach((id) => {
+    const item = shopItemById(id);
+    if (!item) return;
+    const selected = equippedItem(item, look);
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'dress-item' + (selected ? ' equipped' : '');
+    button.setAttribute('aria-pressed', String(selected));
+    button.setAttribute('aria-label', item.name);
+    const thumbnail = document.createElement('canvas');
+    thumbnail.className = 'dress-item-image';
+    thumbnail.width = 96;
+    thumbnail.height = 112;
+    thumbnail.setAttribute('role', 'img');
+    thumbnail.setAttribute('aria-label', item.name);
+    drawStorageThumbnail(thumbnail, { catalogId: item.id });
+    const status = document.createElement('small');
+    status.className = 'dress-item-status';
+    status.textContent = selected ? 'Wearing' : 'Choose';
+    button.append(thumbnail, status);
+    button.onclick = () => chooseOnboardingItem(item);
+    list.appendChild(button);
   });
 }
 
@@ -5198,7 +5497,7 @@ const DRESS_TAB_BUTTONS = ['roomtab', 'dressuptab', 'collectiontab', 'weekly-str
 const DRESS_TAB_LABELS = {
   roomtab: 'Room', dressuptab: 'Dress Up', collectiontab: 'Collection',
   'weekly-streak-button': 'Streaks', tasktab: 'Tasks', shoptab: 'Shop',
-  decortab: 'Decorate', profiletab: 'Profile',
+  decortab: 'Decorate', profiletab: 'Diary',
 };
 // Each clothing category has a picture of its own, so the eight keys stay icons
 // while dress up is open instead of turning back into words.
@@ -5211,6 +5510,9 @@ const DRESS_TAB_ICONS = {
   shoes: 'assets/Button Icons/Shoes Icon.png',
   accessories: 'assets/Button Icons/Accessories Icon.png',
   backgrounds: 'assets/Button Icons/Background Icon.png',
+  // The sign-up's two colour pickers take the pictures drawn for them.
+  skin: 'assets/console/Paint Palette Button Icon.png',
+  eyes: 'assets/console/Eye Button Icon.png',
 };
 
 // Decorating does the same: its eight groups go on the same eight keys, each with
@@ -5311,7 +5613,9 @@ function decorIconUrl(path) {
 }
 
 function dressTabsActive() {
-  return currentScreen === 'dressup' && !onboardingDressUp;
+  // The first dress up is the dress-up screen too, so it borrows the same keys
+  // and the same header row as the wardrobe.
+  return currentScreen === 'dressup';
 }
 
 // Dress up borrows the console's top screen: the clothing scroller moves up into
@@ -5362,7 +5666,9 @@ function setScreenTabIcon(button, src) {
 
 function syncDressCategoryTabs() {
   const active = dressTabsActive();
-  const categories = DRESS_CATEGORY_NAV.regular;
+  // Sign-up has its own eight: the wardrobe's icons, with skin and eyes in place
+  // of the two it offers nothing for.
+  const categories = onboardingDressUp ? DRESS_CATEGORY_NAV.onboarding : DRESS_CATEGORY_NAV.regular;
   const nav = $('#screen-nav');
   if (nav) nav.classList.toggle('dress-category-mode', active);
   DRESS_TAB_BUTTONS.forEach((id, index) => {
@@ -5577,7 +5883,7 @@ function consoleBack() {
 function consoleSave() {
   if (!S) return;
   // The first dress up only previews its outfit, so the save key finishes the
-  // sign-up step the same way "Use this Avatar" does.
+  // sign-up step the same way "Save avatar" does.
   if (onboardingDressUp) {
     finishOnboardingAvatar();
     return;
@@ -5670,8 +5976,12 @@ function finishOnboardingAvatar() {
     accessories: Array.isArray(look.accessories) ? look.accessories.slice() : [],
     topTucked: typeof look.topTucked === 'boolean' ? look.topTucked : false,
   };
-  S.inventory = Array.from(new Set([S.look.hair, S.look.top, S.look.dress, S.look.bottom, S.look.shoes].filter(Boolean)
-    .concat(STARTER_ROOM_FURNITURE_IDS, [ROOM_DEFAULT_WALL_ID, ROOM_DEFAULT_FLOOR_ID])));
+  // The outfit joins whatever is already owned rather than replacing it: a
+  // wardrobe filled before sign-up (the starter set, or everything while the
+  // testing switch is on) keeps every piece.
+  S.inventory = Array.from(new Set(S.inventory.concat(
+    [S.look.hair, S.look.top, S.look.dress, S.look.bottom, S.look.shoes].filter(Boolean),
+    STARTER_ROOM_FURNITURE_IDS, [ROOM_DEFAULT_WALL_ID, ROOM_DEFAULT_FLOOR_ID])));
   S.onboardingComplete = true;
   onboardingDressUp = false;
   profileDressMode = false;
@@ -6448,7 +6758,7 @@ const surfaceThumbWaiters = new Map();
 const surfaceThumbQueue = [];
 let surfaceThumbBusy = false;
 
-function paintSurfaceThumb(canvas, art) {
+function paintSurfaceThumb(canvas, art, options) {
   if (!canvas || !art) return;
   const g = canvas.getContext('2d');
   if (!g) return;
@@ -6459,24 +6769,32 @@ function paintSurfaceThumb(canvas, art) {
   g.clearRect(0, 0, canvas.width, canvas.height);
   g.fillStyle = '#F5EFEB';
   g.fillRect(0, 0, canvas.width, canvas.height);
-  const scale = Math.min(canvas.width / w, canvas.height / h);
-  g.drawImage(art, (canvas.width - w * scale) / 2, (canvas.height - h * scale) / 2, w * scale, h * scale);
+  // A square tile shows the covering as a swatch, so the picture fills the tile
+  // and is cropped rather than shrinking to a strip with bare edges either side.
+  const fill = !!(options && options.fill);
+  const scale = (fill ? Math.max : Math.min)(canvas.width / w, canvas.height / h);
+  const width = w * scale;
+  const height = h * scale;
+  g.drawImage(art, (canvas.width - width) / 2, (canvas.height - height) / 2, width, height);
 }
 
 function pumpSurfaceThumbQueue() {
   if (surfaceThumbBusy || !surfaceThumbQueue.length) return;
-  const id = surfaceThumbQueue.shift();
-  const waiters = surfaceThumbWaiters.get(id) || [];
-  if (surfaceThumbCache.has(id)) {
-    waiters.forEach((canvas) => paintSurfaceThumb(canvas, surfaceThumbCache.get(id)));
-    surfaceThumbWaiters.delete(id);
+  const key = surfaceThumbQueue.shift();
+  // A key ending in "|fill" is the square swatch; the plain one is the strip.
+  const fill = key.slice(-5) === '|fill';
+  const id = fill ? key.slice(0, -5) : key;
+  const waiters = surfaceThumbWaiters.get(key) || [];
+  if (surfaceThumbCache.has(key)) {
+    waiters.forEach((canvas) => paintSurfaceThumb(canvas, surfaceThumbCache.get(key), { fill }));
+    surfaceThumbWaiters.delete(key);
     pumpSurfaceThumbQueue();
     return;
   }
   const crop = typeof ASSET_CROPS !== 'undefined' ? ASSET_CROPS[id] : null;
   const url = crop && typeof ASSET_FILES !== 'undefined' ? ASSET_FILES[crop.img] : '';
   if (!url) {
-    surfaceThumbWaiters.delete(id);
+    surfaceThumbWaiters.delete(key);
     pumpSurfaceThumbQueue();
     return;
   }
@@ -6484,31 +6802,35 @@ function pumpSurfaceThumbQueue() {
   const image = new Image();
   image.onload = () => {
     const small = document.createElement('canvas');
-    small.width = 88;
-    small.height = 52;
-    paintSurfaceThumb(small, image);
-    surfaceThumbCache.set(id, small);
-    (surfaceThumbWaiters.get(id) || []).forEach((canvas) => {
-      if (canvas.isConnected) paintSurfaceThumb(canvas, small);
+    small.width = fill ? 128 : 88;
+    small.height = fill ? 128 : 52;
+    paintSurfaceThumb(small, image, { fill });
+    surfaceThumbCache.set(key, small);
+    (surfaceThumbWaiters.get(key) || []).forEach((canvas) => {
+      if (canvas.isConnected) paintSurfaceThumb(canvas, small, { fill });
     });
-    surfaceThumbWaiters.delete(id);
+    surfaceThumbWaiters.delete(key);
     surfaceThumbBusy = false;
     pumpSurfaceThumbQueue();
   };
   image.onerror = () => {
-    surfaceThumbWaiters.delete(id);
+    surfaceThumbWaiters.delete(key);
     surfaceThumbBusy = false;
     pumpSurfaceThumbQueue();
   };
   image.src = url;
 }
 
-function drawSurfaceThumb(canvas, id) {
+function drawSurfaceThumb(canvas, id, options) {
   if (!canvas || !id) return;
-  const cached = surfaceThumbCache.get(id);
-  if (cached) { paintSurfaceThumb(canvas, cached); return; }
+  // A square swatch and the wide strip the shop shows are two different
+  // pictures, so each is cut once and kept under its own key.
+  const fill = !!(options && options.fill);
+  const cacheKey = fill ? id + '|fill' : id;
+  const cached = surfaceThumbCache.get(cacheKey);
+  if (cached) { paintSurfaceThumb(canvas, cached, options); return; }
   const applied = ASSETS[id];
-  if (applied && applied.width) { paintSurfaceThumb(canvas, applied); return; }
+  if (applied && applied.width) { paintSurfaceThumb(canvas, applied, options); return; }
   // Nothing small to draw yet: show the tile's own background and queue the file.
   const g = canvas.getContext('2d');
   if (g) {
@@ -6516,11 +6838,11 @@ function drawSurfaceThumb(canvas, id) {
     g.fillStyle = '#F5EFEB';
     g.fillRect(0, 0, canvas.width, canvas.height);
   }
-  if (!surfaceThumbWaiters.has(id)) {
-    surfaceThumbWaiters.set(id, []);
-    surfaceThumbQueue.push(id);
+  if (!surfaceThumbWaiters.has(cacheKey)) {
+    surfaceThumbWaiters.set(cacheKey, []);
+    surfaceThumbQueue.push(cacheKey);
   }
-  surfaceThumbWaiters.get(id).push(canvas);
+  surfaceThumbWaiters.get(cacheKey).push(canvas);
   pumpSurfaceThumbQueue();
 }
 
@@ -6555,11 +6877,13 @@ function renderDecorSurfaces() {
       button.setAttribute('aria-label', owned
         ? applied ? 'This ' + surfaceKind + ' is applied' : 'Apply this ' + surfaceKind
         : 'Buy this ' + surfaceKind + ' for ' + item.price + ' coins');
+      // The covering's square swatch, the same size as a piece of furniture's
+      // thumbnail, so the walls and floors read at a glance in the band.
       const thumbnail = document.createElement('canvas');
       thumbnail.className = 'decor-surface-thumb';
-      thumbnail.width = 88;
-      thumbnail.height = 52;
-      drawSurfaceThumb(thumbnail, item.id);
+      thumbnail.width = 128;
+      thumbnail.height = 128;
+      drawSurfaceThumb(thumbnail, item.id, { fill: true });
       const label = document.createElement('span');
       label.textContent = owned ? (applied ? 'Applied' : '') : item.price + ' coins';
       button.appendChild(thumbnail);
@@ -8327,7 +8651,7 @@ function makePlanToggle(key) {
 
 function refreshEnergySurfaces() {
   applyEnergyLook();
-  renderDayPlanBanner();
+  refreshTasksIntro();
 }
 
 function refreshOpenTaskList() {
@@ -8349,68 +8673,13 @@ function applyEnergyLook() {
   stack.classList.add('energy-look-' + look);
 }
 
-function renderDayPlanBanner() {
+function refreshTasksIntro() {
   const intro = document.getElementById('tasks-intro');
-  if (intro) {
-    intro.textContent = isLowEnergyDay()
-      ? LIFE_BALANCE.lowDayWelcome
-      : 'Small steps add up to a lovely life.';
-  }
-  const banner = document.getElementById('day-plan-banner');
-  if (!banner) return;
-  const day = S && S.energyCheckIn;
-  if (!day || !day.level || day.day !== wakeDayKey()) {
-    banner.classList.add('hidden');
-    banner.textContent = '';
-    return;
-  }
-  const labels = { low: 'Low', medium: 'Medium', high: 'High' };
-  const plan = Array.isArray(day.plan) ? day.plan : [];
-  const done = plan.filter((item) => (day.completedKeys || []).includes(item.key)).length;
-  banner.classList.remove('hidden');
-  banner.replaceChildren();
-  const title = document.createElement('strong');
-  title.textContent = labels[day.level] + ' energy · today\'s plan';
-  const detail = document.createElement('p');
-  if (!plan.length) {
-    detail.textContent = 'Nothing is lined up yet. Add any task to the plan when you are ready. Every other task stays on the list.';
-  } else {
-    detail.textContent = done + ' of ' + plan.length + ' planned ' + (plan.length === 1 ? 'task' : 'tasks') +
-      ' done. Everything else is still here if you want it.';
-  }
-  banner.append(title, detail);
-  if (day.planCompleteClaimed) {
-    const note = document.createElement('p');
-    note.className = 'day-plan-bonus';
-    note.textContent = 'Plan complete. +' + (day.planCompleteCoins || LIFE_BALANCE.planCompleteCoins) + ' coins';
-    banner.appendChild(note);
-  }
-  if (day.surprisedClaimed) {
-    const note = document.createElement('p');
-    note.className = 'day-plan-bonus';
-    note.textContent = 'You surprised yourself. +' + (day.surprisedCoins || LIFE_BALANCE.surprisedYourselfCoins) + ' coins';
-    banner.appendChild(note);
-  }
-  if (day.lowDayComfortClaimed) {
-    const note = document.createElement('p');
-    note.className = 'day-plan-bonus';
-    const comfortCoins = day.lowDayComfortCoins || LIFE_BALANCE.lowDayComfortBonus;
-    note.textContent = typeof lowDayComfortText === 'function'
-      ? lowDayComfortText(comfortCoins)
-      : 'A gentle day. +' + comfortCoins + ' coins, and that is plenty.';
-    banner.appendChild(note);
-  }
+  if (!intro) return;
+  intro.textContent = isLowEnergyDay()
+    ? LIFE_BALANCE.lowDayWelcome
+    : 'Small steps add up to a lovely life.';
 }
-
-function energyChoiceBlurb(level) {
-  const spec = LIFE_BALANCE.energyPlan[level];
-  if (!spec) return '';
-  if (level === 'low') return 'A soft day. About ' + spec.min + ' to ' + spec.max + ' gentle tasks.';
-  if (level === 'medium') return 'A steady day. About ' + spec.min + ' to ' + spec.max + ' tasks.';
-  return 'A high-energy day. ' + spec.min + ' or more tasks, if you want them.';
-}
-
-
 
 function showEnergyCheckIn() {
   const existing = document.getElementById('energy-checkin-backdrop');
@@ -8425,31 +8694,34 @@ function showEnergyCheckIn() {
   card.setAttribute('aria-labelledby', 'energy-checkin-title');
   const title = document.createElement('h2');
   title.id = 'energy-checkin-title';
-  title.textContent = 'How is your energy?';
+  title.textContent = 'Good morning!';
   const copy = document.createElement('p');
-  copy.textContent = 'Good morning. Yesterday is saved for your diary, and today starts fresh. Pick whatever fits. A quieter day is still a good day.';
+  copy.textContent = 'How is your energy today?\nEveryday is a fresh start and remember, a quieter day is still a good day!';
   const choices = document.createElement('div');
   choices.className = 'energy-checkin-choices';
   const options = [
-    ['low', 'Low', 'energy-checkin-icon-low', 'assets/energy/check-in-low.png'],
-    ['medium', 'Medium', 'energy-checkin-icon-medium', 'assets/energy/check-in-medium.png'],
-    ['high', 'High', 'energy-checkin-icon-high', 'assets/energy/check-in-high.png'],
+    ['low', 'Running on empty', 'energy-checkin-icon-low', 'assets/mood-jars/low_energy_mug.png'],
+    ['medium', 'Warmed Up', 'energy-checkin-icon-medium', 'assets/mood-jars/normal_energy_mug.png'],
+    ['high', 'Double Shot', 'energy-checkin-icon-high', 'assets/mood-jars/high_energy_mug.png'],
   ];
   options.forEach(([level, label, slot, path]) => {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'energy-checkin-choice';
     button.dataset.energy = level;
-    const icon = document.createElement('span');
+    // The mug is an image element rather than a painted background, so it is
+    // loaded the same way every other picture in the game is.
+    const icon = document.createElement('img');
     icon.className = 'energy-slot-icon energy-slot-icon-' + level;
+    icon.src = path;
+    icon.alt = '';
+    icon.draggable = false;
     icon.dataset.assetSlot = slot;
     icon.dataset.assetPath = path;
     icon.setAttribute('aria-hidden', 'true');
     const name = document.createElement('strong');
     name.textContent = label;
-    const hint = document.createElement('small');
-    hint.textContent = energyChoiceBlurb(level);
-    button.append(icon, name, hint);
+    button.append(icon, name);
     button.addEventListener('click', () => chooseMorningEnergy(level));
     choices.appendChild(button);
   });
@@ -8545,7 +8817,7 @@ function updateUI() {
   renderMultiplierCoinBadge();
   renderMultiplierCoinPanel();
   applyEnergyLook();
-  renderDayPlanBanner();
+  refreshTasksIntro();
   renderStarJar();
 }
 
@@ -8564,7 +8836,10 @@ function drawMoodPortrait() {
   const eyeColor = eyeColorOption(look);
   const faceId = avatarFaceAssetId(look, moodFaceExpression);
   const face = faceId ? ASSETS[faceId] : null;
-  const frame = ASSETS.moodFrame;
+  // The frame the player chose in Collection › Style: the plain wooden frame
+  // unless it has been swapped for another.
+  const wornFrame = equippedFrame();
+  const frame = ASSETS[wornFrame.art];
   const avatarArt = avatarCharacterArt(look);
   const avatarBackground = S.avatarBackgroundId ? ASSETS[S.avatarBackgroundId] : null;
   const lookKey = ['hair', 'top', 'dress', 'bottom', 'shoes', 'makeup', 'effect']
@@ -8572,7 +8847,7 @@ function drawMoodPortrait() {
     .concat((Array.isArray(look.accessories) ? look.accessories : []).map((id) => id + ':' + !!ASSETS[id]))
     .join('|');
   const renderKey = (faceId || 'base-face') + ':' + (face ? 'ready' : 'pending') + ':' + (frame ? 'ready' : 'pending') +
-    ':' + eyeColor.id + ':' + tone.assetKey + ':' + !!ASSETS[tone.assetKey] + ':' + (avatarArt ? 'avatar-ready' : 'avatar-pending') +
+    ':' + wornFrame.id + ':' + eyeColor.id + ':' + tone.assetKey + ':' + !!ASSETS[tone.assetKey] + ':' + (avatarArt ? 'avatar-ready' : 'avatar-pending') +
     ':' + (S.avatarBackgroundId || '') + ':' + (avatarBackground ? 'background-ready' : 'background-pending') +
     ':' + JSON.stringify(look) + ':' + lookKey;
   if (canvas.dataset.renderKey === renderKey) return;
@@ -8636,8 +8911,8 @@ function drawMoodPortrait() {
       h: headHeight + headroom + belowChin,
     };
   }
-  // The ornate frame is painted over the portrait at 1.1x its size, so its
-  // border covers a band along the top edge. Leave a small margin so the
+  // The ornate frame is painted over the portrait, a little larger than it, so
+  // its border covers a band along the top edge. Leave a small margin so the
   // headroom above the hair stays clear of it.
   const topPad = Math.round(canvas.height * 0.04);
   const bottomPad = Math.round(canvas.height * 0.01);
@@ -8651,7 +8926,11 @@ function drawMoodPortrait() {
     (canvas.width - drawW) / 2, topPad, drawW, drawH);
   portrait.restore();
   if (frame) {
-    const frameSize = canvas.width * 1.1;
+    // The frame art fills only about 88% of its own sheet, so it is drawn a
+    // little larger than the portrait: at this size the painted frame reaches
+    // past the portrait's edges and covers the box showing behind it, rather
+    // than leaving a strip of it around the frame.
+    const frameSize = canvas.width * 1.16;
     const frameOffset = (canvas.width - frameSize) / 2;
     portrait.drawImage(frame, frameOffset, frameOffset, frameSize, frameSize);
   }
@@ -8729,6 +9008,25 @@ const lastAvatarThought = {};
 // the opening's height and then some, which leaves it wider than the screen: a
 // finger on the room drags it along the rest.
 const ROOM_ZOOM = 1.08;
+
+// How far a pinch can pull the room in: 1 is the whole room in the opening, and
+// the top is where the picture stops being legible rather than useful. It used
+// to reach 3, which zoomed in further than the room is drawn for, so the pinch
+// now stops at 2.1 — about 70% of that.
+const ROOM_ZOOM_MIN = 1;
+const ROOM_ZOOM_MAX = 2.1;
+// The room's own pinch zoom. The room is still drawn at the size that fits the
+// opening; the picture on screen is stretched by this, and a point on screen is
+// divided by it to land back on the room.
+let roomZoom = 1;
+// The fingers resting on the room, so a second one can start a pinch.
+const roomPointers = new Map();
+let roomPinch = null;
+// The size the room view was last centred at. The console measures the room
+// again on every nudge — a repaint, a toast, the clock in the header — and
+// re-centring on those would pull the picture back out from under a finger that
+// had scrolled it, so only a real new size puts it back in the middle.
+let roomViewKey = '';
 
 function resizeRoom() {
   const wrap = $('#roomwrap');
@@ -8815,8 +9113,10 @@ function resizeRoom() {
   // wakes the observer watching it, so only a real change is written. Without
   // this the room is cleared and repainted whenever anything nudges it, which
   // shows as a flicker.
-  const cssW = Math.round(W) + 'px';
-  const cssH = Math.round(H) + 'px';
+  // A pinch stretches the picture already drawn rather than drawing a bigger one,
+  // so the bitmap stays the size that fits the opening and only the box grows.
+  const cssW = Math.round(W * roomZoom) + 'px';
+  const cssH = Math.round(H * roomZoom) + 'px';
   if (cv.style.width !== cssW || cv.style.height !== cssH) {
     cv.style.width = cssW;
     cv.style.height = cssH;
@@ -8829,16 +9129,35 @@ function resizeRoom() {
     ctx.setTransform(renderScale, 0, 0, renderScale, 0, 0);
     ctx.imageSmoothingEnabled = false;
   }
-  centreRoomView();
+  // Only a new size brings the room back to the middle. A pinch holds the point
+  // under the fingers still, and a finger that has scrolled the room keeps it
+  // where it left it, however often the layout is measured again.
+  const viewKey = Math.round(W) + 'x' + Math.round(H) + '@' + roomZoom.toFixed(3);
+  if (!roomPinch && viewKey !== roomViewKey) {
+    roomViewKey = viewKey;
+    centreRoomView();
+  }
 }
 
-// The room is wider than its opening, so it starts centred; dragging it does the
-// rest.
+// The room starts centred, in both directions: dragging it does the rest.
 function centreRoomView() {
   const view = $('#roomview');
   if (!view) return;
-  const room = view.scrollWidth - view.clientWidth;
-  view.scrollLeft = room > 2 ? Math.round(room / 2) : 0;
+  const roomX = view.scrollWidth - view.clientWidth;
+  const roomY = view.scrollHeight - view.clientHeight;
+  view.scrollLeft = roomX > 2 ? Math.round(roomX / 2) : 0;
+  view.scrollTop = roomY > 2 ? Math.round(roomY / 2) : 0;
+}
+
+// Leaving the room lets the pinch go, so the room opens whole next time, and
+// asks for the view to be centred again when it is next measured.
+function resetRoomZoom() {
+  roomPointers.clear();
+  roomPinch = null;
+  roomViewKey = '';
+  if (roomZoom === 1) return;
+  roomZoom = 1;
+  resizeRoom();
 }
 
 window.addEventListener('resize', resizeRoom);
@@ -9981,18 +10300,27 @@ function loop(now) {
 
 function canvasPointFromEvent(e) {
   const rect = cv.getBoundingClientRect();
-  return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+  // A pinch stretches the picture, so a point on screen is divided back down into
+  // the room's own units, which is what everything is drawn and hit in.
+  return { x: (e.clientX - rect.left) / roomZoom, y: (e.clientY - rect.top) / roomZoom };
 }
 
-// While decorating the room is wider than its opening, so a finger held on the
-// picture and dragged sideways slides the room along. A drag that starts on a
-// piece of furniture moves that piece instead.
+// A finger held on the room and dragged slides it about: sideways along the rail
+// while decorating, and both ways once a pinch has grown it past the opening. A
+// drag that starts on a piece of furniture moves that piece instead.
 let roomPan = null;
 
 function beginRoomPan(e) {
   const view = $('#roomview');
-  if (!view || !decorTabsActive()) return;
-  roomPan = { pointerId: e.pointerId, startX: e.clientX, startLeft: view.scrollLeft, moved: false };
+  if (!view) return;
+  roomPan = {
+    pointerId: e.pointerId,
+    startX: e.clientX,
+    startY: e.clientY,
+    startLeft: view.scrollLeft,
+    startTop: view.scrollTop,
+    moved: false,
+  };
   if (typeof cv.setPointerCapture === 'function') {
     try { cv.setPointerCapture(e.pointerId); } catch (error) {}
   }
@@ -10004,8 +10332,10 @@ function moveRoomPan(e) {
   const view = $('#roomview');
   if (!view) return;
   const dx = e.clientX - roomPan.startX;
-  if (Math.abs(dx) > 4) roomPan.moved = true;
+  const dy = e.clientY - roomPan.startY;
+  if (Math.hypot(dx, dy) > 4) roomPan.moved = true;
   view.scrollLeft = roomPan.startLeft - dx;
+  view.scrollTop = roomPan.startTop - dy;
 }
 
 function endRoomPan(e) {
@@ -10021,6 +10351,110 @@ function endRoomPan(e) {
     suppressDecorClick = true;
     setTimeout(() => { suppressDecorClick = false; }, 0);
   }
+}
+
+/* A pinch pulls the room closer, or lets it go, while holding the point between
+   the fingers still. The first finger of a pinch may already have started a drag,
+   so the second one takes the room back off it and leaves the piece where it was. */
+function roomGestureAvailable() {
+  return currentScreen === 'room' || currentScreen === 'decorate';
+}
+
+function roomPinchMiddle() {
+  const points = Array.from(roomPointers.values());
+  if (points.length < 2) return null;
+  return {
+    distance: Math.max(1, Math.hypot(points[0].x - points[1].x, points[0].y - points[1].y)),
+    x: (points[0].x + points[1].x) / 2,
+    y: (points[0].y + points[1].y) / 2,
+  };
+}
+
+function beginRoomPinch() {
+  const view = $('#roomview');
+  const middle = roomPinchMiddle();
+  if (!view || !middle) return;
+  // Where the fingers are, as a share of the whole picture, so that point can be
+  // put back under them once the picture is a new size.
+  const box = view.getBoundingClientRect();
+  roomPinch = {
+    distance: middle.distance,
+    zoom: roomZoom,
+    shareX: (view.scrollLeft + middle.x - box.left) / Math.max(1, view.scrollWidth),
+    shareY: (view.scrollTop + middle.y - box.top) / Math.max(1, view.scrollHeight),
+  };
+}
+
+function applyRoomPinch() {
+  const view = $('#roomview');
+  const middle = roomPinchMiddle();
+  if (!view || !roomPinch || !middle) return;
+  const zoom = Math.min(ROOM_ZOOM_MAX, Math.max(ROOM_ZOOM_MIN,
+    roomPinch.zoom * middle.distance / roomPinch.distance));
+  if (Math.abs(zoom - roomZoom) < 0.003) return;
+  roomZoom = zoom;
+  resizeRoom();
+  // Put the corner the fingers hold back under them at the new size.
+  const box = view.getBoundingClientRect();
+  view.scrollLeft = roomPinch.shareX * view.scrollWidth - (middle.x - box.left);
+  view.scrollTop = roomPinch.shareY * view.scrollHeight - (middle.y - box.top);
+  drawRoom();
+}
+
+function endRoomPinch() {
+  roomPinch = null;
+  // Letting go of a pinch is not a tap on a piece of furniture either.
+  suppressDecorClick = true;
+  setTimeout(() => { suppressDecorClick = false; }, 0);
+}
+
+// The listeners sit on the box in front of the canvas's own, so the second finger
+// of a pinch is taken before the canvas reads it as another drag.
+function roomPointersDown(e) {
+  if (!roomGestureAvailable() || e.pointerType === 'mouse') return;
+  roomPointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (roomPointers.size !== 2) return;
+  if (roomPan) endRoomPan({ pointerId: roomPan.pointerId });
+  if (decorDrag) finishDecorDrag({ pointerId: decorDrag.pointerId });
+  const view = $('#roomview');
+  if (view && view.setPointerCapture) {
+    roomPointers.forEach((point, id) => {
+      try { view.setPointerCapture(id); } catch (error) {}
+    });
+  }
+  beginRoomPinch();
+  e.preventDefault();
+  e.stopPropagation();
+}
+
+function roomPointersMove(e) {
+  if (!roomPointers.has(e.pointerId)) return;
+  roomPointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (!roomPinch) return;
+  applyRoomPinch();
+  e.preventDefault();
+  e.stopPropagation();
+}
+
+function roomPointersUp(e) {
+  if (!roomPointers.has(e.pointerId)) return;
+  roomPointers.delete(e.pointerId);
+  if (!roomPinch) return;
+  if (roomPointers.size >= 2) {
+    applyRoomPinch();
+    return;
+  }
+  endRoomPinch();
+  e.preventDefault();
+  e.stopPropagation();
+}
+
+const roomViewEl = $('#roomview');
+if (roomViewEl) {
+  roomViewEl.addEventListener('pointerdown', roomPointersDown, true);
+  roomViewEl.addEventListener('pointermove', roomPointersMove, true);
+  roomViewEl.addEventListener('pointerup', roomPointersUp, true);
+  roomViewEl.addEventListener('pointercancel', roomPointersUp, true);
 }
 
 function beginDecorDrag(e) {
@@ -10116,6 +10550,11 @@ function finishDecorDrag(e) {
 }
 
 cv.addEventListener('pointerdown', beginDecorDrag);
+// The main room fits its opening, so there is nothing to slide until a pinch has
+// grown it; its own press only starts that slide.
+cv.addEventListener('pointerdown', (e) => {
+  if (currentScreen === 'room') beginRoomPan(e);
+});
 cv.addEventListener('pointermove', moveDecorDrag);
 cv.addEventListener('pointerup', finishDecorDrag);
 cv.addEventListener('pointercancel', finishDecorDrag);
@@ -10367,7 +10806,7 @@ function initScreenNavScroll() {
 }
 
 /* ---------------- interface background themes ----------------
-   Wallpaper themes live in wallpapers.js (WALLPAPER_THEMES). Adding one
+   Wallpaper themes live in assets/wallpapers.js (WALLPAPER_THEMES). Adding one
    is a tile in assets/themes/ plus one entry there. This list is the
    ones that can be painted: Plain, then every theme whose tile is real.
    Placeholder entries stay out until their art is filled in.
@@ -10464,6 +10903,11 @@ function normalizeUnlockedWallpapers() {
 function wallpaperUnlocked(id) {
   const theme = typeof wallpaperThemeById === 'function' ? wallpaperThemeById(id) : null;
   if (theme && theme.alwaysUnlocked) return true;
+  // While the themes are being tried out every finished tile is treated as
+  // found, so the Style tab offers them all (see WALLPAPERS_ALL_UNLOCKED).
+  if (typeof WALLPAPERS_ALL_UNLOCKED !== 'undefined' && WALLPAPERS_ALL_UNLOCKED) {
+    return !!(theme && typeof wallpaperThemeReady === 'function' && wallpaperThemeReady(theme));
+  }
   return !!(S && Array.isArray(S.unlockedWallpapers) && S.unlockedWallpapers.indexOf(id) !== -1);
 }
 
@@ -11817,7 +12261,7 @@ const MOOD_PIECE_RULES = [
   [/chocolate/, 'Dip a treat', 'fun'],
   [/fountain/, 'Listen to the water', 'comfort'],
   [/arcade|claw/, 'Play a game', 'fun'],
-  [/bookcase|bookshelf/, 'Read a while', 'fun'],
+  [/bookcase|bookshelf/, 'Read for fun', 'fun'],
   [/reading/, 'Curl up and read', 'fun'],
   [/swing/, 'Have a swing', 'fun'],
   [/fridge/, 'Grab a treat', 'fun'],
@@ -11936,6 +12380,17 @@ function baseRoomItemInteraction(item) {
     )]);
   }
   if (isWalkableRug(item)) return null;
+  // A bookshelf is for reading for fun and for studying writing, so it offers
+  // both; a worn one still offers its Restore beside them.
+  if (/bookcase|bookshelf|book.?shelf/.test(searchText)) {
+    return describe(
+      (catalogItem ? catalogItem.desc + ' ' : '') + 'Reading is just for fun; studying writing techniques adds Writing XP.',
+      [
+        moodUseAction('Read for fun', 'fun'),
+        skillUseAction('Study writing techniques', 'writing', 'Writing'),
+      ],
+    );
+  }
   const moodRule = firstPieceRule(MOOD_PIECE_RULES, searchText);
   if (moodRule) {
     const needName = (NEEDS.find((need) => need[0] === moodRule[2]) || [, moodRule[2]])[1];
@@ -12279,12 +12734,6 @@ function playWorkAlarm(soundId) {
   GameAudio.play(id, { musical: true });
 }
 
-function multiplierChanceCopy() {
-  const rewards = LIFE_BALANCE.rewards || {};
-  const percent = (level) => Math.round(((rewards[level] && rewards[level].multiplierChance) || 0) * 100);
-  return 'About a ' + percent(1) + '% chance from a low task, ' + percent(2) + '% from a medium task, and ' + percent(3) + '% from a high task.';
-}
-
 function renderMultiplierCoinPanel() {
   const balance = $('#multipliercoinbalance');
   const button = $('#redeemmultiplier');
@@ -12297,13 +12746,14 @@ function renderMultiplierCoinPanel() {
   const stashed = Math.max(0, Math.floor(Number(S.multiplierCoins) || 0));
   const cap = multiplierStashCap();
   const atCap = cap != null && stashed >= cap;
-  const chanceCopy = multiplierChanceCopy();
+  // The panel only explains itself when there is a coin to spend or one already
+  // working; how often they drop is not shown.
   status.textContent = usedToday
     ? 'All coin earnings today, including future earnings up to your next wake-up, are doubled.'
     : stashed > 0
       ? 'Use one stored coin to double all coin earnings already earned today and all future earnings up to your next wake-up.'
         + (atCap ? ' Another coin waits until fewer than ' + cap + ' are stored.' : '')
-      : chanceCopy;
+      : '';
   if (Number(S.pendingMultiplierCoinOffers) > 0) showMultiplierCoinOffer();
 }
 

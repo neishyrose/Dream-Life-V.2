@@ -54,6 +54,24 @@ body:has(#app:not(.hidden)) #theme-layer {
   pointer-events: none;
 }
 
+/* The shell picture was cut out of a photograph, and its outermost pixel or two
+   is a pale rim left behind where the background came off. At this size that rim
+   runs along the edge of the view as a white line, so a soft dark edge is drawn
+   over the phone's own silhouette (BODY in console.js): the plastic then meets
+   the black of the page as a shadow instead of glowing white. It hugs the body,
+   so nothing inside the display is darkened. */
+#console-shell::after {
+  content: '';
+  position: absolute;
+  left: calc(67 * var(--s, 0.33) * 1px);
+  top: calc(30 * var(--s, 0.33) * 1px);
+  width: calc(633 * var(--s, 0.33) * 1px);
+  height: calc(1310 * var(--s, 0.33) * 1px);
+  border-radius: calc(44 * var(--s, 0.33) * 1px);
+  box-shadow: inset 0 0 calc(7 * var(--s, 0.33) * 1px) rgba(26, 16, 32, 0.52);
+  pointer-events: none;
+}
+
 #console-shell-art {
   position: absolute;
   inset: 0;
@@ -66,33 +84,12 @@ body:has(#app:not(.hidden)) #theme-layer {
   image-rendering: auto !important;
 }
 
-/* The plate the eight keys sit in, one drawing per colour. console.js places it
-   so its wells land under the keys; it stretches into that box, which keeps the
-   bevels crisp instead of scaling the whole sheet. */
-#console-button-plate {
-  position: absolute;
-  left: 0;
-  top: 0;
-  z-index: 3;
-  width: 1px;
-  height: 1px;
-  object-fit: fill;
-  pointer-events: none;
-  user-select: none;
-  -webkit-user-drag: none;
-  /* The plate is a smooth render rather than flat pixel fills, so it is scaled
-     smoothly instead of with hard edges. */
-  image-rendering: auto;
-}
-
 #console .console-flower img,
 #console .console-nav-icon img,
 #console .console-icon img,
-#console-grip,
 #console .console-volume,
 #console .console-volume-thumb,
-#console .console-coin-slot,
-.rail-track {
+#console .console-coin-slot {
   image-rendering: auto !important;
 }
 
@@ -137,20 +134,19 @@ body.theme-on #console-jar-tray {
   min-width: 0;
 }
 
-/* The portrait is a square as tall as the header band, sitting on the left.
-   The name and career text beside it are hidden, so it stands alone. */
-/* The Dynamic Island covers the middle of the header opening. The portrait
-   stays in the clear band on the left, at a size that also sits below the
-   island rather than underneath it. */
+/* The portrait is a square filling the header band's height, so its sides follow
+   its height, and the name and career text beside it are hidden, so it stands
+   alone. The Dynamic Island covers the middle of the header opening, which the
+   portrait keeps clear by sitting in the band on the left. */
 #console .who {
   flex: 0 0 auto;
-  width: calc(200 * var(--s) * 1px);
+  width: calc(var(--slot-h, 100px) - 20 * var(--s) * 1px);
   max-width: 44%;
 }
 #console .avatar-portrait-stack {
   flex: none;
   width: 100%;
-  height: calc(196 * var(--s) * 1px);
+  height: calc(var(--slot-h, 100px) - 20 * var(--s) * 1px);
   max-width: 100%;
   justify-content: center;
 }
@@ -179,14 +175,20 @@ body.theme-on #console-jar-tray {
   white-space: pre-line;
 }
 
+/* Energy, coins and level. The column is held in from the opening's right edge by
+   the same 46 console units console.js uses, so the readings keep clear of the
+   bezel, and it is wide enough for the coins box to hold its whole label inside
+   the yellow. */
 #console .energybox {
-  flex: 0 0 auto;
-  width: calc(200 * var(--s) * 1px);
+  position: absolute;
+  top: 50%;
+  bottom: auto;
+  right: calc(46 * var(--s) * 1px);
+  transform: translateY(-50%);
+  width: calc(280 * var(--s) * 1px);
   max-width: 46%;
   min-width: 0;
-  margin-right: 0;
-  margin-left: auto;
-  padding-right: 0;
+  margin: 0;
   text-align: right;
 }
 
@@ -198,29 +200,45 @@ body.theme-on #console-jar-tray {
 }
 
 #console .energybar {
+  box-sizing: border-box;
   width: 100%;
   max-width: 100%;
   height: calc(var(--slot-h, 100px) * 0.08);
   margin-top: 1px;
 }
 
+/* The coins box fills the column's width with its border and padding counted in
+   that width, so its right edge cannot go past the column, and the label is set
+   to a size that keeps the whole of "coins" inside the yellow, four figures and
+   all. */
 #console .walletbox {
-  width: auto;
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
   margin-top: 2px;
   padding: 1px 5px;
-  font-size: calc(var(--slot-h, 100px) * 0.11);
+  font-size: calc(var(--slot-h, 100px) * 0.10);
 }
 
 #console .coinicon { font-size: 1.15em; }
 #console .playerxp { margin-top: 2px; }
-#console .player-xp-bar { height: calc(var(--slot-h, 100px) * 0.07); }
+#console .player-xp-bar { box-sizing: border-box; height: calc(var(--slot-h, 100px) * 0.07); }
 
+/* The coin sits beside the portrait's frame, in the clear band between it and the
+   readings, level with the portrait's middle. The portrait fills .who, so 100% is
+   its right-hand frame. console.js sets the same place in px. */
 #console .multiplier-coin-avatar-badge {
-  top: auto;
-  bottom: 0;
-  left: calc(var(--slot-h, 100px) * 0.46);
-  width: calc(var(--slot-h, 100px) * 0.24);
-  height: calc(var(--slot-h, 100px) * 0.24);
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  bottom: auto;
+  left: calc(100% + 18 * var(--s) * 1px);
+  right: auto;
+  transform: translateY(-50%);
+  width: calc(var(--slot-h, 100px) * 0.22);
+  height: calc(var(--slot-h, 100px) * 0.22);
+  image-rendering: pixelated;
+  pointer-events: none;
 }
 
 #console .avatar-thought {
@@ -236,7 +254,9 @@ body.theme-on #console-jar-tray {
 #console #screen-nav {
   position: absolute;
   inset: 0;
-  z-index: 4;
+  /* Over the shell and over the key plate, which now covers the shell's socket
+     holes: the keys have to stay in front of both. */
+  z-index: 7;
   display: block;
   margin: 0;
   padding: 0;
@@ -277,8 +297,8 @@ body.theme-on #console-jar-tray {
 #console .console-key-shadow,
 #console .console-key-face,
 #console .console-round-face,
-#console-grip,
-#console-keychain,
+#console-keychain .console-keychain-tap,
+#console-keychain .console-keychain-top,
 .shell-slice {
   image-rendering: auto;
 }
@@ -446,12 +466,12 @@ body.theme-on #console-jar-tray {
 
 /* Dress up borrows the console's top screen: the clothing scroller lives in the
    header band (see placeDressPicker in game.js), and the main screen below is
-   left with nothing but the avatar and its Save/Cancel buttons. */
+   left with nothing but the avatar and its Save/Cancel buttons. The opening sits
+   clear of the Dynamic Island, so the row only keeps a hairline off the rim and
+   its thumbnails take the band's whole height. */
 #console #topbar.dress-picker-mode {
   display: block;
-  /* The island overlaps the top of this opening, so the clothing row starts
-     below it. */
-  padding: calc(64 * var(--s) * 1px) calc(8 * var(--s) * 1px) calc(6 * var(--s) * 1px);
+  padding: calc(4 * var(--s) * 1px) calc(8 * var(--s) * 1px) calc(4 * var(--s) * 1px);
   overflow: hidden;
 }
 #console #topbar.dress-picker-mode .who,
@@ -650,45 +670,65 @@ body.theme-on #console-jar-tray {
   line-height: 1.2;
   white-space: nowrap;
 }
+/* A wall or floor is a square swatch in the row, as tall and as wide as the band,
+   so the walls and floors read as clearly as the furniture beside them. */
 #console #topbar.decor-picker-mode .decor-surface-choice {
+  position: relative;
   flex: 0 0 auto;
+  width: auto;
   height: 100%;
   max-width: none;
-  gap: calc(1 * var(--s) * 1px);
-  padding: calc(1.5 * var(--s) * 1px);
-  font-size: calc(2.4 * var(--s) * 1px);
-  line-height: 1.15;
+  aspect-ratio: 1;
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
   scroll-snap-align: start;
 }
 #console #topbar.decor-picker-mode .decor-surface-thumb {
-  width: auto;
-  max-width: calc(30 * var(--s) * 1px);
+  width: 100%;
   height: 100%;
+  max-width: 100%;
   max-height: 100%;
-  object-fit: contain;
+  aspect-ratio: 1;
+  object-fit: cover;
   border-radius: calc(2 * var(--s) * 1px);
+}
+/* The price or "Applied" label lies over the swatch, as it does on furniture, so
+   it takes none of the picture's height. */
+#console #topbar.decor-picker-mode .decor-surface-choice > span {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 1px 0;
+  background: rgba(255, 255, 255, 0.78);
+  border-radius: 0 0 calc(2 * var(--s) * 1px) calc(2 * var(--s) * 1px);
+  font-size: calc(2.4 * var(--s) * 1px);
+  line-height: 1.1;
+  text-align: center;
 }
 
 /* The main screen: the avatar in a box that hugs her 2:3 artwork. Reset and Save
    sit on either side of the frame, on top of it, and the frame takes the whole
-   screen height. */
+   screen height. The screen is the whole opening now that the mood jars stay
+   with the room, so the avatar sits in the middle of it. */
 #console #dressupscreen {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: flex-start;
+  justify-content: center;
   overflow: hidden;
   padding: 2px 6px 6px;
 }
 #console #dressupscreen .dressup-avatar-frame {
-  flex: 1 1 auto;
-  height: auto;
+  flex: 0 1 auto;
+  height: 100%;
   min-height: 0;
   max-height: 100%;
   width: auto;
-  max-width: 94%;
+  max-width: 100%;
   aspect-ratio: 2 / 3;
-  margin: calc(3 * var(--s) * 1px) auto 0;
+  margin: 0 auto;
   align-self: center;
   display: grid;
   place-items: center;
@@ -922,8 +962,10 @@ body.theme-on #console-jar-tray {
   width: 100%;
   height: 100%;
   margin: 0;
-  /* A small gap under the circles, the same 24 shell pixels as JAR_BREATH. */
-  padding: 0 6px calc(24 * var(--s) * 1px);
+  /* The jars stand right at the foot of the display, with only a hairline of
+     room under them: the row fills everything above that, so the icons sit as
+     low as the bezel allows. */
+  padding: 0 6px calc(8 * var(--s) * 1px);
   align-content: end;
   /* One row that fills the tray, so the icons can be sized by its height. */
   grid-template-rows: 100%;
@@ -942,38 +984,6 @@ body.theme-on #console-jar-tray {
   aspect-ratio: auto;
   object-fit: contain;
   image-rendering: pixelated;
-}
-
-#console-grip {
-  position: absolute;
-  z-index: 8;
-  padding: 0;
-  border: 0;
-  background-color: transparent !important;
-  background-repeat: no-repeat !important;
-  background-size: 100% 100% !important;
-  image-rendering: auto;
-  touch-action: none;
-  pointer-events: none;
-  border-radius: 0 !important;
-  box-shadow: none !important;
-}
-
-#console-grip::before {
-  content: '';
-  position: absolute;
-  left: -30%;
-  right: -30%;
-  top: calc(-18 * var(--s) * 1px);
-  bottom: calc(-22 * var(--s) * 1px);
-}
-
-#console-grip:active { cursor: grabbing; transform: none; }
-#console-grip.is-down { cursor: grabbing; }
-
-#console-grip:focus-visible {
-  outline: 2px solid rgba(70, 40, 90, 0.45);
-  outline-offset: 3px;
 }
 
 /* The three round keys under the screen: back, settings and save. They are one
@@ -1039,12 +1049,27 @@ body.theme-on #console-jar-tray {
   outline-offset: 3px;
 }
 
+/* The chain hangs from the hole in the shell's right side and is painted over the
+   rest of the console. It is a plain box rather than a button so nothing cuts off
+   a charm that hangs past its edges; the picture and the chain's own front links
+   are the pieces kept to the crop. It sways from its own top ring, which
+   console.js sets from the chain's geometry. */
 #console-keychain {
   position: absolute;
-  z-index: 8;
-  /* The crop is wider than the chain. The empty left of it would cover the
-     right-hand menu keys, so the hit target starts where the links do. */
-  clip-path: inset(0 0 0 22%);
+  z-index: 12;
+  margin: 0;
+  padding: 0;
+  /* Only the picture takes taps, so the box does not sit over the menu keys. */
+  pointer-events: none;
+}
+
+/* The chain picture and its tap target. The crop is wider than the chain, and its
+   empty left would cover the right-hand menu keys, so both the picture and the
+   hit target start where the links do. */
+#console-keychain .console-keychain-tap {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
   margin: 0;
   padding: 0 !important;
   border: 0 !important;
@@ -1052,18 +1077,28 @@ body.theme-on #console-jar-tray {
   background-color: transparent !important;
   background-image: url('assets/console/Chain.png') !important;
   background-repeat: no-repeat !important;
+  clip-path: inset(0 0 0 22%);
   box-shadow: none !important;
   cursor: pointer;
-  /* Sways from the chain's own top ring, not from the middle of the box. */
-  transform-origin: 61.3% 0;
   transition: none !important;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#console-keychain .console-keychain-tap:active,
+#console-keychain .console-keychain-tap:active:not(:disabled) {
+  transform: none !important;
+  filter: none !important;
+  box-shadow: none !important;
+  background-color: transparent !important;
 }
 
 /* Charms hang from the chain. Each one is placed by game.js so the top of its
    link ring sits on a connector bead, at the chain's own scale; charms painted
-   as tight crops are fitted to the size a charm takes on the chain. They live
-   inside the chain button, so they swing with it. Any number can be worn; a
-   third one swaps out the oldest. */
+   as tight crops are fitted to the size a charm takes on the chain. They live in
+   the chain's box, which clips nothing, so they swing with it and a charm wider
+   than the box is still whole; the chain's front links and the metal balls on
+   them are painted over them (see the front layer below). Any number can be
+   worn; a third one swaps out the oldest. */
 #console-keychain .console-keychain-charms {
   position: absolute;
   inset: 0;
@@ -1075,18 +1110,29 @@ body.theme-on #console-jar-tray {
 #console-keychain .console-keychain-charms[hidden] { display: none; }
 
 /* The chain's own front links, painted over every charm so a charm hangs from
-   the chain instead of lying on top of it. Same canvas and same scale as the
-   chain and the charms. */
+   the chain instead of lying on top of it, and held to the chain's crop so the
+   rest of that sheet stays off the phone. Same canvas and same scale as the
+   chain and the charms; it sits above them both, so the metal balls are the last
+   thing painted on the chain. */
+#console-keychain .console-keychain-front {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: block;
+  clip-path: inset(0 0 0 22%);
+  pointer-events: none;
+}
+
+/* The layer of metal balls that sit on the front links. It is painted on the
+   chain's own 1170×2532 canvas, so console.js draws it at exactly the chain
+   picture's size and offset rather than scaling it to this box, which is not
+   quite the crop's shape. */
 #console-keychain .console-keychain-top {
   position: absolute;
-  left: -502.2%;
-  top: -13.746%;
-  width: 612.69%;
-  height: auto;
   max-width: none;
-  z-index: 2;
   pointer-events: none;
   user-select: none;
+  -webkit-user-drag: none;
 }
 
 #console-keychain .console-keychain-charms img {
@@ -1098,13 +1144,6 @@ body.theme-on #console-jar-tray {
   background: transparent;
   pointer-events: none;
   user-select: none;
-}
-
-#console-keychain:active,
-#console-keychain:active:not(:disabled) {
-  transform: none !important;
-  filter: none !important;
-  box-shadow: none !important;
 }
 
 #console-keychain.is-swaying {
@@ -1119,7 +1158,7 @@ body.theme-on #console-jar-tray {
   100% { transform: rotate(0deg); }
 }
 
-#console-keychain:focus-visible {
+#console-keychain .console-keychain-tap:focus-visible {
   outline: 2px solid rgba(70, 40, 90, 0.35);
   outline-offset: 2px;
 }
@@ -1209,67 +1248,8 @@ body.theme-on .console-theme { display: block; }
   image-rendering: auto;
 }
 
-#console-slider {
-  position: absolute;
-  z-index: 7;
-  display: block;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background: transparent !important;
-  box-shadow: none !important;
-  touch-action: none;
-  cursor: grab;
-  border-radius: 0 !important;
-}
-/* The visible divider. It is only as wide as the screen hole, so both
-   ends stay on the display. The grip is painted above it. */
-#console-slider::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 50%;
-  height: calc(40 * var(--s) * 1px);
-  transform: translateY(-50%);
-  background: var(--shell-bezel, #2b2c46);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), inset 0 -1px 0 rgba(0, 0, 0, 0.35);
-  pointer-events: none;
-}
-#console-slider.is-down { cursor: grabbing; }
-#console-slider:focus-visible {
-  outline: 2px solid rgba(70, 40, 90, 0.45);
-  outline-offset: 3px;
-}
-.console-slider-slice {
-  position: absolute;
-  top: 0;
-  height: 100%;
-  background-image: url('assets/console/Updated Slider.png') !important;
-  background-repeat: no-repeat !important;
-  image-rendering: auto;
-  pointer-events: none;
-}
-
-#console-grip { pointer-events: none; }
-
-.rail-track {
-  position: absolute;
-  z-index: 6;
-  pointer-events: none;
-  background: transparent;
-  box-sizing: border-box;
-}
-.rail-track-cap,
-.rail-track-mid {
-  width: 100%;
-  background-repeat: no-repeat !important;
-  background-size: 100% 100% !important;
-  image-rendering: auto;
-}
-.rail-track-cap { flex: none; }
-.rail-track-mid { flex: 1 1 auto; min-height: 0; }
-.rail-track-bot { transform: scaleY(-1); }
+/* The round keys are one sheet of artwork, and the shell carries the sockets the
+   eight menu keys sit in, so no plate is drawn under them any more. */
 
 .portrait-overlay {
   position: fixed;
@@ -1318,52 +1298,26 @@ body.needs-portrait #toasts {
 
 
 /* ---------- sign-up dress up ---------- */
-/* The first dress up is a plain form rather than the wardrobe: the portrait in
-   the header band is the only preview, so the avatar frame steps aside and
-   every choice is listed down the screen, one row per slot. */
-#app.onboarding #console #dressupscreen {
-  display: block;
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
-  padding: 2px 8px 10px;
-}
-#app.onboarding #console #dressupscreen .dressup-avatar-frame { display: none; }
-#app.onboarding #dressup-picker #dressitems {
-  display: block;
+/* The first dress up is the wardrobe wearing only the starter set: a category's
+   clothes scroll along the header band like any other, the keys pick that
+   category, and the main screen keeps the avatar with "Save avatar" under her.
+   Sizes here are plain px, because the screen is already the console's scale. */
+#app.onboarding #console #dressupscreen { padding-bottom: 46px; }
+#app.onboarding #console #dressupscreen .onboarding-save-avatar {
+  position: absolute;
+  left: 50%;
+  bottom: 6px;
+  z-index: 3;
   width: auto;
-  height: auto;
-  min-height: 0;
-  overflow: visible;
-  touch-action: pan-y;
-  padding: 0 0 4px;
+  max-width: calc(100% - 16px);
+  margin: 0;
+  padding: 9px 14px;
+  font-size: 12px;
+  line-height: 1.1;
+  white-space: nowrap;
+  transform: translateX(-50%);
 }
-.dress-section { margin: 0 0 7px; }
-.dress-section-title {
-  display: block;
-  margin: 0 0 4px;
-  color: var(--soft-berry);
-  font: 11px/1.4 'Pixelbasel', sans-serif;
-  font-weight: 800;
-}
-.dress-swatch-row {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 5px;
-}
-.dress-swatch-choice {
-  display: grid;
-  justify-items: center;
-  gap: 4px;
-  min-width: 0;
-  padding: 5px 2px;
-  border: 2px solid var(--muted-amethyst);
-  border-radius: 10px;
-  background-color: #fffdfd;
-}
-.dress-swatch-choice.selected {
-  border-color: var(--soft-berry) !important;
-  background-color: var(--light-pastel) !important;
-}
+/* A skin or an eye colour is a dot in the square rather than a picture. */
 .dress-swatch-dot {
   display: block;
   width: 30px;
@@ -1371,57 +1325,14 @@ body.needs-portrait #toasts {
   border: 2px solid var(--shadow-indigo);
   border-radius: 50%;
 }
-.dress-swatch-label,
-.dress-hair-colour-label {
-  color: var(--ink-soft);
-  font-size: 9px;
-  font-weight: 800;
-  text-align: center;
-}
-.dress-tile-row {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 5px;
-}
-.dress-tile {
-  display: grid;
-  justify-items: center;
-  gap: 3px;
-  min-width: 0;
-  padding: 4px;
-  border: 2px solid #e5d6f0;
-  border-radius: 10px;
-  background-color: #faf6fd;
-}
-.dress-tile.selected {
-  border-color: var(--soft-berry) !important;
-  background-color: var(--light-pastel) !important;
-}
-.dress-tile canvas {
-  display: block;
-  width: 100%;
+#console .dressup-picker .dress-colour-item { display: grid; place-items: center; }
+#console .dressup-picker .dress-colour-item .dress-swatch-dot {
+  width: 58%;
   height: auto;
-  aspect-ratio: 6 / 7;
-  border-radius: 7px;
-  background-color: #f7edf8;
-  image-rendering: pixelated;
-}
-.dress-hair-controls {
-  display: grid;
-  grid-template-columns: 30px minmax(0, 1fr) 30px;
-  align-items: center;
-  gap: 4px;
-}
-.dress-hair-arrow {
-  width: 30px;
-  height: 46px;
-  padding: 0;
-  font-size: 13px;
-  line-height: 1;
-}
-.dress-hair-colour-label {
-  display: block;
-  margin: 4px 0 0;
+  aspect-ratio: 1;
+  max-width: calc(26 * var(--s) * 1px);
+  max-height: calc(26 * var(--s) * 1px);
+  margin-bottom: calc(3 * var(--s) * 1px);
 }
 
 

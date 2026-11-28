@@ -2,20 +2,33 @@
 (() => {
   'use strict';
 
+  // The goals a streak can be made from. "Create your own goal" is not one of
+  // them: it is the last card in the chooser, with its own picture.
   const GOALS = [
     { id: 'steps', name: 'Increase your daily steps', type: 'steps', task: 'Reach your step count goal.', target: 6000 },
     { id: 'water', name: 'Drink more water', type: 'water', task: 'Drink your daily water goal.', target: 8, unit: 'glasses' },
     { id: 'curfew', name: 'Set a Digital Curfew', type: 'curfew', task: 'Keep your phone away after curfew.', curfewTime: '22:00' },
     { id: 'breathwork', name: 'Practise 3 Minutes of Daily Breathwork', type: 'breathwork', task: 'Complete 3 minutes of heart breathing.' },
-    { id: 'protein', name: 'Eat more protein', type: 'protein', task: 'Reach your daily protein goal.', target: 100 },
     { id: 'gratitude', name: 'End the Day with Daily Gratitude', type: 'gratitude', task: 'Write three things you are thankful for.' },
   ];
   const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
-  const ICON_CROPS = [
-    [176, 134, 742, 582], [1005, 134, 742, 582], [1834, 134, 742, 582],
-    [176, 819, 742, 568], [1005, 819, 742, 568], [1834, 819, 742, 568],
-  ];
+  // One picture per goal, each cut to itself in assets/streaks.
+  const GOAL_ICONS = {
+    steps: './assets/streaks/walking_more-Photoroom.png',
+    water: './assets/streaks/drinking_more_water-Photoroom.png',
+    curfew: './assets/streaks/phone_off_before_bed-Photoroom.png',
+    breathwork: './assets/streaks/breathing_exercises-Photoroom.png',
+    gratitude: './assets/streaks/daily_gratitudes-Photoroom.png',
+    custom: './assets/streaks/custom_goal-Photoroom.png',
+  };
   const BREATH_SECONDS = 180;
+  // The breathing loop: 192 pictures of the heart filling and emptying, all cut on
+  // the same 512 x 512 canvas, shown at 12 frames a second.
+  const BREATH_FRAME_DIR = './assets/streaks/Breathing Heart Animation Frames/';
+  const BREATH_FRAME_COUNT = 192;
+  const BREATH_FPS = 12;
+  const breathFrames = [];
+  let breathFramesLoading = false;
   let pageOpen = false;
   let setupDraft = null;
   let choosingGoal = false;
@@ -76,6 +89,11 @@
       }
       streak.weekStart = start;
       streak.days = {};
+    }
+    // The protein streak is no longer offered, so a save that still holds it goes
+    // back to the chooser rather than carrying a goal that cannot be picked.
+    if (streak.goal && (streak.goal.id === 'protein' || streak.goal.type === 'protein')) {
+      streak.goal = null;
     }
     if (streak.goal && typeof streak.goal === 'object') {
       streak.goal.daysPerWeek = Math.max(3, Math.min(7, Math.floor(Number(streak.goal.daysPerWeek) || 3)));
@@ -180,12 +198,28 @@
     if (returnToRoom && typeof currentScreen !== 'undefined' && currentScreen === 'streaks' && typeof showScreen === 'function') showScreen('room');
   }
 
-  // First streak goal, "Increase your daily steps". The finished picture
-  // belongs at this path: add or replace the file and the card uses it on
-  // the next load. Until it is there, the card draws a simple placeholder.
-  const DAILY_STEPS_ICON_SRC = './assets/streaks/daily-steps.png';
-  let stepsIconImage = null;
-  let stepsIconState = 'empty';
+  // Each goal's picture is fetched once and kept. Until it arrives, the steps card
+  // draws its footprint placeholder and the rest stay blank; the load handler
+  // redraws the chooser as soon as a picture is in.
+  const goalIconImages = new Map();
+
+  function goalIconImage(goalId) {
+    const src = GOAL_ICONS[goalId];
+    if (!src) return null;
+    let entry = goalIconImages.get(goalId);
+    if (!entry) {
+      const image = new Image();
+      entry = { image, state: 'loading' };
+      image.addEventListener('load', () => {
+        entry.state = 'ready';
+        if (pageOpen && !setupDraft) renderPage();
+      });
+      image.addEventListener('error', () => { entry.state = 'missing'; });
+      image.src = src;
+      goalIconImages.set(goalId, entry);
+    }
+    return entry;
+  }
 
   function drawDailyStepsPlaceholder(context, width, height) {
     const scale = Math.min(width, height);
@@ -258,8 +292,9 @@
   function cleanIconPixels(canvas, context, gentleEdge) {
     const pixels = context.getImageData(0, 0, canvas.width, canvas.height);
     const data = pixels.data;
-    // The streak-goal sheet is a transparent PNG. The daily-steps icon was not
-    // replaced, so it keeps the original green key and white flood below.
+    // Each streak icon is a cut-out with real alpha, so only a colour fringe
+    // within a pixel or two of the edge is faded and the picture is trimmed to
+    // what is actually painted. A file without alpha takes the key below.
     if (gentleEdge && typeof gentleChromaEdgePass === 'function') {
       gentleChromaEdgePass(data, canvas.width, canvas.height);
       context.putImageData(pixels, 0, 0);
@@ -343,43 +378,19 @@
     context.drawImage(trimmed, (canvasWidth - drawWidth) / 2, (canvasHeight - drawHeight) / 2, drawWidth, drawHeight);
   }
 
-  function drawGoalIcon(canvas, index) {
+  function drawGoalIcon(canvas, goalId) {
     if (!canvas) return;
     const context = canvas.getContext('2d', { willReadFrequently: true });
     if (!context) return;
     context.clearRect(0, 0, canvas.width, canvas.height);
     context.imageSmoothingEnabled = false;
-    if (index === 0) {
-      if (stepsIconState === 'empty') {
-        stepsIconState = 'loading';
-        stepsIconImage = new Image();
-        stepsIconImage.addEventListener('load', () => {
-          stepsIconState = stepsIconImage.naturalWidth ? 'ready' : 'missing';
-          if (pageOpen && !setupDraft) renderPage();
-        });
-        stepsIconImage.addEventListener('error', () => {
-          stepsIconState = 'missing';
-          if (pageOpen && !setupDraft) renderPage();
-        });
-        stepsIconImage.src = DAILY_STEPS_ICON_SRC;
-      }
-      if (stepsIconState === 'ready' && stepsIconImage && stepsIconImage.naturalWidth) {
-        drawContainedIcon(stepsIconImage, context, canvas.width, canvas.height);
-        cleanIconPixels(canvas, context, false);
-        return;
-      }
-      drawDailyStepsPlaceholder(context, canvas.width, canvas.height);
+    const entry = goalIconImage(goalId);
+    if (!entry || entry.state !== 'ready' || !entry.image.naturalWidth) {
+      if (goalId === 'steps') drawDailyStepsPlaceholder(context, canvas.width, canvas.height);
       return;
     }
-    const image = $('#weekly-streak-icons-source');
-    if (!image || !image.complete || !image.naturalWidth) return;
-    const crop = ICON_CROPS[index];
-    const sx = Math.round(crop[0] * image.naturalWidth / 2750);
-    const sy = Math.round(crop[1] * image.naturalHeight / 1536);
-    const sw = Math.round(crop[2] * image.naturalWidth / 2750);
-    const sh = Math.round(crop[3] * image.naturalHeight / 1536);
-    context.drawImage(image, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
-    const gentle = typeof sourceImageHasRealAlpha === 'function' && sourceImageHasRealAlpha(image);
+    drawContainedIcon(entry.image, context, canvas.width, canvas.height);
+    const gentle = typeof sourceImageHasRealAlpha === 'function' && sourceImageHasRealAlpha(entry.image);
     cleanIconPixels(canvas, context, gentle);
   }
 
@@ -412,7 +423,7 @@
     prompt.textContent = 'What would you like to work on?';
     const grid = document.createElement('div');
     grid.className = 'weekly-streak-goals';
-    GOALS.forEach((goal, index) => {
+    GOALS.forEach((goal) => {
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'weekly-streak-goal-card';
@@ -421,7 +432,7 @@
       const canvas = document.createElement('canvas');
       canvas.width = 120;
       canvas.height = 94;
-      drawGoalIcon(canvas, index);
+      drawGoalIcon(canvas, goal.id);
       const label = document.createElement('span');
       label.textContent = goal.name;
       button.append(canvas, label);
@@ -434,11 +445,19 @@
       });
       grid.appendChild(button);
     });
+    // The custom goal is the last card, with its own picture.
     const custom = document.createElement('button');
     custom.type = 'button';
-    custom.className = 'weekly-streak-custom-goal';
+    custom.className = 'weekly-streak-goal-card weekly-streak-custom-goal';
     custom.dataset.streakCustomGoal = 'true';
-    custom.textContent = 'Create your own goal';
+    custom.setAttribute('aria-label', 'Create your own goal');
+    const customIcon = document.createElement('canvas');
+    customIcon.width = 120;
+    customIcon.height = 94;
+    drawGoalIcon(customIcon, 'custom');
+    const customLabel = document.createElement('span');
+    customLabel.textContent = 'Create your own goal';
+    custom.append(customIcon, customLabel);
     custom.addEventListener('click', (event) => {
       event.preventDefault();
       event.stopPropagation();
@@ -446,7 +465,8 @@
       setupDraft = { id: 'custom', type: 'check', name: '', task: '', daysPerWeek: 3, target: 1, custom: true };
       renderSetup(root);
     });
-    root.append(heading, prompt, grid, custom);
+    grid.appendChild(custom);
+    root.append(heading, prompt, grid);
   }
 
   function makeField(labelText, input) {
@@ -572,8 +592,6 @@
       });
       unit.value = draft.unit || 'glasses';
       form.appendChild(makeField('Measure water in', unit));
-    } else if (draft.type === 'protein') {
-      form.appendChild(makeField('Daily protein goal (grams)', makeNumberStepper(draft.target || 100, 1, 1000, 'target')));
     } else if (draft.type === 'curfew') {
       const time = document.createElement('input'); time.type = 'time'; time.name = 'curfewTime'; time.value = draft.curfewTime || '22:00'; time.required = true;
       form.appendChild(makeField('Curfew time', time));
@@ -645,7 +663,7 @@
     return ({
       count: 'Complete your daily number goal.', write: 'Write your daily response.', check: 'Complete this goal today.',
       steps: 'Reach your step count goal.', water: 'Drink your daily water goal.', curfew: 'Keep your phone away after curfew.',
-      breathwork: 'Complete 3 minutes of heart breathing.', protein: 'Reach your daily protein goal.', gratitude: 'Write three things you are thankful for.',
+      breathwork: 'Complete 3 minutes of heart breathing.', gratitude: 'Write three things you are thankful for.',
     })[type] || 'Complete your daily goal.';
   }
 
@@ -673,7 +691,7 @@
       event.stopPropagation();
       showChangeGoalConfirm();
     });
-    progress.append(summary, target, change);
+    progress.append(summary, target);
     const days = document.createElement('div');
     days.className = 'weekly-streak-days';
     const today = new Date();
@@ -687,11 +705,15 @@
       const status = beforeStart ? 'not-started' : isFuture ? 'locked' : record ? record.status : 'pending';
       const card = document.createElement('article');
       card.className = 'weekly-streak-day ' + (status === 'pending' && index === todayIndex ? 'today' : status);
-      // The day's name leads each box, big and bold; the date sits under it.
+      // The day's name leads each box, big and bold, with the date under it. The
+      // pair stays at the top of the box while its contents scroll past.
+      const head = document.createElement('div');
+      head.className = 'weekly-streak-day-head';
       const dayName = document.createElement('span');
       dayName.className = 'weekly-streak-day-name';
       dayName.textContent = DAY_NAMES[index];
       const dayNumber = document.createElement('span'); dayNumber.className = 'weekly-streak-day-date'; dayNumber.textContent = String(dayDate.getDate());
+      head.append(dayName, dayNumber);
       const mark = document.createElement('span'); mark.className = 'weekly-streak-day-mark';
       if (status === 'complete') {
         mark.classList.add('is-check');
@@ -703,7 +725,7 @@
         mark.textContent = status === 'not-started' ? '—' : '';
         if (status === 'locked') mark.setAttribute('aria-label', 'Future day');
       }
-      card.append(dayName, dayNumber, mark);
+      card.append(head, mark);
       if (status === 'complete' || status === 'missed') {
         mark.classList.add('is-placeholder');
         const content = document.createElement('div');
@@ -730,8 +752,12 @@
     const note = document.createElement('p');
     note.className = 'weekly-streak-note';
     note.textContent = 'Complete your daily goal in today’s box. Future days unlock as the week goes on.';
-    if (goal.type === 'water') root.append(heading, progress, board, note);
-    else root.append(heading, description, progress, board, note);
+    // Change goal sits at the foot of the page, on the right.
+    const footer = document.createElement('div');
+    footer.className = 'weekly-streak-footer';
+    footer.appendChild(change);
+    if (goal.type === 'water') root.append(heading, progress, board, note, footer);
+    else root.append(heading, description, progress, board, note, footer);
   }
 
   function appendText(parent, text, className) {
@@ -797,26 +823,17 @@
       return;
     }
     if (goal.type === 'breathwork') {
+      // The card is on screen a moment before Begin is pressed, so the pictures
+      // are already coming down when the loop needs them.
+      loadBreathFrames();
       appendText(parent, record.breathworkStartedAt ? 'Your breathing session is ready to resume.' : 'Take a calm 3-minute box-breathing break.');
       const begin = document.createElement('button'); begin.type = 'button'; begin.textContent = record.breathworkStartedAt ? 'Resume' : 'Begin';
       begin.addEventListener('click', () => startBreathwork(dateKey));
       parent.appendChild(begin);
       return;
     }
-    if (goal.type === 'protein') {
-      appendText(parent, 'Protein goal: ' + goal.target + ' g');
-      const input = document.createElement('input'); input.type = 'number'; input.min = '0'; input.max = '2000'; input.value = String(Number(record.value) || ''); input.placeholder = 'Protein hit'; input.setAttribute('aria-label', 'Protein eaten in grams');
-      const submit = document.createElement('button'); submit.type = 'button'; submit.textContent = 'Submit';
-      submit.addEventListener('click', () => {
-        record.value = Math.max(0, Number(input.value) || 0);
-        saveState();
-        if (record.value >= goal.target) completeDay(dateKey);
-        else { renderPage(); if (typeof toast === 'function') toast('Keep going — you need ' + goal.target + ' g today.'); }
-      });
-      parent.append(input, submit);
-      return;
-    }
     if (goal.type === 'gratitude') {
+      appendText(parent, 'Write 3 things you’re grateful for today', 'weekly-streak-day-prompt');
       const fields = [];
       for (let index = 0; index < 3; index++) {
         const input = document.createElement('textarea'); input.maxLength = 250; input.value = Array.isArray(record.entries) ? (record.entries[index] || '') : ''; input.setAttribute('aria-label', 'Gratitude entry ' + (index + 1));
@@ -1109,51 +1126,50 @@
     }
   }
 
-  function drawBreathingHeart(canvas) {
+  function breathFrameUrl(index) {
+    return BREATH_FRAME_DIR + 'heart_frame_' + String(index + 1).padStart(3, '0') + '.png';
+  }
+
+  // All 192 pictures are fetched up front, so the loop has no gaps in it once it
+  // starts playing.
+  function loadBreathFrames() {
+    if (breathFramesLoading) return;
+    breathFramesLoading = true;
+    for (let index = 0; index < BREATH_FRAME_COUNT; index += 1) {
+      const image = new Image();
+      image.src = breathFrameUrl(index);
+      breathFrames[index] = image;
+    }
+  }
+
+  // Which picture to show comes from how long the card has been open, not from a
+  // counter, so the loop keeps its 12 frames a second whatever the screen does.
+  function drawBreathFrame(canvas, elapsed) {
     if (!canvas) return;
     const context = canvas.getContext('2d');
     if (!context) return;
-    const phase = (Date.now() % 4000) / 4000;
-    const inhale = 0.5 - 0.5 * Math.cos(phase * Math.PI * 2);
-    const scale = 0.82 + inhale * 0.16;
     context.clearRect(0, 0, canvas.width, canvas.height);
-    context.save();
-    context.translate(canvas.width / 2, canvas.height / 2);
-    context.scale(scale, scale);
-    context.beginPath();
-    context.moveTo(0, 78);
-    context.bezierCurveTo(-10, 68, -88, 18, -88, -34);
-    context.bezierCurveTo(-88, -78, -36, -88, 0, -48);
-    context.bezierCurveTo(36, -88, 88, -78, 88, -34);
-    context.bezierCurveTo(88, 18, 10, 68, 0, 78);
-    context.closePath();
-    const gradient = context.createLinearGradient(-65, -70, 65, 70);
-    gradient.addColorStop(0, '#ff9bb8');
-    gradient.addColorStop(1, '#e94f83');
-    context.fillStyle = gradient;
-    context.shadowColor = 'rgba(233, 79, 131, 0.35)';
-    context.shadowBlur = 20;
-    context.fill();
-    context.restore();
+    const index = Math.floor((elapsed / 1000) * BREATH_FPS) % BREATH_FRAME_COUNT;
+    const image = breathFrames[index];
+    if (!image || !image.naturalWidth) return;
+    context.imageSmoothingEnabled = false;
+    const scale = Math.min(canvas.width / image.naturalWidth, canvas.height / image.naturalHeight);
+    const width = image.naturalWidth * scale;
+    const height = image.naturalHeight * scale;
+    context.drawImage(image, (canvas.width - width) / 2, (canvas.height - height) / 2, width, height);
   }
 
   function openBreathModal(dateKey) {
     const backdrop = $('#weekly-streak-breath-backdrop');
     backdrop.dataset.date = dateKey;
     backdrop.classList.remove('hidden');
-    const video = $('#weekly-streak-breath-video');
     stopBreathAnimation();
-    if (video) {
-      try { video.currentTime = 0; const playing = video.play(); if (playing && playing.catch) playing.catch(() => {}); } catch (error) {}
-    }
-    const paint = () => {
+    loadBreathFrames();
+    const canvas = $('#weekly-streak-breath-canvas');
+    const started = performance.now();
+    const paint = (now) => {
       if (backdrop.classList.contains('hidden')) { breathAnimation = 0; return; }
-      if (video && video.readyState >= 2) {
-        if (typeof drawVideoFrame === 'function') drawVideoFrame(video, $('#weekly-streak-breath-canvas'));
-        else if (typeof drawKeyedMultiplierCoin === 'function') drawKeyedMultiplierCoin(video, $('#weekly-streak-breath-canvas'));
-      } else {
-        drawBreathingHeart($('#weekly-streak-breath-canvas'));
-      }
+      drawBreathFrame(canvas, now - started);
       breathAnimation = requestAnimationFrame(paint);
     };
     breathAnimation = requestAnimationFrame(paint);
@@ -1174,11 +1190,7 @@
     const done = $('#weekly-streak-breath-done');
     done.disabled = remaining > 0;
     $('#weekly-streak-breath-status').textContent = remaining > 0 ? 'Breathe along with the heart.' : 'Three minutes complete. Press Done to finish your goal.';
-    if (remaining === 0) {
-      const video = $('#weekly-streak-breath-video');
-      if (video) video.pause();
-      if (breathTimer) { clearInterval(breathTimer); breathTimer = null; }
-    }
+    if (remaining === 0 && breathTimer) { clearInterval(breathTimer); breathTimer = null; }
   }
 
   function startBreathwork(dateKey) {
@@ -1196,8 +1208,6 @@
     breathAnimation = 0;
     if (breathTimer) clearInterval(breathTimer);
     breathTimer = null;
-    const video = $('#weekly-streak-breath-video');
-    if (video) video.pause();
   }
 
   function cancelBreathwork() {
@@ -1259,8 +1269,6 @@
     const launch = $('#weekly-streak-button');
     if (!launch) return;
     launch.addEventListener('click', openPage);
-    const iconSource = $('#weekly-streak-icons-source');
-    if (iconSource) iconSource.addEventListener('load', () => { if (pageOpen && !setupDraft) renderPage(); });
     $('#weekly-streak-content').addEventListener('click', handleGoalNavigation);
     $('#weekly-streak-gift-close').addEventListener('click', closeGiftModal);
     $('#weekly-streak-gift-backdrop').addEventListener('click', (event) => { if (event.target.id === 'weekly-streak-gift-backdrop') closeGiftModal(); });

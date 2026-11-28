@@ -40,20 +40,12 @@ enum GameAudioSession {
     }
 }
 
-/// The pastel background from style.css, drawn behind the page so the safe areas
-/// above and below it blend into the game instead of flashing white.
+/// Sits behind the page, which fills the screen itself. Only seen for the moment
+/// before it paints, or if it cannot load at all: black, the same as the page's
+/// own letterbox, so nothing pale ever flashes at the edges.
 struct GameBackground: View {
     var body: some View {
-        LinearGradient(
-            stops: [
-                .init(color: Color(red: 1.00, green: 0.93, blue: 0.96), location: 0.00),
-                .init(color: Color(red: 0.95, green: 0.93, blue: 0.98), location: 0.55),
-                .init(color: Color(red: 0.91, green: 0.97, blue: 0.94), location: 1.00)
-            ],
-            startPoint: .topLeading,
-            endPoint: .bottomTrailing
-        )
-        .ignoresSafeArea()
+        Color.black.ignoresSafeArea()
     }
 }
 

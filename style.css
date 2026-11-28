@@ -313,22 +313,23 @@ button.primary {
   justify-content: center;
 }
 /* The room is drawn larger than its opening — as tall as the screen and wider
-   than it — so it lives in a sideways scroller that the arrows walk along. */
+   than it — so it lives in a scroller that the arrows walk along. A pinch pulls
+   it closer and a finger pushes it about, so the box takes no touches of its own
+   and only scrolls where the room script puts it. The picture's own auto margins
+   keep it centred while it fits and give way once it is larger. */
 #roomview {
   position: absolute;
   inset: 0;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: flex-start;
-  overflow-x: auto;
-  overflow-y: hidden;
+  overflow: hidden;
   scrollbar-width: none;
-  -webkit-overflow-scrolling: touch;
-  touch-action: pan-x;
-  overscroll-behavior-x: contain;
+  touch-action: none;
+  overscroll-behavior: contain;
 }
 #roomview::-webkit-scrollbar { display: none; }
-#roomcv { display: block; flex: 0 0 auto; margin: 0 auto; max-width: none; max-height: none; touch-action: none; }
+#roomcv { display: block; flex: 0 0 auto; margin: auto; max-width: none; max-height: none; touch-action: none; }
 /* Decorate borrows the console's top screen the way dress up does: the furniture
    scroller lives up there with the category keys on the console's buttons, so the
    lower screen holds nothing but the room. */
@@ -1043,87 +1044,45 @@ button.star-jar-stage .star-jar-flower.is-lifting {
   text-align: center;
 }
 .energy-checkin-card h2 { margin: 0; font-size: 16px; }
-.energy-checkin-card > p { margin: 0; font-size: 12px; line-height: 1.45; color: var(--ink-soft); }
+/* The greeting keeps its line breaks: the question, then the two lines under it. */
+.energy-checkin-card > p { margin: 0; font-size: 12px; line-height: 1.45; color: var(--ink-soft); white-space: pre-line; }
 .energy-checkin-choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+/* Each choice is laid out from its own middle, so the mug and the name under it
+   balance in the tile rather than hanging from the top, and the name wraps inside
+   the tile instead of running over its edge. */
 .energy-checkin-choice {
-  display: grid;
-  gap: 6px;
-  justify-items: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   padding: 10px 6px;
   box-shadow: 0 3px 0 #c6b5d8;
+  text-align: center;
 }
-.energy-checkin-choice strong { font-size: 13px; }
-.energy-checkin-choice small { font-size: 10px; line-height: 1.3; color: var(--ink-soft); font-weight: 700; }
-/* ART SLOTS for the three check-in icons. Pixel placeholders until the drawings exist.
-   energy-checkin-icon-low — assets/energy/check-in-low.png
-   energy-checkin-icon-medium — assets/energy/check-in-medium.png
-   energy-checkin-icon-high — assets/energy/check-in-high.png
-   The pixel placeholder stays until that file exists. Set background-image on
-   [data-asset-path="assets/energy/check-in-low.png"] (and medium / high) when it does. */
+.energy-checkin-choice strong {
+  width: 100%;
+  font-size: 13px;
+  line-height: 1.25;
+  text-align: center;
+  overflow-wrap: break-word;
+}
+/* The three mugs for the morning check in: "Running on empty" is the low one,
+   "Warmed Up" the normal one and "Double Shot" the high one. Each picture is
+   drawn at its own size inside the row's square. */
 .energy-slot-icon {
-  width: 64px;
-  height: 64px;
+  display: block;
+  flex: none;
+  width: 104px;
+  height: 104px;
+  object-fit: contain;
   image-rendering: pixelated;
-  background: #f7e7c6;
-  border: 4px solid #6a5a7a;
-  box-shadow: inset 0 0 0 4px #fffdfd;
-  position: relative;
 }
-.energy-slot-icon::before,
-.energy-slot-icon::after {
-  content: '';
-  position: absolute;
-  left: 12px;
-  right: 12px;
-  height: 6px;
-  background:
-    linear-gradient(#6a5a7a, #6a5a7a) 0 0 / 12px 6px no-repeat,
-    linear-gradient(#6a5a7a, #6a5a7a) 100% 0 / 12px 6px no-repeat;
-}
-.energy-slot-icon-low::before { top: 24px; transform: rotate(-8deg); }
-.energy-slot-icon-low::after {
-  top: 40px;
-  left: 22px;
-  right: 22px;
-  height: 6px;
-  border-radius: 0 0 8px 8px;
-  border-bottom: 4px solid #6a5a7a;
-  background: none;
-}
-.energy-slot-icon-medium::before { top: 22px; height: 8px; }
-.energy-slot-icon-medium::after {
-  top: 40px;
-  left: 20px;
-  right: 20px;
-  height: 8px;
-  background: #e7a0b8;
-  border: 3px solid #6a5a7a;
-  border-top: none;
-}
-.energy-slot-icon-high::before { top: 20px; height: 8px; }
-.energy-slot-icon-high::after {
-  top: 38px;
-  left: 16px;
-  right: 16px;
-  height: 10px;
-  background: #f2c14e;
-  border: 3px solid #6a5a7a;
-}
-.energy-slot-icon-high {
-  box-shadow: inset 0 0 0 4px #fffdfd, -8px -6px 0 #f2c14e, 56px -4px 0 #f2c14e;
-}
-.day-plan-banner {
-  display: grid;
-  gap: 4px;
-  margin: 0 0 12px;
-  padding: 10px 12px;
-  border: 2px solid #eadcf2;
-  border-radius: 14px;
-  background: rgba(255, 255, 255, 0.88);
-}
-.day-plan-banner strong { font-size: 12px; }
-.day-plan-banner p { margin: 0; font-size: 11px; line-height: 1.4; color: var(--ink-soft); }
-.day-plan-bonus { color: #9c7b39 !important; font-weight: 800; }
+/* Each mug's drawing sits a little off the middle of its square sheet, so it is
+   nudged back by that much and the mug itself sits dead centre of the tile. */
+.energy-slot-icon-low { transform: translateY(-10px); }
+.energy-slot-icon-medium { transform: translateY(-1px); }
+.energy-slot-icon-high { transform: translateY(1px); }
 .today-plan-tag {
   flex: none;
   padding: 3px 6px;
@@ -2025,6 +1984,8 @@ button:focus-visible { outline-color: var(--deep-ocean); }
 .multiplier-coin-balance span { color: var(--muted-ochre); font-size: 18px; }
 #redeemmultiplier { width: 100%; }
 #redeemmultiplier:disabled { opacity: .55; cursor: default; }
+/* The panel's note is only there when it has something to say. */
+#multiplier-coin-status:empty { display: none; }
 .work-shift-form { display: grid; gap: 10px; margin-bottom: 12px; }
 .work-shift-form label { display: grid; gap: 5px; color: var(--deep-plum); font-size: 12px; font-weight: 800; text-align: left; }
 .work-shift-form input[type="number"], .work-shift-form select { width: 100%; min-width: 0; padding: 9px 10px; border: 2px solid var(--muted-amethyst); background: var(--warm-parchment); color: var(--shadow-indigo); font: inherit; }
@@ -2560,7 +2521,9 @@ h1, h2, h3, h4, h5, h6,
 .weekly-streak-goals { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .weekly-streak-goal-card { display: grid; justify-items: center; align-content: start; gap: 5px; min-width: 0; min-height: 112px; padding: 7px; border-color: var(--muted-amethyst); background: var(--warm-parchment); text-align: center; font-size: 9px; line-height: 1.45; }
 .weekly-streak-goal-card canvas { width: min(100%, 110px); height: 78px; border: 1px solid var(--soft-putty); background: var(--warm-parchment); image-rendering: pixelated; }
-.weekly-streak-custom-goal { width: 100%; margin-top: 8px; }
+/* The custom goal closes the chooser: a card like the others, dashed to show it
+   is the one you write yourself. */
+.weekly-streak-custom-goal { border-style: dashed; }
 .weekly-streak-form { display: grid; gap: 9px; margin: 0 0 10px; padding: 12px; border: 2px solid var(--muted-amethyst); background: var(--warm-parchment); }
 .weekly-streak-form label { display: grid; gap: 4px; color: var(--deep-plum); font-size: 10px; }
 .weekly-streak-form input, .weekly-streak-form select, .weekly-streak-form textarea, .weekly-streak-day input, .weekly-streak-day textarea { width: 100%; min-width: 0; padding: 7px; border: 2px solid var(--muted-amethyst); background: var(--warm-parchment); color: var(--shadow-indigo); font: inherit; font-size: 11px; }
@@ -2574,11 +2537,20 @@ h1, h2, h3, h4, h5, h6,
 .weekly-streak-form-actions .primary, .weekly-streak-modal-actions .primary { margin-top: 0; }
 .weekly-streak-progress { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 8px 0; padding: 8px; border: 2px solid var(--muted-sky); background: var(--soft-ice); font-size: 10px; line-height: 1.6; }
 .weekly-streak-progress strong { color: var(--soft-berry); }
-.weekly-streak-change { margin-left: auto; padding: 3px 7px; font-size: 8px; }.weekly-streak-board { overflow-x: auto; overflow-y: hidden; padding: 0 0 8px; -webkit-overflow-scrolling: touch; }
-.weekly-streak-board-frame { position: relative; width: 1330px; min-height: 380px; border-radius: 14px; border: 2px solid var(--muted-amethyst); background: var(--warm-parchment); }
-.weekly-streak-days { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0; width: 100%; min-height: 380px; padding: 0 26px 0 44px; transform: translateX(-10px); }
-.weekly-streak-day { display: flex; min-width: 0; flex-direction: column; align-items: center; justify-content: flex-start; gap: 2px; padding: 18px 12px 10px; border: 0; background: transparent; text-align: center; }
+/* Each day of the week is a box of its own, stacked down the page, so the streak
+   page scrolls vertically through them instead of sideways. */
+.weekly-streak-board { padding: 0; }
+.weekly-streak-board-frame { width: 100%; min-height: 0; border: 0; background: transparent; }
+.weekly-streak-days { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; width: 100%; min-height: 0; padding: 0; transform: none; }
+.weekly-streak-day { display: flex; width: 100%; min-width: 0; flex-direction: column; align-items: center; justify-content: flex-start; gap: 4px; padding: 10px 12px 12px; border: 2px solid var(--muted-amethyst); border-radius: 12px; background: var(--warm-parchment); text-align: center; }
+.weekly-streak-day.today { border-color: var(--soft-berry); }
 .weekly-streak-day.locked, .weekly-streak-day.not-started { opacity: .6; }
+/* Change goal closes the page, at the bottom right. */
+.weekly-streak-footer { display: flex; justify-content: flex-end; margin: 10px 0 4px; }
+.weekly-streak-change { padding: 5px 10px; font-size: 9px; }
+/* The day's name and date stay at the top of the box while its contents scroll
+   past under them. */
+.weekly-streak-day-head { position: sticky; top: 0; z-index: 2; align-self: stretch; display: flex; flex-direction: column; align-items: center; margin: -10px -12px 0; padding: 8px 12px 4px; border-radius: 10px 10px 0 0; background: var(--warm-parchment); }
 /* The day's name leads each box, big and bold. */
 .weekly-streak-day-name {
   display: block;
@@ -2589,16 +2561,20 @@ h1, h2, h3, h4, h5, h6,
 }
 .weekly-streak-day-date { display: block; margin: 0 0 3px; color: var(--ink-soft); font-size: 10px; }
 .weekly-streak-day-mark { display: block; min-height: 34px; margin-top: 6px; color: var(--deep-plum); font-size: 12px; }
+/* A day with nothing to mark keeps no empty gap under its date. */
+.weekly-streak-day-mark:empty { display: none; }
 .weekly-streak-day-mark.is-check, .weekly-streak-day-mark.is-cross { width: 36px; height: 36px; background-image: url('./assets/Check Mark and Cross Mark.png') !important; background-repeat: no-repeat; background-size: 200% 100%; image-rendering: pixelated; }
 .weekly-streak-day-mark.is-check { background-position: 0% 50%; }
 .weekly-streak-day-mark.is-cross { background-position: 100% 50%; }
 .weekly-streak-day-mark.is-placeholder { visibility: hidden; }
-.weekly-streak-day-content { display: grid; gap: 5px; margin-top: 5px; text-align: left; }
+.weekly-streak-day-content { display: grid; gap: 5px; width: 100%; margin-top: 5px; text-align: left; }
 .weekly-streak-day-content.weekly-streak-result-content { display: flex; width: 100%; min-height: 100px; align-items: center; justify-content: center; }
-.weekly-streak-curfew-content.weekly-streak-result-content { width: 82%; min-height: 250px; transform: translateX(10px); }
+.weekly-streak-curfew-content.weekly-streak-result-content { width: 100%; min-height: 120px; transform: none; }
 .weekly-streak-result-content .weekly-streak-result-mark { width: 96px; height: 96px; flex: none; margin: 0; background-size: 200% auto; }
-.weekly-streak-curfew-content { width: 82%; min-height: 250px; align-content: start; transform: translateX(10px); transform-origin: top left; }
+.weekly-streak-curfew-content { width: 100%; min-height: 0; align-content: start; transform: none; }
 .weekly-streak-day-content p { margin: 0; color: var(--deep-plum); font-size: 8px; line-height: 1.5; }
+/* What the day asks for, above its fields. */
+.weekly-streak-day-content .weekly-streak-day-prompt { margin: 0 0 2px; color: var(--deep-plum); font-size: 9px; font-weight: 800; line-height: 1.45; }
 .weekly-streak-curfew-content p { color: var(--shadow-indigo); }
 .weekly-streak-day-content > button { width: 100%; padding: 5px 3px; font-size: 8px; }
 .weekly-streak-day-content .weekly-streak-stepper { flex-wrap: wrap; gap: 4px; }
@@ -2619,9 +2595,71 @@ h1, h2, h3, h4, h5, h6,
 #weekly-streak-breath-canvas { display: block; width: min(68vw, 260px); height: min(68vw, 260px); image-rendering: pixelated; }
 #weekly-streak-breath-countdown { font-size: 20px; color: var(--soft-berry); }
 @media (max-width: 390px) {
-  .weekly-streak-board-frame { width: 1330px; }
   .weekly-streak-goal-card { min-height: 105px; }
 }
+
+
+/* ---------- diary ---------- */
+/* The diary screen: the four-dial lock on its cover, then the day's page and every
+   page saved before it. Sizes are plain px, because the console's screen is
+   already at reading size. */
+#diaryscreen { display: flex; flex-direction: column; gap: 7px; padding: 10px 10px 12px; }
+/* Buttons on the diary's screen sit flat: they keep their keycap border but not
+   the hard shadow under them, and nothing shifts while they are held. */
+#diaryscreen button,
+#diaryscreen button:active:not(:disabled) { box-shadow: none !important; }
+#diaryscreen button:active:not(:disabled) { transform: none; }
+.diary-lock { display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 0; }
+.diary-title { margin: 0; color: var(--soft-berry); font: 12px/1.5 'Pixelbasel', sans-serif; text-align: center; }
+#diary-lock-art { position: relative; width: min(100%, 330px); }
+#diary-lock-art.diary-shake { animation: diary-shake 320ms ease-in-out; }
+@keyframes diary-shake {
+  0%, 100% { transform: none; }
+  20% { transform: translateX(-4px); }
+  45% { transform: translateX(4px); }
+  70% { transform: translateX(-2px); }
+}
+#diary-lock-image { display: block; width: 100%; height: auto; image-rendering: pixelated; }
+/* One column per window of the lock picture: the digit window sits where the art
+   has it, with an arrow over the triangle above and below. */
+.diary-dial { position: absolute; top: 0; bottom: 0; }
+.diary-dial-window { position: absolute; left: 0; right: 0; top: 23.7%; height: 53.3%; overflow: hidden; }
+.diary-dial-window canvas { position: relative; z-index: 1; display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+/* The drum is the half-dial picture, cut on the lock's own canvas with its drum
+   already in the window's place: the width and left offset come from the script,
+   which lays it over the whole lock, so it lines up as drawn. It sits behind the
+   number, which reads as printed on the drum's face. */
+.diary-dial-half { position: absolute; top: 0; height: 100%; z-index: 0; display: none; max-width: none; image-rendering: pixelated; pointer-events: none; }
+.diary-dial.is-turning .diary-dial-half { display: block; }
+/* The number is printed on the face of the drum, so it goes while the drum is
+   turning and comes back with it. */
+.diary-dial.is-turning .diary-dial-window canvas { visibility: hidden; }
+.diary-dial-arrow { position: absolute; left: 0; right: 0; padding: 0; border: 0 !important; border-radius: 6px; background: transparent !important; box-shadow: none !important; cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+.diary-dial-arrow.up { top: 4%; height: 15%; }
+.diary-dial-arrow.down { bottom: 4%; height: 15%; }
+/* Held down, an arrow only tints: the dial turning under it is the feedback, so
+   it needs no shadow pressed into it. */
+.diary-dial-arrow:active:not(:disabled) { transform: none; background: rgba(255, 255, 255, 0.16) !important; box-shadow: none !important; }
+.diary-lock-status { margin: 0; min-height: 13px; color: var(--deep-plum); font-size: 9px; text-align: center; }
+#diary-lock-submit { width: min(100%, 240px); margin: 0; padding: 7px; font-size: 10px; }
+.diary-page { display: flex; flex: 1; flex-direction: column; gap: 6px; min-height: 0; }
+.diary-page-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+#diary-page-date { color: var(--soft-berry); font: 11px/1.4 'Pixelbasel', sans-serif; }
+#diary-lock-button { flex: none; padding: 4px 8px; font-size: 9px; }
+.diary-entry-label { color: var(--ink-soft); font-size: 9px; font-weight: 800; }
+#diary-entry { flex: 1 1 auto; min-height: 80px; width: 100%; padding: 8px; border: 2px solid var(--muted-amethyst); border-radius: 10px; background: var(--warm-parchment); color: var(--shadow-indigo); font: inherit; font-size: 11px; line-height: 1.5; resize: none; }
+#diary-save-button { width: 100%; margin: 0; padding: 7px; font-size: 10px; }
+.diary-past-head { display: flex; align-items: baseline; justify-content: space-between; color: var(--ink-soft); font-size: 9px; font-weight: 800; }
+#diary-past-list { display: flex; flex: 1 1 auto; min-height: 58px; flex-direction: column; gap: 5px; overflow-y: auto; }
+.diary-past-entry { display: grid; gap: 2px; width: 100%; padding: 6px 8px; text-align: left; border: 2px solid var(--muted-amethyst); border-radius: 10px; background: var(--lavender-mist); }
+.diary-past-entry strong { color: var(--soft-berry); font-size: 10px; }
+.diary-past-entry span { color: var(--ink-soft); font-size: 9px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.diary-empty { margin: 0; padding: 8px; color: var(--ink-soft); font-size: 9px; text-align: center; }
+.diary-read { position: absolute; inset: 0; z-index: 4; display: grid; place-items: center; padding: 12px; background: rgba(28, 45, 58, .35); }
+.diary-read-card { display: grid; gap: 8px; width: 100%; max-height: 100%; padding: 12px; border: 2px solid var(--muted-amethyst); border-radius: 12px; background: var(--warm-parchment); box-shadow: 3px 3px 0 var(--shadow-indigo); overflow-y: auto; text-align: left; }
+#diary-read-date { color: var(--soft-berry); font: 11px/1.4 'Pixelbasel', sans-serif; }
+#diary-read-text { margin: 0; color: var(--deep-plum); font-size: 11px; line-height: 1.55; white-space: pre-wrap; }
+#diary-read-close { width: 100%; margin: 0; padding: 6px; font-size: 10px; }
 
 
 /* ---------- edit body ---------- */
@@ -2709,23 +2747,6 @@ h1, h2, h3, h4, h5, h6,
 @media (min-width: 600px) {
   #collection-grid,
   #charms-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-}
-
-
-/* Sign-up dress up is a full-screen step: no game navigation until the
-   player saves their avatar. */
-#app.onboarding #screen-nav,
-#app.onboarding #screen-nav-scroll { display: none; }
-#app.onboarding .dressup-top { display: none; }
-
-/* "Use this Avatar" closes the sign-up form, so it sits at the end of the list
-   rather than over the avatar. */
-#dressupscreen .onboarding-save-avatar {
-  width: 100%;
-  max-width: none;
-  margin: 4px 0 10px;
-  padding: 11px 12px;
-  font-size: 12px;
 }
 
 /* Scrolling interface themes. The sheet is one tile taller than the screen
@@ -2885,6 +2906,47 @@ body.theme-on .task-controls {
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 4px;
 }
+/* The portrait frames: one tile per frame, the art drawn over the page colour so
+   the hollow middle reads as a frame rather than a hole. A frame that is not
+   earned yet is a plain tile with its level on it. */
+.collection-frame-picker {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+.collection-frame-choice {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 2px;
+  min-width: 0;
+  margin: 0;
+  padding: 3px;
+  border: 2px solid #e5d6f0;
+  border-radius: 10px;
+  background: #fff;
+  color: var(--ink-soft);
+  font-size: 9px;
+  font-weight: 800;
+  line-height: 1.2;
+  text-align: center;
+}
+.collection-frame-choice canvas {
+  display: block;
+  width: 100%;
+  max-width: 64px;
+  height: auto;
+  border-radius: 6px;
+  background: #f5efeb;
+  image-rendering: pixelated;
+}
+.collection-frame-choice.on {
+  border-color: var(--soft-berry);
+  background: var(--light-pastel);
+  color: var(--midnight-rose);
+}
+.collection-frame-choice.locked { opacity: 0.55; }
+.collection-frame-choice.locked canvas { filter: grayscale(0.5); }
 .collection-style .settings-shell-choice {
   display: grid;
   align-content: start;
@@ -3125,4 +3187,235 @@ body.theme-on .task-controls {
   box-shadow: 2px 2px 0 #E2A3B3 !important;
   color: #3D1E28;
   font-size: 11px;
+}
+
+
+
+/* ---------- the first-launch tutorial ---------- */
+/* Neish's lines fill the middle of the screen, her framed portrait above the
+   words. A line that points something out or asks for a tap steps down to the
+   foot of the screen instead, small enough to leave the thing it is talking
+   about in view. Everything here is plain px, because it sits over the app
+   rather than inside the console's shell. */
+#tutorial {
+  position: fixed;
+  inset: 0;
+  z-index: 400;
+  pointer-events: none;
+}
+#tutorial.hidden { display: none; }
+/* A line that only wants a tap takes one from anywhere, so the whole screen
+   catches it while it is up. */
+#tutorial.tap-anywhere { pointer-events: auto; }
+.tutorial-card {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 14px;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  padding: 9px;
+  border: 3px solid #f3c9dd;
+  border-radius: 16px;
+  background: #fffafc;
+  box-shadow: 4px 4px 0 rgba(70, 40, 60, 0.28);
+  color: #3b2b46;
+  font-family: 'PixeloidSans', 'Avenir Next', sans-serif;
+  text-align: left;
+  pointer-events: auto;
+  cursor: pointer;
+}
+.tutorial-card.is-waiting { cursor: default; }
+/* The dialogue is a button so its tap is easy to catch, but it is talking
+   rather than being a key: pressing it never slides it about or squashes it.
+   iOS also keeps the last tap's hover until something else is touched, so the
+   press and hover states of this one button are pinned, whichever place it is
+   in. */
+#tutorial .tutorial-card,
+#tutorial .tutorial-card:active:not(:disabled),
+#tutorial .tutorial-card:hover:not(:disabled) {
+  transform: none;
+  box-shadow: 4px 4px 0 rgba(70, 40, 60, 0.28) !important;
+  filter: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+/* The line with nothing to point at takes the middle of the screen. It is held
+   in the middle by its own margins rather than by a transform, so a press or a
+   hover can never pull it out of place. */
+#tutorial .tutorial-card.is-centred {
+  inset: 0;
+  margin: auto;
+  /* The box is only as wide as the line it is holding: a short line gets a
+     small box rather than a wide one with empty space round it. */
+  width: fit-content;
+  max-width: min(420px, calc(100% - 32px));
+  height: fit-content;
+  overflow-y: auto;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 20px 18px;
+  border-radius: 24px;
+  box-shadow: 6px 6px 0 rgba(70, 40, 60, 0.3) !important;
+  text-align: center;
+}
+#tutorial .tutorial-card.is-centred:active:not(:disabled),
+#tutorial .tutorial-card.is-centred:hover:not(:disabled) {
+  box-shadow: 6px 6px 0 rgba(70, 40, 60, 0.3) !important;
+}
+.tutorial-portrait {
+  flex: none;
+  width: 54px;
+  height: 54px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+.tutorial-card.is-centred .tutorial-portrait {
+  width: 152px;
+  height: 152px;
+}
+.tutorial-dialogue {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.tutorial-name {
+  color: #b56488;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+#tutorial-text {
+  margin: 0;
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.45;
+}
+.tutorial-card.is-centred .tutorial-name { font-size: 12px; }
+.tutorial-card.is-centred #tutorial-text {
+  font-size: 15px;
+  line-height: 1.5;
+}
+/* The hand that shows what to tap is the six drawn frames of a tap, played one
+   after another; for a scroll the whole hand travels across the row from right
+   to left. Its fingertip sits at about a third across the frame and a quarter
+   down, so the box is offset by that much: the fingertip lands on the spot
+   being asked about, not the middle of the picture. */
+.tutorial-cursor {
+  position: fixed;
+  z-index: 410;
+  width: 96px;
+  height: 96px;
+  margin: -22px 0 0 -33px;
+  pointer-events: none;
+}
+.tutorial-cursor.hidden { display: none; }
+.tutorial-hand {
+  display: block;
+  width: 96px;
+  height: 96px;
+  object-fit: contain;
+  image-rendering: pixelated;
+  filter: drop-shadow(2px 2px 0 rgba(60, 30, 50, 0.3));
+  animation: tutorial-tap 1.1s ease-in-out infinite;
+}
+.tutorial-cursor.is-sliding .tutorial-hand { animation: tutorial-slide 1.3s ease-in-out infinite; }
+@keyframes tutorial-tap {
+  0%, 55%, 100% { transform: translateY(-7px); }
+  25% { transform: translateY(3px); }
+}
+/* The scroll prompt crosses the row by as far as the row itself scrolls, which
+   the tutorial measures into --tutorial-slide. */
+@keyframes tutorial-slide {
+  0% { transform: translateX(var(--tutorial-slide, 40px)); opacity: 0; }
+  15% { opacity: 1; }
+  75% { transform: translateX(calc(-1 * var(--tutorial-slide, 40px))); opacity: 1; }
+  100% { transform: translateX(calc(-1 * var(--tutorial-slide, 40px))); opacity: 0; }
+}
+/* What the step is asking for keeps a soft pulse of its own. */
+.tutorial-target {
+  outline: 3px solid rgba(255, 158, 198, 0.95) !important;
+  outline-offset: 2px;
+  border-radius: 8px;
+  animation: tutorial-pulse 1.2s ease-in-out infinite;
+}
+/* A box that is only being talked about is outlined in the same way, but it
+   takes no taps: the tutorial shows it and moves on. */
+.tutorial-highlight {
+  outline: 3px solid rgba(255, 158, 198, 0.95) !important;
+  outline-offset: 2px;
+  border-radius: 8px;
+  animation: tutorial-pulse 1.2s ease-in-out infinite;
+}
+@keyframes tutorial-pulse {
+  0%, 100% { outline-color: rgba(255, 158, 198, 0.95); }
+  50% { outline-color: rgba(255, 158, 198, 0.3); }
+}
+/* While the tutorial is asking for something, the rest of the screen is dimmed
+   and does not take taps: only what it marks stays live. */
+body.tutorial-locked #screen-nav,
+body.tutorial-locked #topbar,
+body.tutorial-locked #addtask,
+body.tutorial-locked #leavework,
+body.tutorial-locked .task-category-tabs,
+body.tutorial-locked #taskform,
+body.tutorial-locked #dressitems,
+body.tutorial-locked #collection-tabs,
+body.tutorial-locked #console-back,
+body.tutorial-locked #console-gear,
+body.tutorial-locked #console-save {
+  opacity: 0.45;
+  pointer-events: none;
+}
+body.tutorial-locked #popup .pact {
+  opacity: 0.45;
+  pointer-events: none;
+}
+body.tutorial-locked .tutorial-target {
+  opacity: 1 !important;
+  pointer-events: auto !important;
+}
+body.tutorial-locked .tutorial-highlight { opacity: 1 !important; }
+/* The key inside the dialogue that moves the walkthrough on: it is the player's
+   own reply to the line, so it carries their words and never the game's. It is
+   the game's pink plaque, small enough to sit at the end of the line, and it
+   never moves the box it is in: only the plaque itself dips when pressed. */
+#tutorial-done {
+  flex: none;
+  align-self: center;
+  margin-left: auto;
+  padding: 6px 9px;
+  border: 2px solid #e59cbc;
+  border-radius: 9px;
+  background: #fbd3e4;
+  box-shadow: 2px 2px 0 rgba(70, 40, 60, 0.28);
+  color: #3b2b46;
+  font-family: 'PixeloidSans', 'Avenir Next', sans-serif;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  /* A longer reply wraps inside the plaque rather than squeezing the line it is
+     answering, so the words are all still there to read. */
+  max-width: 46%;
+  white-space: normal;
+  text-align: center;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+#tutorial-done:active {
+  transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0 rgba(70, 40, 60, 0.28);
+}
+/* The big box has the room to set the whole reply on one line. */
+#tutorial .tutorial-card.is-centred #tutorial-done {
+  margin-left: 0;
+  max-width: none;
+  padding: 10px 20px;
+  border-radius: 12px;
+  font-size: 13px;
+  white-space: nowrap;
 }

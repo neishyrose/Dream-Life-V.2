@@ -8,116 +8,103 @@
    stretched: one scale keeps the art's aspect, and a matching phone fills
    the viewport with no letterbox. */
 (function () {
-  const CANVAS_W = 1179;
-  const CANVAS_H = 2556;
+  const CANVAS_W = 768;
+  const CANVAS_H = 1376;
   const DRAG_THRESHOLD = 12;
 
-  // Rects from shells/rects.json, in shell pixels. The alpha holes match them.
-  const HEADER = { x: 162, y: 91, r: 1017, b: 410 };
-  const MAIN = { x: 149, y: 868, r: 1028, b: 2376 };
+  // The openings measured off the new shell art, in its own pixels: the header,
+  // the eight sockets and the main opening are the clear cut-outs in it.
+  const HEADER = { x: 154, y: 83, r: 613, b: 245 };
+  const MAIN = { x: 154, y: 494, r: 613, b: 1193 };
   const TUCK = 3;
-  // The closed stop is the foot of the opening and stays put. The jar row
-  // keeps that foot, with a small margin under the circles. The open stop
-  // sits above the row, leaving a clear gap between the slider and the jars.
-  const SEAM_DOWN = MAIN.b;
-  const JAR_BREATH = 24;
-  const JAR_ROW = 200;
-  // How far above the jar row the divider rests when the tray is open. Small, so
-  // the bar sits down on the row instead of floating high over the display.
-  const JAR_GAP = 28;
-  const JAR_BAND_TOP = SEAM_DOWN - (JAR_ROW + JAR_BREATH);
-  const SEAM_UP = JAR_BAND_TOP - JAR_GAP;
-  // Finger travel that matches the on-screen travel on a 393-wide phone.
-  const DRAG_TRAVEL = Math.round((SEAM_DOWN - SEAM_UP) * (393 / CANVAS_W));
-  const BAR_H = 42;
-  const HIT_H = 96;
+  // The mood jars are a band across the foot of the main opening. The divider
+  // that used to pull them over the screen is gone, so the band is always there
+  // and the screen fills the opening above it.
+  const JAR_ROW = 130;
+  const JAR_BAND_TOP = MAIN.b - JAR_ROW;
 
+  // Two rows of four recesses in the keypad panel, measured off the reference
+  // picture of the shell with its sockets painted green:
+  // x 165, 280, 395 and 508, each 99 wide, rows 72 tall. The rows are lifted a
+  // touch off that reading so each key sits in the middle of its moulded well
+  // rather than low in it: the foot row by 11 units, the top row by 4.
   const SOCKETS = [
-    { id: 'roomtab', slot: 1, x: 182, y: 523, r: 365, b: 624 },
-    { id: 'dressuptab', slot: 2, x: 398, y: 523, r: 577, b: 624 },
-    { id: 'collectiontab', slot: 3, x: 612, y: 525, r: 789, b: 624 },
-    { id: 'weekly-streak-button', slot: 4, x: 822, y: 523, r: 1005, b: 624 },
-    { id: 'tasktab', slot: 5, x: 180, y: 668, r: 365, b: 775 },
-    { id: 'shoptab', slot: 6, x: 398, y: 668, r: 577, b: 775 },
-    { id: 'decortab', slot: 7, x: 610, y: 666, r: 789, b: 775 },
-    { id: 'profiletab', slot: 8, x: 822, y: 666, r: 1005, b: 775 },
+    { id: 'roomtab', slot: 1, x: 165, y: 296, r: 264, b: 368 },
+    { id: 'dressuptab', slot: 2, x: 280, y: 296, r: 379, b: 368 },
+    { id: 'collectiontab', slot: 3, x: 395, y: 296, r: 494, b: 368 },
+    { id: 'weekly-streak-button', slot: 4, x: 508, y: 296, r: 607, b: 368 },
+    { id: 'tasktab', slot: 5, x: 165, y: 376, r: 264, b: 448 },
+    { id: 'shoptab', slot: 6, x: 280, y: 376, r: 379, b: 448 },
+    { id: 'decortab', slot: 7, x: 395, y: 376, r: 494, b: 448 },
+    { id: 'profiletab', slot: 8, x: 508, y: 376, r: 607, b: 448 },
   ];
 
   // Safe content, in shell pixels. The header opening starts under the
   // Dynamic Island; the chin below the main opening clears the home indicator.
-  const SAFE = { top: 177, bottom: 2454 };
-  const HOLE = { x: 1064, y: 44, r: 1124, b: 113 };
+  const SAFE = { top: 60, bottom: 1330 };
+  const HOLE = { x: 636, y: 38, r: 684, b: 86 };
+  // The phone itself inside the picture: the transparent margin around it is not
+  // part of the view, so this is what the fit is measured on.
+  const BODY = { x: 67, y: 30, r: 700, b: 1340 };
 
-  // Each colour has a pack of its own: the plate the eight keys sit in, and the
-  // lit flower for the days the bloom is ready to collect. The pack names do not
-  // always match the shell names — the lilac shell's pack is the lavender one.
+  // Header readings: the stats column's distance in from the right of the opening,
+  // its width, and the coin badge's size and gap beside the portrait, all in the
+  // console's own units. The column is wide enough for the coins box to hold the
+  // whole "coins" label inside its yellow, with room for a longer count.
+  const STATS_INSET = 46;
+  const STATS_WIDTH = 280;
+  const COIN_BADGE_SIZE = 70;
+  const COIN_BADGE_GAP = 18;
+
+  // The five shells. Each colour is one of the new shell pictures, with its own
+  // bezel colour and the lit flower for the days the bloom is ready to collect.
+  // The ids are the save keys, so they keep their names even though the shells
+  // they stand for are the new colours.
   const SHELLS = {
-    lilac: { name: 'Lilac', bezel: '#2b2c46', plate: 'console_purple.png', litFlower: 'flower_button_lavender.png' },
-    'soft-ice': { name: 'Soft Ice', bezel: '#222528', plate: 'console_ice_blue.png', litFlower: 'flower_button_ice_blue.png' },
-    'dusty-rose': { name: 'Dusty Rose', bezel: '#2e1f21', plate: 'console_pink.png', litFlower: 'flower_button_pink.png' },
-    'mint-cream': { name: 'Mint Cream', bezel: '#252b23', plate: 'console_green.png', litFlower: 'flower_button_green.png' },
-    buttercream: { name: 'Buttercream', bezel: '#32261e', plate: 'console_buttercream.png', litFlower: 'flower_button_buttercream.png' },
+    lilac: { name: 'Purple', bezel: '#2b2c46', art: 'console_shell_purple.png', litFlower: 'flower_button_lavender.png' },
+    'soft-ice': { name: 'Blue', bezel: '#222528', art: 'console_shell_blue.png', litFlower: 'flower_button_ice_blue.png' },
+    'dusty-rose': { name: 'Pink', bezel: '#2e1f21', art: 'console_shell_pink.png', litFlower: 'flower_button_pink.png' },
+    'mint-cream': { name: 'Mint Green', bezel: '#252b23', art: 'console_shell_mint_green.png', litFlower: 'flower_button_green.png' },
+    buttercream: { name: 'Peach', bezel: '#32261e', art: 'console_shell_peach.png', litFlower: 'flower_button_buttercream.png' },
   };
   const SHELL_COLOUR_KEY = 'dreamlife.shellColour';
 
-  // The key plate is one picture per colour, 900 x 337, with the eight wells at
-  // x 42–850 and y 55–291 of it. Those are measured against the sockets in shell
-  // pixels, so the plate is scaled to land its wells exactly under the keys.
-  const PLATE_ART = { w: 900, h: 337, wx0: 42, wx1: 850, wy0: 55, wy1: 291 };
-  const PLATE_SOCKETS = { x0: 182, x1: 1005, y0: 523, y1: 775 };
-  const PLATE_BOX = (function () {
-    const sx = (PLATE_SOCKETS.x1 - PLATE_SOCKETS.x0) / (PLATE_ART.wx1 - PLATE_ART.wx0);
-    const sy = (PLATE_SOCKETS.y1 - PLATE_SOCKETS.y0) / (PLATE_ART.wy1 - PLATE_ART.wy0);
-    return {
-      x: PLATE_SOCKETS.x0 - PLATE_ART.wx0 * sx,
-      y: PLATE_SOCKETS.y0 - PLATE_ART.wy0 * sy,
-      w: PLATE_ART.w * sx,
-      h: PLATE_ART.h * sy,
-    };
-  })();
-
-  // The volume housing and its thumb share one 189×512 canvas, same as the
-  // previous volume art. These are the slot and the thumb measured on it.
+  // The volume housing and its thumb share one 189×512 canvas, as they always
+  // have. These are the slot and the thumb measured on it. The slider hangs
+  // just under the top of the bottom screen, on the rail beside it.
   const VOLUME_ART = { w: 189, h: 512, slotY: 65, slotH: 382, thumbY: 68, thumbH: 216 };
-  // Left rail, top to bottom: sound icon, volume slider, mute icon.
-  // The dark bezel beside the main screen is x 119–149 and the pink rail runs out
-  // to x 2, so the slider sits out towards the edge of the plastic, well clear of
-  // the bezel, with the icons smaller than the slider's own width.
-  const RAIL_W = 90;
-  const VOLUME_BOX = { x: 7, y: 1004, w: RAIL_W, h: Math.round(RAIL_W * 512 / 189) };
-  const ICON = 64;
-  const ICON_GAP = 12;
-  const SOUND_BOX = {
-    x: VOLUME_BOX.x + (VOLUME_BOX.w - ICON) / 2,
-    y: VOLUME_BOX.y - ICON - ICON_GAP,
-    w: ICON,
-    h: ICON,
-  };
-  const MUTE_BOX = {
-    x: SOUND_BOX.x,
-    y: VOLUME_BOX.y + VOLUME_BOX.h + ICON_GAP,
-    w: ICON,
-    h: ICON,
-  };
-  // The right-rail slot sits level with the volume slider, out towards the right
-  // edge of the plastic for the same reason.
+  // The slider and the coin slot sit out towards the edges of the plastic, clear
+  // of the screen's bezel. The sound icon goes over the top of the slider and
+  // the mute icon under its foot, so the three read as one column. The volume
+  // slider and the coin slot run one more unit out, flush with the phone's own
+  // edge (BODY), so neither reaches past the plastic.
+  const RAIL_W = 59;
+  const RAIL_TOP = MAIN.y;
+  const VOLUME_BOX = { x: 67, y: RAIL_TOP, w: RAIL_W, h: Math.round(RAIL_W * 512 / 189) };
+  // The sound and mute icons are a little smaller than they were, and centred on
+  // the slider's own middle rather than on its left, so the column still reads
+  // as one piece.
+  const ICON = 38;
+  const ICON_GAP = 6;
+  const ICON_X = Math.round(VOLUME_BOX.x + (RAIL_W - ICON) / 2);
+  const SOUND_BOX = { x: ICON_X, y: RAIL_TOP - ICON - ICON_GAP, w: ICON, h: ICON };
+  const MUTE_BOX = { x: ICON_X, y: RAIL_TOP + VOLUME_BOX.h + ICON_GAP, w: ICON, h: ICON };
   const COIN_W = RAIL_W;
   const COIN_H = Math.round(COIN_W * 512 / 203);
   const COIN_BOX = {
-    x: 1080,
-    y: VOLUME_BOX.y + (VOLUME_BOX.h - COIN_H) / 2,
+    x: 641,
+    y: RAIL_TOP,
     w: COIN_W,
     h: COIN_H,
   };
+
   // The coin run into that slot. The frames are 559 x 1001 with the coin spinning
   // in their middle-right, and game.js keeps only a 148 x 300 window of each one
   // (its MULTIPLIER_COIN_WINDOW) with the white it is painted on cleared away.
   // ax and ay are the middle of the coin in the last frames, within that window.
   // The dark slit in the slot art is x 80–114 and y 89–418 of its 203 x 512, and
   // that opening is what the coin lines up with: in its last frames the coin is a
-  // sliver that sits inside the slit, right where it disappears. The window is
-  // drawn at the size the frames were painted for, so the coin is a little wider
-  // than the opening and spins down into it.
+  // sliver that sits inside the slit, right where it disappears.
   const COIN_SLIT = {
     x: COIN_BOX.x + (80 + 114) / 2 * (COIN_BOX.w / 203),
     y: COIN_BOX.y + (89 + 418) / 2 * (COIN_BOX.h / 512),
@@ -130,33 +117,27 @@
     w: COIN_RUN_ART.cropW * COIN_RUN_SCALE,
     h: COIN_RUN_ART.cropH * COIN_RUN_SCALE,
   };
-  // Chin between the speaker grilles: back, save, flower, gear. The shell's
-  // plastic starts to darken into its bottom shadow at about y 2528, so the row
-  // is set to finish just above that and sit on the shadow's edge.
-  const NAV_SIZE = 96;
-  const NAV_GAP = 12;
-  const NAV_Y = 2426;
-  // Grooves the divider travels in. The dark bezel either side of the display is
-  // x 119–148 and 1028–1059, and the pink rail runs out to x 2 and 1175. The
-  // grooves sit on that rail, clear of the bezel, so the divider's ends land on
-  // the plastic rather than on the frame.
-  const GROOVE_W = 24;
-  const GROOVE_TOP = SEAM_UP - 28;
-  const GROOVE_BOTTOM = 2396;
-  const GROOVE_LEFT_X = 119 - GROOVE_W - 7;
-  const GROOVE_RIGHT_X = 1060 + 7;
+  // The chin below the main opening holds the four round keys — back, save, the
+  // flower and settings — a lot larger than they were and centred between the
+  // foot of the display and the bottom edge of the shell.
+  const CHIN = { top: MAIN.b, bottom: 1330 };
+  // The four keys at the foot of the shell. The flower keeps the place it had,
+  // and the other three tighten in around it: back and save to its left, the
+  // settings key to its right, each a smaller step apart than before.
+  const NAV_SIZE = 72;
+  const NAV_GAP = 10;
+  const NAV_FLOWER_CENTRE = 436;
 
   const shellRoot = document.getElementById('console-shell');
   const consoleEl = document.getElementById('console');
   const screenEl = document.getElementById('console-screen');
   const trayEl = document.getElementById('console-jar-tray');
   const headerSlot = document.getElementById('console-header-slot');
-  const gripEl = document.getElementById('console-grip');
-  const sliderEl = document.getElementById('console-slider');
   const gearEl = document.getElementById('console-gear');
   const backEl = document.getElementById('console-back');
   const saveEl = document.getElementById('console-save');
   const chainEl = document.getElementById('console-keychain');
+  const chainTopEl = document.getElementById('console-keychain-top');
   const coinRunFrame = document.getElementById('multiplier-coin-play-frame');
   if (!shellRoot || !consoleEl) return;
 
@@ -167,26 +148,6 @@
   shellArt.width = CANVAS_W;
   shellArt.height = CANVAS_H;
   shellRoot.appendChild(shellArt);
-
-  // Dent floors sit behind the keys and under the shell. The shell holes match
-  // each key's resting shape, so a squish shows this floor and stays inside.
-  const buttonPlate = document.createElement('img');
-  buttonPlate.id = 'console-button-plate';
-  buttonPlate.alt = '';
-  buttonPlate.draggable = false;
-  buttonPlate.width = CANVAS_W;
-  buttonPlate.height = CANVAS_H;
-  consoleEl.appendChild(buttonPlate);
-
-  function makeRail(side) {
-    const el = document.createElement('div');
-    el.className = 'rail-track rail-track-' + side;
-    el.setAttribute('aria-hidden', 'true');
-    consoleEl.appendChild(el);
-    return el;
-  }
-  const leftTrack = makeRail('left');
-  const rightTrack = makeRail('right');
 
   let shellId = 'lilac';
 
@@ -430,6 +391,8 @@
     return settings ? Math.max(0, Math.min(100, Number(settings.music) || 0)) : 70;
   }
 
+  // The thumb's picture is drawn over the housing at the same size and moved
+  // down the slot by its top, so the slider reads as one piece.
   function placeVolumeThumb() {
     const thumb = controls.volumeThumb;
     if (!thumb || !controls.volume) return;
@@ -444,8 +407,8 @@
 
   function buildConsoleControls() {
     if (!consoleEl) return;
-    // The slot in the right rail is the way to the multiplier coins: a tap asks
-    // whether to spend one for the day.
+    // The slot on the right of the shell is the way to the multiplier coins: a
+    // tap asks whether to spend one for the day.
     const coinSlot = document.createElement('button');
     coinSlot.type = 'button';
     coinSlot.className = 'console-coin-slot';
@@ -456,6 +419,8 @@
     consoleEl.appendChild(coinSlot);
     controls.coinSlot = coinSlot;
 
+    // The volume slider is the housing with its dark slot, and the ridged thumb
+    // laid over it. Dragging it up and down sets the console's volume.
     const volume = document.createElement('div');
     volume.className = 'console-volume';
     volume.setAttribute('role', 'slider');
@@ -470,13 +435,13 @@
     consoleEl.appendChild(volume);
     controls.volume = volume;
 
+    let dragging = false;
     const dragTo = (event) => {
       const rect = volume.getBoundingClientRect();
       const ratio = rect.height > 1 ? (event.clientY - rect.top) / rect.height : 1;
       setConsoleVolume((1 - Math.max(0, Math.min(1, ratio))) * 100);
       placeVolumeThumb();
     };
-    let dragging = false;
     volume.addEventListener('pointerdown', (event) => {
       dragging = true;
       if (volume.setPointerCapture) {
@@ -520,6 +485,44 @@
     });
   }
 
+  // The header's readings. The stats column is pinned a fixed distance in from the
+  // right of the opening and the multiplier coin sits beside the portrait with a
+  // gap, both in the console's own units. They are placed here rather than in the
+  // stylesheet because the browser build styles the same elements, and its rules
+  // hold the column against the very edge, where the coins box was cut off.
+  function placeHeaderReadings(s) {
+    const stats = document.querySelector('#console #topbar .energybox');
+    if (stats) {
+      stats.style.position = 'absolute';
+      stats.style.top = '50%';
+      stats.style.bottom = 'auto';
+      stats.style.transform = 'translateY(-50%)';
+      stats.style.margin = '0';
+      stats.style.right = Math.round(STATS_INSET * s) + 'px';
+      stats.style.width = Math.round(STATS_WIDTH * s) + 'px';
+    }
+    // The coins box fills the column, border and padding included, so its right
+    // edge cannot go past the column and be cut by the opening.
+    const wallet = document.querySelector('#console #topbar .walletbox');
+    if (wallet) {
+      wallet.style.display = 'block';
+      wallet.style.boxSizing = 'border-box';
+      wallet.style.width = '100%';
+    }
+    const badge = document.getElementById('multiplier-coin-badge');
+    if (badge) {
+      const size = Math.round(COIN_BADGE_SIZE * s);
+      badge.style.top = '50%';
+      badge.style.bottom = 'auto';
+      // The portrait fills the .who box, so 100% is its right-hand frame.
+      badge.style.left = 'calc(100% + ' + Math.round(COIN_BADGE_GAP * s) + 'px)';
+      badge.style.right = 'auto';
+      badge.style.transform = 'translateY(-50%)';
+      badge.style.width = size + 'px';
+      badge.style.height = size + 'px';
+    }
+  }
+
   function placeConsoleControls() {
     if (!controls.flower) return;
     placeBox(controls.coinSlot, COIN_BOX);
@@ -529,12 +532,14 @@
     placeBox(controls.icons.sound, SOUND_BOX);
     placeBox(controls.icons.mute, MUTE_BOX);
 
-    const rowW = NAV_SIZE * 4 + NAV_GAP * 3;
-    const rowLeft = (CANVAS_W - rowW) / 2;
+    // The four keys are laid out around the flower's own centre, which stays
+    // where it has always been.
+    const step = NAV_SIZE + NAV_GAP;
+    const rowMiddle = NAV_FLOWER_CENTRE - step / 2;
     [controls.icons.back, controls.icons.save, controls.flower, controls.icons.settings].forEach((el, index) => {
       placeBox(el, {
-        x: rowLeft + index * (NAV_SIZE + NAV_GAP),
-        y: NAV_Y,
+        x: rowMiddle + (index - 1.5) * step - NAV_SIZE / 2,
+        y: CHIN.top + Math.round((CHIN.bottom - CHIN.top - NAV_SIZE) / 2),
         w: NAV_SIZE,
         h: NAV_SIZE,
       });
@@ -551,9 +556,9 @@
 
   function applyShellTheme() {
     const theme = SHELLS[shellId] || SHELLS.lilac;
-    shellArt.src = 'assets/console/shells/' + shellId + '/shell.png';
-    // The plate behind the eight keys, in that colour's own pack.
-    buttonPlate.src = 'assets/console/shells/' + (theme.plate || 'console_pink.png');
+    // The new shell pictures are one canvas of 768 x 1376, the size the openings
+    // above are measured against.
+    shellArt.src = 'assets/console/' + theme.art;
     consoleEl.style.setProperty('--shell-bezel', theme.bezel);
     consoleEl.dataset.shell = shellId;
     document.documentElement.dataset.shell = shellId;
@@ -571,9 +576,6 @@
     const muteImg = controls.icons.mute && controls.icons.mute.querySelector('img');
     if (soundImg) soundImg.src = piece('sound-icon.png');
     if (muteImg) muteImg.src = piece('mute-icon.png');
-    paintPiece(gripEl, 'grip.png');
-    paintTrack(leftTrack, piece('track-left.png'));
-    paintTrack(rightTrack, piece('track-right.png'));
   }
 
   function setShellColour(id) {
@@ -633,16 +635,6 @@
     consoleH: 852,
   };
 
-  let jarAmount = 1;
-  let jarTarget = 1;
-  let gripJolt = 0;
-  let animToken = 0;
-  let dragging = false;
-  let dragArmed = false;
-  let dragSnapped = false;
-  let dragStartY = 0;
-  let dragOrigin = 1;
-
   function viewportSize() {
     // The layout viewport, never the visual one. iOS shrinks the visual
     // viewport when a keyboard opens; measuring that squashed the shell.
@@ -656,32 +648,24 @@
   }
 
   function computeFit(vw, vh) {
-    const scaleW = vw / CANVAS_W;
-    const scaleH = vh / CANVAS_H;
-    let scale = Math.min(scaleW, scaleH);
-    let consoleW = Math.round(CANVAS_W * scale);
-    let consoleH = Math.round(CANVAS_H * scale);
-    // A hairline from rounding is not a letterbox. Snap when both axes are
-    // already within a couple of pixels so a 393×852 iPhone meets the edges.
-    if (vw - consoleW <= 2 && vh - consoleH <= 2) {
-      consoleW = vw;
-      consoleH = vh;
-      scale = consoleW / CANVAS_W;
-    }
+    // The shell picture carries a transparent margin around the phone, so the fit
+    // is measured on the body itself and the body, not the canvas, meets the
+    // view.
+    const bodyW = BODY.r - BODY.x;
+    const bodyH = BODY.b - BODY.y;
+    let scale = Math.min(vw / bodyW, vh / bodyH);
+    const consoleW = Math.round(CANVAS_W * scale);
+    const consoleH = Math.round(CANVAS_H * scale);
+    // The body, not the picture, is what is centred, so the transparent margin
+    // around it hangs off the edge of the view instead of pushing the phone to
+    // one side.
     return {
       s: scale,
       consoleW: consoleW,
       consoleH: consoleH,
-      left: Math.max(0, Math.round((vw - consoleW) / 2)),
-      top: Math.max(0, Math.round((vh - consoleH) / 2)),
+      left: Math.round((vw - bodyW * scale) / 2 - BODY.x * scale),
+      top: Math.round((vh - bodyH * scale) / 2 - BODY.y * scale),
     };
-  }
-
-  function paintTrack(el, url) {
-    if (!el || !url) return;
-    el.style.borderImageSource = 'url("' + url + '")';
-    el.style.borderImageSlice = '28 0 28 0 fill';
-    el.style.borderImageRepeat = 'stretch';
   }
 
   function layout() {
@@ -709,7 +693,9 @@
     SOCKETS.forEach((key) => {
       const button = document.getElementById(key.id);
       if (!button) return;
-      box(button, key.x - TUCK, key.y - TUCK, (key.r - key.x) + TUCK * 2, (key.b - key.y) + TUCK * 2);
+      // Each key sits inside its own socket, a couple of pixels in from the rim,
+      // so it reads as a button set into the well rather than covering it.
+      box(button, key.x + 2, key.y + 2, (key.r - key.x) - 4, (key.b - key.y) - 4);
       button.style.setProperty('--bw', Math.round((key.r - key.x) * s) + 'px');
     });
 
@@ -720,6 +706,7 @@
     // energy read sit in the clear bands either side of it.
     const islandOverlap = Math.max(0, SAFE.top - HEADER.y);
     headerSlot.style.setProperty('--island', (islandOverlap * s) + 'px');
+    placeHeaderReadings(s);
 
     metrics.openLeft = MAIN.x;
     metrics.openTop = MAIN.y;
@@ -727,123 +714,98 @@
     metrics.openH = MAIN.b - MAIN.y;
 
     if (chainEl) {
-      // The chain art is still the 1170×2532 crop the charms are placed on.
-      // Only the anchor moves, onto the hole in the new shell. The top ring
-      // in that crop sits near canvas (1068, 125); the element's window
-      // starts at canvas (959, 113) and is drawn at 1.051×.
-      const chainScale = 1.051;
-      const elementW = 200.7;
-      const elementH = 864;
+      // The chain art is a 1170×2532 crop drawn for the old 1179-wide canvas, so
+      // all of its measurements are taken across to the new shell by one ratio.
+      // The element's window starts at crop (959, 113) and is drawn at 1.051×;
+      // the top ring sits near crop (1068, 125) and hooks onto the hole.
+      const k = CANVAS_W / 1179;
+      const chainScale = 1.051 * k;
+      // The window is the crop at the scale the picture is drawn at, so the last
+      // beads on its right and its foot are not shaved off by their own box.
+      const elementW = 200.7 * chainScale;
+      const elementH = 864 * chainScale;
       const ringX = (1068 - 959) * chainScale;
       const ringY = (125 - 113) * chainScale;
+      // The chain's widest row reaches 184 canvas pixels in from the crop's left.
+      const chainWide = 184 * chainScale;
       const holeX = (HOLE.x + HOLE.r) / 2;
-      const holeY = (HOLE.y + HOLE.b) / 2;
-      const cx = holeX - ringX;
+      // Its top end hangs from the bottom of the hole in the shell's top right,
+      // level with the hole's middle, so the beads run down from that edge.
+      const holeY = HOLE.b - 4;
+      // The chain hangs off the phone's own side, so the box stops where the body
+      // does: the beads then run up to the edge of the screen rather than being
+      // sliced by it.
+      const cx = Math.min(holeX - ringX, BODY.r - chainWide);
       const cy = holeY - ringY;
+      // The picture lives in its own clipped layer inside the chain's box: only
+      // the picture is cut to the crop, so a charm hanging past the box stays
+      // whole.
+      const chainArt = chainEl.querySelector('.console-keychain-tap');
       box(chainEl, cx, cy, elementW, elementH);
-      chainEl.style.backgroundSize = (1170 * chainScale * s) + 'px ' + (2532 * chainScale * s) + 'px';
-      chainEl.style.backgroundPosition = (-959 * chainScale * s) + 'px ' + (-113 * chainScale * s) + 'px';
+      // The chain swings from its own top ring, not from a share of its box, so
+      // the ring stays hooked on the hole whenever the box changes size.
+      chainEl.style.transformOrigin = ((ringX / elementW) * 100).toFixed(2) + '% 0';
+      if (chainArt) {
+        chainArt.style.backgroundSize = (1170 * chainScale * s) + 'px ' + (2532 * chainScale * s) + 'px';
+        chainArt.style.backgroundPosition = (-959 * chainScale * s) + 'px ' + (-113 * chainScale * s) + 'px';
+      }
+      if (chainTopEl) {
+        // The metal balls are painted on the chain's own 1170×2532 canvas, so
+        // that layer is drawn at the chain picture's exact size and offset: the
+        // balls then sit on the links they belong to instead of a few pixels off
+        // them. Both use the same scale the picture's background does.
+        chainTopEl.style.left = Math.round(-959 * chainScale * s) + 'px';
+        chainTopEl.style.top = Math.round(-113 * chainScale * s) + 'px';
+        chainTopEl.style.width = Math.round(1170 * chainScale * s) + 'px';
+        chainTopEl.style.height = Math.round(2532 * chainScale * s) + 'px';
+      }
     }
 
     consoleEl.dataset.consoleScale = s.toFixed(4);
-    // The key plate sits under the eight keys, with its wells lined up on them.
-    placeBox(buttonPlate, PLATE_BOX);
-    placeTracks();
-    applySlider();
+    placeScreens();
     placeConsoleControls();
     alignConsoleTheme();
     if (typeof resizeRoom === 'function') resizeRoom();
     if (typeof renderChainCharms === 'function') renderChainCharms();
   }
 
-  function placeTracks() {
-    const s = metrics.s;
-    function place(el, x) {
-      el.style.left = Math.round(x * s) + 'px';
-      el.style.top = Math.round(GROOVE_TOP * s) + 'px';
-      el.style.width = Math.max(1, Math.round(GROOVE_W * s)) + 'px';
-      el.style.height = Math.max(1, Math.round((GROOVE_BOTTOM - GROOVE_TOP) * s)) + 'px';
-      const cap = Math.max(3, Math.round(GROOVE_W * s));
-      el.style.borderStyle = 'solid';
-      el.style.borderWidth = cap + 'px 0';
-      el.style.borderImageWidth = cap + 'px 0';
-      el.style.boxSizing = 'border-box';
+  // Which screen game.js has open. Before the game is running (the sign up
+  // screens) the room is what the console shows, and the read is guarded so the
+  // page can never stop on the binding while it is still loading.
+  function activeScreen() {
+    try {
+      return typeof currentScreen === 'string' ? currentScreen : 'room';
+    } catch (error) {
+      return 'room';
     }
-    // The grooves run down the bezel strips beside the display, outside the
-    // screen hole, so they are never over the picture.
-    place(leftTrack, GROOVE_LEFT_X);
-    place(rightTrack, GROOVE_RIGHT_X);
   }
 
-  function applySlider() {
+  // The two screens, fixed in the shell. The room fills the main opening down to
+  // the mood jars, and the jars fill the band under it. Every other tab is not a
+  // room: the jars are put away and that tab takes the whole opening instead.
+  // The divider that pulled the band over the room is gone, so neither moves.
+  function placeScreens() {
     const s = metrics.s;
-    const lifted = Math.max(0, Math.min(1, jarAmount));
-    const seam = SEAM_UP + (1 - lifted) * (SEAM_DOWN - SEAM_UP);
-    // The screen fills down to the jars while the slider is still above them,
-    // so the gap under the slider is part of the display. Once the slider
-    // reaches the row, the screen follows it and the row closes up.
-    const roomBottom = Math.max(seam, JAR_BAND_TOP);
-    const jarTop = Math.max(seam, JAR_BAND_TOP);
-    const docked = (MAIN.b - seam) < 8;
+    const onRoom = activeScreen() === 'room';
+    const bottom = onRoom ? JAR_BAND_TOP : MAIN.b;
     if (screenEl) {
       const x = MAIN.x - TUCK;
       const y = MAIN.y - TUCK;
       const w = (MAIN.r - MAIN.x) + TUCK * 2;
-      // Tuck under the top bezel always, and under the bottom bezel only once
-      // the jar band has closed and this screen reaches the foot of the opening.
-      const h = (roomBottom - MAIN.y) + TUCK + (docked ? TUCK : 0);
+      const h = (bottom - MAIN.y) + TUCK * 2;
       screenEl.style.left = Math.round(x * s) + 'px';
       screenEl.style.top = Math.round(y * s) + 'px';
       screenEl.style.width = Math.max(0, Math.round(w * s)) + 'px';
       screenEl.style.height = Math.max(0, Math.round(h * s)) + 'px';
     }
     if (trayEl) {
-      const jarH = Math.max(0, MAIN.b - jarTop);
       trayEl.style.left = Math.round((MAIN.x - TUCK) * s) + 'px';
-      trayEl.style.top = Math.round(jarTop * s) + 'px';
+      trayEl.style.top = Math.round((JAR_BAND_TOP - TUCK) * s) + 'px';
       trayEl.style.width = Math.max(0, Math.round(((MAIN.r - MAIN.x) + TUCK * 2) * s)) + 'px';
-      trayEl.style.height = Math.max(0, Math.round((jarH + TUCK) * s)) + 'px';
-      trayEl.style.visibility = jarH < 8 ? 'hidden' : 'visible';
+      trayEl.style.height = Math.max(0, Math.round((JAR_ROW + TUCK * 2) * s)) + 'px';
+      // The jars belong to the room, so any other tab puts them away.
+      trayEl.style.visibility = onRoom ? '' : 'hidden';
     }
-    const hitTop = seam - HIT_H / 2 + gripJolt / Math.max(s, 0.0001);
-    // The bar runs from one groove to the other, so both of its ends sit in the
-    // bezel strips and the divider is as wide as the display between them. It is
-    // drawn in CSS at the element's width, so widening it stretches nothing.
-    const barX = GROOVE_LEFT_X;
-    const barW = (GROOVE_RIGHT_X + GROOVE_W) - GROOVE_LEFT_X;
-    if (sliderEl) {
-      sliderEl.style.left = Math.round(barX * s) + 'px';
-      sliderEl.style.top = Math.round(hitTop * s) + 'px';
-      sliderEl.style.width = Math.max(0, Math.round(barW * s)) + 'px';
-      sliderEl.style.height = Math.max(1, Math.round(HIT_H * s)) + 'px';
-    }
-    if (gripEl) {
-      const gripW = 168;
-      const gripH = Math.round(gripW * 39 / 153);
-      const gripX = (MAIN.x + MAIN.r) / 2 - gripW / 2;
-      gripEl.style.left = Math.round(gripX * s) + 'px';
-      gripEl.style.top = Math.round((seam - gripH / 2 + gripJolt / Math.max(s, 0.0001)) * s) + 'px';
-      gripEl.style.width = Math.max(1, Math.round(gripW * s)) + 'px';
-      gripEl.style.height = Math.max(1, Math.round(gripH * s)) + 'px';
-      gripEl.style.backgroundSize = '100% 100%';
-      gripEl.style.backgroundRepeat = 'no-repeat';
-    }
-    const open = jarAmount >= 0.5;
-    consoleEl.dataset.slider = open ? 'up' : 'down';
-    if (sliderEl) {
-      sliderEl.setAttribute('aria-valuenow', open ? '1' : '0');
-      sliderEl.setAttribute('aria-valuetext', open ? 'Room and mood jars' : 'One screen');
-    }
-    if (typeof resizeRoom === 'function' && !applySlider._pending) {
-      applySlider._pending = true;
-      requestAnimationFrame(function () {
-        applySlider._pending = false;
-        if (typeof resizeRoom === 'function') resizeRoom();
-      });
-    }
-    // The panels change size as the divider moves, so the wallpaper is lined up
-    // with them again each time.
-    alignConsoleTheme();
   }
 
   function reducedMotion() {
@@ -892,158 +854,6 @@
     detentHaptic();
   }
 
-  function settleTo(target, click) {
-    const from = jarAmount;
-    if (Math.abs(from - target) < 0.02 && Math.abs(gripJolt) < 0.2) {
-      jarAmount = target;
-      gripJolt = 0;
-      applySlider();
-      return;
-    }
-    if (click) detentClick();
-    const token = ++animToken;
-    const gripDir = target < from ? 1 : -1;
-    const start = performance.now();
-    const dur = reducedMotion() ? 80 : 230;
-    function frame(now) {
-      if (token !== animToken) return;
-      const t = Math.min(1, (now - start) / dur);
-      let amount = target;
-      let jolt = 0;
-      if (dur < 100) {
-        amount = from + (target - from) * t;
-      } else if (t < 0.58) {
-        const u = t / 0.58;
-        const ease = 1 - Math.pow(1 - u, 3);
-        const overshoot = target + (target - from) * 0.07;
-        amount = from + (overshoot - from) * ease;
-        jolt = gripDir * 2 * Math.sin(Math.min(1, u) * Math.PI);
-      } else {
-        const u = (t - 0.58) / 0.42;
-        const ease = 1 - Math.pow(1 - u, 2);
-        const overshoot = target + (target - from) * 0.07;
-        amount = overshoot + (target - overshoot) * ease;
-        jolt = gripDir * 2 * (1 - u) * 0.3;
-      }
-      jarAmount = amount;
-      gripJolt = jolt;
-      applySlider();
-      if (t < 1) requestAnimationFrame(frame);
-      else {
-        jarAmount = target;
-        gripJolt = 0;
-        applySlider();
-      }
-    }
-    requestAnimationFrame(frame);
-  }
-
-  let lastScreen = (typeof currentScreen === 'string') ? currentScreen : 'room';
-  let sliderDrivesScreen = false;
-
-  function onScreenChanged() {
-    const screen = (typeof currentScreen === 'string') ? currentScreen : 'room';
-    if (screen === lastScreen) return;
-    lastScreen = screen;
-    if (sliderDrivesScreen) return;
-    dragging = false;
-    dragSnapped = false;
-    const want = screen === 'room' ? 1 : 0;
-    jarTarget = want;
-    settleTo(want, true);
-  }
-
-  function screenFromSlider(dest) {
-    sliderDrivesScreen = true;
-    try {
-      const wanted = dest === 0 ? 'dressup' : 'room';
-      const button = document.getElementById(dest === 0 ? 'dressuptab' : 'roomtab');
-      if (button && !button.disabled) button.click();
-      if ((typeof currentScreen !== 'string' || currentScreen !== wanted) && typeof showScreen === 'function') {
-        showScreen(wanted);
-      }
-    } finally {
-      sliderDrivesScreen = false;
-    }
-  }
-
-  const sliderHandle = sliderEl || gripEl;
-  if (sliderHandle) {
-    sliderHandle.addEventListener('pointerdown', function (event) {
-      if (event.button != null && event.button !== 0) return;
-      dragging = true;
-      dragArmed = false;
-      dragSnapped = false;
-      animToken += 1;
-      gripJolt = 0;
-      dragStartY = event.clientY;
-      dragOrigin = jarAmount >= 0.5 ? 1 : 0;
-      jarAmount = dragOrigin;
-      jarTarget = dragOrigin;
-      applySlider();
-      sliderHandle.classList.add('is-down');
-      try { sliderHandle.setPointerCapture(event.pointerId); } catch (error) {}
-      try {
-        if (window.GameAudio && typeof window.GameAudio.unlock === 'function') window.GameAudio.unlock();
-      } catch (error) {}
-      event.preventDefault();
-    });
-    sliderHandle.addEventListener('pointermove', function (event) {
-      if (!dragging || dragSnapped) return;
-      const dy = event.clientY - dragStartY;
-      if (!dragArmed) {
-        if (Math.abs(dy) < DRAG_THRESHOLD) return;
-        dragArmed = true;
-        dragStartY = event.clientY - Math.sign(dy) * DRAG_THRESHOLD;
-      }
-      const pulled = event.clientY - dragStartY;
-      let moved = dragOrigin === 1 ? Math.max(0, pulled) / DRAG_TRAVEL : Math.max(0, -pulled) / DRAG_TRAVEL;
-      moved = Math.max(0, Math.min(1, moved));
-      if (moved >= 0.5) {
-        dragSnapped = true;
-        const dest = dragOrigin === 1 ? 0 : 1;
-        jarTarget = dest;
-        screenFromSlider(dest);
-        settleTo(dest, true);
-        return;
-      }
-      const visual = moved * 0.62;
-      jarAmount = dragOrigin === 1 ? 1 - visual : visual;
-      gripJolt = 0;
-      applySlider();
-    });
-    function endDrag() {
-      if (!dragging) return;
-      dragging = false;
-      sliderHandle.classList.remove('is-down');
-      if (dragSnapped) return;
-      if (!dragArmed) {
-        jarAmount = dragOrigin;
-        gripJolt = 0;
-        applySlider();
-        return;
-      }
-      jarTarget = dragOrigin;
-      settleTo(dragOrigin, true);
-    }
-    sliderHandle.addEventListener('pointerup', endDrag);
-    sliderHandle.addEventListener('pointercancel', endDrag);
-    sliderHandle.addEventListener('keydown', function (event) {
-      if (event.key === 'ArrowDown' || event.key === 'ArrowLeft' || event.key === 'End') {
-        if (jarAmount < 0.5 && jarTarget < 0.5) return;
-        jarTarget = 0;
-        screenFromSlider(0);
-        settleTo(0, true);
-        event.preventDefault();
-      } else if (event.key === 'ArrowUp' || event.key === 'ArrowRight' || event.key === 'Home') {
-        jarTarget = 1;
-        if (typeof currentScreen !== 'string' || currentScreen !== 'room') screenFromSlider(1);
-        settleTo(1, true);
-        event.preventDefault();
-      }
-    });
-  }
-
   if (gearEl) {
     gearEl.addEventListener('click', function () {
       if (typeof window.openGameSettings === 'function') return;
@@ -1054,14 +864,12 @@
 
   const roomKey = document.getElementById('roomtab');
   if (roomKey) {
-    roomKey.addEventListener('pointerdown', function () {
-      roomKey.dataset.wasRoom = (typeof currentScreen === 'string' && currentScreen === 'room') ? '1' : '0';
-    });
     roomKey.addEventListener('click', function () {
-      if (sliderDrivesScreen) return;
-      if (roomKey.dataset.wasRoom !== '1') return;
-      jarTarget = 1;
-      settleTo(1, true);
+      // The room key still opens the room from anywhere; the divider that used to
+      // let it out is gone with the slider.
+      if (typeof showScreen === 'function' && (typeof currentScreen !== 'string' || currentScreen !== 'room')) {
+        showScreen('room');
+      }
     });
   }
 
@@ -1075,9 +883,13 @@
 
   if (typeof showScreen === 'function') {
     const gameShowScreen = showScreen;
+    // A screen change can bring the mood-jar band back or put it away, so the
+    // console's screens are measured again and the theme sheet follows the
+    // opening they leave.
     const wrapped = function (screen) {
       gameShowScreen(screen);
-      onScreenChanged();
+      placeScreens();
+      alignConsoleTheme();
     };
     window.showScreen = wrapped;
     showScreen = wrapped;
@@ -1171,11 +983,6 @@
   syncConsoleTheme();
 
   shellId = savedShellColour();
-  if (typeof currentScreen === 'string' && currentScreen !== 'room') {
-    jarAmount = 0;
-    jarTarget = 0;
-    lastScreen = currentScreen;
-  }
   applyShellTheme();
   layout();
   window.addEventListener('resize', function () {
@@ -1191,6 +998,10 @@
   window.DreamConsole = {
     layout: layout,
     setShellColour: setShellColour,
+    // Moving to another tab changes what the lower screen holds (the mood jars
+    // stay with the room), so the screens are fitted again straight away rather
+    // than waiting for the next layout pass.
+    refreshScreens: placeScreens,
     // The daily bloom is ready: light the flower button in the shell's own colour.
     setFlowerReady: setFlowerReady,
     getShellColour: function () { return shellId; },
@@ -1200,8 +1011,6 @@
         s: metrics.s,
         consoleW: metrics.consoleW,
         consoleH: metrics.consoleH,
-        jarAmount: jarAmount,
-        jarTarget: jarTarget,
         shell: shellId,
       };
     },
