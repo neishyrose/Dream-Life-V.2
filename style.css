@@ -862,7 +862,7 @@ button.star-jar-stage .star-jar-flower.is-lifting {
 .dress-item { padding: 7px 9px; border-color: #e5d6f0; background: #faf6fd; font-size: 10px; }
 .dress-item.equipped, .dress-item.previewing { border-color: var(--pink); background: var(--pink-soft); }
 .dress-item.locked { opacity: 0.82; }
-.dress-empty, .profile-muted { margin: 5px 0; color: var(--ink-soft); font-size: 11px; }
+.profile-muted { margin: 5px 0; color: var(--ink-soft); font-size: 11px; }
 .skill-row { margin: 9px 0; }
 .skill-title { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 4px; color: var(--ink); font-size: 11px; font-weight: 800; }
 .skill-title span { color: var(--ink-soft); font-size: 10px; }
@@ -950,9 +950,7 @@ button.star-jar-stage .star-jar-flower.is-lifting {
   scroll-snap-align: start;
 }
 .dress-item-image { width: 88px; height: 104px; image-rendering: pixelated; border-radius: 8px; background: #f7edf8; }
-.dress-item-status { color: var(--ink-soft); font-size: 9px; }
 .dress-item.locked { opacity: 0.72; }
-.dress-empty { flex: 1 0 100%; padding: 16px; text-align: center; }
 
 /* ---------- needs (daily mood jars) ---------- */
 #needs {
@@ -3418,4 +3416,30 @@ body.tutorial-locked .tutorial-highlight { opacity: 1 !important; }
   border-radius: 12px;
   font-size: 13px;
   white-space: nowrap;
+}
+#tutorial .tutorial-card.is-hairstyle-step #tutorial-done {
+  position: fixed;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  z-index: 420;
+  margin-left: 0;
+  max-width: none;
+  padding: 11px 22px;
+  border-radius: 12px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+#tutorial .tutorial-card.is-hairstyle-picked {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none !important;
+  pointer-events: none;
+}
+#tutorial .tutorial-card.is-hairstyle-picked .tutorial-portrait,
+#tutorial .tutorial-card.is-hairstyle-picked .tutorial-dialogue {
+  display: none;
+}
+#tutorial .tutorial-card.is-hairstyle-picked #tutorial-done {
+  pointer-events: auto;
 }

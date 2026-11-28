@@ -54,7 +54,7 @@ const Tutorial = (() => {
       cursor: { mode: 'slide', selector: '#dressitems' },
       target: '#dressitems',
       wait: 'hairstyle',
-      reply: 'I did!',
+      reply: 'Done',
     },
     {
       p: 'happy', text: "Great choice! Now I'll let you finish your avatar, and don't forget to hit Save when you're done.",
@@ -227,6 +227,7 @@ const Tutorial = (() => {
   let cursorMode = '';
   let handFrame = 0;
   let handTimer = null;
+  let hairstylePicked = false;
   let cursorSpec = null;   // what the hand is pointing at, re-measured as it moves
   let cursorTimer = null;
   let marked = [];        // elements the cursor or highlight is on
@@ -357,13 +358,16 @@ const Tutorial = (() => {
     const compact = !!(s.cursor || s.highlight || s.highlightPopup || s.wait);
     card.classList.toggle('is-centred', !compact);
     card.classList.toggle('is-waiting', !!s.wait && !s.tapAdvance);
+    card.classList.toggle('is-hairstyle-step', s.wait === 'hairstyle');
+    card.classList.toggle('is-hairstyle-picked', s.wait === 'hairstyle' && hairstylePicked);
     card.classList.toggle('above-moods', !!s.moods);
     // The key is the player's own reply to the line. A line they wrote no
     // reply for has no key at all, and the shift is ended with End Shift,
     // never from the dialogue.
     if (doneEl) {
       doneEl.textContent = s.reply || '';
-      doneEl.classList.toggle('hidden', !s.reply || !!s.hideDone);
+      doneEl.classList.toggle('hidden', !s.reply || !!s.hideDone ||
+        (s.wait === 'hairstyle' && !hairstylePicked));
     }
     if (s.moods) placeAboveMoods();
     else clearAboveMoods();
@@ -622,6 +626,7 @@ const Tutorial = (() => {
     S.tutorialStep = step;
     hideCursor();
     const s = STEPS[step];
+    if (s.wait === 'hairstyle') hairstylePicked = false;
     if (s.screen) {
       if (s.screen === 'collection') {
         showScreen('collection');
@@ -871,7 +876,8 @@ const Tutorial = (() => {
         if (isRunning() && STEPS[step].wait === 'hairstyle' &&
             typeof dressItemSlot === 'function' && dressItemSlot(item) === 'hair') {
           hideCursor();
-          actionDone('hairstyle');
+          hairstylePicked = true;
+          showCard(STEPS[step]);
         }
       };
     }

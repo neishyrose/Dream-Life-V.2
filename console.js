@@ -539,7 +539,7 @@
     [controls.icons.back, controls.icons.save, controls.flower, controls.icons.settings].forEach((el, index) => {
       placeBox(el, {
         x: rowMiddle + (index - 1.5) * step - NAV_SIZE / 2,
-        y: CHIN.top + Math.round((CHIN.bottom - CHIN.top - NAV_SIZE) / 2),
+        y: CHIN.top + Math.round((CHIN.bottom - CHIN.top - NAV_SIZE) / 2) - 8,
         w: NAV_SIZE,
         h: NAV_SIZE,
       });

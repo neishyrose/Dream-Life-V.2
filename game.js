@@ -5330,10 +5330,7 @@ function dressItemButton(item) {
   thumbnail.width = 96;
   thumbnail.height = 112;
   drawStorageThumbnail(thumbnail, { catalogId: shown.id });
-  const status = document.createElement('small');
-  status.className = 'dress-item-status';
-  status.textContent = item.category === 'backgrounds' ? isEquipped ? 'Applied' : 'Owned' : isEquipped ? 'Wearing' : 'Owned';
-  button.append(thumbnail, status);
+  button.append(thumbnail);
   button.onclick = () => applyDressItem(shown);
   return button;
 }
@@ -5458,10 +5455,7 @@ function renderOnboardingDressItems() {
       const dot = document.createElement('span');
       dot.className = 'dress-swatch-dot';
       dot.style.backgroundColor = option.swatch;
-      const status = document.createElement('small');
-      status.className = 'dress-item-status';
-      status.textContent = option.name;
-      button.append(dot, status);
+      button.append(dot);
       button.onclick = () => {
         if (window.GameAudio) GameAudio.play('click');
         if (category === 'skin') look.skinTone = option.id;
@@ -5475,13 +5469,7 @@ function renderOnboardingDressItems() {
   }
 
   const ids = STARTER_DRESS_ITEMS[category] || [];
-  if (!ids.length) {
-    const empty = document.createElement('p');
-    empty.className = 'dress-empty';
-    empty.textContent = 'Nothing here yet — this arrives with the shop.';
-    list.appendChild(empty);
-    return;
-  }
+  if (!ids.length) return;
   ids.forEach((id) => {
     const item = shopItemById(id);
     if (!item) return;
@@ -5490,7 +5478,7 @@ function renderOnboardingDressItems() {
     button.type = 'button';
     button.className = 'dress-item' + (selected ? ' equipped' : '');
     button.setAttribute('aria-pressed', String(selected));
-    button.setAttribute('aria-label', item.name);
+    button.setAttribute('aria-label', (selected ? 'Wearing ' : 'Choose ') + item.name);
     const thumbnail = document.createElement('canvas');
     thumbnail.className = 'dress-item-image';
     thumbnail.width = 96;
@@ -5498,10 +5486,7 @@ function renderOnboardingDressItems() {
     thumbnail.setAttribute('role', 'img');
     thumbnail.setAttribute('aria-label', item.name);
     drawStorageThumbnail(thumbnail, { catalogId: item.id });
-    const status = document.createElement('small');
-    status.className = 'dress-item-status';
-    status.textContent = selected ? 'Wearing' : 'Choose';
-    button.append(thumbnail, status);
+    button.append(thumbnail);
     button.onclick = () => chooseOnboardingItem(item);
     list.appendChild(button);
   });
@@ -6078,15 +6063,7 @@ function renderDressItems() {
     // A capped hairstyle covers both versions with one flip tile, so the extra
     // style it hands over is not listed a second time.
     !(HAIR_SWAP_EXTRAS[item.id] && S.inventory.includes(HAIR_SWAP_EXTRAS[item.id])));
-  if (!items.length) {
-    const empty = document.createElement('p');
-    empty.className = 'dress-empty';
-    empty.textContent = ['tops', 'bottoms', 'outerwear', 'dresses', 'shoes'].includes(profileDressCategory)
-      ? 'Clothing items will appear here when the new clothing collection is ready.'
-      : 'No owned items in this category yet. Visit the Shop to find something you love.';
-    list.appendChild(empty);
-    return;
-  }
+  if (!items.length) return;
   items.forEach((item) => list.appendChild(dressItemButton(item)));
 }
 
