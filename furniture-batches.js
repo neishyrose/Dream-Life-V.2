@@ -2599,6 +2599,1038 @@ const FURNITURE_BATCHES = [
       "maxWTw": 1.83,
       "maxHTw": 2.4
     }
+  },
+  {
+    "id": "angle-l12-bathroom-adobe-alcove-shelf",
+    "name": "Adobe Alcove Shelf",
+    "level": 12,
+    "room": "bathroom",
+    "icon": "▤",
+    "price": 300,
+    "file": "level12__bathroom_adobe_alcove_shelf",
+    "back": true,
+    "desc": "A adobe alcove shelf of folded towels and little jars.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Take a warm towel",
+      "need": "hygiene"
+    },
+    "grid": [
+      2,
+      1
+    ],
+    "draw": {
+      "maxWTw": 1.55,
+      "maxHTw": 3.4
+    }
+  },
+  {
+    "id": "angle-l12-bathroom-adobe-sink",
+    "name": "Adobe Sink",
+    "level": 12,
+    "room": "bathroom",
+    "icon": "▤",
+    "price": 410,
+    "file": "level12__bathroom_adobe_sink",
+    "back": true,
+    "desc": "A adobe sink for a quick wash.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Wash up",
+      "need": "hygiene"
+    },
+    "grid": [
+      2,
+      1
+    ],
+    "draw": {
+      "maxWTw": 1.65,
+      "maxHTw": 3.2
+    }
+  },
+  {
+    "id": "angle-l12-bathroom-boho-toilet",
+    "name": "Boho Toilet",
+    "level": 12,
+    "room": "bathroom",
+    "icon": "▤",
+    "price": 280,
+    "file": "level12__bathroom_boho_toilet",
+    "back": true,
+    "desc": "A boho toilet for the bathroom.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Use the toilet",
+      "need": "hygiene"
+    },
+    "grid": [
+      1,
+      1
+    ],
+    "draw": {
+      "maxWTw": 1.05,
+      "maxHTw": 2.2
+    }
+  },
+  {
+    "id": "angle-l12-bathroom-macrame-mirror",
+    "name": "Macrame Mirror",
+    "level": 12,
+    "room": "bathroom",
+    "icon": "▣",
+    "price": 250,
+    "file": "level12__bathroom_macrame_mirror",
+    "back": false,
+    "desc": "A macrame mirror for the wall.",
+    "interaction": {
+      "kind": "decor"
+    },
+    "wall": [
+      1,
+      2
+    ]
+  },
+  {
+    "id": "angle-l12-bathroom-macrame-towel-holder",
+    "name": "Macrame Towel Holder",
+    "level": 12,
+    "room": "bathroom",
+    "icon": "▤",
+    "price": 240,
+    "file": "level12__bathroom_macrame_towel_holder",
+    "back": false,
+    "desc": "A macrame towel holder for a warm towel.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Take a warm towel",
+      "need": "hygiene"
+    },
+    "wall": [
+      1,
+      2
+    ]
+  },
+  {
+    "id": "angle-l12-bathroom-terracotta-tub",
+    "name": "Terracotta Tub",
+    "level": 12,
+    "room": "bathroom",
+    "icon": "◉",
+    "price": 700,
+    "file": "level12__bathroom_terracotta_tub",
+    "back": true,
+    "desc": "A terracotta tub deep enough for a long soak.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Have a soak",
+      "need": "hygiene"
+    },
+    "grid": [
+      2,
+      2
+    ],
+    "draw": {
+      "maxWTw": 2.2,
+      "maxHTw": 3.2
+    }
+  },
+  {
+    "id": "angle-l12-bedroom-boho-bed",
+    "name": "Boho Bed",
+    "level": 12,
+    "room": "bedroom",
+    "icon": "▰",
+    "price": 700,
+    "file": "level12__bedroom_boho_bed",
+    "back": true,
+    "desc": "A soft boho bed to curl up in.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Take a nap",
+      "need": "comfort"
+    },
+    "grid": [
+      2,
+      3
+    ],
+    "draw": {
+      "maxWTw": 2.44,
+      "maxHTw": 4.2
+    }
+  },
+  {
+    "id": "angle-l12-bedroom-boho-nightstand",
+    "name": "Boho Nightstand",
+    "level": 12,
+    "room": "bedroom",
+    "icon": "▤",
+    "price": 240,
+    "file": "level12__bedroom_boho_nightstand",
+    "back": true,
+    "desc": "A small boho nightstand to keep beside the bed.",
+    "interaction": {
+      "kind": "decor"
+    },
+    "grid": [
+      1,
+      1
+    ],
+    "draw": {
+      "maxWTw": 0.92,
+      "maxHTw": 1.45
+    }
+  },
+  {
+    "id": "angle-l12-bedroom-boho-vanity",
+    "name": "Boho Vanity",
+    "level": 12,
+    "room": "bedroom",
+    "icon": "▣",
+    "price": 470,
+    "file": "level12__bedroom_boho_vanity",
+    "back": true,
+    "desc": "A boho vanity with a mirror for getting ready.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Do your makeup",
+      "need": "hygiene"
+    },
+    "grid": [
+      2,
+      1
+    ],
+    "draw": {
+      "maxWTw": 1.55,
+      "maxHTw": 3.6
+    }
+  },
+  {
+    "id": "angle-l12-bedroom-macrame-lamp",
+    "name": "Macrame Lamp",
+    "level": 12,
+    "room": "bedroom",
+    "icon": "✦",
+    "price": 240,
+    "file": "level12__bedroom_macrame_lamp",
+    "back": false,
+    "desc": "A little macrame lamp for the bedside.",
+    "interaction": {
+      "kind": "decor"
+    },
+    "grid": [
+      1,
+      1
+    ],
+    "draw": {
+      "maxWTw": 0.85,
+      "maxHTw": 1.35
+    }
+  },
+  {
+    "id": "angle-l12-bedroom-macrame-wall-hanging",
+    "name": "Macrame Wall Hanging",
+    "level": 12,
+    "room": "bedroom",
+    "icon": "▣",
+    "price": 250,
+    "file": "level12__bedroom_macrame_wall_hanging",
+    "back": false,
+    "desc": "A macrame wall hanging for the wall.",
+    "interaction": {
+      "kind": "decor"
+    },
+    "wall": [
+      1,
+      2
+    ]
+  },
+  {
+    "id": "angle-l12-bedroom-sunburst-wardrobe",
+    "name": "Sunburst Wardrobe",
+    "level": 12,
+    "room": "bedroom",
+    "icon": "▤",
+    "price": 580,
+    "file": "level12__bedroom_sunburst_wardrobe",
+    "back": true,
+    "desc": "A sunburst wardrobe for the outfits you love.",
+    "interaction": {
+      "kind": "dressup"
+    },
+    "grid": [
+      2,
+      1
+    ],
+    "draw": {
+      "maxWTw": 1.46,
+      "maxHTw": 4.2
+    }
+  },
+  {
+    "id": "angle-l12-kitchen-adobe-sink",
+    "name": "Adobe Sink",
+    "level": 12,
+    "room": "kitchen",
+    "icon": "▤",
+    "price": 430,
+    "file": "level12__kitchen_adobe_sink",
+    "back": true,
+    "desc": "A adobe sink for washing up.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Wash up",
+      "need": "hygiene"
+    },
+    "grid": [
+      3,
+      1
+    ],
+    "draw": {
+      "maxWTw": 2.44,
+      "maxHTw": 3.2
+    }
+  },
+  {
+    "id": "angle-l12-kitchen-arched-pottery-shelf",
+    "name": "Arched Pottery Shelf",
+    "level": 12,
+    "room": "kitchen",
+    "icon": "▣",
+    "price": 250,
+    "file": "level12__kitchen_arched_pottery_shelf",
+    "back": false,
+    "desc": "A arched pottery shelf for the wall.",
+    "interaction": {
+      "kind": "decor"
+    },
+    "wall": [
+      2,
+      2
+    ]
+  },
+  {
+    "id": "angle-l12-kitchen-boho-fridge",
+    "name": "Boho Fridge",
+    "level": 12,
+    "room": "kitchen",
+    "icon": "▤",
+    "price": 450,
+    "file": "level12__kitchen_boho_fridge",
+    "back": true,
+    "desc": "A boho fridge with room for something sweet.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Grab a treat",
+      "need": "fun"
+    },
+    "grid": [
+      1,
+      2
+    ],
+    "draw": {
+      "maxWTw": 1.17,
+      "maxHTw": 3.6
+    }
+  },
+  {
+    "id": "angle-l12-kitchen-floor-cushion-table",
+    "name": "Floor Cushion Table",
+    "level": 12,
+    "room": "kitchen",
+    "icon": "▤",
+    "price": 390,
+    "file": "level12__kitchen_floor_cushion_table",
+    "back": true,
+    "desc": "A floor cushion table laid for a shared meal.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Share a meal",
+      "need": "social"
+    },
+    "grid": [
+      2,
+      2
+    ],
+    "draw": {
+      "maxWTw": 2.44,
+      "maxHTw": 3.2
+    }
+  },
+  {
+    "id": "angle-l12-kitchen-sunset-stove",
+    "name": "Sunset Stove",
+    "level": 12,
+    "room": "kitchen",
+    "icon": "♨",
+    "price": 490,
+    "file": "level12__kitchen_sunset_stove",
+    "back": true,
+    "desc": "A sunset stove for cooking up something lovely.",
+    "interaction": {
+      "kind": "skill",
+      "label": "Cook a meal",
+      "skillId": "cooking",
+      "skillName": "Cooking"
+    },
+    "grid": [
+      1,
+      1
+    ],
+    "draw": {
+      "maxWTw": 1.22,
+      "maxHTw": 2.2
+    }
+  },
+  {
+    "id": "angle-l12-loungeroom-adobe-bookcase",
+    "name": "Adobe Bookcase",
+    "level": 12,
+    "room": "loungeroom",
+    "icon": "▤",
+    "price": 430,
+    "file": "level12__loungeroom_adobe_bookcase",
+    "back": true,
+    "desc": "A adobe bookcase of stories and trailing leaves.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Read a while",
+      "need": "fun"
+    },
+    "grid": [
+      2,
+      1
+    ],
+    "draw": {
+      "maxWTw": 1.46,
+      "maxHTw": 4.5
+    }
+  },
+  {
+    "id": "angle-l12-loungeroom-arched-coffee-table",
+    "name": "Arched Coffee Table",
+    "level": 12,
+    "room": "loungeroom",
+    "icon": "▤",
+    "price": 260,
+    "file": "level12__loungeroom_arched_coffee_table",
+    "back": true,
+    "desc": "A low arched coffee table for cups and quiet talks.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Set down a cup",
+      "need": "social"
+    },
+    "grid": [
+      2,
+      1
+    ],
+    "draw": {
+      "maxWTw": 1.83,
+      "maxHTw": 2.2
+    }
+  },
+  {
+    "id": "angle-l12-loungeroom-macrame-floor-lamp",
+    "name": "Macrame Floor Lamp",
+    "level": 12,
+    "room": "loungeroom",
+    "icon": "✦",
+    "price": 270,
+    "file": "level12__loungeroom_macrame_floor_lamp",
+    "back": false,
+    "desc": "A tall macrame floor lamp with a warm, even glow.",
+    "interaction": {
+      "kind": "decor"
+    },
+    "grid": [
+      1,
+      1
+    ],
+    "draw": {
+      "maxWTw": 1.22,
+      "maxHTw": 1.68
+    }
+  },
+  {
+    "id": "angle-l12-loungeroom-sunset-daybed",
+    "name": "Sunset Daybed",
+    "level": 12,
+    "room": "loungeroom",
+    "icon": "▰",
+    "price": 600,
+    "file": "level12__loungeroom_sunset_daybed",
+    "back": true,
+    "desc": "A low sunset daybed for a long lounge.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Stretch out",
+      "need": "comfort"
+    },
+    "grid": [
+      3,
+      1
+    ],
+    "draw": {
+      "maxWTw": 2.1,
+      "maxHTw": 2.6
+    }
+  },
+  {
+    "id": "angle-l12-loungeroom-sunset-painting",
+    "name": "Sunset Painting",
+    "level": 12,
+    "room": "loungeroom",
+    "icon": "▣",
+    "price": 260,
+    "file": "level12__loungeroom_sunset_painting",
+    "back": false,
+    "desc": "A sunset painting for the wall.",
+    "interaction": {
+      "kind": "decor"
+    },
+    "wall": [
+      2,
+      2
+    ]
+  },
+  {
+    "id": "angle-l12-loungeroom-woven-armchair",
+    "name": "Woven Armchair",
+    "level": 12,
+    "room": "loungeroom",
+    "icon": "▰",
+    "price": 350,
+    "file": "level12__loungeroom_woven_armchair",
+    "back": true,
+    "desc": "A plump woven armchair to sink into.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Sit a while",
+      "need": "social"
+    },
+    "grid": [
+      1,
+      1
+    ],
+    "draw": {
+      "maxWTw": 1.22,
+      "maxHTw": 2.2
+    }
+  },
+  {
+    "id": "angle-l13-bathroom-bulb-mirror",
+    "name": "Bulb Mirror",
+    "level": 13,
+    "room": "bathroom",
+    "icon": "▣",
+    "price": 270,
+    "file": "level13__bathroom_bulb_mirror",
+    "back": false,
+    "desc": "A bulb mirror for the wall.",
+    "interaction": {
+      "kind": "decor"
+    },
+    "wall": [
+      2,
+      2
+    ]
+  },
+  {
+    "id": "angle-l13-bathroom-glam-toilet",
+    "name": "Glam Toilet",
+    "level": 13,
+    "room": "bathroom",
+    "icon": "▤",
+    "price": 300,
+    "file": "level13__bathroom_glam_toilet",
+    "back": true,
+    "desc": "A glam toilet for the bathroom.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Use the toilet",
+      "need": "hygiene"
+    },
+    "grid": [
+      1,
+      1
+    ],
+    "draw": {
+      "maxWTw": 1.05,
+      "maxHTw": 2.2
+    }
+  },
+  {
+    "id": "angle-l13-bathroom-glam-towel-bar",
+    "name": "Glam Towel Bar",
+    "level": 13,
+    "room": "bathroom",
+    "icon": "▤",
+    "price": 270,
+    "file": "level13__bathroom_glam_towel_bar",
+    "back": false,
+    "desc": "A glam towel bar for a warm towel.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Take a warm towel",
+      "need": "hygiene"
+    },
+    "wall": [
+      2,
+      1
+    ]
+  },
+  {
+    "id": "angle-l13-bathroom-mirrored-tower",
+    "name": "Mirrored Tower",
+    "level": 13,
+    "room": "bathroom",
+    "icon": "▤",
+    "price": 400,
+    "file": "level13__bathroom_mirrored_tower",
+    "back": true,
+    "desc": "A mirrored tower of bottles and folded towels.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Grab a toiletry",
+      "need": "hygiene"
+    },
+    "grid": [
+      1,
+      1
+    ],
+    "draw": {
+      "maxWTw": 1,
+      "maxHTw": 3.4
+    }
+  },
+  {
+    "id": "angle-l13-bathroom-mirrored-tub",
+    "name": "Mirrored Tub",
+    "level": 13,
+    "room": "bathroom",
+    "icon": "◉",
+    "price": 740,
+    "file": "level13__bathroom_mirrored_tub",
+    "back": true,
+    "desc": "A mirrored tub deep enough for a long soak.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Have a soak",
+      "need": "hygiene"
+    },
+    "grid": [
+      2,
+      2
+    ],
+    "draw": {
+      "maxWTw": 2.2,
+      "maxHTw": 3.2
+    }
+  },
+  {
+    "id": "angle-l13-bathroom-vanity-bulb-sink",
+    "name": "Vanity Bulb Sink",
+    "level": 13,
+    "room": "bathroom",
+    "icon": "▤",
+    "price": 440,
+    "file": "level13__bathroom_vanity_bulb_sink",
+    "back": true,
+    "desc": "A vanity bulb sink for a quick wash.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Wash up",
+      "need": "hygiene"
+    },
+    "grid": [
+      2,
+      1
+    ],
+    "draw": {
+      "maxWTw": 1.65,
+      "maxHTw": 3.2
+    }
+  },
+  {
+    "id": "angle-l13-bedroom-crystal-lamp",
+    "name": "Crystal Lamp",
+    "level": 13,
+    "room": "bedroom",
+    "icon": "✦",
+    "price": 260,
+    "file": "level13__bedroom_crystal_lamp",
+    "back": false,
+    "desc": "A little crystal lamp for the bedside.",
+    "interaction": {
+      "kind": "decor"
+    },
+    "grid": [
+      1,
+      1
+    ],
+    "draw": {
+      "maxWTw": 0.85,
+      "maxHTw": 1.35
+    }
+  },
+  {
+    "id": "angle-l13-bedroom-glam-bed",
+    "name": "Glam Bed",
+    "level": 13,
+    "room": "bedroom",
+    "icon": "▰",
+    "price": 740,
+    "file": "level13__bedroom_glam_bed",
+    "back": true,
+    "desc": "A soft glam bed to curl up in.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Take a nap",
+      "need": "comfort"
+    },
+    "grid": [
+      2,
+      3
+    ],
+    "draw": {
+      "maxWTw": 2.44,
+      "maxHTw": 4.2
+    }
+  },
+  {
+    "id": "angle-l13-bedroom-hollywood-vanity",
+    "name": "Hollywood Vanity",
+    "level": 13,
+    "room": "bedroom",
+    "icon": "▣",
+    "price": 500,
+    "file": "level13__bedroom_hollywood_vanity",
+    "back": true,
+    "desc": "A hollywood vanity with a mirror for getting ready.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Do your makeup",
+      "need": "hygiene"
+    },
+    "grid": [
+      2,
+      1
+    ],
+    "draw": {
+      "maxWTw": 1.55,
+      "maxHTw": 3.6
+    }
+  },
+  {
+    "id": "angle-l13-bedroom-mirrored-nightstand",
+    "name": "Mirrored Nightstand",
+    "level": 13,
+    "room": "bedroom",
+    "icon": "▤",
+    "price": 260,
+    "file": "level13__bedroom_mirrored_nightstand",
+    "back": true,
+    "desc": "A small mirrored nightstand to keep beside the bed.",
+    "interaction": {
+      "kind": "decor"
+    },
+    "grid": [
+      1,
+      1
+    ],
+    "draw": {
+      "maxWTw": 0.92,
+      "maxHTw": 1.45
+    }
+  },
+  {
+    "id": "angle-l13-bedroom-mirrored-wardrobe",
+    "name": "Mirrored Wardrobe",
+    "level": 13,
+    "room": "bedroom",
+    "icon": "▤",
+    "price": 620,
+    "file": "level13__bedroom_mirrored_wardrobe",
+    "back": true,
+    "desc": "A mirrored wardrobe for the outfits you love.",
+    "interaction": {
+      "kind": "dressup"
+    },
+    "grid": [
+      2,
+      1
+    ],
+    "draw": {
+      "maxWTw": 1.46,
+      "maxHTw": 4.2
+    }
+  },
+  {
+    "id": "angle-l13-bedroom-starlight-frame",
+    "name": "Starlight Frame",
+    "level": 13,
+    "room": "bedroom",
+    "icon": "▣",
+    "price": 270,
+    "file": "level13__bedroom_starlight_frame",
+    "back": false,
+    "desc": "A starlight frame for the wall.",
+    "interaction": {
+      "kind": "decor"
+    },
+    "wall": [
+      2,
+      2
+    ]
+  },
+  {
+    "id": "angle-l13-kitchen-champagne-shelf",
+    "name": "Champagne Shelf",
+    "level": 13,
+    "room": "kitchen",
+    "icon": "▤",
+    "price": 280,
+    "file": "level13__kitchen_champagne_shelf",
+    "back": false,
+    "desc": "A champagne shelf of glasses and bottles.",
+    "interaction": {
+      "kind": "decor"
+    },
+    "wall": [
+      3,
+      1
+    ]
+  },
+  {
+    "id": "angle-l13-kitchen-glam-dining-table",
+    "name": "Glam Dining Table",
+    "level": 13,
+    "room": "kitchen",
+    "icon": "▤",
+    "price": 420,
+    "file": "level13__kitchen_glam_dining_table",
+    "back": true,
+    "desc": "A glam dining table laid for a shared meal.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Share a meal",
+      "need": "social"
+    },
+    "grid": [
+      2,
+      2
+    ],
+    "draw": {
+      "maxWTw": 2.44,
+      "maxHTw": 3.2
+    }
+  },
+  {
+    "id": "angle-l13-kitchen-glam-sink",
+    "name": "Glam Sink",
+    "level": 13,
+    "room": "kitchen",
+    "icon": "▤",
+    "price": 460,
+    "file": "level13__kitchen_glam_sink",
+    "back": true,
+    "desc": "A glam sink for washing up.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Wash up",
+      "need": "hygiene"
+    },
+    "grid": [
+      3,
+      1
+    ],
+    "draw": {
+      "maxWTw": 2.44,
+      "maxHTw": 3.2
+    }
+  },
+  {
+    "id": "angle-l13-kitchen-glam-stove",
+    "name": "Glam Stove",
+    "level": 13,
+    "room": "kitchen",
+    "icon": "♨",
+    "price": 520,
+    "file": "level13__kitchen_glam_stove",
+    "back": true,
+    "desc": "A glam stove for cooking up something lovely.",
+    "interaction": {
+      "kind": "skill",
+      "label": "Cook a meal",
+      "skillId": "cooking",
+      "skillName": "Cooking"
+    },
+    "grid": [
+      1,
+      1
+    ],
+    "draw": {
+      "maxWTw": 1.22,
+      "maxHTw": 2.2
+    }
+  },
+  {
+    "id": "angle-l13-kitchen-mirrored-fridge",
+    "name": "Mirrored Fridge",
+    "level": 13,
+    "room": "kitchen",
+    "icon": "▤",
+    "price": 480,
+    "file": "level13__kitchen_mirrored_fridge",
+    "back": true,
+    "desc": "A mirrored fridge with room for something sweet.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Grab a treat",
+      "need": "fun"
+    },
+    "grid": [
+      1,
+      2
+    ],
+    "draw": {
+      "maxWTw": 1.17,
+      "maxHTw": 3.6
+    }
+  },
+  {
+    "id": "angle-l13-loungeroom-curved-glam-sofa",
+    "name": "Curved Glam Sofa",
+    "level": 13,
+    "room": "loungeroom",
+    "icon": "▰",
+    "price": 640,
+    "file": "level13__loungeroom_curved_glam_sofa",
+    "back": true,
+    "desc": "A long curved glam sofa with room to share.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Sit a while",
+      "need": "social"
+    },
+    "grid": [
+      3,
+      1
+    ],
+    "draw": {
+      "maxWTw": 2.1,
+      "maxHTw": 2.6
+    }
+  },
+  {
+    "id": "angle-l13-loungeroom-mirrored-coffee-table",
+    "name": "Mirrored Coffee Table",
+    "level": 13,
+    "room": "loungeroom",
+    "icon": "▤",
+    "price": 280,
+    "file": "level13__loungeroom_mirrored_coffee_table",
+    "back": true,
+    "desc": "A low mirrored coffee table for cups and quiet talks.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Set down a cup",
+      "need": "social"
+    },
+    "grid": [
+      2,
+      1
+    ],
+    "draw": {
+      "maxWTw": 1.83,
+      "maxHTw": 2.2
+    }
+  },
+  {
+    "id": "angle-l13-loungeroom-mirrored-credenza",
+    "name": "Mirrored Credenza",
+    "level": 13,
+    "room": "loungeroom",
+    "icon": "▤",
+    "price": 600,
+    "file": "level13__loungeroom_mirrored_credenza",
+    "back": true,
+    "desc": "A long mirrored credenza with a mirror above it.",
+    "interaction": {
+      "kind": "decor"
+    },
+    "grid": [
+      3,
+      1
+    ],
+    "draw": {
+      "maxWTw": 2.35,
+      "maxHTw": 4.2
+    }
+  },
+  {
+    "id": "angle-l13-loungeroom-starburst-floor-lamp",
+    "name": "Starburst Floor Lamp",
+    "level": 13,
+    "room": "loungeroom",
+    "icon": "✦",
+    "price": 290,
+    "file": "level13__loungeroom_starburst_floor_lamp",
+    "back": false,
+    "desc": "A tall starburst floor lamp with a warm, even glow.",
+    "interaction": {
+      "kind": "decor"
+    },
+    "grid": [
+      1,
+      1
+    ],
+    "draw": {
+      "maxWTw": 1.22,
+      "maxHTw": 1.68
+    }
+  },
+  {
+    "id": "angle-l13-loungeroom-sunburst-wall-mirror",
+    "name": "Sunburst Wall Mirror",
+    "level": 13,
+    "room": "loungeroom",
+    "icon": "▣",
+    "price": 270,
+    "file": "level13__loungeroom_sunburst_wall_mirror",
+    "back": false,
+    "desc": "A sunburst wall mirror for the wall.",
+    "interaction": {
+      "kind": "decor"
+    },
+    "wall": [
+      2,
+      2
+    ]
+  },
+  {
+    "id": "angle-l13-loungeroom-swivel-armchair",
+    "name": "Swivel Armchair",
+    "level": 13,
+    "room": "loungeroom",
+    "icon": "▰",
+    "price": 380,
+    "file": "level13__loungeroom_swivel_armchair",
+    "back": true,
+    "desc": "A plump swivel armchair to sink into.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Sit a while",
+      "need": "social"
+    },
+    "grid": [
+      1,
+      1
+    ],
+    "draw": {
+      "maxWTw": 1.22,
+      "maxHTw": 2.2
+    }
   }
 ];
 
