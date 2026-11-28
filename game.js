@@ -217,6 +217,7 @@ const FURNITURE_BATCH_SHOP_ITEMS = (typeof FURNITURE_BATCHES === 'undefined' ? [
       batch: true,
       room: row.room,
       interaction: row.interaction,
+      hasBack: !!row.back,
     };
     if (row.grid) item.gridSize = row.grid;
     if (row.wall) {
@@ -7216,8 +7217,18 @@ function storeSelectedFurniture() {
 
 function rotateSelectedFurniture() {
   const item = getRoomItems().find((entry) => entry.id === selectedDecorId);
-  if (!item || PET_ANIMAL_IDS.includes(item.catalogId || item.id) ||
-      (isWallMountedItem(item) && !isWallClockItem(item))) return;
+  if (!item || PET_ANIMAL_IDS.includes(item.catalogId || item.id)) return;
+  if (isWallMountedItem(item) && !isWallClockItem(item)) {
+    const catalog = shopItemById(item.catalogId || item.id);
+    if (!(catalog && catalog.hasBack)) return;
+    item.rotation = (item.rotation || 0) >= 2 ? 0 : 2;
+    save();
+    renderDecorPanel();
+    drawRoom();
+    if (window.GameAudio) GameAudio.play('furniture-rotate');
+    toast('Furniture turned around');
+    return;
+  }
   if (isWallClockItem(item)) {
     item.rotation = item.rotation ? 0 : 1;
     save();
@@ -9676,11 +9687,13 @@ function drawWallMountedItem(it, depth) {
   const boundsW = Math.max(...xs) - Math.min(...xs);
   const boundsH = Math.max(...ys) - Math.min(...ys);
   const catalogId = it.catalogId || it.id;
+  const catalogItem = shopItemById(catalogId);
   const isFullLengthMirror = catalogId === 'hobby-full-length-mirror';
   const targetW = isFullLengthMirror ? boundsW * 0.92 : Math.min(geo.tw * 0.48 * size.w, boundsW * 0.76);
   const targetH = isFullLengthMirror ? boundsH * 0.92 : Math.min(metrics.cellHeight * 0.78 * size.h, boundsH * 0.68);
-  const art = ASSETS[catalogId];
-  const catalogItem = shopItemById(catalogId);
+  const art = catalogItem && catalogItem.batch
+    ? furnitureAngleArt(catalogId, it.rotation || 0, ASSETS[catalogId])
+    : ASSETS[catalogId];
   ctx.save();
   if (catalogItem && catalogItem.batch) ctx.imageSmoothingEnabled = false;
   if (art) {

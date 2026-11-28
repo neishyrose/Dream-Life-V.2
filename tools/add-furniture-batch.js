@@ -9,7 +9,7 @@
    assets/Furniture/Level N furni/.
 
    Filenames are `<set>__<room>_<item>_<view>.png`.
-     set   level7, level8, level9, …
+     set   level7, level8, level10_y2k, …
      room  bathroom, bedroom, kitchen, loungeroom, …
      view  front, back, or nothing when the piece has one picture
 
@@ -35,10 +35,12 @@
      interaction  a mood jar, a skill, the wardrobe, or decor (none)
 
    A later batch: drop the new zip and csv in, run the command with
-   the new level numbers, then look through the printed list. If a
-   piece is the wrong size, add a line to OVERRIDES below and run it
-   again. Kitchen pieces share the Loungeroom key; the game has no
-   separate kitchen tab.
+   the new level numbers, then look through the printed list. Pieces
+   from levels you did not name are kept. If a piece is the wrong
+   size, add a line to OVERRIDES below and run it again. Prices past
+   the listed levels keep the same step as the last two. Kitchen
+   pieces share the Loungeroom key; the game has no separate kitchen
+   tab. Names in LEFT_OUT are never added.
    ============================================================ */
 'use strict';
 
@@ -71,8 +73,20 @@ if (!FROM || !LEVELS.length) {
 const OVERRIDES = {
   bedroom_bunny_bed: { grid: [1, 3], draw: { maxWTw: 1.95, maxHTw: 4.2 }, price: 500 },
 };
+// Drawn, then deliberately held back. Do not add these even if a zip
+// still contains them.
+const LEFT_OUT = new Set(['kitchen_beaded_curtain']);
 
 const PRICE = (a, b, c) => ({ 7: a, 8: b, 9: c });
+
+function priceFor(table, level) {
+  if (table[level]) return table[level];
+  const known = Object.keys(table).map(Number).sort((a, b) => a - b);
+  const last = known[known.length - 1];
+  const prev = known.length > 1 ? known[known.length - 2] : last;
+  const step = table[last] - table[prev];
+  return table[last] + step * (level - last);
+}
 
 // Widths are the on-screen width of the same type already in the game,
 // in tile-widths. maxHTw is high when the top of the picture (a
@@ -84,6 +98,10 @@ const TYPES = [
     interaction: { kind: 'decor' }, desc: (n) => 'A little ' + n + ' for the bedside.' },
   { test: /nightstand$/, kind: 'nightstand', grid: [1, 1], draw: { maxWTw: 0.92, maxHTw: 1.45 }, icon: '▤', price: PRICE(140, 160, 180),
     interaction: { kind: 'decor' }, desc: (n) => 'A small ' + n + ' to keep beside the bed.' },
+  { test: /nightstand_boombox$/, kind: 'boombox', grid: [1, 1], draw: { maxWTw: 0.92, maxHTw: 2.2 }, icon: '▣', price: PRICE(180, 200, 220),
+    interaction: { kind: 'mood', label: 'Play a song', need: 'fun' }, desc: (n) => 'A ' + n + ' with a tape ready to play.' },
+  { test: /caddy/, kind: 'caddy', grid: [1, 1], draw: { maxWTw: 1.0, maxHTw: 3.4 }, icon: '▤', price: PRICE(220, 250, 280),
+    interaction: { kind: 'mood', label: 'Grab a toiletry', need: 'hygiene' }, desc: (n) => 'A ' + n + ' of bottles and folded towels.' },
   { test: /_bed$/, kind: 'bed', grid: [2, 3], draw: { maxWTw: 2.44, maxHTw: 4.2 }, icon: '▰', price: PRICE(500, 540, 580),
     interaction: { kind: 'mood', label: 'Take a nap', need: 'comfort' }, desc: (n) => 'A soft ' + n + ' to curl up in.' },
   { test: /settee$/, kind: 'sofa', grid: [3, 1], draw: { maxWTw: 2.1, maxHTw: 2.6 }, icon: '▰', price: PRICE(400, 440, 480),
@@ -96,7 +114,7 @@ const TYPES = [
     interaction: { kind: 'mood', label: 'Set down a cup', need: 'social' }, desc: (n) => 'A low ' + n + ' for cups and quiet talks.' },
   { test: /dining_table$/, kind: 'dining', grid: [2, 2], draw: { maxWTw: 2.44, maxHTw: 3.2 }, icon: '▤', price: PRICE(240, 270, 300),
     interaction: { kind: 'mood', label: 'Share a meal', need: 'social' }, desc: (n) => 'A ' + n + ' laid for a shared meal.' },
-  { test: /tv_console$/, kind: 'tv', grid: [2, 1], draw: { maxWTw: 1.83, maxHTw: 2.4 }, icon: '▣', price: PRICE(260, 290, 320),
+  { test: /tv_console$|tv_cart$/, kind: 'tv', grid: [2, 1], draw: { maxWTw: 1.83, maxHTw: 2.4 }, icon: '▣', price: PRICE(260, 290, 320),
     interaction: { kind: 'mood', label: 'Watch a show', need: 'fun' }, desc: (n) => 'A ' + n + ' for an evening show.' },
   { test: /credenza$/, kind: 'credenza', grid: [3, 1], draw: { maxWTw: 2.35, maxHTw: 4.2 }, icon: '▤', price: PRICE(360, 400, 440),
     interaction: { kind: 'decor' }, desc: (n) => 'A long ' + n + ' with a mirror above it.' },
@@ -143,6 +161,15 @@ function wallType(room, stem) {
       interaction: { kind: 'mood', label: 'Choose a mug', need: 'comfort' },
       desc: (n) => 'A ' + n + ' of mugs ready for tea.' };
   }
+  if (/curtain$/.test(stem)) {
+    return { kind: 'wall', wall: [2, 3], icon: '▣', price: PRICE(150, 170, 190),
+      interaction: { kind: 'decor' }, desc: (n) => 'A ' + n + ' hung across the wall.' };
+  }
+  if (/towel_rack$/.test(stem)) {
+    return { kind: 'wall', wall: [2, 2], icon: '▤', price: PRICE(150, 170, 190),
+      interaction: { kind: 'mood', label: 'Take a warm towel', need: 'hygiene' },
+      desc: (n) => 'A ' + n + ' for a warm towel.' };
+  }
   if (/towel_ring$/.test(stem)) {
     return { kind: 'wall', wall: [1, 1], icon: '▤', price: PRICE(140, 160, 180),
       interaction: { kind: 'mood', label: 'Take a warm towel', need: 'hygiene' },
@@ -179,7 +206,7 @@ function wallCells(key) {
 }
 
 function titleName(stem) {
-  const special = { tv: 'TV' };
+  const special = { tv: 'TV', crt: 'CRT' };
   return stem.split('_').filter(Boolean).map((word) => {
     if (special[word]) return special[word];
     return word.charAt(0).toUpperCase() + word.slice(1);
@@ -196,7 +223,8 @@ function parseIndex(file) {
     const cell = line.split(',');
     const set = cell[at('set')] || '';
     const filename = cell[at('filename')] || '';
-    const level = Number(String(set).replace(/\D/g, ''));
+    const levelMatch = String(set).match(/\d+/);
+    const level = levelMatch ? Number(levelMatch[0]) : 0;
     if (!LEVELS.includes(level)) return;
     const stem = filename.replace(/\.png$/i, '').replace(/_(front|back)$/, '');
     BBOX.set(stem, {
@@ -230,17 +258,21 @@ function groupSprites(files) {
   const groups = new Map();
   files.forEach((file) => {
     const base = path.basename(file);
-    const split = base.match(/^(level\d+)__(.+)\.png$/i);
+    const split = base.match(/^(level\d+(?:_[a-z0-9]+)?)__(.+)\.png$/i);
     if (!split) {
       console.warn('Skipping unexpected name: ' + base);
       return;
     }
-    const level = Number(split[1].replace(/\D/g, ''));
+    const level = Number(split[1].match(/\d+/)[0]);
     if (!LEVELS.includes(level)) return;
     let body = split[2];
     let view = 'single';
     if (body.endsWith('_front')) { view = 'front'; body = body.slice(0, -6); }
     else if (body.endsWith('_back')) { view = 'back'; body = body.slice(0, -5); }
+    if (LEFT_OUT.has(body)) {
+      console.log('Left out, as intended: ' + base);
+      return;
+    }
     const roomSplit = body.match(/^(bathroom|bedroom|kitchen|loungeroom)_(.+)$/);
     if (!roomSplit) {
       console.warn('Skipping, no room in name: ' + base);
@@ -249,7 +281,7 @@ function groupSprites(files) {
     const key = level + ':' + body;
     if (!groups.has(key)) {
       groups.set(key, {
-        level, room: roomSplit[1], stem: roomSplit[2], body, views: {}, files: {},
+        level, set: split[1], room: roomSplit[1], stem: roomSplit[2], body, views: {}, files: {},
       });
     }
     const group = groups.get(key);
@@ -263,19 +295,25 @@ function classify(group) {
   const full = group.room + '_' + group.stem;
   const hasBack = !!(group.views.front && group.views.back);
   let spec = null;
-  if (/lamp$/.test(group.stem)) {
-    const floorLamp = group.room === 'loungeroom' || /floor_lamp$/.test(group.stem);
+  if (/wall_phone$/.test(group.stem)) {
+    spec = {
+      kind: 'phone', wall: [1, 2], icon: '▣', price: PRICE(160, 180, 200),
+      interaction: { kind: 'mood', label: 'Make a call', need: 'social' },
+      desc: (n) => 'A ' + n + ' for a quick call.',
+    };
+  } else if (/lamp$/.test(group.stem)) {
+    const floorLamp = group.room === 'loungeroom' || /floor_lamp$|lava_lamp$/.test(group.stem);
     spec = TYPES.find((type) => type.kind === (floorLamp ? 'floorLamp' : 'bedsideLamp'));
   } else if (!hasBack) {
     spec = wallType(group.room, group.stem);
-  } else if (group.room === 'kitchen' && /cloud_sink$/.test(group.stem)) {
+  } else if (group.room === 'kitchen' && /cloud_sink$|frosted_sink$/.test(group.stem)) {
     spec = {
       kind: 'counter', grid: [3, 1], draw: { maxWTw: 2.44, maxHTw: 3.2 }, icon: '▤',
       price: PRICE(280, 310, 340),
       interaction: { kind: 'mood', label: 'Wash up', need: 'hygiene' },
       desc: (n) => 'A ' + n + ' for washing up.',
     };
-  } else if (group.room === 'bathroom' && /cloud_sink$/.test(group.stem)) {
+  } else if (group.room === 'bathroom' && /cloud_sink$|frosted_sink$/.test(group.stem)) {
     spec = {
       kind: 'sink', grid: [1, 1], draw: { maxWTw: 1.15, maxHTw: 2.1 }, icon: '▤',
       price: PRICE(220, 240, 260),
@@ -291,7 +329,7 @@ function classify(group) {
   if (!spec) throw new Error('No type for ' + full);
   const override = OVERRIDES[full] || {};
   const name = titleName(group.stem);
-  const price = override.price || spec.price[group.level];
+  const price = override.price || priceFor(spec.price, group.level);
   if (!price) throw new Error('No price for level ' + group.level + ' ' + full);
   return {
     id: 'angle-l' + group.level + '-' + full.replace(/_/g, '-'),
@@ -300,13 +338,13 @@ function classify(group) {
     room: group.room,
     icon: spec.icon,
     price,
-    file: 'level' + group.level + '__' + full,
+    file: group.set + '__' + full,
     back: hasBack,
     grid: override.grid || spec.grid || null,
     wall: override.wall || spec.wall || null,
     draw: override.draw || spec.draw || null,
     interaction: spec.interaction,
-    desc: spec.desc(name.toLowerCase().replace(/\btv\b/g, 'TV')),
+    desc: spec.desc(name.toLowerCase().replace(/\bcrt\b/g, 'CRT').replace(/\btv\b/g, 'TV')),
     kind: spec.kind,
   };
 }
@@ -368,6 +406,19 @@ FURNITURE_BATCHES.forEach((item) => {
   fs.writeFileSync(out, header + body + footer);
 }
 
+function keptRows(levels) {
+  const file = path.join(ROOT, 'furniture-batches.js');
+  if (!fs.existsSync(file)) return [];
+  const text = fs.readFileSync(file, 'utf8');
+  const marker = 'const FURNITURE_BATCHES = ';
+  const start = text.indexOf(marker);
+  const end = text.indexOf(';\n\n// One picture');
+  if (start < 0 || end < 0) return [];
+  const rows = JSON.parse(text.slice(start + marker.length, end));
+  const drop = new Set(levels);
+  return rows.filter((row) => !drop.has(row.level));
+}
+
 function main() {
   parseIndex(INDEX);
   const files = collectSprites(path.resolve(FROM));
@@ -382,9 +433,12 @@ function main() {
       throw new Error(group.body + ' is missing a front or back view');
     }
   });
-  const items = groups.map(classify);
+  const kept = keptRows(LEVELS);
+  const items = kept.concat(groups.map(classify))
+    .sort((a, b) => a.level - b.level || String(a.id).localeCompare(String(b.id)));
   copySprites(groups);
   writeCatalog(items);
+  if (kept.length) console.log('Kept ' + kept.length + ' pieces from other levels');
   const byLevel = {};
   items.forEach((item) => {
     byLevel[item.level] = byLevel[item.level] || { items: 0, sprites: 0, floor: 0, wall: 0, decor: 0 };

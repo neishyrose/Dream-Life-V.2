@@ -1581,6 +1581,509 @@ const FURNITURE_BATCHES = [
       "maxWTw": 1.83,
       "maxHTw": 2.4
     }
+  },
+  {
+    "id": "angle-l10-bathroom-bubble-tub",
+    "name": "Bubble Tub",
+    "level": 10,
+    "room": "bathroom",
+    "icon": "◉",
+    "price": 620,
+    "file": "level10_y2k__bathroom_bubble_tub",
+    "back": true,
+    "desc": "A bubble tub deep enough for a long soak.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Have a soak",
+      "need": "hygiene"
+    },
+    "grid": [
+      2,
+      2
+    ],
+    "draw": {
+      "maxWTw": 2.2,
+      "maxHTw": 3.2
+    }
+  },
+  {
+    "id": "angle-l10-bathroom-butterfly-mirror",
+    "name": "Butterfly Mirror",
+    "level": 10,
+    "room": "bathroom",
+    "icon": "▣",
+    "price": 210,
+    "file": "level10_y2k__bathroom_butterfly_mirror",
+    "back": false,
+    "desc": "A butterfly mirror for the wall.",
+    "interaction": {
+      "kind": "decor"
+    },
+    "wall": [
+      2,
+      2
+    ]
+  },
+  {
+    "id": "angle-l10-bathroom-butterfly-toilet",
+    "name": "Butterfly Toilet",
+    "level": 10,
+    "room": "bathroom",
+    "icon": "▤",
+    "price": 240,
+    "file": "level10_y2k__bathroom_butterfly_toilet",
+    "back": true,
+    "desc": "A butterfly toilet for the bathroom.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Use the toilet",
+      "need": "hygiene"
+    },
+    "grid": [
+      1,
+      1
+    ],
+    "draw": {
+      "maxWTw": 1.05,
+      "maxHTw": 2.2
+    }
+  },
+  {
+    "id": "angle-l10-bathroom-butterfly-towel-rack",
+    "name": "Butterfly Towel Rack",
+    "level": 10,
+    "room": "bathroom",
+    "icon": "▤",
+    "price": 210,
+    "file": "level10_y2k__bathroom_butterfly_towel_rack",
+    "back": false,
+    "desc": "A butterfly towel rack for a warm towel.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Take a warm towel",
+      "need": "hygiene"
+    },
+    "wall": [
+      2,
+      2
+    ]
+  },
+  {
+    "id": "angle-l10-bathroom-caddy-tower",
+    "name": "Caddy Tower",
+    "level": 10,
+    "room": "bathroom",
+    "icon": "▤",
+    "price": 310,
+    "file": "level10_y2k__bathroom_caddy_tower",
+    "back": true,
+    "desc": "A caddy tower of bottles and folded towels.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Grab a toiletry",
+      "need": "hygiene"
+    },
+    "grid": [
+      1,
+      1
+    ],
+    "draw": {
+      "maxWTw": 1,
+      "maxHTw": 3.4
+    }
+  },
+  {
+    "id": "angle-l10-bathroom-frosted-sink",
+    "name": "Frosted Sink",
+    "level": 10,
+    "room": "bathroom",
+    "icon": "▤",
+    "price": 280,
+    "file": "level10_y2k__bathroom_frosted_sink",
+    "back": true,
+    "desc": "A frosted sink for a quick wash.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Wash up",
+      "need": "hygiene"
+    },
+    "grid": [
+      1,
+      1
+    ],
+    "draw": {
+      "maxWTw": 1.15,
+      "maxHTw": 2.1
+    }
+  },
+  {
+    "id": "angle-l10-bedroom-butterfly-bed",
+    "name": "Butterfly Bed",
+    "level": 10,
+    "room": "bedroom",
+    "icon": "▰",
+    "price": 620,
+    "file": "level10_y2k__bedroom_butterfly_bed",
+    "back": true,
+    "desc": "A soft butterfly bed to curl up in.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Take a nap",
+      "need": "comfort"
+    },
+    "grid": [
+      2,
+      3
+    ],
+    "draw": {
+      "maxWTw": 2.44,
+      "maxHTw": 4.2
+    }
+  },
+  {
+    "id": "angle-l10-bedroom-butterfly-vanity",
+    "name": "Butterfly Vanity",
+    "level": 10,
+    "room": "bedroom",
+    "icon": "▣",
+    "price": 410,
+    "file": "level10_y2k__bedroom_butterfly_vanity",
+    "back": true,
+    "desc": "A butterfly vanity with a mirror for getting ready.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Do your makeup",
+      "need": "hygiene"
+    },
+    "grid": [
+      2,
+      1
+    ],
+    "draw": {
+      "maxWTw": 1.55,
+      "maxHTw": 3.6
+    }
+  },
+  {
+    "id": "angle-l10-bedroom-frosted-wardrobe",
+    "name": "Frosted Wardrobe",
+    "level": 10,
+    "room": "bedroom",
+    "icon": "▤",
+    "price": 500,
+    "file": "level10_y2k__bedroom_frosted_wardrobe",
+    "back": true,
+    "desc": "A frosted wardrobe for the outfits you love.",
+    "interaction": {
+      "kind": "dressup"
+    },
+    "grid": [
+      2,
+      1
+    ],
+    "draw": {
+      "maxWTw": 1.46,
+      "maxHTw": 4.2
+    }
+  },
+  {
+    "id": "angle-l10-bedroom-lava-lamp",
+    "name": "Lava Lamp",
+    "level": 10,
+    "room": "bedroom",
+    "icon": "✦",
+    "price": 230,
+    "file": "level10_y2k__bedroom_lava_lamp",
+    "back": false,
+    "desc": "A tall lava lamp with a warm, even glow.",
+    "interaction": {
+      "kind": "decor"
+    },
+    "grid": [
+      1,
+      1
+    ],
+    "draw": {
+      "maxWTw": 1.22,
+      "maxHTw": 1.68
+    }
+  },
+  {
+    "id": "angle-l10-bedroom-nightstand-boombox",
+    "name": "Nightstand Boombox",
+    "level": 10,
+    "room": "bedroom",
+    "icon": "▣",
+    "price": 240,
+    "file": "level10_y2k__bedroom_nightstand_boombox",
+    "back": true,
+    "desc": "A nightstand boombox with a tape ready to play.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Play a song",
+      "need": "fun"
+    },
+    "grid": [
+      1,
+      1
+    ],
+    "draw": {
+      "maxWTw": 0.92,
+      "maxHTw": 2.2
+    }
+  },
+  {
+    "id": "angle-l10-bedroom-wall-phone",
+    "name": "Wall Phone",
+    "level": 10,
+    "room": "bedroom",
+    "icon": "▣",
+    "price": 220,
+    "file": "level10_y2k__bedroom_wall_phone",
+    "back": true,
+    "desc": "A wall phone for a quick call.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Make a call",
+      "need": "social"
+    },
+    "wall": [
+      1,
+      2
+    ]
+  },
+  {
+    "id": "angle-l10-kitchen-bubble-dining-table",
+    "name": "Bubble Dining Table",
+    "level": 10,
+    "room": "kitchen",
+    "icon": "▤",
+    "price": 330,
+    "file": "level10_y2k__kitchen_bubble_dining_table",
+    "back": true,
+    "desc": "A bubble dining table laid for a shared meal.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Share a meal",
+      "need": "social"
+    },
+    "grid": [
+      2,
+      2
+    ],
+    "draw": {
+      "maxWTw": 2.44,
+      "maxHTw": 3.2
+    }
+  },
+  {
+    "id": "angle-l10-kitchen-frosted-fridge",
+    "name": "Frosted Fridge",
+    "level": 10,
+    "room": "kitchen",
+    "icon": "▤",
+    "price": 390,
+    "file": "level10_y2k__kitchen_frosted_fridge",
+    "back": true,
+    "desc": "A frosted fridge with room for something sweet.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Grab a treat",
+      "need": "fun"
+    },
+    "grid": [
+      1,
+      2
+    ],
+    "draw": {
+      "maxWTw": 1.17,
+      "maxHTw": 3.6
+    }
+  },
+  {
+    "id": "angle-l10-kitchen-frosted-sink",
+    "name": "Frosted Sink",
+    "level": 10,
+    "room": "kitchen",
+    "icon": "▤",
+    "price": 370,
+    "file": "level10_y2k__kitchen_frosted_sink",
+    "back": true,
+    "desc": "A frosted sink for washing up.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Wash up",
+      "need": "hygiene"
+    },
+    "grid": [
+      3,
+      1
+    ],
+    "draw": {
+      "maxWTw": 2.44,
+      "maxHTw": 3.2
+    }
+  },
+  {
+    "id": "angle-l10-kitchen-frosted-stove",
+    "name": "Frosted Stove",
+    "level": 10,
+    "room": "kitchen",
+    "icon": "♨",
+    "price": 430,
+    "file": "level10_y2k__kitchen_frosted_stove",
+    "back": true,
+    "desc": "A frosted stove for cooking up something lovely.",
+    "interaction": {
+      "kind": "skill",
+      "label": "Cook a meal",
+      "skillId": "cooking",
+      "skillName": "Cooking"
+    },
+    "grid": [
+      1,
+      1
+    ],
+    "draw": {
+      "maxWTw": 1.22,
+      "maxHTw": 2.2
+    }
+  },
+  {
+    "id": "angle-l10-loungeroom-acrylic-coffee-table",
+    "name": "Acrylic Coffee Table",
+    "level": 10,
+    "room": "loungeroom",
+    "icon": "▤",
+    "price": 220,
+    "file": "level10_y2k__loungeroom_acrylic_coffee_table",
+    "back": true,
+    "desc": "A low acrylic coffee table for cups and quiet talks.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Set down a cup",
+      "need": "social"
+    },
+    "grid": [
+      2,
+      1
+    ],
+    "draw": {
+      "maxWTw": 1.83,
+      "maxHTw": 2.2
+    }
+  },
+  {
+    "id": "angle-l10-loungeroom-butterfly-beaded-curtain",
+    "name": "Butterfly Beaded Curtain",
+    "level": 10,
+    "room": "loungeroom",
+    "icon": "▣",
+    "price": 210,
+    "file": "level10_y2k__loungeroom_butterfly_beaded_curtain",
+    "back": false,
+    "desc": "A butterfly beaded curtain hung across the wall.",
+    "interaction": {
+      "kind": "decor"
+    },
+    "wall": [
+      2,
+      3
+    ]
+  },
+  {
+    "id": "angle-l10-loungeroom-crt-tv-cart",
+    "name": "CRT TV Cart",
+    "level": 10,
+    "room": "loungeroom",
+    "icon": "▣",
+    "price": 350,
+    "file": "level10_y2k__loungeroom_crt_tv_cart",
+    "back": true,
+    "desc": "A CRT TV cart for an evening show.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Watch a show",
+      "need": "fun"
+    },
+    "grid": [
+      2,
+      1
+    ],
+    "draw": {
+      "maxWTw": 1.83,
+      "maxHTw": 2.4
+    }
+  },
+  {
+    "id": "angle-l10-loungeroom-inflatable-armchair",
+    "name": "Inflatable Armchair",
+    "level": 10,
+    "room": "loungeroom",
+    "icon": "▰",
+    "price": 290,
+    "file": "level10_y2k__loungeroom_inflatable_armchair",
+    "back": true,
+    "desc": "A plump inflatable armchair to sink into.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Sit a while",
+      "need": "social"
+    },
+    "grid": [
+      1,
+      1
+    ],
+    "draw": {
+      "maxWTw": 1.22,
+      "maxHTw": 2.2
+    }
+  },
+  {
+    "id": "angle-l10-loungeroom-inflatable-loveseat",
+    "name": "Inflatable Loveseat",
+    "level": 10,
+    "room": "loungeroom",
+    "icon": "▰",
+    "price": 430,
+    "file": "level10_y2k__loungeroom_inflatable_loveseat",
+    "back": true,
+    "desc": "A cosy inflatable loveseat for two.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Sit a while",
+      "need": "social"
+    },
+    "grid": [
+      2,
+      1
+    ],
+    "draw": {
+      "maxWTw": 1.83,
+      "maxHTw": 2.4
+    }
+  },
+  {
+    "id": "angle-l10-loungeroom-standing-lava-lamp",
+    "name": "Standing Lava Lamp",
+    "level": 10,
+    "room": "loungeroom",
+    "icon": "✦",
+    "price": 230,
+    "file": "level10_y2k__loungeroom_standing_lava_lamp",
+    "back": false,
+    "desc": "A tall standing lava lamp with a warm, even glow.",
+    "interaction": {
+      "kind": "decor"
+    },
+    "grid": [
+      1,
+      1
+    ],
+    "draw": {
+      "maxWTw": 1.22,
+      "maxHTw": 1.68
+    }
   }
 ];
 
