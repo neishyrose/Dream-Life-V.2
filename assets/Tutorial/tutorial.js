@@ -50,13 +50,6 @@ const Tutorial = (() => {
       reply: 'I did!',
     },
     {
-      p: 'explaining', text: 'Scroll through to choose your style.',
-      cursor: { mode: 'slide', selector: '#dressitems' },
-      target: '#dressitems',
-      wait: 'hairstyle',
-      reply: 'Done',
-    },
-    {
       p: 'happy', text: "Great choice! Now I'll let you finish your avatar, and don't forget to hit Save when you're done.",
       cursor: { mode: 'tap', selector: '#onboarding-save-avatar' },
       // The hairstyle is picked by now, so the player answers this one.
@@ -611,19 +604,16 @@ const Tutorial = (() => {
   /* ---------------- moving through the steps ---------------- */
 
   function screenForStep(index) {
-    if (index <= 5) return 'dressup';
-    if (index <= 12) return 'room';
-    if (index <= 22) return 'tasks';
-    if (index <= 27) return 'room';
-    if (index <= 29) return 'collection';
+    if (index <= 4) return 'dressup';
+    if (index <= 11) return 'room';
+    if (index <= 21) return 'tasks';
+    if (index <= 26) return 'room';
+    if (index <= 28) return 'collection';
     return 'room';
   }
 
   function showStep(index) {
     if (!S) return;
-    // Character creation continues straight from the intro to the Save avatar
-    // prompt. The old hairstyle-selection cards are intentionally skipped.
-    if (index === 3 || index === 4) index = 5;
     step = Math.max(0, Math.min(STEPS.length - 1, index));
     waiting = !!STEPS[step].wait;
     S.tutorialStep = step;
@@ -970,16 +960,16 @@ const Tutorial = (() => {
   function resume() {
     if (!shouldResume() || isRunning()) return;
     let index = Math.floor(S.tutorialStep);
-    if (index <= 5 && S.onboardingComplete === true) index = 6;
-    if ((index === 13 || index === 14) && !S.work) index = 15;
-    if (index <= 5) {
+    if (index <= 4 && S.onboardingComplete === true) index = 5;
+    if ((index === 12 || index === 13) && !S.work) index = 14;
+    if (index <= 4) {
       // The sign up form is opened again so the outfit can still be picked.
       if (typeof game.startOnboardingDressUp === 'function') game.startOnboardingDressUp();
       setTimeout(() => showStep(index), 400);
       return;
     }
     showScreen(screenForStep(index));
-    if (index >= 28 && index <= 29) {
+    if (index >= 27 && index <= 28) {
       if (typeof selectCollectionTab === 'function') selectCollectionTab('flowers');
       renderCollectionScreen();
     }
