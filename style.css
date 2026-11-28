@@ -2742,10 +2742,6 @@ h1, h2, h3, h4, h5, h6,
 .cardviewer-piece.missing { opacity: .75; }
 .cardviewer-empty { margin: 0; color: var(--ink-soft); font-size: 9px; }
 #app.is-working #collectiontab { display: none; }
-@media (min-width: 600px) {
-  #collection-grid,
-  #charms-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-}
 
 /* Scrolling interface themes. The sheet is one tile taller than the screen
    and slides up by exactly one tile, in 1px steps, so the repeat is seamless. */
