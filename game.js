@@ -201,6 +201,31 @@ const LEVEL_FIVE_SHOP_ITEMS = (typeof LEVEL_FIVE_FURNITURE === 'undefined' ? [] 
 const LEVEL_FIVE_WALL_IDS = (typeof LEVEL_FIVE_FURNITURE === 'undefined' ? [] : LEVEL_FIVE_FURNITURE)
   .filter((row) => !row[5])
   .map((row) => row[0]);
+// Later furniture arrives as batches (see tools/add-furniture-batch.js). Each
+// row already knows its level, its tiles, and what using it does.
+const FURNITURE_BATCH_SHOP_ITEMS = (typeof FURNITURE_BATCHES === 'undefined' ? [] : FURNITURE_BATCHES)
+  .map((row) => {
+    const item = {
+      id: row.id,
+      name: row.name,
+      category: 'furniture',
+      price: row.price,
+      rarity: 'Level ' + row.level,
+      icon: row.icon,
+      desc: row.desc,
+      playerLevelUnlock: row.level,
+      batch: true,
+      room: row.room,
+      interaction: row.interaction,
+    };
+    if (row.grid) item.gridSize = row.grid;
+    if (row.wall) {
+      item.wallMounted = true;
+      item.wallSize = row.wall;
+    }
+    if (row.draw) item.floorDraw = row.draw;
+    return item;
+  });
 const SHOP_ADDITIONAL_FURNITURE_ITEMS = [
   { id: 'angle-oven-peony', name: 'Peony Oven', category: 'furniture', price: 220, rarity: 'Basic', icon: '▤', desc: 'A rosy oven for cooking up something lovely.' },
   { id: 'angle-oven-lavender', name: 'Lavender Oven', category: 'furniture', price: 245, rarity: 'Basic', icon: '▤', desc: 'A regal lavender oven with polished gold details.' },
@@ -221,6 +246,7 @@ const SHOP_ADDITIONAL_FURNITURE_ITEMS = [
   { id: 'angle-l2-stove', name: 'Kitchen Stove', category: 'furniture', price: 225, rarity: 'Level 2', icon: '♨', desc: 'A range cooker for something ambitious.', playerLevelUnlock: 2 },
   { id: 'angle-l2-patisserie-shelf', name: 'Patisserie Shelf', category: 'furniture', price: 160, rarity: 'Level 2', icon: '▤', desc: 'A shop shelf of cakes and pastries.', playerLevelUnlock: 2 },
   ...LEVEL_FIVE_SHOP_ITEMS,
+  ...FURNITURE_BATCH_SHOP_ITEMS,
 ];
 // Rustic starter furniture: a worn set every new home begins with, plus the
 // clean versions the fridge, sink and bookcase can be restored into. The bed
@@ -1108,6 +1134,13 @@ const FURNITURE_ANGLE_ART = {
   'hobby-mannequin-wire': { front: 'hobby-mannequin-wire-front', back: 'hobby-mannequin-wire-back' },
   'hobby-mannequin-pink': { front: 'hobby-mannequin-pink-front', back: 'hobby-mannequin-pink-back' },
 };
+if (typeof FURNITURE_BATCHES !== 'undefined') {
+  FURNITURE_BATCHES.forEach((row) => {
+    FURNITURE_ANGLE_ART[row.id] = row.back
+      ? { front: row.id + '-front', back: row.id + '-back' }
+      : { front: row.id, back: row.id };
+  });
+}
 const RETIRED_CLOTHING_IDS = [
   'cloth-peach-gingham-dress', 'cloth-tee', 'cloth-skirt', 'cloth-jeans', 'cloth-sweater', 'cloth-sneakers',
   'cloth-shorts', 'cloth-mint-shoes', 'cloth-sunny-tee', 'cloth-high-tops', 'cloth-mary-jane-shoes',
@@ -1304,6 +1337,8 @@ function wallItemFootprint(item) {
   if (catalogId === 'hobby-full-length-mirror') return { w: 3, h: 3 };
   const wallArt = WALL_ART_SIZES[catalogId];
   if (wallArt) return { w: wallArt[0], h: wallArt[1] };
+  const catalogItem = typeof shopItemById === 'function' ? shopItemById(catalogId) : null;
+  if (catalogItem && Array.isArray(catalogItem.wallSize)) return { w: catalogItem.wallSize[0], h: catalogItem.wallSize[1] };
   if (item && typeof item === 'object' && Number.isInteger(item.wallW) && Number.isInteger(item.wallH)) {
     return { w: item.wallW, h: item.wallH };
   }
@@ -1315,9 +1350,13 @@ function wallSpaceCount(item) {
 }
 function isWallMountedItem(item) {
   const catalogId = typeof item === 'string' ? item : item && (item.catalogId || item.id);
-  return !!catalogId && (catalogId.startsWith('basic-clock-') || catalogId.startsWith('rarefind-clock-') ||
+  if (!catalogId) return false;
+  if (item && typeof item === 'object' && item.wallMounted && !item.catalogId) return true;
+  const catalogItem = typeof shopItemById === 'function' ? shopItemById(catalogId) : null;
+  if (catalogItem && catalogItem.wallMounted) return true;
+  return catalogId.startsWith('basic-clock-') || catalogId.startsWith('rarefind-clock-') ||
     catalogId === 'basic-window-pink' || catalogId === 'hobby-full-length-mirror' ||
-    LEVEL_FIVE_WALL_IDS.includes(catalogId));
+    LEVEL_FIVE_WALL_IDS.includes(catalogId);
 }
 function isWallClockItem(item) {
   const catalogId = typeof item === 'string' ? item : item && (item.catalogId || item.id);
@@ -6566,6 +6605,9 @@ function decorCategoryFor(item) {
   if (path.includes('bathroom_')) return 'bathroom';
   if (path.includes('bedroom_')) return 'bedroom';
   if (path.includes('loungeroom_') || path.includes('kitchen_')) return 'loungeroom';
+  if (catalogItem.room === 'bathroom') return 'bathroom';
+  if (catalogItem.room === 'bedroom') return 'bedroom';
+  if (catalogItem.room === 'kitchen' || catalogItem.room === 'loungeroom') return 'loungeroom';
   const text = (catalogId + ' ' + (catalogItem.name || '')).toLowerCase();
   if (/bath|toilet|shower|jacuzzi|sauna|towel|pedicure|makeup|perfume|bathrobe|sink/.test(text)) return 'bathroom';
   if (/bed|nightstand|wardrobe|dresser|chaise|egg chair|privacy screen|trunk|jewel|mannequin|reading alcove|shoe carousel|vanity|canopy/.test(text)) return 'bedroom';
@@ -9640,8 +9682,9 @@ function drawWallMountedItem(it, depth) {
   const art = ASSETS[catalogId];
   const catalogItem = shopItemById(catalogId);
   ctx.save();
+  if (catalogItem && catalogItem.batch) ctx.imageSmoothingEnabled = false;
   if (art) {
-    const renderBounds = isFullLengthMirror ? storageThumbnailBounds(art) : null;
+    const renderBounds = (isFullLengthMirror || (catalogItem && catalogItem.batch)) ? storageThumbnailBounds(art) : null;
     const sourceX = renderBounds ? renderBounds.x : 0;
     const sourceY = renderBounds ? renderBounds.y : 0;
     const sourceW = renderBounds ? renderBounds.width : art.width;
@@ -9785,6 +9828,34 @@ function furnitureAngleArt(catalogId, rotation, fallbackArt) {
   return angleId && ASSETS[angleId] ? ASSETS[angleId] : fallbackArt;
 }
 
+// Batch furniture is scaled from the width of its base, the same width the
+// same kind of piece already uses, and the top of the picture is left to
+// rise. One scale for both axes, nearest-neighbour, so nothing is squashed
+// or blurred. The opaque bottom sits on the near edge of the footprint.
+function drawBatchFloorPiece(it, catalogArt, catalogItem, ax, ayB, depth, rotation) {
+  const spec = catalogItem.floorDraw;
+  const bounds = storageThumbnailBounds(catalogArt) || {
+    x: 0, y: 0, width: catalogArt.width, height: catalogArt.height,
+  };
+  const maxW = Math.max(1, Number(spec.maxWTw) || 1) * geo.tw;
+  const maxH = Math.max(1, Number(spec.maxHTw) || 1) * geo.tw;
+  const scale = Math.min(maxW / bounds.width, maxH / bounds.height);
+  const fullW = catalogArt.width * scale;
+  const fullH = catalogArt.height * scale;
+  const opaqueCenterX = (bounds.x + bounds.width / 2) * scale;
+  const opaqueBottom = (bounds.y + bounds.height) * scale;
+  const drawW = bounds.width * scale;
+  const drawH = bounds.height * scale;
+  ctx.save();
+  ctx.imageSmoothingEnabled = false;
+  clipFloorFurnitureToRoom(ctx);
+  ctx.translate(ax, ayB);
+  if (rotation % 2) ctx.scale(-1, 1);
+  ctx.drawImage(catalogArt, -opaqueCenterX, -opaqueBottom, fullW, fullH);
+  ctx.restore();
+  HIT.push({ x: ax - drawW / 2, y: ayB - drawH, w: drawW, h: drawH, depth, id: it.id });
+}
+
 function drawItem(it) {
   const rotation = (it.rotation || 0) % 4;
   const depth = roomItemDepth(it);
@@ -9821,6 +9892,10 @@ function drawItem(it) {
         : furnitureAngleArt(it.catalogId || it.id, rotation, ASSETS[it.catalogId]))
       : null;
     if (catalogArt) {
+      if (catalogItem && catalogItem.floorDraw) {
+        drawBatchFloorPiece(it, catalogArt, catalogItem, ax, ayB, depth, rotation);
+        return;
+      }
       const isBed = !!bedGridSize(it);
       const isMiniWardrobe = it.catalogId.startsWith('basic-wardrobe-small-');
       const isArmchair = it.catalogId.startsWith('basic-chair-') || it.catalogId.startsWith('rare-armchair-') ||
@@ -12357,6 +12432,25 @@ function baseRoomItemInteraction(item) {
   const itemName = catalogItem ? catalogItem.name : furnitureName(item);
   const searchText = (catalogId + ' ' + itemName).toLowerCase();
   const describe = (desc, actions) => ({ name: itemName, desc, hobby: null, actions });
+  if (catalogItem && catalogItem.interaction) {
+    const spec = catalogItem.interaction;
+    if (spec.kind === 'decor') return null;
+    if (spec.kind === 'dressup') {
+      return describe('Use this furniture to change your outfit.', [{ label: 'Change Outfit', cost: 0, screen: 'dressup' }]);
+    }
+    if (spec.kind === 'mood') {
+      const needName = (NEEDS.find((need) => need[0] === spec.need) || [, spec.need])[1];
+      return describe(
+        (catalogItem.desc ? catalogItem.desc + ' ' : '') + 'The first use fills ' + needName + ' halfway, and the second fills it.',
+        [moodUseAction(spec.label, spec.need)],
+      );
+    }
+    if (spec.kind === 'skill') {
+      return describe(catalogItem.desc || 'Practice here a while.', [
+        skillUseAction(spec.label, spec.skillId, spec.skillName),
+      ]);
+    }
+  }
   if (/dresser|wardrobe|closet/.test(searchText)) {
     return describe('Use this furniture to change your outfit.', [{ label: 'Change Outfit', cost: 0, screen: 'dressup' }]);
   }

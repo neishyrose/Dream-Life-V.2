@@ -1272,6 +1272,13 @@ function processRegion(img, crop, alreadyTransparent) {
     c.width = sw;
     c.height = sh;
     const g = c.getContext('2d', { willReadFrequently: true });
+    // A batch sprite is already transparent. Copy it 1:1, nearest-neighbour,
+    // and skip every colour key so the painted pixels stay as they are.
+    if (crop.leavePixels) {
+      g.imageSmoothingEnabled = false;
+      g.drawImage(img, sx, sy, srcW, srcH, 0, 0, sw, sh);
+      return c;
+    }
     g.drawImage(img, sx, sy, srcW, srcH, 0, 0, sw, sh);
 
     // Mood jars and the star jar are already cut out. Skip the chroma key and
@@ -2086,7 +2093,7 @@ function cutAssetSheet(key, im) {
   if (key === 'paycheck' && typeof drawWorkPaycheck === 'function') drawWorkPaycheck();
   if ((key === 'moodFrame' || key.startsWith('moodFace') || key.startsWith('furnitureBg')) && typeof drawMoodPortrait === 'function') drawMoodPortrait();
   if ((key === 'hobby' || key.startsWith('careerHobby') || key === 'multiFurniture' ||
-      key.startsWith('floor_') || key.startsWith('pet') || key.startsWith('furniture') || key.startsWith('wall') || key === 'sewingMachines') && typeof S !== 'undefined' && S) {
+      key.startsWith('floor_') || key.startsWith('pet') || key.startsWith('furniture') || key.startsWith('angle-l') || key.startsWith('wall') || key === 'sewingMachines') && typeof S !== 'undefined' && S) {
     if (currentScreen === 'shop' && typeof renderShop === 'function') renderShop();
     if (currentScreen === 'decorate' && typeof renderDecorPanel === 'function') renderDecorPanel();
   }
