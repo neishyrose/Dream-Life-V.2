@@ -2084,6 +2084,521 @@ const FURNITURE_BATCHES = [
       "maxWTw": 1.22,
       "maxHTw": 1.68
     }
+  },
+  {
+    "id": "angle-l11-bathroom-clamshell-tub",
+    "name": "Clamshell Tub",
+    "level": 11,
+    "room": "bathroom",
+    "icon": "◉",
+    "price": 660,
+    "file": "level11__bathroom_clamshell_tub",
+    "back": true,
+    "desc": "A clamshell tub deep enough for a long soak.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Have a soak",
+      "need": "hygiene"
+    },
+    "grid": [
+      2,
+      2
+    ],
+    "draw": {
+      "maxWTw": 2.2,
+      "maxHTw": 3.2
+    }
+  },
+  {
+    "id": "angle-l11-bathroom-coastal-shelf",
+    "name": "Coastal Shelf",
+    "level": 11,
+    "room": "bathroom",
+    "icon": "▤",
+    "price": 280,
+    "file": "level11__bathroom_coastal_shelf",
+    "back": true,
+    "desc": "A coastal shelf of folded towels and little jars.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Take a warm towel",
+      "need": "hygiene"
+    },
+    "grid": [
+      2,
+      1
+    ],
+    "draw": {
+      "maxWTw": 1.55,
+      "maxHTw": 3.2
+    }
+  },
+  {
+    "id": "angle-l11-bathroom-rope-towel-bar",
+    "name": "Rope Towel Bar",
+    "level": 11,
+    "room": "bathroom",
+    "icon": "▤",
+    "price": 230,
+    "file": "level11__bathroom_rope_towel_bar",
+    "back": false,
+    "desc": "A rope towel bar for a warm towel.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Take a warm towel",
+      "need": "hygiene"
+    },
+    "wall": [
+      2,
+      1
+    ]
+  },
+  {
+    "id": "angle-l11-bathroom-shell-mirror",
+    "name": "Shell Mirror",
+    "level": 11,
+    "room": "bathroom",
+    "icon": "▣",
+    "price": 230,
+    "file": "level11__bathroom_shell_mirror",
+    "back": false,
+    "desc": "A shell mirror for the wall.",
+    "interaction": {
+      "kind": "decor"
+    },
+    "wall": [
+      2,
+      2
+    ]
+  },
+  {
+    "id": "angle-l11-bathroom-shell-sink",
+    "name": "Shell Sink",
+    "level": 11,
+    "room": "bathroom",
+    "icon": "▤",
+    "price": 300,
+    "file": "level11__bathroom_shell_sink",
+    "back": true,
+    "desc": "A shell sink for a quick wash.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Wash up",
+      "need": "hygiene"
+    },
+    "grid": [
+      1,
+      1
+    ],
+    "draw": {
+      "maxWTw": 1.15,
+      "maxHTw": 2.1
+    }
+  },
+  {
+    "id": "angle-l11-bathroom-shell-toilet",
+    "name": "Shell Toilet",
+    "level": 11,
+    "room": "bathroom",
+    "icon": "▤",
+    "price": 260,
+    "file": "level11__bathroom_shell_toilet",
+    "back": true,
+    "desc": "A shell toilet for the bathroom.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Use the toilet",
+      "need": "hygiene"
+    },
+    "grid": [
+      1,
+      1
+    ],
+    "draw": {
+      "maxWTw": 1.05,
+      "maxHTw": 2.2
+    }
+  },
+  {
+    "id": "angle-l11-bedroom-coastal-nightstand",
+    "name": "Coastal Nightstand",
+    "level": 11,
+    "room": "bedroom",
+    "icon": "▤",
+    "price": 220,
+    "file": "level11__bedroom_coastal_nightstand",
+    "back": true,
+    "desc": "A small coastal nightstand to keep beside the bed.",
+    "interaction": {
+      "kind": "decor"
+    },
+    "grid": [
+      1,
+      1
+    ],
+    "draw": {
+      "maxWTw": 0.92,
+      "maxHTw": 1.45
+    }
+  },
+  {
+    "id": "angle-l11-bedroom-louvered-wardrobe",
+    "name": "Louvered Wardrobe",
+    "level": 11,
+    "room": "bedroom",
+    "icon": "▤",
+    "price": 540,
+    "file": "level11__bedroom_louvered_wardrobe",
+    "back": true,
+    "desc": "A louvered wardrobe for the outfits you love.",
+    "interaction": {
+      "kind": "dressup"
+    },
+    "grid": [
+      2,
+      1
+    ],
+    "draw": {
+      "maxWTw": 1.46,
+      "maxHTw": 4.2
+    }
+  },
+  {
+    "id": "angle-l11-bedroom-pearl-lamp",
+    "name": "Pearl Lamp",
+    "level": 11,
+    "room": "bedroom",
+    "icon": "✦",
+    "price": 220,
+    "file": "level11__bedroom_pearl_lamp",
+    "back": false,
+    "desc": "A little pearl lamp for the bedside.",
+    "interaction": {
+      "kind": "decor"
+    },
+    "grid": [
+      1,
+      1
+    ],
+    "draw": {
+      "maxWTw": 0.85,
+      "maxHTw": 1.35
+    }
+  },
+  {
+    "id": "angle-l11-bedroom-shell-bed",
+    "name": "Shell Bed",
+    "level": 11,
+    "room": "bedroom",
+    "icon": "▰",
+    "price": 580,
+    "file": "level11__bedroom_shell_bed",
+    "back": true,
+    "desc": "A soft shell bed to curl up in.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Take a nap",
+      "need": "comfort"
+    },
+    "grid": [
+      1,
+      3
+    ],
+    "draw": {
+      "maxWTw": 1.95,
+      "maxHTw": 4.2
+    }
+  },
+  {
+    "id": "angle-l11-bedroom-shell-shadowbox",
+    "name": "Shell Shadowbox",
+    "level": 11,
+    "room": "bedroom",
+    "icon": "▣",
+    "price": 230,
+    "file": "level11__bedroom_shell_shadowbox",
+    "back": false,
+    "desc": "A shell shadowbox for the wall.",
+    "interaction": {
+      "kind": "decor"
+    },
+    "wall": [
+      2,
+      2
+    ]
+  },
+  {
+    "id": "angle-l11-bedroom-shell-vanity",
+    "name": "Shell Vanity",
+    "level": 11,
+    "room": "bedroom",
+    "icon": "▣",
+    "price": 440,
+    "file": "level11__bedroom_shell_vanity",
+    "back": true,
+    "desc": "A shell vanity with a mirror for getting ready.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Do your makeup",
+      "need": "hygiene"
+    },
+    "grid": [
+      2,
+      1
+    ],
+    "draw": {
+      "maxWTw": 1.55,
+      "maxHTw": 3.6
+    }
+  },
+  {
+    "id": "angle-l11-kitchen-coastal-fridge",
+    "name": "Coastal Fridge",
+    "level": 11,
+    "room": "kitchen",
+    "icon": "▤",
+    "price": 420,
+    "file": "level11__kitchen_coastal_fridge",
+    "back": true,
+    "desc": "A coastal fridge with room for something sweet.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Grab a treat",
+      "need": "fun"
+    },
+    "grid": [
+      1,
+      2
+    ],
+    "draw": {
+      "maxWTw": 1.17,
+      "maxHTw": 3.6
+    }
+  },
+  {
+    "id": "angle-l11-kitchen-coastal-sink",
+    "name": "Coastal Sink",
+    "level": 11,
+    "room": "kitchen",
+    "icon": "▤",
+    "price": 400,
+    "file": "level11__kitchen_coastal_sink",
+    "back": true,
+    "desc": "A coastal sink for washing up.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Wash up",
+      "need": "hygiene"
+    },
+    "grid": [
+      3,
+      1
+    ],
+    "draw": {
+      "maxWTw": 2.44,
+      "maxHTw": 3.2
+    }
+  },
+  {
+    "id": "angle-l11-kitchen-coastal-stove",
+    "name": "Coastal Stove",
+    "level": 11,
+    "room": "kitchen",
+    "icon": "♨",
+    "price": 460,
+    "file": "level11__kitchen_coastal_stove",
+    "back": true,
+    "desc": "A coastal stove for cooking up something lovely.",
+    "interaction": {
+      "kind": "skill",
+      "label": "Cook a meal",
+      "skillId": "cooking",
+      "skillName": "Cooking"
+    },
+    "grid": [
+      1,
+      1
+    ],
+    "draw": {
+      "maxWTw": 1.22,
+      "maxHTw": 2.2
+    }
+  },
+  {
+    "id": "angle-l11-kitchen-driftwood-shelf",
+    "name": "Driftwood Shelf",
+    "level": 11,
+    "room": "kitchen",
+    "icon": "▤",
+    "price": 230,
+    "file": "level11__kitchen_driftwood_shelf",
+    "back": false,
+    "desc": "A driftwood shelf for the wall.",
+    "interaction": {
+      "kind": "decor"
+    },
+    "wall": [
+      2,
+      1
+    ]
+  },
+  {
+    "id": "angle-l11-kitchen-shell-dining-table",
+    "name": "Shell Dining Table",
+    "level": 11,
+    "room": "kitchen",
+    "icon": "▤",
+    "price": 360,
+    "file": "level11__kitchen_shell_dining_table_front",
+    "back": false,
+    "desc": "A shell dining table laid for a shared meal.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Share a meal",
+      "need": "social"
+    },
+    "grid": [
+      2,
+      2
+    ],
+    "draw": {
+      "maxWTw": 2.44,
+      "maxHTw": 3.2
+    }
+  },
+  {
+    "id": "angle-l11-loungeroom-capiz-floor-lamp",
+    "name": "Capiz Floor Lamp",
+    "level": 11,
+    "room": "loungeroom",
+    "icon": "✦",
+    "price": 250,
+    "file": "level11__loungeroom_capiz_floor_lamp",
+    "back": false,
+    "desc": "A tall capiz floor lamp with a warm, even glow.",
+    "interaction": {
+      "kind": "decor"
+    },
+    "grid": [
+      1,
+      1
+    ],
+    "draw": {
+      "maxWTw": 1.22,
+      "maxHTw": 1.68
+    }
+  },
+  {
+    "id": "angle-l11-loungeroom-coastal-sideboard",
+    "name": "Coastal Sideboard",
+    "level": 11,
+    "room": "loungeroom",
+    "icon": "▤",
+    "price": 520,
+    "file": "level11__loungeroom_coastal_sideboard",
+    "back": true,
+    "desc": "A long coastal sideboard with a mirror above it.",
+    "interaction": {
+      "kind": "decor"
+    },
+    "grid": [
+      3,
+      1
+    ],
+    "draw": {
+      "maxWTw": 2.35,
+      "maxHTw": 4.2
+    }
+  },
+  {
+    "id": "angle-l11-loungeroom-driftwood-coffee-table",
+    "name": "Driftwood Coffee Table",
+    "level": 11,
+    "room": "loungeroom",
+    "icon": "▤",
+    "price": 240,
+    "file": "level11__loungeroom_driftwood_coffee_table",
+    "back": true,
+    "desc": "A low driftwood coffee table for cups and quiet talks.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Set down a cup",
+      "need": "social"
+    },
+    "grid": [
+      2,
+      1
+    ],
+    "draw": {
+      "maxWTw": 1.83,
+      "maxHTw": 2.2
+    }
+  },
+  {
+    "id": "angle-l11-loungeroom-lighthouse-painting",
+    "name": "Lighthouse Painting",
+    "level": 11,
+    "room": "loungeroom",
+    "icon": "▣",
+    "price": 240,
+    "file": "level11__loungeroom_lighthouse_painting",
+    "back": false,
+    "desc": "A lighthouse painting for the wall.",
+    "interaction": {
+      "kind": "decor"
+    },
+    "wall": [
+      2,
+      2
+    ]
+  },
+  {
+    "id": "angle-l11-loungeroom-shell-armchair",
+    "name": "Shell Armchair",
+    "level": 11,
+    "room": "loungeroom",
+    "icon": "▰",
+    "price": 320,
+    "file": "level11__loungeroom_shell_armchair",
+    "back": true,
+    "desc": "A plump shell armchair to sink into.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Sit a while",
+      "need": "social"
+    },
+    "grid": [
+      1,
+      1
+    ],
+    "draw": {
+      "maxWTw": 1.22,
+      "maxHTw": 2.2
+    }
+  },
+  {
+    "id": "angle-l11-loungeroom-shell-loveseat",
+    "name": "Shell Loveseat",
+    "level": 11,
+    "room": "loungeroom",
+    "icon": "▰",
+    "price": 460,
+    "file": "level11__loungeroom_shell_loveseat",
+    "back": true,
+    "desc": "A cosy shell loveseat for two.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Sit a while",
+      "need": "social"
+    },
+    "grid": [
+      2,
+      1
+    ],
+    "draw": {
+      "maxWTw": 1.83,
+      "maxHTw": 2.4
+    }
   }
 ];
 

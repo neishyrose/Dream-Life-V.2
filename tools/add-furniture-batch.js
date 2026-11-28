@@ -72,6 +72,9 @@ if (!FROM || !LEVELS.length) {
 // Anything set here replaces the guess for that piece.
 const OVERRIDES = {
   bedroom_bunny_bed: { grid: [1, 3], draw: { maxWTw: 1.95, maxHTw: 4.2 }, price: 500 },
+  // One pillow, so it takes the single-bed footprint. The price stays a step
+  // below the double bed at the same level.
+  bedroom_shell_bed: { grid: [1, 3], draw: { maxWTw: 1.95, maxHTw: 4.2 }, price: 580 },
 };
 // Drawn, then deliberately held back. Do not add these even if a zip
 // still contains them.
@@ -116,7 +119,7 @@ const TYPES = [
     interaction: { kind: 'mood', label: 'Share a meal', need: 'social' }, desc: (n) => 'A ' + n + ' laid for a shared meal.' },
   { test: /tv_console$|tv_cart$/, kind: 'tv', grid: [2, 1], draw: { maxWTw: 1.83, maxHTw: 2.4 }, icon: '▣', price: PRICE(260, 290, 320),
     interaction: { kind: 'mood', label: 'Watch a show', need: 'fun' }, desc: (n) => 'A ' + n + ' for an evening show.' },
-  { test: /credenza$/, kind: 'credenza', grid: [3, 1], draw: { maxWTw: 2.35, maxHTw: 4.2 }, icon: '▤', price: PRICE(360, 400, 440),
+  { test: /credenza$|sideboard$/, kind: 'credenza', grid: [3, 1], draw: { maxWTw: 2.35, maxHTw: 4.2 }, icon: '▤', price: PRICE(360, 400, 440),
     interaction: { kind: 'decor' }, desc: (n) => 'A long ' + n + ' with a mirror above it.' },
   { test: /wardrobe$|armoire$/, kind: 'wardrobe', grid: [2, 1], draw: { maxWTw: 1.46, maxHTw: 4.2 }, icon: '▤', price: PRICE(380, 420, 460),
     interaction: { kind: 'dressup' }, desc: (n) => 'A ' + n + ' for the outfits you love.' },
@@ -139,7 +142,7 @@ const TYPES = [
     interaction: { kind: 'mood', label: 'Use the toilet', need: 'hygiene' }, desc: (n) => 'A ' + n + ' for the bathroom.' },
   { test: /vitrine/, kind: 'vitrine', grid: [1, 1], draw: { maxWTw: 1.0, maxHTw: 3.4 }, icon: '▤', price: PRICE(300, 340, 380),
     interaction: { kind: 'mood', label: 'Take a warm towel', need: 'hygiene' }, desc: (n) => 'A glass ' + n + ' of towels and bottles.' },
-  { test: /linen_shelf|striped_shelf$/, kind: 'shelf', grid: [2, 1], draw: { maxWTw: 1.55, maxHTw: 3.2 }, icon: '▤', price: PRICE(200, 220, 240),
+  { test: /linen_shelf$|coastal_shelf$|striped_shelf$/, kind: 'shelf', grid: [2, 1], draw: { maxWTw: 1.55, maxHTw: 3.2 }, icon: '▤', price: PRICE(200, 220, 240),
     interaction: { kind: 'mood', label: 'Take a warm towel', need: 'hygiene' }, desc: (n) => 'A ' + n + ' of folded towels and little jars.' },
 ];
 
@@ -184,7 +187,11 @@ function wallType(room, stem) {
     return { kind: 'wall', wall: [2, 2], icon: '▣', price: PRICE(160, 180, 200),
       interaction: { kind: 'decor' }, desc: (n) => 'A ' + n + ' for the wall.' };
   }
-  if (/mirror|frame|wreath/.test(stem)) {
+  if (/driftwood_shelf$/.test(stem)) {
+    return { kind: 'wall', wall: [2, 1], icon: '▤', price: PRICE(150, 170, 190),
+      interaction: { kind: 'decor' }, desc: (n) => 'A ' + n + ' for the wall.' };
+  }
+  if (/mirror|frame|wreath|shadowbox/.test(stem)) {
     return { kind: 'wall', wall: wallCells(key), icon: '▣', price: PRICE(150, 170, 190),
       interaction: { kind: 'decor' }, desc: (n) => 'A ' + n + ' for the wall.' };
   }
@@ -304,16 +311,14 @@ function classify(group) {
   } else if (/lamp$/.test(group.stem)) {
     const floorLamp = group.room === 'loungeroom' || /floor_lamp$|lava_lamp$/.test(group.stem);
     spec = TYPES.find((type) => type.kind === (floorLamp ? 'floorLamp' : 'bedsideLamp'));
-  } else if (!hasBack) {
-    spec = wallType(group.room, group.stem);
-  } else if (group.room === 'kitchen' && /cloud_sink$|frosted_sink$/.test(group.stem)) {
+  } else if (group.room === 'kitchen' && /cloud_sink$|frosted_sink$|coastal_sink$/.test(group.stem)) {
     spec = {
       kind: 'counter', grid: [3, 1], draw: { maxWTw: 2.44, maxHTw: 3.2 }, icon: '▤',
       price: PRICE(280, 310, 340),
       interaction: { kind: 'mood', label: 'Wash up', need: 'hygiene' },
       desc: (n) => 'A ' + n + ' for washing up.',
     };
-  } else if (group.room === 'bathroom' && /cloud_sink$|frosted_sink$/.test(group.stem)) {
+  } else if (group.room === 'bathroom' && /cloud_sink$|frosted_sink$|shell_sink$/.test(group.stem)) {
     spec = {
       kind: 'sink', grid: [1, 1], draw: { maxWTw: 1.15, maxHTw: 2.1 }, icon: '▤',
       price: PRICE(220, 240, 260),
@@ -326,6 +331,9 @@ function classify(group) {
   } else {
     spec = TYPES.find((type) => type.test.test(group.stem));
   }
+  // A single picture with no floor type hangs on the wall. A known floor
+  // piece that arrived with only one view stays on the floor.
+  if (!spec && !hasBack) spec = wallType(group.room, group.stem);
   if (!spec) throw new Error('No type for ' + full);
   const override = OVERRIDES[full] || {};
   const name = titleName(group.stem);
@@ -338,8 +346,8 @@ function classify(group) {
     room: group.room,
     icon: spec.icon,
     price,
-    file: group.set + '__' + full,
-    back: hasBack,
+    file: group.forceSingle ? group.files.single : group.set + '__' + full,
+    back: hasBack && !group.forceSingle,
     grid: override.grid || spec.grid || null,
     wall: override.wall || spec.wall || null,
     draw: override.draw || spec.draw || null,
@@ -429,9 +437,16 @@ function main() {
   }
   groups.forEach((group) => {
     const views = Object.keys(group.views);
-    if (views.includes('front') !== views.includes('back')) {
-      throw new Error(group.body + ' is missing a front or back view');
-    }
+    const hasFront = views.includes('front');
+    const hasBack = views.includes('back');
+    if (hasFront === hasBack) return;
+    const only = hasFront ? 'front' : 'back';
+    console.log(group.body + ' has only a ' + only + ' view; that picture is used for both turns');
+    group.views.single = group.views[only];
+    group.files.single = group.files[only];
+    delete group.views[only];
+    delete group.files[only];
+    group.forceSingle = true;
   });
   const kept = keptRows(LEVELS);
   const items = kept.concat(groups.map(classify))
