@@ -107,7 +107,7 @@ const TYPES = [
     interaction: { kind: 'mood', label: 'Grab a toiletry', need: 'hygiene' }, desc: (n) => 'A ' + n + ' of bottles and folded towels.' },
   { test: /_bed$/, kind: 'bed', grid: [2, 3], draw: { maxWTw: 2.44, maxHTw: 4.2 }, icon: '▰', price: PRICE(500, 540, 580),
     interaction: { kind: 'mood', label: 'Take a nap', need: 'comfort' }, desc: (n) => 'A soft ' + n + ' to curl up in.' },
-  { test: /settee$|sofa$/, kind: 'sofa', grid: [3, 1], draw: { maxWTw: 2.1, maxHTw: 2.6 }, icon: '▰', price: PRICE(400, 440, 480),
+  { test: /settee$|sofa$|canape$/, kind: 'sofa', grid: [3, 1], draw: { maxWTw: 2.1, maxHTw: 2.6 }, icon: '▰', price: PRICE(400, 440, 480),
     interaction: { kind: 'mood', label: 'Sit a while', need: 'social' }, desc: (n) => 'A long ' + n + ' with room to share.' },
   { test: /daybed$/, kind: 'daybed', grid: [3, 1], draw: { maxWTw: 2.1, maxHTw: 2.6 }, icon: '▰', price: PRICE(400, 440, 480),
     interaction: { kind: 'mood', label: 'Stretch out', need: 'comfort' }, desc: (n) => 'A low ' + n + ' for a long lounge.' },
@@ -117,7 +117,7 @@ const TYPES = [
     interaction: { kind: 'mood', label: 'Sit a while', need: 'social' }, desc: (n) => 'A plump ' + n + ' to sink into.' },
   { test: /coffee_table$/, kind: 'coffee', grid: [2, 1], draw: { maxWTw: 1.83, maxHTw: 2.2 }, icon: '▤', price: PRICE(160, 180, 200),
     interaction: { kind: 'mood', label: 'Set down a cup', need: 'social' }, desc: (n) => 'A low ' + n + ' for cups and quiet talks.' },
-  { test: /dining_table$|floor_cushion_table$/, kind: 'dining', grid: [2, 2], draw: { maxWTw: 2.44, maxHTw: 3.2 }, icon: '▤', price: PRICE(240, 270, 300),
+  { test: /dining_table$|floor_cushion_table$|tea_table$|banquet_table$/, kind: 'dining', grid: [2, 2], draw: { maxWTw: 2.44, maxHTw: 3.2 }, icon: '▤', price: PRICE(240, 270, 300),
     interaction: { kind: 'mood', label: 'Share a meal', need: 'social' }, desc: (n) => 'A ' + n + ' laid for a shared meal.' },
   { test: /tv_console$|tv_cart$/, kind: 'tv', grid: [2, 1], draw: { maxWTw: 1.83, maxHTw: 2.4 }, icon: '▣', price: PRICE(260, 290, 320),
     interaction: { kind: 'mood', label: 'Watch a show', need: 'fun' }, desc: (n) => 'A ' + n + ' for an evening show.' },
@@ -125,6 +125,8 @@ const TYPES = [
     interaction: { kind: 'decor' }, desc: (n) => 'A long ' + n + ' with a mirror above it.' },
   { test: /wardrobe$|armoire$/, kind: 'wardrobe', grid: [2, 1], draw: { maxWTw: 1.46, maxHTw: 4.2 }, icon: '▤', price: PRICE(380, 420, 460),
     interaction: { kind: 'dressup' }, desc: (n) => 'A ' + n + ' for the outfits you love.' },
+  { test: /commode$/, kind: 'commode', grid: [2, 1], draw: { maxWTw: 1.4, maxHTw: 2.4 }, icon: '▤', price: PRICE(280, 310, 340),
+    interaction: { kind: 'dressup' }, desc: (n) => 'A ' + n + ' of little drawers.' },
   { test: /vanity_sink$|vanity_.*sink$|adobe_sink$/, kind: 'vanitySink', grid: [2, 1], draw: { maxWTw: 1.65, maxHTw: 3.2 }, icon: '▤', price: PRICE(260, 290, 320),
     interaction: { kind: 'mood', label: 'Wash up', need: 'hygiene' }, desc: (n) => 'A ' + n + ' for a quick wash.' },
   { test: /vanity$/, kind: 'vanity', grid: [2, 1], draw: { maxWTw: 1.55, maxHTw: 3.6 }, icon: '▣', price: PRICE(320, 350, 380),
@@ -174,6 +176,20 @@ function wallType(room, stem) {
     return { kind: 'wall', wall: [2, 2], icon: '▤', price: PRICE(150, 170, 190),
       interaction: { kind: 'mood', label: 'Take a warm towel', need: 'hygiene' },
       desc: (n) => 'A ' + n + ' for a warm towel.' };
+  }
+  if (/teapot/.test(stem)) {
+    return { kind: 'mug', wall: [2, 1], icon: '▤', price: PRICE(160, 180, 200),
+      interaction: { kind: 'mood', label: 'Brew tea', need: 'comfort' },
+      desc: (n) => 'A ' + n + ' ready for tea.' };
+  }
+  if (/macaron/.test(stem)) {
+    return { kind: 'etagere', wall: [2, 1], icon: '▤', price: PRICE(170, 190, 210),
+      interaction: { kind: 'mood', label: 'Pick a sweet', need: 'fun' },
+      desc: (n) => 'A ' + n + ' of little sweets.' };
+  }
+  if (/window$|portrait$/.test(stem)) {
+    return { kind: 'wall', wall: [2, 2], icon: '▣', price: PRICE(160, 180, 200),
+      interaction: { kind: 'decor' }, desc: (n) => 'A ' + n + ' for the wall.' };
   }
   if (/macrame_towel|towel_holder$/.test(stem)) {
     return { kind: 'wall', wall: [1, 2], icon: '▤', price: PRICE(140, 160, 180),
@@ -228,7 +244,7 @@ function wallCells(key) {
 }
 
 function titleName(stem) {
-  const special = { tv: 'TV', crt: 'CRT' };
+  const special = { tv: 'TV', crt: 'CRT', belljar: 'Bell Jar' };
   return stem.split('_').filter(Boolean).map((word) => {
     if (special[word]) return special[word];
     return word.charAt(0).toUpperCase() + word.slice(1);
@@ -326,7 +342,7 @@ function classify(group) {
   } else if (/lamp$/.test(group.stem)) {
     const floorLamp = group.room === 'loungeroom' || /floor_lamp$|lava_lamp$/.test(group.stem);
     spec = TYPES.find((type) => type.kind === (floorLamp ? 'floorLamp' : 'bedsideLamp'));
-  } else if (group.room === 'bathroom' && /vanity_.*sink$|adobe_sink$/.test(group.stem)) {
+  } else if (group.room === 'bathroom' && /vanity_.*sink$|adobe_sink$|rococo_sink$/.test(group.stem)) {
     spec = TYPES.find((type) => type.kind === 'vanitySink');
   } else if (group.room === 'bathroom' && /_sink$/.test(group.stem)) {
     spec = {

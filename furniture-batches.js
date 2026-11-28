@@ -3631,6 +3631,1042 @@ const FURNITURE_BATCHES = [
       "maxWTw": 1.22,
       "maxHTw": 2.2
     }
+  },
+  {
+    "id": "angle-l14-bathroom-glasshouse-toilet",
+    "name": "Glasshouse Toilet",
+    "level": 14,
+    "room": "bathroom",
+    "icon": "▤",
+    "price": 320,
+    "file": "level14__bathroom_glasshouse_toilet",
+    "back": true,
+    "desc": "A glasshouse toilet for the bathroom.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Use the toilet",
+      "need": "hygiene"
+    },
+    "grid": [
+      1,
+      1
+    ],
+    "draw": {
+      "maxWTw": 1.05,
+      "maxHTw": 2.2
+    }
+  },
+  {
+    "id": "angle-l14-bathroom-glasshouse-vitrine",
+    "name": "Glasshouse Vitrine",
+    "level": 14,
+    "room": "bathroom",
+    "icon": "▤",
+    "price": 580,
+    "file": "level14__bathroom_glasshouse_vitrine",
+    "back": true,
+    "desc": "A glass glasshouse vitrine of towels and bottles.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Take a warm towel",
+      "need": "hygiene"
+    },
+    "grid": [
+      1,
+      1
+    ],
+    "draw": {
+      "maxWTw": 1,
+      "maxHTw": 3.4
+    }
+  },
+  {
+    "id": "angle-l14-bathroom-iron-sink",
+    "name": "Iron Sink",
+    "level": 14,
+    "room": "bathroom",
+    "icon": "▤",
+    "price": 360,
+    "file": "level14__bathroom_iron_sink",
+    "back": true,
+    "desc": "A iron sink for a quick wash.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Wash up",
+      "need": "hygiene"
+    },
+    "grid": [
+      1,
+      1
+    ],
+    "draw": {
+      "maxWTw": 1.15,
+      "maxHTw": 2.1
+    }
+  },
+  {
+    "id": "angle-l14-bathroom-rose-oval-mirror",
+    "name": "Rose Oval Mirror",
+    "level": 14,
+    "room": "bathroom",
+    "icon": "▣",
+    "price": 290,
+    "file": "level14__bathroom_rose_oval_mirror",
+    "back": false,
+    "desc": "A rose oval mirror for the wall.",
+    "interaction": {
+      "kind": "decor"
+    },
+    "wall": [
+      2,
+      2
+    ]
+  },
+  {
+    "id": "angle-l14-bathroom-rose-towel-bar",
+    "name": "Rose Towel Bar",
+    "level": 14,
+    "room": "bathroom",
+    "icon": "▤",
+    "price": 290,
+    "file": "level14__bathroom_rose_towel_bar",
+    "back": false,
+    "desc": "A rose towel bar for a warm towel.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Take a warm towel",
+      "need": "hygiene"
+    },
+    "wall": [
+      2,
+      1
+    ]
+  },
+  {
+    "id": "angle-l14-bathroom-rose-trellis-tub",
+    "name": "Rose Trellis Tub",
+    "level": 14,
+    "room": "bathroom",
+    "icon": "◉",
+    "price": 780,
+    "file": "level14__bathroom_rose_trellis_tub",
+    "back": true,
+    "desc": "A rose trellis tub deep enough for a long soak.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Have a soak",
+      "need": "hygiene"
+    },
+    "grid": [
+      2,
+      2
+    ],
+    "draw": {
+      "maxWTw": 2.2,
+      "maxHTw": 3.2
+    }
+  },
+  {
+    "id": "angle-l14-bedroom-belljar-rose-lamp",
+    "name": "Bell Jar Rose Lamp",
+    "level": 14,
+    "room": "bedroom",
+    "icon": "✦",
+    "price": 280,
+    "file": "level14__bedroom_belljar_rose_lamp",
+    "back": false,
+    "desc": "A little bell jar rose lamp for the bedside.",
+    "interaction": {
+      "kind": "decor"
+    },
+    "grid": [
+      1,
+      1
+    ],
+    "draw": {
+      "maxWTw": 0.85,
+      "maxHTw": 1.35
+    }
+  },
+  {
+    "id": "angle-l14-bedroom-conservatory-bed",
+    "name": "Conservatory Bed",
+    "level": 14,
+    "room": "bedroom",
+    "icon": "▰",
+    "price": 780,
+    "file": "level14__bedroom_conservatory_bed",
+    "back": true,
+    "desc": "A soft conservatory bed to curl up in.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Take a nap",
+      "need": "comfort"
+    },
+    "grid": [
+      2,
+      3
+    ],
+    "draw": {
+      "maxWTw": 2.44,
+      "maxHTw": 4.2
+    }
+  },
+  {
+    "id": "angle-l14-bedroom-glasshouse-wardrobe",
+    "name": "Glasshouse Wardrobe",
+    "level": 14,
+    "room": "bedroom",
+    "icon": "▤",
+    "price": 660,
+    "file": "level14__bedroom_glasshouse_wardrobe",
+    "back": true,
+    "desc": "A glasshouse wardrobe for the outfits you love.",
+    "interaction": {
+      "kind": "dressup"
+    },
+    "grid": [
+      2,
+      1
+    ],
+    "draw": {
+      "maxWTw": 1.46,
+      "maxHTw": 4.2
+    }
+  },
+  {
+    "id": "angle-l14-bedroom-glasshouse-window",
+    "name": "Glasshouse Window",
+    "level": 14,
+    "room": "bedroom",
+    "icon": "▣",
+    "price": 300,
+    "file": "level14__bedroom_glasshouse_window",
+    "back": false,
+    "desc": "A glasshouse window for the wall.",
+    "interaction": {
+      "kind": "decor"
+    },
+    "wall": [
+      2,
+      2
+    ]
+  },
+  {
+    "id": "angle-l14-bedroom-iron-nightstand",
+    "name": "Iron Nightstand",
+    "level": 14,
+    "room": "bedroom",
+    "icon": "▤",
+    "price": 280,
+    "file": "level14__bedroom_iron_nightstand",
+    "back": true,
+    "desc": "A small iron nightstand to keep beside the bed.",
+    "interaction": {
+      "kind": "decor"
+    },
+    "grid": [
+      1,
+      1
+    ],
+    "draw": {
+      "maxWTw": 0.92,
+      "maxHTw": 1.45
+    }
+  },
+  {
+    "id": "angle-l14-bedroom-rose-vanity",
+    "name": "Rose Vanity",
+    "level": 14,
+    "room": "bedroom",
+    "icon": "▣",
+    "price": 530,
+    "file": "level14__bedroom_rose_vanity",
+    "back": true,
+    "desc": "A rose vanity with a mirror for getting ready.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Do your makeup",
+      "need": "hygiene"
+    },
+    "grid": [
+      2,
+      1
+    ],
+    "draw": {
+      "maxWTw": 1.55,
+      "maxHTw": 3.6
+    }
+  },
+  {
+    "id": "angle-l14-kitchen-conservatory-fridge",
+    "name": "Conservatory Fridge",
+    "level": 14,
+    "room": "kitchen",
+    "icon": "▤",
+    "price": 510,
+    "file": "level14__kitchen_conservatory_fridge",
+    "back": true,
+    "desc": "A conservatory fridge with room for something sweet.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Grab a treat",
+      "need": "fun"
+    },
+    "grid": [
+      1,
+      2
+    ],
+    "draw": {
+      "maxWTw": 1.17,
+      "maxHTw": 3.6
+    }
+  },
+  {
+    "id": "angle-l14-kitchen-conservatory-sink",
+    "name": "Conservatory Sink",
+    "level": 14,
+    "room": "kitchen",
+    "icon": "▤",
+    "price": 490,
+    "file": "level14__kitchen_conservatory_sink",
+    "back": true,
+    "desc": "A conservatory sink for washing up.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Wash up",
+      "need": "hygiene"
+    },
+    "grid": [
+      3,
+      1
+    ],
+    "draw": {
+      "maxWTw": 2.44,
+      "maxHTw": 3.2
+    }
+  },
+  {
+    "id": "angle-l14-kitchen-conservatory-stove",
+    "name": "Conservatory Stove",
+    "level": 14,
+    "room": "kitchen",
+    "icon": "♨",
+    "price": 550,
+    "file": "level14__kitchen_conservatory_stove",
+    "back": true,
+    "desc": "A conservatory stove for cooking up something lovely.",
+    "interaction": {
+      "kind": "skill",
+      "label": "Cook a meal",
+      "skillId": "cooking",
+      "skillName": "Cooking"
+    },
+    "grid": [
+      1,
+      1
+    ],
+    "draw": {
+      "maxWTw": 1.22,
+      "maxHTw": 2.2
+    }
+  },
+  {
+    "id": "angle-l14-kitchen-rose-teapot-shelf",
+    "name": "Rose Teapot Shelf",
+    "level": 14,
+    "room": "kitchen",
+    "icon": "▤",
+    "price": 300,
+    "file": "level14__kitchen_rose_teapot_shelf",
+    "back": false,
+    "desc": "A rose teapot shelf ready for tea.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Brew tea",
+      "need": "comfort"
+    },
+    "wall": [
+      2,
+      1
+    ]
+  },
+  {
+    "id": "angle-l14-kitchen-tea-table",
+    "name": "Tea Table",
+    "level": 14,
+    "room": "kitchen",
+    "icon": "▤",
+    "price": 450,
+    "file": "level14__kitchen_tea_table_front",
+    "back": false,
+    "desc": "A tea table laid for a shared meal.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Share a meal",
+      "need": "social"
+    },
+    "grid": [
+      2,
+      2
+    ],
+    "draw": {
+      "maxWTw": 2.44,
+      "maxHTw": 3.2
+    }
+  },
+  {
+    "id": "angle-l14-loungeroom-glasshouse-bookcase",
+    "name": "Glasshouse Bookcase",
+    "level": 14,
+    "room": "loungeroom",
+    "icon": "▤",
+    "price": 490,
+    "file": "level14__loungeroom_glasshouse_bookcase",
+    "back": true,
+    "desc": "A glasshouse bookcase of stories and trailing leaves.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Read a while",
+      "need": "fun"
+    },
+    "grid": [
+      2,
+      1
+    ],
+    "draw": {
+      "maxWTw": 1.46,
+      "maxHTw": 4.5
+    }
+  },
+  {
+    "id": "angle-l14-loungeroom-iron-armchair",
+    "name": "Iron Armchair",
+    "level": 14,
+    "room": "loungeroom",
+    "icon": "▰",
+    "price": 410,
+    "file": "level14__loungeroom_iron_armchair",
+    "back": true,
+    "desc": "A plump iron armchair to sink into.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Sit a while",
+      "need": "social"
+    },
+    "grid": [
+      1,
+      1
+    ],
+    "draw": {
+      "maxWTw": 1.22,
+      "maxHTw": 2.2
+    }
+  },
+  {
+    "id": "angle-l14-loungeroom-iron-loveseat",
+    "name": "Iron Loveseat",
+    "level": 14,
+    "room": "loungeroom",
+    "icon": "▰",
+    "price": 550,
+    "file": "level14__loungeroom_iron_loveseat",
+    "back": true,
+    "desc": "A cosy iron loveseat for two.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Sit a while",
+      "need": "social"
+    },
+    "grid": [
+      2,
+      1
+    ],
+    "draw": {
+      "maxWTw": 1.83,
+      "maxHTw": 2.4
+    }
+  },
+  {
+    "id": "angle-l14-loungeroom-lantern-floor-lamp",
+    "name": "Lantern Floor Lamp",
+    "level": 14,
+    "room": "loungeroom",
+    "icon": "✦",
+    "price": 310,
+    "file": "level14__loungeroom_lantern_floor_lamp",
+    "back": false,
+    "desc": "A tall lantern floor lamp with a warm, even glow.",
+    "interaction": {
+      "kind": "decor"
+    },
+    "grid": [
+      1,
+      1
+    ],
+    "draw": {
+      "maxWTw": 1.22,
+      "maxHTw": 1.68
+    }
+  },
+  {
+    "id": "angle-l14-loungeroom-rose-window",
+    "name": "Rose Window",
+    "level": 14,
+    "room": "loungeroom",
+    "icon": "▣",
+    "price": 300,
+    "file": "level14__loungeroom_rose_window",
+    "back": false,
+    "desc": "A rose window for the wall.",
+    "interaction": {
+      "kind": "decor"
+    },
+    "wall": [
+      2,
+      2
+    ]
+  },
+  {
+    "id": "angle-l14-loungeroom-terrarium-coffee-table",
+    "name": "Terrarium Coffee Table",
+    "level": 14,
+    "room": "loungeroom",
+    "icon": "▤",
+    "price": 300,
+    "file": "level14__loungeroom_terrarium_coffee_table_front",
+    "back": false,
+    "desc": "A low terrarium coffee table for cups and quiet talks.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Set down a cup",
+      "need": "social"
+    },
+    "grid": [
+      2,
+      1
+    ],
+    "draw": {
+      "maxWTw": 1.83,
+      "maxHTw": 2.2
+    }
+  },
+  {
+    "id": "angle-l15-bathroom-rococo-oval-mirror",
+    "name": "Rococo Oval Mirror",
+    "level": 15,
+    "room": "bathroom",
+    "icon": "▣",
+    "price": 310,
+    "file": "level15__bathroom_rococo_oval_mirror",
+    "back": false,
+    "desc": "A rococo oval mirror for the wall.",
+    "interaction": {
+      "kind": "decor"
+    },
+    "wall": [
+      1,
+      2
+    ]
+  },
+  {
+    "id": "angle-l15-bathroom-rococo-sink",
+    "name": "Rococo Sink",
+    "level": 15,
+    "room": "bathroom",
+    "icon": "▤",
+    "price": 500,
+    "file": "level15__bathroom_rococo_sink",
+    "back": true,
+    "desc": "A rococo sink for a quick wash.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Wash up",
+      "need": "hygiene"
+    },
+    "grid": [
+      2,
+      1
+    ],
+    "draw": {
+      "maxWTw": 1.65,
+      "maxHTw": 3.2
+    }
+  },
+  {
+    "id": "angle-l15-bathroom-rococo-toilet",
+    "name": "Rococo Toilet",
+    "level": 15,
+    "room": "bathroom",
+    "icon": "▤",
+    "price": 340,
+    "file": "level15__bathroom_rococo_toilet",
+    "back": true,
+    "desc": "A rococo toilet for the bathroom.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Use the toilet",
+      "need": "hygiene"
+    },
+    "grid": [
+      1,
+      1
+    ],
+    "draw": {
+      "maxWTw": 1.05,
+      "maxHTw": 2.2
+    }
+  },
+  {
+    "id": "angle-l15-bathroom-rococo-towel-bar",
+    "name": "Rococo Towel Bar",
+    "level": 15,
+    "room": "bathroom",
+    "icon": "▤",
+    "price": 310,
+    "file": "level15__bathroom_rococo_towel_bar",
+    "back": false,
+    "desc": "A rococo towel bar for a warm towel.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Take a warm towel",
+      "need": "hygiene"
+    },
+    "wall": [
+      2,
+      1
+    ]
+  },
+  {
+    "id": "angle-l15-bathroom-rococo-tub",
+    "name": "Rococo Tub",
+    "level": 15,
+    "room": "bathroom",
+    "icon": "◉",
+    "price": 820,
+    "file": "level15__bathroom_rococo_tub",
+    "back": true,
+    "desc": "A rococo tub deep enough for a long soak.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Have a soak",
+      "need": "hygiene"
+    },
+    "grid": [
+      2,
+      2
+    ],
+    "draw": {
+      "maxWTw": 2.2,
+      "maxHTw": 3.2
+    }
+  },
+  {
+    "id": "angle-l15-bathroom-rococo-vitrine",
+    "name": "Rococo Vitrine",
+    "level": 15,
+    "room": "bathroom",
+    "icon": "▤",
+    "price": 620,
+    "file": "level15__bathroom_rococo_vitrine",
+    "back": true,
+    "desc": "A glass rococo vitrine of towels and bottles.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Take a warm towel",
+      "need": "hygiene"
+    },
+    "grid": [
+      1,
+      1
+    ],
+    "draw": {
+      "maxWTw": 1,
+      "maxHTw": 3.4
+    }
+  },
+  {
+    "id": "angle-l15-bedroom-pearl-lamp",
+    "name": "Pearl Lamp",
+    "level": 15,
+    "room": "bedroom",
+    "icon": "✦",
+    "price": 300,
+    "file": "level15__bedroom_pearl_lamp",
+    "back": false,
+    "desc": "A little pearl lamp for the bedside.",
+    "interaction": {
+      "kind": "decor"
+    },
+    "grid": [
+      1,
+      1
+    ],
+    "draw": {
+      "maxWTw": 0.85,
+      "maxHTw": 1.35
+    }
+  },
+  {
+    "id": "angle-l15-bedroom-rococo-armoire",
+    "name": "Rococo Armoire",
+    "level": 15,
+    "room": "bedroom",
+    "icon": "▤",
+    "price": 700,
+    "file": "level15__bedroom_rococo_armoire",
+    "back": true,
+    "desc": "A rococo armoire for the outfits you love.",
+    "interaction": {
+      "kind": "dressup"
+    },
+    "grid": [
+      2,
+      1
+    ],
+    "draw": {
+      "maxWTw": 1.46,
+      "maxHTw": 4.2
+    }
+  },
+  {
+    "id": "angle-l15-bedroom-rococo-canopy-bed",
+    "name": "Rococo Canopy Bed",
+    "level": 15,
+    "room": "bedroom",
+    "icon": "▰",
+    "price": 820,
+    "file": "level15__bedroom_rococo_canopy_bed",
+    "back": true,
+    "desc": "A soft rococo canopy bed to curl up in.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Take a nap",
+      "need": "comfort"
+    },
+    "grid": [
+      2,
+      3
+    ],
+    "draw": {
+      "maxWTw": 2.44,
+      "maxHTw": 4.2
+    }
+  },
+  {
+    "id": "angle-l15-bedroom-rococo-commode",
+    "name": "Rococo Commode",
+    "level": 15,
+    "room": "bedroom",
+    "icon": "▤",
+    "price": 520,
+    "file": "level15__bedroom_rococo_commode",
+    "back": true,
+    "desc": "A rococo commode of little drawers.",
+    "interaction": {
+      "kind": "dressup"
+    },
+    "grid": [
+      2,
+      1
+    ],
+    "draw": {
+      "maxWTw": 1.4,
+      "maxHTw": 2.4
+    }
+  },
+  {
+    "id": "angle-l15-bedroom-rococo-portrait",
+    "name": "Rococo Portrait",
+    "level": 15,
+    "room": "bedroom",
+    "icon": "▣",
+    "price": 320,
+    "file": "level15__bedroom_rococo_portrait",
+    "back": false,
+    "desc": "A rococo portrait for the wall.",
+    "interaction": {
+      "kind": "decor"
+    },
+    "wall": [
+      2,
+      2
+    ]
+  },
+  {
+    "id": "angle-l15-bedroom-rococo-vanity",
+    "name": "Rococo Vanity",
+    "level": 15,
+    "room": "bedroom",
+    "icon": "▣",
+    "price": 560,
+    "file": "level15__bedroom_rococo_vanity",
+    "back": true,
+    "desc": "A rococo vanity with a mirror for getting ready.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Do your makeup",
+      "need": "hygiene"
+    },
+    "grid": [
+      2,
+      1
+    ],
+    "draw": {
+      "maxWTw": 1.55,
+      "maxHTw": 3.6
+    }
+  },
+  {
+    "id": "angle-l15-kitchen-rococo-banquet-table",
+    "name": "Rococo Banquet Table",
+    "level": 15,
+    "room": "kitchen",
+    "icon": "▤",
+    "price": 480,
+    "file": "level15__kitchen_rococo_banquet_table",
+    "back": true,
+    "desc": "A rococo banquet table laid for a shared meal.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Share a meal",
+      "need": "social"
+    },
+    "grid": [
+      2,
+      2
+    ],
+    "draw": {
+      "maxWTw": 2.44,
+      "maxHTw": 3.2
+    }
+  },
+  {
+    "id": "angle-l15-kitchen-rococo-fridge",
+    "name": "Rococo Fridge",
+    "level": 15,
+    "room": "kitchen",
+    "icon": "▤",
+    "price": 540,
+    "file": "level15__kitchen_rococo_fridge",
+    "back": true,
+    "desc": "A rococo fridge with room for something sweet.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Grab a treat",
+      "need": "fun"
+    },
+    "grid": [
+      1,
+      2
+    ],
+    "draw": {
+      "maxWTw": 1.17,
+      "maxHTw": 3.6
+    }
+  },
+  {
+    "id": "angle-l15-kitchen-rococo-macaron-shelf",
+    "name": "Rococo Macaron Shelf",
+    "level": 15,
+    "room": "kitchen",
+    "icon": "▤",
+    "price": 330,
+    "file": "level15__kitchen_rococo_macaron_shelf",
+    "back": false,
+    "desc": "A rococo macaron shelf of little sweets.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Pick a sweet",
+      "need": "fun"
+    },
+    "wall": [
+      2,
+      1
+    ]
+  },
+  {
+    "id": "angle-l15-kitchen-rococo-sink",
+    "name": "Rococo Sink",
+    "level": 15,
+    "room": "kitchen",
+    "icon": "▤",
+    "price": 520,
+    "file": "level15__kitchen_rococo_sink",
+    "back": true,
+    "desc": "A rococo sink for washing up.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Wash up",
+      "need": "hygiene"
+    },
+    "grid": [
+      3,
+      1
+    ],
+    "draw": {
+      "maxWTw": 2.44,
+      "maxHTw": 3.2
+    }
+  },
+  {
+    "id": "angle-l15-kitchen-rococo-stove",
+    "name": "Rococo Stove",
+    "level": 15,
+    "room": "kitchen",
+    "icon": "♨",
+    "price": 580,
+    "file": "level15__kitchen_rococo_stove",
+    "back": true,
+    "desc": "A rococo stove for cooking up something lovely.",
+    "interaction": {
+      "kind": "skill",
+      "label": "Cook a meal",
+      "skillId": "cooking",
+      "skillName": "Cooking"
+    },
+    "grid": [
+      1,
+      1
+    ],
+    "draw": {
+      "maxWTw": 1.22,
+      "maxHTw": 2.2
+    }
+  },
+  {
+    "id": "angle-l15-loungeroom-pastoral-painting",
+    "name": "Pastoral Painting",
+    "level": 15,
+    "room": "loungeroom",
+    "icon": "▣",
+    "price": 320,
+    "file": "level15__loungeroom_pastoral_painting",
+    "back": false,
+    "desc": "A pastoral painting for the wall.",
+    "interaction": {
+      "kind": "decor"
+    },
+    "wall": [
+      2,
+      2
+    ]
+  },
+  {
+    "id": "angle-l15-loungeroom-pearl-floor-lamp",
+    "name": "Pearl Floor Lamp",
+    "level": 15,
+    "room": "loungeroom",
+    "icon": "✦",
+    "price": 330,
+    "file": "level15__loungeroom_pearl_floor_lamp",
+    "back": false,
+    "desc": "A tall pearl floor lamp with a warm, even glow.",
+    "interaction": {
+      "kind": "decor"
+    },
+    "grid": [
+      1,
+      1
+    ],
+    "draw": {
+      "maxWTw": 1.22,
+      "maxHTw": 1.68
+    }
+  },
+  {
+    "id": "angle-l15-loungeroom-rococo-armchair",
+    "name": "Rococo Armchair",
+    "level": 15,
+    "room": "loungeroom",
+    "icon": "▰",
+    "price": 440,
+    "file": "level15__loungeroom_rococo_armchair",
+    "back": true,
+    "desc": "A plump rococo armchair to sink into.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Sit a while",
+      "need": "social"
+    },
+    "grid": [
+      1,
+      1
+    ],
+    "draw": {
+      "maxWTw": 1.22,
+      "maxHTw": 2.2
+    }
+  },
+  {
+    "id": "angle-l15-loungeroom-rococo-canape",
+    "name": "Rococo Canape",
+    "level": 15,
+    "room": "loungeroom",
+    "icon": "▰",
+    "price": 720,
+    "file": "level15__loungeroom_rococo_canape",
+    "back": true,
+    "desc": "A long rococo canape with room to share.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Sit a while",
+      "need": "social"
+    },
+    "grid": [
+      3,
+      1
+    ],
+    "draw": {
+      "maxWTw": 2.1,
+      "maxHTw": 2.6
+    }
+  },
+  {
+    "id": "angle-l15-loungeroom-rococo-coffee-table",
+    "name": "Rococo Coffee Table",
+    "level": 15,
+    "room": "loungeroom",
+    "icon": "▤",
+    "price": 320,
+    "file": "level15__loungeroom_rococo_coffee_table",
+    "back": true,
+    "desc": "A low rococo coffee table for cups and quiet talks.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Set down a cup",
+      "need": "social"
+    },
+    "grid": [
+      2,
+      1
+    ],
+    "draw": {
+      "maxWTw": 1.83,
+      "maxHTw": 2.2
+    }
+  },
+  {
+    "id": "angle-l15-loungeroom-rococo-credenza",
+    "name": "Rococo Credenza",
+    "level": 15,
+    "room": "loungeroom",
+    "icon": "▤",
+    "price": 680,
+    "file": "level15__loungeroom_rococo_credenza",
+    "back": true,
+    "desc": "A long rococo credenza with a mirror above it.",
+    "interaction": {
+      "kind": "decor"
+    },
+    "grid": [
+      3,
+      1
+    ],
+    "draw": {
+      "maxWTw": 2.35,
+      "maxHTw": 4.2
+    }
   }
 ];
 
