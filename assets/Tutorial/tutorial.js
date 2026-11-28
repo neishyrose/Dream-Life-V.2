@@ -621,6 +621,9 @@ const Tutorial = (() => {
 
   function showStep(index) {
     if (!S) return;
+    // Character creation continues straight from the intro to the Save avatar
+    // prompt. The old hairstyle-selection cards are intentionally skipped.
+    if (index === 3 || index === 4) index = 5;
     step = Math.max(0, Math.min(STEPS.length - 1, index));
     waiting = !!STEPS[step].wait;
     S.tutorialStep = step;
