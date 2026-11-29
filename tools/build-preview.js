@@ -1,9 +1,10 @@
 // Builds the published site into dist/.
 //
 // The game is plain files, so this is almost a straight copy. The one real job is
-// size: the art comes to about 105 MB and a published site is capped at 100, so
-// the few sheets that are far larger than anything they are ever drawn at are
-// scaled down first. Every other file is copied byte for byte.
+// size: the art comes to about 260 MB and a published site is capped at 100, so
+// every picture that is kept far larger than it is ever drawn at is scaled down
+// on the way in, file by file and folder by folder. Every other file is copied
+// byte for byte, so the site cannot fail to upload for want of room.
 //
 // PNG work uses Node's own zlib rather than an npm package, so the build cannot
 // fail for want of a dependency.
@@ -26,14 +27,52 @@ const SCALE = [
   ['assets/Button Icons/Keyboard iphone numbers.png', 1200],
   ['assets/Button Icons/Keyboard iphone emojis.png', 1200],
   ['assets/Button Icons/Back settings and save buttons.png', 800],
+  // The pictures that sit on their own at the top of assets: the pets, the card
+  // frame, the room and its icons, and the two stills. Each is drawn inside the
+  // console or on a card, never at the size it is kept.
+  ['assets/Golden retriever Dog.png', 700],
+  ['assets/White Maltese Dog.png', 700],
+  ['assets/White Cat.png', 700],
+  ['assets/Brown Cat.png', 700],
+  ['assets/Black Cat.png', 700],
+  ['assets/Black Sausage Dog.png', 700],
+  ['assets/Basic Room.png', 1000],
+  ['assets/Furni Multi Angles.png', 1000],
+  ['assets/Room Icons.png', 700],
+  ['assets/Icons 2.png', 700],
+  ['assets/Pets icons.png', 700],
+  ['assets/Card Frame.png', 700],
+  ['assets/Card Frame Incomplete.png', 700],
+  ['assets/Check Mark and Cross Mark.png', 700],
+  // The slip is drawn at about 420 px across but carries printed text inside its
+  // own boxes, so it is kept at its native width.
+  ['assets/pastel_paycheck.png', 1258],
+  ['assets/Gift box image still.png', 700],
+  ['assets/2X multiplier Still image.png', 700],
+  ['assets/IMG_0629.png', 1000],
+  ['assets/IMG_0691.png', 512],
 ];
 
-// The wall and floor coverings are the bulk of the art: thirty sheets at about
-// 2260 px wide, each drawn into a room that is never more than about 400 px
-// across. Halving them is the difference between a site that fits and one that
-// does not, and nothing on screen changes.
-const SURFACE_DIR = 'assets/Walls and Floors';
-const SURFACE_WIDTH = 1132;
+// Whole folders whose art is kept far larger than it is drawn: everything in
+// them that is wider than the width given is scaled to it. The console shell is
+// drawn at about 500 px across, a room piece at about 200, a jar at about 100,
+// a charm or a flower at about 40, so these still leave more detail than a phone
+// screen can show. The walls and floors are the bulk of the art: thirty sheets
+// at about 2260 px, each drawn into a room never more than about 400 px across.
+const FOLDER_SCALE = [
+  ['assets/console', 768],
+  ['assets/Furniture', 900],
+  ['assets/Card Outfits', 700],
+  ['assets/Avatars', 760],
+  ['assets/Charms', 320],
+  ['assets/Flowers', 320],
+  ['assets/mood-jars', 450],
+  ['assets/star-jar', 450],
+  ['assets/streaks', 640],
+  ['assets/Hobby Items', 760],
+  ['assets/Button Icons', 640],
+  ['assets/Walls and Floors', 800],
+];
 
 function copyTree(from, to) {
   fs.mkdirSync(to, { recursive: true });
@@ -144,7 +183,10 @@ function writeRgbaPng(file, width, height, rgba) {
   fs.writeFileSync(file, Buffer.concat([
     Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
     chunk('IHDR', ihdr),
-    chunk('IDAT', zlib.deflateSync(raw, { level: 9 })),
+    // Level 6 rather than 9: a file comes out a few per cent larger and the
+    // build runs several times faster, which is what keeps a preview with more
+    // than a thousand pictures in it from sitting there and timing out.
+    chunk('IDAT', zlib.deflateSync(raw, { level: 6 })),
     chunk('IEND', Buffer.alloc(0)),
   ]));
 }
@@ -223,6 +265,55 @@ function downscale(file, targetWidth) {
   return before - fs.statSync(file).size;
 }
 
+// A picture's width, read from its header without inflating it, so a folder of
+// hundreds of sheets can be looked over quickly and only the ones worth cutting
+// are ever decoded.
+function pngWidth(file) {
+  const handle = fs.openSync(file, 'r');
+  try {
+    const head = Buffer.alloc(24);
+    fs.readSync(handle, head, 0, 24, 0);
+    return head.readUInt32BE(16);
+  } finally {
+    fs.closeSync(handle);
+  }
+}
+
+// Under this size a cut picture saves almost nothing and only costs time.
+const SCALE_MIN_BYTES = 160 * 1024;
+
+// Every .png under a folder, one at a time, so a whole group of art can be cut
+// to a width without listing each file. The scale call is the build's own, which
+// keeps the running total and leaves alone anything it cannot re-encode.
+function scaleFolder(dir, width, scaleOne) {
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const file = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      scaleFolder(file, width, scaleOne);
+      continue;
+    }
+    if (!entry.isFile() || !entry.name.toLowerCase().endsWith('.png')) continue;
+    if (fs.statSync(file).size < SCALE_MIN_BYTES) continue;
+    try {
+      if (pngWidth(file) <= width * 1.05) continue;
+    } catch (error) {
+      // A sheet whose header will not read is left as it is.
+      continue;
+    }
+    scaleOne(file, width);
+  }
+}
+
+function folderSize(dir) {
+  let total = 0;
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const file = path.join(dir, entry.name);
+    if (entry.isDirectory()) total += folderSize(file);
+    else if (entry.isFile()) total += fs.statSync(file).size;
+  }
+  return total;
+}
+
 function main() {
   fs.rmSync(OUT, { recursive: true, force: true });
   copyTree(ROOT, OUT);
@@ -249,15 +340,16 @@ function main() {
     scaleOne(file, width);
   }
 
-  const surfaces = path.join(OUT, SURFACE_DIR);
-  if (fs.existsSync(surfaces)) {
-    for (const name of fs.readdirSync(surfaces)) {
-      if (!name.toLowerCase().endsWith('.png')) continue;
-      scaleOne(path.join(surfaces, name), SURFACE_WIDTH);
-    }
+  for (const [folder, width] of FOLDER_SCALE) {
+    const dir = path.join(OUT, folder);
+    if (!fs.existsSync(dir)) continue;
+    scaleFolder(dir, width, scaleOne);
   }
 
+  const size = folderSize(OUT);
   console.log('total saved: ' + (saved / 1048576).toFixed(1) + ' MB');
+  console.log('site size: ' + (size / 1048576).toFixed(1) + ' MB');
+  if (size > 100 * 1048576) console.log('over the 100 MB a published site may be');
 }
 
 main();

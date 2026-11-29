@@ -3355,13 +3355,23 @@ body.tutorial-locked #topbar,
 body.tutorial-locked #addtask,
 body.tutorial-locked #leavework,
 body.tutorial-locked .task-category-tabs,
-body.tutorial-locked #taskform,
 body.tutorial-locked #dressitems,
 body.tutorial-locked #collection-tabs,
 body.tutorial-locked #console-back,
 body.tutorial-locked #console-gear,
 body.tutorial-locked #console-save {
   opacity: 0.45;
+  pointer-events: none;
+}
+/* The new-task form is what several steps are talking about, so it is never
+   faded out: only its presses are held back. */
+body.tutorial-locked #taskform {
+  pointer-events: none;
+}
+/* A step on the task screens keeps the whole row of room keys lit, so the key
+   it asks for is not the one bright thing in a faded row. */
+body.tutorial-locked.tutorial-keep-nav #topbar {
+  opacity: 1;
   pointer-events: none;
 }
 body.tutorial-locked #popup .pact {

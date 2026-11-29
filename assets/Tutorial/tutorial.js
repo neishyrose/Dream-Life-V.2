@@ -570,6 +570,33 @@ const Tutorial = (() => {
     return centreOf(document.querySelector(spec.selector));
   }
 
+  // The console's screens scroll, and the task form is taller than the screen
+  // it sits in: a control a step asks for is scrolled to the middle of that
+  // screen, so it is never half under the edge or hidden behind the dialogue.
+  function centreTarget(s) {
+    const selector = s.target || (s.cursor && s.cursor.selector) || '';
+    if (!selector) return;
+    const el = document.querySelector(selector);
+    if (!el) return;
+    let box = el.parentElement;
+    while (box && box !== document.body) {
+      const style = window.getComputedStyle(box);
+      const scrolls = /(auto|scroll)/.test(style.overflowY || '');
+      if (scrolls && box.scrollHeight > box.clientHeight + 4) break;
+      box = box.parentElement;
+    }
+    if (!box || box === document.body) return;
+    const boxRect = box.getBoundingClientRect();
+    const rect = el.getBoundingClientRect();
+    // A control that is already fully on show stays where it is; only one that
+    // is cut off or hidden is brought up, so no screen is scrolled for nothing.
+    if (rect.top >= boxRect.top + 8 && rect.bottom <= boxRect.top + box.clientHeight - 8) return;
+    const middle = boxRect.top + box.clientHeight / 2;
+    const delta = (rect.top + rect.height / 2) - middle;
+    if (Math.abs(delta) < 6) return;
+    box.scrollTop += delta;
+  }
+
   function showCursor(s) {
     hideCursor();
     if (s.target) mark(document.querySelector(s.target));
@@ -599,6 +626,7 @@ const Tutorial = (() => {
 
   function unlock() {
     document.body.classList.remove('tutorial-locked');
+    document.body.classList.remove('tutorial-keep-nav');
   }
 
   /* ---------------- moving through the steps ---------------- */
@@ -644,8 +672,14 @@ const Tutorial = (() => {
     showCard(s);
     if (s.lock) lock();
     else unlock();
+    // The row of room keys is how the player reaches the task screen, so it is
+    // never faded while the task screens are up: only its presses are held.
+    document.body.classList.toggle('tutorial-keep-nav', currentScreen === 'tasks');
     setTimeout(() => {
       if (step < 0 || STEPS[step] !== s) return;
+      // A control a step asks for is brought to the middle of its own
+      // scrolling screen first, so the hand points at it where it is on show.
+      centreTarget(s);
       showCursor(s);
       if (s.highlightPopup) placeUnderPopup();
     }, 120);

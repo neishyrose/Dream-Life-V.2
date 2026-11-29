@@ -2299,6 +2299,9 @@ function normalizeState() {
       baseCoins: Math.max(0, Number(S.pendingWorkPayout.baseCoins) || Number(S.pendingWorkPayout.coins) || 0),
       coinAwards: Array.isArray(S.pendingWorkPayout.coinAwards) ? S.pendingWorkPayout.coinAwards : [],
       xp: Math.max(0, Math.floor(Number(S.pendingWorkPayout.xp) || 0)),
+      // The day the shift was worked, so the slip keeps its own date across a
+      // reload; a save from before slips had dates falls back to today.
+      at: Number.isFinite(Number(S.pendingWorkPayout.at)) ? Number(S.pendingWorkPayout.at) : null,
     } : null;
 }
 function save() {
@@ -12723,6 +12726,9 @@ function completeWork(leaveEarly) {
     baseCoins: coinAward.baseCoins,
     coinAwards: coinAward.baseCoins > 0 ? [coinAward] : [],
     xp: xpEarned,
+    // The day the shift was worked, so a slip still waiting to be collected
+    // carries its own date rather than the day it is opened.
+    at: Date.now(),
   };
   currentScreen = 'room';
   save();
@@ -12739,9 +12745,12 @@ function completeWork(leaveEarly) {
   return earned;
 }
 
-// The paycheck art is cut out of its green screen when the sheet loads, so the
-// slip is painted onto a canvas at the element's real size rather than shown as
-// a raw picture with a green field around it.
+// The paycheck art is cut out already, so the slip is painted onto a canvas at
+// the element's real size, with the date, the player's name and the coins
+// written into its printed boxes.
+const PAYCHECK_ART = { width: 1258, height: 576 };
+const PAYCHECK_INK = '#2f2438';
+
 function drawWorkPaycheck() {
   const canvas = $('#work-paycheck-image');
   if (!canvas) return;
@@ -12769,9 +12778,55 @@ function drawWorkPaycheck() {
   const scale = Math.min(width / sourceW, height / sourceH);
   const drawWidth = sourceW * scale;
   const drawHeight = sourceH * scale;
+  const drawX = (width - drawWidth) / 2;
+  const drawY = (height - drawHeight) / 2;
   context.imageSmoothingEnabled = true;
-  context.drawImage(art, sourceX, sourceY, sourceW, sourceH,
-    (width - drawWidth) / 2, (height - drawHeight) / 2, drawWidth, drawHeight);
+  context.drawImage(art, sourceX, sourceY, sourceW, sourceH, drawX, drawY, drawWidth, drawHeight);
+
+  // The slip's three printed boxes, in the art's own 1258 x 576 pixels, and
+  // what goes in each. Each box is mapped through the same fit as the art, so
+  // the words sit inside the printed lines at whatever size the dialog draws.
+  const payout = typeof S !== 'undefined' && S ? S.pendingWorkPayout : null;
+  const coins = payout ? Math.max(0, Math.floor(Number(payout.coins) || 0)) : 0;
+  const when = payout && Number(payout.at) ? new Date(Number(payout.at)) : new Date();
+  const day = String(when.getDate()).padStart(2, '0');
+  const month = String(when.getMonth() + 1).padStart(2, '0');
+  const name = (typeof S !== 'undefined' && S && S.name) ? S.name : 'Guest';
+  const boxes = [
+    { x: 968, y: 130, w: 176, h: 35, align: 'center', text: day + '/' + month + '/' + when.getFullYear() },
+    { x: 251, y: 232, w: 550, h: 44, align: 'left', text: name },
+    { x: 929, y: 229, w: 208, h: 61, align: 'center', text: coins > 0 ? String(coins) : '' },
+  ];
+  const metaX = meta && Number.isFinite(meta.mx) ? meta.mx : 0;
+  const metaY = meta && Number.isFinite(meta.my) ? meta.my : 0;
+  const metaW = meta && meta.mw ? meta.mw : 1;
+  const metaH = meta && meta.mh ? meta.mh : 1;
+  // One art pixel in canvas points: the fitted rectangle is the crop's content
+  // box, so both axes share the same factor.
+  const unitX = drawWidth / (metaW * PAYCHECK_ART.width);
+  const unitY = drawHeight / (metaH * PAYCHECK_ART.height);
+  context.fillStyle = PAYCHECK_INK;
+  context.textBaseline = 'middle';
+  boxes.forEach((box) => {
+    if (!box.text) return;
+    const left = drawX + (((box.x / PAYCHECK_ART.width) - metaX) / metaW) * drawWidth;
+    const top = drawY + (((box.y / PAYCHECK_ART.height) - metaY) / metaH) * drawHeight;
+    const boxWidth = box.w * unitX;
+    const boxHeight = box.h * unitY;
+    // The slip is printed in a pixel font, so the size is a whole number of
+    // points, and a long name is shrunk to fit its line rather than clipped.
+    let size = Math.max(6, Math.floor(boxHeight * 0.66));
+    const room = Math.max(1, boxWidth - size * 0.5);
+    context.font = size + 'px PixeloidSans, sans-serif';
+    const measured = context.measureText(box.text).width;
+    if (measured > room) {
+      size = Math.max(5, Math.floor(size * (room / measured)));
+      context.font = size + 'px PixeloidSans, sans-serif';
+    }
+    context.textAlign = box.align === 'left' ? 'left' : 'center';
+    const textX = box.align === 'left' ? left + size * 0.3 : left + boxWidth / 2;
+    context.fillText(box.text, textX, top + boxHeight / 2);
+  });
 }
 
 function showWorkPayout() {
@@ -12848,6 +12903,13 @@ function initWorkPayout() {
     if (!backdrop.classList.contains('hidden') && !paycheck.classList.contains('hidden')) drawWorkPaycheck();
   });
   drawWorkPaycheck();
+  // The slip is printed in the game's own pixel font, which may still be on its
+  // way the first time the dialog opens: it is painted again once fonts are ready.
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => {
+      if (!backdrop.classList.contains('hidden') && !paycheck.classList.contains('hidden')) drawWorkPaycheck();
+    });
+  }
 }
 
 function playWorkAlarm(soundId) {
