@@ -461,7 +461,7 @@ const ASSET_FILES = {
   amethystDress: 'assets/Card Outfits/Amethyst dress.png',
   cardFrame: 'assets/Card Frame.png',
   cardFrameIncomplete: 'assets/Card Frame Incomplete.png',
-  paycheck: 'assets/Paycheck.png',
+  paycheck: 'assets/pastel_paycheck.png',
   petCatBlack: 'assets/Black Cat.png',
   petCatBrown: 'assets/Brown Cat.png',
   petCatWhite: 'assets/White Cat.png',
@@ -651,11 +651,11 @@ const ASSET_CROPS = {
   // inner window plus any green left in the edges.
   cardFrame: { img: 'cardFrame', x: 0, y: 0, w: 1, h: 1, maxSide: 900, removeGreen: true, despillGreen: true, removeGreenTolerance: 55, removeGreenMinimum: 130 },
   cardFrameIncomplete: { img: 'cardFrameIncomplete', x: 0, y: 0, w: 1, h: 1, maxSide: 900, removeGreen: true, despillGreen: true, removeGreenTolerance: 55, removeGreenMinimum: 130 },
-  // The paycheck is shot on the same bright green screen. The flood fill clears
-  // the backdrop around the slip, removeGreen takes any green the fill cannot
-  // reach, and despillGreen pulls the green cast off the anti-aliased edge so
-  // the paper keeps a clean outline instead of a green fringe.
-  paycheck: { img: 'paycheck', x: 0, y: 0, w: 1, h: 1, maxSide: 900, removeGreen: true, despillGreen: true, removeGreenTolerance: 55, removeGreenMinimum: 130, trimToMainBounds: true, preserveBounds: true, preserveComponents: true },
+  // The paycheck is a cut-out already: real transparency right to the scalloped
+  // edge, so nothing is keyed. It is kept whole and only scaled, and drawn onto
+  // the payout canvas by drawWorkPaycheck, which writes the date, the name and
+  // the coins into the slip's own printed boxes.
+  paycheck: { img: 'paycheck', x: 0, y: 0, w: 1, h: 1, maxSide: 1258, skipBackgroundRemoval: true, preserveBounds: true, preserveComponents: true },
   'avatar-developers-oh-no-face': { img: 'developerOhNoFace', x: 0, y: 0, w: 1, h: 1, maxSide: 700, enclosedKey: true, enclosedKeyTolerance: 220, removeGreen: true, removeGreenTolerance: 15, removeGreenMinimum: 60, preserveBounds: true, preserveComponents: true },
   'angle-arcade-machine-front': { img: 'arcadeMachineFront', x: 0, y: 0, w: 1, h: 1, maxSide: 900, enclosedKey: true, preserveComponents: true },
   'angle-arcade-machine-back': { img: 'arcadeMachineBack', x: 0, y: 0, w: 1, h: 1, maxSide: 900, enclosedKey: true, preserveComponents: true },

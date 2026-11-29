@@ -44,7 +44,9 @@ const SCALE = [
   ['assets/Card Frame.png', 700],
   ['assets/Card Frame Incomplete.png', 700],
   ['assets/Check Mark and Cross Mark.png', 700],
-  ['assets/Paycheck.png', 700],
+  // The slip is drawn at about 420 px across but carries printed text inside its
+  // own boxes, so it is kept at its native width.
+  ['assets/pastel_paycheck.png', 1258],
   ['assets/Gift box image still.png', 700],
   ['assets/2X multiplier Still image.png', 700],
   ['assets/IMG_0629.png', 1000],
