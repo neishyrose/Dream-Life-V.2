@@ -357,6 +357,33 @@ const ASSET_FILES = {
   level2PinkHeels: 'assets/Clothes/Level 2 Clothing/Pink heels shoes.png',
   level2PurpleDress: 'assets/Clothes/Level 2 Clothing/Purple dress for level 2 .png',
   level2GreenBalletShoes: 'assets/Card Outfits/Green ballet shoes.png',
+  // The casual level 2 tops and jackets: each is drawn on the same 462 x 1000
+  // avatar frame as the dresses, with a square shop picture beside it for the
+  // shop and wardrobe tiles. The set skips number five, so it is twelve pieces.
+  casualTankBow: 'assets/Clothes/Level 2 Clothing/01_pastel_ribbed_tank_bow.png',
+  casualTankBowThumb: 'assets/Clothes/Level 2 Clothing/01_pastel_ribbed_tank_bow_thumb.png',
+  casualBabydollBlouse: 'assets/Clothes/Level 2 Clothing/02_buttercream_babydoll_blouse.png',
+  casualBabydollBlouseThumb: 'assets/Clothes/Level 2 Clothing/02_buttercream_babydoll_blouse_thumb.png',
+  casualSageBabyTee: 'assets/Clothes/Level 2 Clothing/03_sage_striped_baby_tee.png',
+  casualSageBabyTeeThumb: 'assets/Clothes/Level 2 Clothing/03_sage_striped_baby_tee_thumb.png',
+  casualOffShoulderKnit: 'assets/Clothes/Level 2 Clothing/04_lavender_offshoulder_knit.png',
+  casualOffShoulderKnitThumb: 'assets/Clothes/Level 2 Clothing/04_lavender_offshoulder_knit_thumb.png',
+  casualBerryHoodie: 'assets/Clothes/Level 2 Clothing/06_cropped_berry_zip_hoodie.png',
+  casualBerryHoodieThumb: 'assets/Clothes/Level 2 Clothing/06_cropped_berry_zip_hoodie_thumb.png',
+  casualSweetHeartTee: 'assets/Clothes/Level 2 Clothing/07_sweet_heart_pastel_tee.png',
+  casualSweetHeartTeeThumb: 'assets/Clothes/Level 2 Clothing/07_sweet_heart_pastel_tee_thumb.png',
+  casualCloudHoodie: 'assets/Clothes/Level 2 Clothing/08_cloud_sky_pullover_hoodie.png',
+  casualCloudHoodieThumb: 'assets/Clothes/Level 2 Clothing/08_cloud_sky_pullover_hoodie_thumb.png',
+  casualCacaoHoodie: 'assets/Clothes/Level 2 Clothing/09_cacao_cream_raglan_hoodie.png',
+  casualCacaoHoodieThumb: 'assets/Clothes/Level 2 Clothing/09_cacao_cream_raglan_hoodie_thumb.png',
+  casualDenimJacket: 'assets/Clothes/Level 2 Clothing/10_cropped_denim_open_jacket.png',
+  casualDenimJacketThumb: 'assets/Clothes/Level 2 Clothing/10_cropped_denim_open_jacket_thumb.png',
+  casualMotoJacket: 'assets/Clothes/Level 2 Clothing/11_charcoal_leather_open_moto.png',
+  casualMotoJacketThumb: 'assets/Clothes/Level 2 Clothing/11_charcoal_leather_open_moto_thumb.png',
+  casualFluffyCardigan: 'assets/Clothes/Level 2 Clothing/12_blush_fluffy_open_cardigan.png',
+  casualFluffyCardiganThumb: 'assets/Clothes/Level 2 Clothing/12_blush_fluffy_open_cardigan_thumb.png',
+  casualFlannelShacket: 'assets/Clothes/Level 2 Clothing/13_plaid_flannel_open_shacket.png',
+  casualFlannelShacketThumb: 'assets/Clothes/Level 2 Clothing/13_plaid_flannel_open_shacket_thumb.png',
   // The level 3 wardrobe, drawn at 462 x 1000: the same avatar frame as the
   // other dresses, at a smaller size.
   level3Hydrangea: 'assets/Clothes/Level 3 Clothing/24_hydrangea.png',
@@ -706,6 +733,36 @@ const ASSET_CROPS = {
   'cloth-green-ballet-shoes': { img: 'level2GreenBalletShoes', x: 0, y: 0, w: 1, h: 1, maxSide: 700, floodFillTolerance: 150, floodFillColorTolerance: 90, removeEnclosedBg: true, enclosedBgTolerance: 28, removeStrongMagenta: true, skipNeonScreenKey: true, trimToMainBounds: true, trimMinComponentRatio: 0.15, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
   'cloth-pink-heels': { img: 'level2PinkHeels', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, removeGreen: true, removeGreenTolerance: 15, removeGreenMinimum: 60, despillGreen: true, edgeGreenCleanup: true, edgeGreenKeyStrength: 200, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
   'cloth-purple-dress': { img: 'level2PurpleDress', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, removeGreen: true, removeGreenTolerance: 15, removeGreenMinimum: 60, despillGreen: true, edgeGreenCleanup: true, edgeGreenKeyStrength: 200, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  // The casual tops and jackets, cut out on the same 462 x 1000 frame as the
+  // dresses. Whatever backdrop the export carries is left to the loader, which
+  // keys an opaque one from the border and leaves real transparency alone; the
+  // green and magenta screen passes stay off so the sage and lavender cloth
+  // keeps its colour. Each one's square picture is the tile art, kept whole so
+  // the shop and wardrobe thumbnails hug the garment.
+  'cloth-pastel-ribbed-tank': { img: 'casualTankBow', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipNeonScreenKey: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  'cloth-pastel-ribbed-tank-thumbnail': { img: 'casualTankBowThumb', x: 0, y: 0, w: 1, h: 1, maxSide: 512, skipNeonScreenKey: true, preserveBounds: true, preserveComponents: true },
+  'cloth-buttercream-babydoll-blouse': { img: 'casualBabydollBlouse', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipNeonScreenKey: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  'cloth-buttercream-babydoll-blouse-thumbnail': { img: 'casualBabydollBlouseThumb', x: 0, y: 0, w: 1, h: 1, maxSide: 512, skipNeonScreenKey: true, preserveBounds: true, preserveComponents: true },
+  'cloth-sage-striped-baby-tee': { img: 'casualSageBabyTee', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipNeonScreenKey: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  'cloth-sage-striped-baby-tee-thumbnail': { img: 'casualSageBabyTeeThumb', x: 0, y: 0, w: 1, h: 1, maxSide: 512, skipNeonScreenKey: true, preserveBounds: true, preserveComponents: true },
+  'cloth-lavender-off-shoulder-knit': { img: 'casualOffShoulderKnit', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipNeonScreenKey: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  'cloth-lavender-off-shoulder-knit-thumbnail': { img: 'casualOffShoulderKnitThumb', x: 0, y: 0, w: 1, h: 1, maxSide: 512, skipNeonScreenKey: true, preserveBounds: true, preserveComponents: true },
+  'cloth-berry-zip-hoodie': { img: 'casualBerryHoodie', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipNeonScreenKey: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  'cloth-berry-zip-hoodie-thumbnail': { img: 'casualBerryHoodieThumb', x: 0, y: 0, w: 1, h: 1, maxSide: 512, skipNeonScreenKey: true, preserveBounds: true, preserveComponents: true },
+  'cloth-sweet-heart-tee': { img: 'casualSweetHeartTee', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipNeonScreenKey: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  'cloth-sweet-heart-tee-thumbnail': { img: 'casualSweetHeartTeeThumb', x: 0, y: 0, w: 1, h: 1, maxSide: 512, skipNeonScreenKey: true, preserveBounds: true, preserveComponents: true },
+  'cloth-cloud-sky-hoodie': { img: 'casualCloudHoodie', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipNeonScreenKey: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  'cloth-cloud-sky-hoodie-thumbnail': { img: 'casualCloudHoodieThumb', x: 0, y: 0, w: 1, h: 1, maxSide: 512, skipNeonScreenKey: true, preserveBounds: true, preserveComponents: true },
+  'cloth-cacao-raglan-hoodie': { img: 'casualCacaoHoodie', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipNeonScreenKey: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  'cloth-cacao-raglan-hoodie-thumbnail': { img: 'casualCacaoHoodieThumb', x: 0, y: 0, w: 1, h: 1, maxSide: 512, skipNeonScreenKey: true, preserveBounds: true, preserveComponents: true },
+  'cloth-cropped-denim-jacket': { img: 'casualDenimJacket', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipNeonScreenKey: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  'cloth-cropped-denim-jacket-thumbnail': { img: 'casualDenimJacketThumb', x: 0, y: 0, w: 1, h: 1, maxSide: 512, skipNeonScreenKey: true, preserveBounds: true, preserveComponents: true },
+  'cloth-charcoal-moto-jacket': { img: 'casualMotoJacket', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipNeonScreenKey: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  'cloth-charcoal-moto-jacket-thumbnail': { img: 'casualMotoJacketThumb', x: 0, y: 0, w: 1, h: 1, maxSide: 512, skipNeonScreenKey: true, preserveBounds: true, preserveComponents: true },
+  'cloth-blush-fluffy-cardigan': { img: 'casualFluffyCardigan', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipNeonScreenKey: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  'cloth-blush-fluffy-cardigan-thumbnail': { img: 'casualFluffyCardiganThumb', x: 0, y: 0, w: 1, h: 1, maxSide: 512, skipNeonScreenKey: true, preserveBounds: true, preserveComponents: true },
+  'cloth-plaid-flannel-shacket': { img: 'casualFlannelShacket', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipNeonScreenKey: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  'cloth-plaid-flannel-shacket-thumbnail': { img: 'casualFlannelShacketThumb', x: 0, y: 0, w: 1, h: 1, maxSide: 512, skipNeonScreenKey: true, preserveBounds: true, preserveComponents: true },
   // The level 3 outfits are cut-out art like the level 2 dresses, so nothing is
   // keyed: the avatar frame is kept whole and each outfit is drawn at the size
   // the rest of the wardrobe is drawn at.
@@ -2214,3 +2271,50 @@ LEVEL_FIVE_FURNITURE.forEach(([id, , , , file, angle]) => {
     };
   });
 });
+
+
+/* ------------------------------------------------------------
+   The town map. Four paintings of the same street, one for each part of the
+   day, and each with one shop lit up when the player picks it. Beside them are
+   the sign that shop hangs over its door, the pressed picture of its Enter key,
+   and the room inside. Every one is a whole picture drawn as it is, so nothing
+   is cut here: only the file names live in this file.
+   ------------------------------------------------------------ */
+const TOWN_MAP_FOLDER = 'assets/Town Map/';
+const TOWN_MAP_TIMES = ['morning', 'midday', 'sunset', 'evening'];
+// Each shop's file names differ from shop to shop, so they are listed once and
+// every picture is built from them.
+const TOWN_MAP_SHOP_FILES = {
+  'casual-boutique': { map: 'casual_clothes_boutique', sign: 'casual_boutique', interior: 'casual_fast_fashion' },
+  'shoes-accessories': { map: 'shoes_accessories_shop', sign: 'shoes_accessories', interior: 'shoes_accessories' },
+  'formal-dress': { map: 'formal_dress_shop', sign: 'formal_dress_shop', interior: 'formal_dress_shop' },
+  'hair-makeup': { map: 'beauty_salon', sign: 'beauty_salon', interior: 'hair_makeup_salon' },
+  furniture: { map: 'furniture_shop', sign: 'furniture_shop', interior: 'furniture_shop' },
+  pet: { map: 'pet_shop', sign: 'pet_shop', interior: 'pet_shop' },
+};
+const townMapShopFile = (shopId) => TOWN_MAP_SHOP_FILES[shopId] || null;
+const townMapFile = {
+  // The street, unlit.
+  street: (time) => TOWN_MAP_FOLDER + 'town_map_' + (TOWN_MAP_TIMES.includes(time) ? time : 'midday') + '.png',
+  // The same street with one shop lit up.
+  lit: (time, shopId) => {
+    const files = townMapShopFile(shopId);
+    if (!files) return '';
+    return TOWN_MAP_FOLDER + 'town_map_' + (TOWN_MAP_TIMES.includes(time) ? time : 'midday') +
+      '_highlight_' + files.map + '.png';
+  },
+  // The sign over the shop's door, and the same sign with Enter pressed.
+  sign: (shopId) => {
+    const files = townMapShopFile(shopId);
+    return files ? TOWN_MAP_FOLDER + 'label_' + files.sign + '.png' : '';
+  },
+  signPressed: (shopId) => {
+    const files = townMapShopFile(shopId);
+    return files ? TOWN_MAP_FOLDER + 'button_enter_pressed_' + files.sign + '.png' : '';
+  },
+  // The room inside the shop.
+  interior: (shopId) => {
+    const files = townMapShopFile(shopId);
+    return files ? TOWN_MAP_FOLDER + 'shop_interior_' + files.interior + '.png' : '';
+  },
+};

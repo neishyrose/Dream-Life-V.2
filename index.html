@@ -308,6 +308,31 @@
     <p id="shopstatus" class="shop-status"></p>
     <div id="shopgrid"></div>
   </section>
+  <section id="townmapscreen" class="hidden" aria-label="Town map">
+    <div id="townmap-view">
+      <img id="townmap-art" alt="The town" draggable="false">
+      <div id="townmap-spots" role="group" aria-label="Shops">
+        <button class="townmap-spot" data-town-shop="pet" type="button" aria-label="Pet Shop"></button>
+        <button class="townmap-spot" data-town-shop="formal-dress" type="button" aria-label="Formal Dress Shop"></button>
+        <button class="townmap-spot" data-town-shop="casual-boutique" type="button" aria-label="Casual Boutique"></button>
+        <button class="townmap-spot" data-town-shop="shoes-accessories" type="button" aria-label="Shoes and Accessories"></button>
+        <button class="townmap-spot" data-town-shop="furniture" type="button" aria-label="Furniture Shop"></button>
+        <button class="townmap-spot" data-town-shop="hair-makeup" type="button" aria-label="Hair and Makeup Salon"></button>
+      </div>
+      <div id="townmap-sign" class="hidden">
+        <img id="townmap-sign-art" alt="" draggable="false">
+        <button id="townmap-enter" type="button" aria-label="Enter the shop"></button>
+      </div>
+      <div id="townmap-room" class="hidden">
+        <img id="townmap-room-art" alt="" draggable="false">
+        <div id="townmap-shelf" role="group" aria-label="In stock today"></div>
+        <div id="townmap-showcase"><canvas id="townmap-showcase-art" aria-hidden="true"></canvas></div>
+        <p id="townmap-item-title"></p>
+        <p id="townmap-item-price" role="button" tabindex="0" aria-label="Buy this item"></p>
+        <p id="townmap-item-desc"></p>
+      </div>
+    </div>
+  </section>
   <section id="diaryscreen" class="hidden" aria-label="Diary">
     <div id="diary-lock" class="diary-lock">
       <p id="diary-lock-title" class="diary-title">Choose a passcode</p>
@@ -445,6 +470,7 @@
           <button id="variant-picker-next" class="variant-picker-arrow" type="button" aria-label="Next option">›</button>
         </div>
         <p id="variant-picker-name" class="variant-picker-name"></p>
+        <p id="variant-picker-desc" class="shop-desc hidden"></p>
         <p id="variant-picker-price" class="variant-picker-price"></p>
         <div class="variant-picker-actions">
           <button id="variant-picker-cancel" type="button">Cancel</button>
@@ -628,6 +654,7 @@
 
 <script src="data.js"></script>
 <script src="furniture-batches.js"></script>
+<script src="furniture-shop-text.js"></script>
 <script src="cleaning.js"></script>
 <script src="pets.js"></script>
 <script src="friends.js"></script>

@@ -61,6 +61,10 @@ const SCALE = [
 // at about 2260 px, each drawn into a room never more than about 400 px across.
 const FOLDER_SCALE = [
   ['assets/console', 768],
+  // The street is four paintings the size of the whole screen plus a lit copy
+  // for each shop, so it is brought down to the width a phone shows it at: the
+  // map and the rooms inside are the heaviest thing in the published site.
+  ['assets/Town Map', 520],
   ['assets/Furniture', 900],
   ['assets/Card Outfits', 700],
   ['assets/Avatars', 760],
