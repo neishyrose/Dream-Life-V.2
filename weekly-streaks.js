@@ -5,7 +5,7 @@
   // The goals a streak can be made from. "Create your own goal" is not one of
   // them: it is the last card in the chooser, with its own picture.
   const GOALS = [
-    { id: 'steps', name: 'Increase your daily steps', type: 'steps', task: 'Reach your step count goal.', target: 6000 },
+    { id: 'reading', name: 'Read More', type: 'reading', task: 'Read your chapters for today.', books: 1, chapters: 12, periodWeeks: 4 },
     { id: 'water', name: 'Drink more water', type: 'water', task: 'Drink your daily water goal.', target: 8, unit: 'glasses' },
     { id: 'curfew', name: 'Set a Digital Curfew', type: 'curfew', task: 'Keep your phone away after curfew.', curfewTime: '22:00' },
     { id: 'breathwork', name: 'Practise 3 Minutes of Daily Breathwork', type: 'breathwork', task: 'Complete 3 minutes of heart breathing.' },
@@ -14,7 +14,7 @@
   const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
   // One picture per goal, each cut to itself in assets/streaks.
   const GOAL_ICONS = {
-    steps: './assets/streaks/walking_more-Photoroom.png',
+    reading: './assets/streaks/reading goal icon.png',
     water: './assets/streaks/drinking_more_water-Photoroom.png',
     curfew: './assets/streaks/phone_off_before_bed-Photoroom.png',
     breathwork: './assets/streaks/breathing_exercises-Photoroom.png',
@@ -90,14 +90,23 @@
       streak.weekStart = start;
       streak.days = {};
     }
-    // The protein streak is no longer offered, so a save that still holds it goes
-    // back to the chooser rather than carrying a goal that cannot be picked.
-    if (streak.goal && (streak.goal.id === 'protein' || streak.goal.type === 'protein')) {
+    // The protein and step-count streaks are no longer offered, so a save that
+    // still holds one goes back to the chooser rather than carrying a goal that
+    // cannot be picked.
+    if (streak.goal && (streak.goal.id === 'protein' || streak.goal.type === 'protein' ||
+        streak.goal.id === 'steps' || streak.goal.type === 'steps')) {
       streak.goal = null;
     }
     if (streak.goal && typeof streak.goal === 'object') {
       streak.goal.daysPerWeek = Math.max(3, Math.min(7, Math.floor(Number(streak.goal.daysPerWeek) || 3)));
       streak.goal.startDay = streak.goal.startDay || todayKey();
+      if (streak.goal.type === 'reading') {
+        streak.goal.books = Math.max(1, Math.min(99, Math.floor(Number(streak.goal.books) || 1)));
+        streak.goal.chapters = Math.max(1, Math.min(9999, Math.floor(Number(streak.goal.chapters) || 1)));
+        streak.goal.periodWeeks = Math.max(1, Math.min(52, Math.floor(Number(streak.goal.periodWeeks) || 1)));
+        streak.goal.chaptersRead = Math.max(0, Math.min(streak.goal.chapters, Math.floor(Number(streak.goal.chaptersRead) || 0)));
+        streak.goal.task = readingTaskText(streak.goal);
+      }
     }
     return streak;
   }
@@ -119,6 +128,96 @@
 
   function completedCount(streak) {
     return Object.values(streak.days).filter((record) => record && record.status === 'complete').length;
+  }
+
+  const DAY_MS = 24 * 60 * 60 * 1000;
+
+  // A saved day key ("2024-5-6") back to its date.
+  function dateFromKey(key) {
+    const parts = String(key || '').split('-').map(Number);
+    if (parts.length < 3 || !parts[0]) return new Date();
+    return new Date(parts[0], parts[1] - 1, parts[2]);
+  }
+
+  function startOfToday(date = new Date()) {
+    return new Date(date.getFullYear(), date.getMonth(), date.getDate());
+  }
+
+  /* ---------------- reading goal ---------------- */
+
+  // A reading goal is a number of books, the chapters in all of them, and the
+  // weeks to read them in. What is left of the chapters is shared between the
+  // reading days still to come, so a day that is skipped hands its chapters to
+  // the days after it rather than breaking the plan.
+
+  function readingTotal(goal) {
+    return Math.max(0, Math.floor(Number(goal && goal.chapters) || 0));
+  }
+
+  function readingRead(goal) {
+    return Math.max(0, Math.floor(Number(goal && goal.chaptersRead) || 0));
+  }
+
+  function readingRemaining(goal) {
+    return Math.max(0, readingTotal(goal) - readingRead(goal));
+  }
+
+  function readingBooks(goal) {
+    return Math.max(1, Math.min(99, Math.floor(Number(goal && goal.books) || 1)));
+  }
+
+  function readingWeeks(goal) {
+    return Math.max(1, Math.min(52, Math.floor(Number(goal && goal.periodWeeks) || 1)));
+  }
+
+  // The last day of the plan: the Sunday of its last week.
+  function readingPlanEnd(goal) {
+    const end = weekStartDate(dateFromKey(goal && goal.startDay));
+    end.setDate(end.getDate() + readingWeeks(goal) * 7 - 1);
+    return end;
+  }
+
+  // The weeks still to read in, this one included. A plan whose weeks have all
+  // gone by runs on a week at a time until the chapters are finished.
+  function readingWeeksLeft(goal, date = new Date()) {
+    const weeks = Math.ceil((readingPlanEnd(goal) - startOfToday(date)) / DAY_MS / 7);
+    return Math.max(1, weeks);
+  }
+
+  // The reading days still to come: the days a week asked for, for each week
+  // left, less the days of this week that are already done or gone.
+  function readingDaysLeft(goal, streak, date = new Date()) {
+    const perWeek = Math.max(1, Math.min(7, Math.floor(Number(goal && goal.daysPerWeek) || 3)));
+    const days = streak && streak.days ? Object.values(streak.days) : [];
+    const used = days.filter((record) => record && (record.status === 'complete' || record.status === 'missed')).length;
+    return Math.max(1, readingWeeksLeft(goal, date) * perWeek - used);
+  }
+
+  // How many chapters today asks for.
+  function readingDailyQuota(goal, streak, date = new Date()) {
+    const remaining = readingRemaining(goal);
+    if (remaining <= 0) return 0;
+    return Math.max(1, Math.min(remaining, Math.ceil(remaining / readingDaysLeft(goal, streak, date))));
+  }
+
+  // Which book and chapter the reader is on, from the chapters read so far.
+  function readingPlace(goal) {
+    const books = readingBooks(goal);
+    const total = readingTotal(goal);
+    const read = Math.min(total, readingRead(goal));
+    const perBook = Math.max(1, Math.ceil(total / books));
+    const book = Math.min(books, Math.floor(read / perBook) + 1);
+    const chaptersInBook = Math.max(1, Math.min(perBook, total - (book - 1) * perBook));
+    const chapter = Math.max(1, Math.min(chaptersInBook, read - (book - 1) * perBook + 1));
+    return { book, books, chapter, chaptersInBook };
+  }
+
+  function readingTaskText(goal) {
+    const books = readingBooks(goal);
+    const chapters = Math.max(1, readingTotal(goal));
+    const weeks = readingWeeks(goal);
+    return 'Read ' + chapters + (chapters === 1 ? ' chapter' : ' chapters') + ' across ' + books +
+      (books === 1 ? ' book' : ' books') + ' in ' + weeks + (weeks === 1 ? ' week' : ' weeks') + '.';
   }
 
   function saveState() {
@@ -193,14 +292,12 @@
     stopBreathAnimation();
     stopGiftAnimation();
     closeGiftModal();
-    closeStepsNotice();
     closeChangeGoalConfirm();
     if (returnToRoom && typeof currentScreen !== 'undefined' && currentScreen === 'streaks' && typeof showScreen === 'function') showScreen('room');
   }
 
-  // Each goal's picture is fetched once and kept. Until it arrives, the steps card
-  // draws its footprint placeholder and the rest stay blank; the load handler
-  // redraws the chooser as soon as a picture is in.
+  // Each goal's picture is fetched once and kept. Until it arrives the card stays
+  // blank; the load handler redraws the chooser as soon as a picture is in.
   const goalIconImages = new Map();
 
   function goalIconImage(goalId) {
@@ -219,28 +316,6 @@
       goalIconImages.set(goalId, entry);
     }
     return entry;
-  }
-
-  function drawDailyStepsPlaceholder(context, width, height) {
-    const scale = Math.min(width, height);
-    const foot = (ox, oy, tilt) => {
-      context.save();
-      context.translate(width / 2 + ox, height / 2 + oy);
-      context.rotate(tilt);
-      context.fillStyle = '#e7b4d2';
-      context.beginPath();
-      context.ellipse(0, scale * 0.04, scale * 0.11, scale * 0.16, 0, 0, Math.PI * 2);
-      context.fill();
-      context.fillStyle = '#c97eae';
-      [[-0.07, -0.16], [-0.015, -0.2], [0.045, -0.18], [0.095, -0.12]].forEach(([tx, ty]) => {
-        context.beginPath();
-        context.arc(tx * scale, ty * scale, scale * 0.032, 0, Math.PI * 2);
-        context.fill();
-      });
-      context.restore();
-    };
-    foot(-scale * 0.16, scale * 0.05, -0.4);
-    foot(scale * 0.15, -scale * 0.02, 0.3);
   }
 
   function drawContainedIcon(source, context, width, height) {
@@ -385,10 +460,7 @@
     context.clearRect(0, 0, canvas.width, canvas.height);
     context.imageSmoothingEnabled = false;
     const entry = goalIconImage(goalId);
-    if (!entry || entry.state !== 'ready' || !entry.image.naturalWidth) {
-      if (goalId === 'steps') drawDailyStepsPlaceholder(context, canvas.width, canvas.height);
-      return;
-    }
+    if (!entry || entry.state !== 'ready' || !entry.image.naturalWidth) return;
     drawContainedIcon(entry.image, context, canvas.width, canvas.height);
     const gentle = typeof sourceImageHasRealAlpha === 'function' && sourceImageHasRealAlpha(entry.image);
     cleanIconPixels(canvas, context, gentle);
@@ -406,6 +478,11 @@
     }
     if (choosingGoal || !streak.goal) {
       renderGoalChoices(root);
+      return;
+    }
+    // A reading goal ends by itself once its last chapter is read.
+    if (streak.goal.type === 'reading' && readingRemaining(streak.goal) <= 0) {
+      renderReadingFinished(root, streak);
       return;
     }
     renderWeeklyOverview(root, streak);
@@ -513,12 +590,18 @@
     const unit = form.querySelector('[name="unit"]');
     const curfew = form.querySelector('[name="curfewTime"]');
     const days = form.querySelector('[name="daysPerWeek"]');
+    const books = form.querySelector('[name="books"]');
+    const chapters = form.querySelector('[name="chapters"]');
+    const periodWeeks = form.querySelector('[name="periodWeeks"]');
     if (name) draft.name = name.value.trim();
     if (task) draft.task = task.value.trim();
     if (target) draft.target = Math.max(1, Number(target.value) || 1);
     if (unit) draft.unit = unit.value;
     if (curfew) draft.curfewTime = curfew.value || '22:00';
     if (days) draft.daysPerWeek = Math.max(3, Math.min(7, Number(days.value) || 3));
+    if (books) draft.books = Math.max(1, Math.min(99, Math.floor(Number(books.value) || 1)));
+    if (chapters) draft.chapters = Math.max(1, Math.min(9999, Math.floor(Number(chapters.value) || 1)));
+    if (periodWeeks) draft.periodWeeks = Math.max(1, Math.min(52, Math.floor(Number(periodWeeks.value) || 1)));
     return draft;
   }
 
@@ -582,8 +665,26 @@
         draft.type = typeSelect.value;
         drawTypeFields();
       });
-    } else if (draft.type === 'steps') {
-      form.appendChild(makeField('Daily step goal', makeNumberStepper(draft.target || 6000, 1, 100000, 'target')));
+    } else if (draft.type === 'reading') {
+      // The plan: the books, every chapter in them, and the weeks to read them
+      // in. The chapters are shared out a day at a time from there.
+      form.appendChild(makeField('How many books', makeNumberStepper(draft.books || 1, 1, 99, 'books')));
+      form.appendChild(makeField('Chapters in total', makeNumberStepper(draft.chapters || 12, 1, 999, 'chapters')));
+      form.appendChild(makeField('Read them over (weeks)', makeNumberStepper(draft.periodWeeks || 4, 1, 52, 'periodWeeks')));
+      const readingNote = document.createElement('p');
+      readingNote.className = 'weekly-streak-note';
+      form.appendChild(readingNote);
+      const updateReadingNote = () => {
+        readDraft(form, draft);
+        const chapters = Math.max(1, Number(draft.chapters) || 1);
+        const weeks = Math.max(1, Number(draft.periodWeeks) || 1);
+        const perWeek = Math.max(1, Math.min(7, Number(draft.daysPerWeek) || 3));
+        const perDay = Math.max(1, Math.ceil(chapters / (weeks * perWeek)));
+        readingNote.textContent = 'About ' + perDay + (perDay === 1 ? ' chapter' : ' chapters') +
+          ' on each of ' + perWeek + ' days a week, for ' + weeks + (weeks === 1 ? ' week' : ' weeks') + '.';
+      };
+      updateReadingNote();
+      form.addEventListener('change', updateReadingNote);
     } else if (draft.type === 'water') {
       form.appendChild(makeField('Daily water goal', makeNumberStepper(draft.target || 8, 1, 100, 'target')));
       const unit = document.createElement('select'); unit.name = 'unit';
@@ -642,6 +743,15 @@
         startDay: todayKey(),
       };
       current.days = {};
+      // The reading plan keeps its own counts, so they travel with the goal.
+      if (current.goal.type === 'reading') {
+        current.goal.books = Math.max(1, Math.min(99, Math.floor(Number(draft.books) || 1)));
+        current.goal.chapters = Math.max(1, Math.min(9999, Math.floor(Number(draft.chapters) || 1)));
+        current.goal.periodWeeks = Math.max(1, Math.min(52, Math.floor(Number(draft.periodWeeks) || 1)));
+        current.goal.chaptersRead = 0;
+        current.goal.finishedAt = 0;
+        current.goal.task = readingTaskText(current.goal);
+      }
       setupDraft = null;
       choosingGoal = false;
       saveState();
@@ -649,7 +759,6 @@
       processTransitions(true);
       scheduleCurfewChecks();
       renderPage();
-      if (current.goal.type === 'steps') showStepsNotice();
     });
     root.append(back, heading, prompt, form);
   }
@@ -662,7 +771,8 @@
   function defaultTask(type) {
     return ({
       count: 'Complete your daily number goal.', write: 'Write your daily response.', check: 'Complete this goal today.',
-      steps: 'Reach your step count goal.', water: 'Drink your daily water goal.', curfew: 'Keep your phone away after curfew.',
+      water: 'Drink your daily water goal.', curfew: 'Keep your phone away after curfew.',
+      reading: 'Read your chapters for today.',
       breathwork: 'Complete 3 minutes of heart breathing.', gratitude: 'Write three things you are thankful for.',
     })[type] || 'Complete your daily goal.';
   }
@@ -679,7 +789,10 @@
     const progress = document.createElement('div');
     progress.className = 'weekly-streak-progress';
     const summary = document.createElement('strong');
-    summary.textContent = count + ' / 7 days completed';
+    // A reading goal counts the chapters read; every other goal counts its days.
+    summary.textContent = goal.type === 'reading'
+      ? readingRead(goal) + ' / ' + readingTotal(goal) + ' chapters read'
+      : count + ' / 7 days completed';
     const target = document.createElement('span');
     target.textContent = ' · Weekly aim: ' + goal.daysPerWeek + ' days' + (count >= goal.daysPerWeek ? ' · target reached!' : '');
     const change = document.createElement('button');
@@ -756,8 +869,69 @@
     const footer = document.createElement('div');
     footer.className = 'weekly-streak-footer';
     footer.appendChild(change);
+    // Where the reading is up to, and what one day asks for.
+    let readingLine = null;
+    if (goal.type === 'reading') {
+      const place = readingPlace(goal);
+      const quota = readingDailyQuota(goal, streak);
+      const weeksLeft = readingWeeksLeft(goal);
+      readingLine = document.createElement('p');
+      readingLine.className = 'weekly-streak-note';
+      readingLine.textContent = 'Book ' + place.book + ' of ' + place.books + ' · chapter ' + place.chapter +
+        ' of ' + place.chaptersInBook + ' · ' + quota + (quota === 1 ? ' chapter' : ' chapters') + ' a day · ' +
+        weeksLeft + (weeksLeft === 1 ? ' week' : ' weeks') + ' left';
+    }
     if (goal.type === 'water') root.append(heading, progress, board, note, footer);
+    else if (readingLine) root.append(heading, description, progress, readingLine, board, note, footer);
     else root.append(heading, description, progress, board, note, footer);
+  }
+
+  // The last chapter read ends the reading streak. The page says so and offers
+  // the chooser again, which is the only way this goal ever comes to an end.
+  function renderReadingFinished(root, streak) {
+    const goal = streak.goal;
+    if (!goal.finishedAt) {
+      goal.finishedAt = Date.now();
+      saveState();
+    }
+    root.innerHTML = '';
+    const heading = document.createElement('h2');
+    heading.className = 'weekly-streak-heading';
+    heading.textContent = 'You finished your books!';
+    const description = document.createElement('p');
+    description.className = 'weekly-streak-copy';
+    description.textContent = readingTaskText(goal);
+    const progress = document.createElement('div');
+    progress.className = 'weekly-streak-progress';
+    const summary = document.createElement('strong');
+    summary.textContent = readingRead(goal) + ' / ' + readingTotal(goal) + ' chapters read';
+    const target = document.createElement('span');
+    target.textContent = ' · ' + completedCount(streak) + ' / 7 days this week';
+    progress.append(summary, target);
+    const note = document.createElement('p');
+    note.className = 'weekly-streak-note';
+    note.textContent = 'This reading streak is complete. Start a new one whenever you are ready.';
+    const footer = document.createElement('div');
+    footer.className = 'weekly-streak-footer';
+    const start = document.createElement('button');
+    start.type = 'button';
+    start.className = 'weekly-streak-change';
+    start.textContent = 'Start a new streak';
+    start.addEventListener('click', (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      const current = getStreak();
+      if (current) {
+        current.goal = null;
+        current.days = {};
+      }
+      setupDraft = null;
+      choosingGoal = true;
+      saveState();
+      renderPage();
+    });
+    footer.appendChild(start);
+    root.append(heading, description, progress, note, footer);
   }
 
   function appendText(parent, text, className) {
@@ -789,19 +963,35 @@
   }
 
   function renderDailyAction(parent, goal, record, dateKey) {
-    if (goal.type === 'steps') {
-      appendText(parent, 'Steps: ' + (Number(record.value) || 0) + ' / ' + goal.target);
-      const input = document.createElement('input'); input.type = 'number'; input.min = '0'; input.max = '200000'; input.value = String(Number(record.value) || 0); input.setAttribute('aria-label', 'Enter step count');
-      const update = document.createElement('button'); update.type = 'button'; update.textContent = 'Update step count';
-      update.addEventListener('click', () => {
-        const value = Math.max(0, Math.floor(Number(input.value) || 0));
-        record.value = value;
+    if (goal.type === 'reading') {
+      // Today's chapters. What is left of the books is shared between the days
+      // still to read in, so this number rises when a day is skipped.
+      const quota = readingDailyQuota(goal, getStreak(), dateFromKey(dateKey));
+      const place = readingPlace(goal);
+      appendText(parent, 'Read ' + quota + (quota === 1 ? ' chapter' : ' chapters') + ' today', 'weekly-streak-day-prompt');
+      appendText(parent, 'Book ' + place.book + ' of ' + place.books + ' · chapter ' + place.chapter + ' of ' + place.chaptersInBook);
+      const status = appendText(parent, 'Chapters today: ' + (Number(record.chapters) || 0) + ' / ' + quota);
+      const stepper = makeNumberStepper(Number(record.chapters) || 0, 0, 999, 'chapters');
+      const input = stepper.querySelector('input');
+      input.addEventListener('change', () => {
+        const previous = Math.max(0, Math.floor(Number(record.chapters) || 0));
+        const value = Math.max(0, Math.min(previous + readingRemaining(goal), Math.floor(Number(input.value) || 0)));
+        record.chapters = value;
+        input.value = String(value);
+        goal.chaptersRead = Math.max(0, readingRead(goal) + value - previous);
+        status.textContent = 'Chapters today: ' + value + ' / ' + quota;
         saveState();
         syncHabitGoal(dateKey);
-        if (value >= goal.target) completeDay(dateKey);
-        else { renderPage(); if (typeof toast === 'function') toast(value + ' / ' + goal.target + ' steps recorded.'); }
       });
-      parent.append(input, update);
+      parent.appendChild(stepper);
+      const done = document.createElement('button');
+      done.type = 'button';
+      done.textContent = 'Done for the day';
+      done.addEventListener('click', () => {
+        if ((Number(record.chapters) || 0) >= quota) completeDay(dateKey);
+        else if (typeof toast === 'function') toast('Read ' + quota + (quota === 1 ? ' chapter' : ' chapters') + ' first, or leave the rest for tomorrow.');
+      });
+      parent.appendChild(done);
       return;
     }
     if (goal.type === 'water') {
@@ -1017,16 +1207,6 @@
   function showCurfewFailure() {
     drawCurfewFailureImage();
     $('#weekly-streak-curfew-backdrop').classList.remove('hidden');
-  }
-
-  function showStepsNotice() {
-    const backdrop = $('#weekly-streak-steps-backdrop');
-    if (backdrop) backdrop.classList.remove('hidden');
-  }
-
-  function closeStepsNotice() {
-    const backdrop = $('#weekly-streak-steps-backdrop');
-    if (backdrop) backdrop.classList.add('hidden');
   }
 
   function showChangeGoalConfirm() {
@@ -1274,8 +1454,6 @@
     $('#weekly-streak-gift-backdrop').addEventListener('click', (event) => { if (event.target.id === 'weekly-streak-gift-backdrop') closeGiftModal(); });
     $('#weekly-streak-curfew-close').addEventListener('click', () => $('#weekly-streak-curfew-backdrop').classList.add('hidden'));
     $('#weekly-streak-curfew-backdrop').addEventListener('click', (event) => { if (event.target.id === 'weekly-streak-curfew-backdrop') event.currentTarget.classList.add('hidden'); });
-    $('#weekly-streak-steps-close').addEventListener('click', closeStepsNotice);
-    $('#weekly-streak-steps-backdrop').addEventListener('click', (event) => { if (event.target.id === 'weekly-streak-steps-backdrop') closeStepsNotice(); });
     $('#weekly-streak-change-yes').addEventListener('click', confirmChangeGoal);
     $('#weekly-streak-change-no').addEventListener('click', closeChangeGoalConfirm);
     $('#weekly-streak-change-backdrop').addEventListener('click', (event) => { if (event.target.id === 'weekly-streak-change-backdrop') closeChangeGoalConfirm(); });
@@ -1296,7 +1474,6 @@
       if (event.key !== 'Escape') return;
       if (!$('#weekly-streak-breath-backdrop').classList.contains('hidden')) cancelBreathwork();
       else if (!$('#weekly-streak-change-backdrop').classList.contains('hidden')) closeChangeGoalConfirm();
-      else if (!$('#weekly-streak-steps-backdrop').classList.contains('hidden')) closeStepsNotice();
       else if (!$('#weekly-streak-gift-backdrop').classList.contains('hidden')) closeGiftModal();
       else if (!$('#weekly-streak-curfew-backdrop').classList.contains('hidden')) $('#weekly-streak-curfew-backdrop').classList.add('hidden');
       else if (pageOpen) closePage();

@@ -23,11 +23,11 @@ const LIFE_BALANCE = {
   // Kept for older notes. Tasks no longer pour into a jar.
   barFill: { 1: 25, 2: 40, 3: 60 },
 
-  // Habit days fill the matching bar. Water and steps fill in proportion
+  // Habit days fill the matching bar. Water fills in proportion
   // as the player logs progress, up to this amount when the goal is met.
   habitFill: {
     water: 70,
-    steps: 70,
+    reading: 60,
     breathwork: 45,
     curfew: 45,
     protein: 40,
@@ -39,7 +39,7 @@ const LIFE_BALANCE = {
   // saved mood bar. Gratitude sits with Comfort, next to rest and breathwork.
   habitCategories: {
     water: 'health',
-    steps: 'health',
+    reading: 'comfort',
     protein: 'health',
     breathwork: 'comfort',
     curfew: 'comfort',
