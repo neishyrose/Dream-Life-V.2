@@ -75,6 +75,8 @@ const OVERRIDES = {
   // One pillow, so it takes the single-bed footprint. The price stays a step
   // below the double bed at the same level.
   bedroom_shell_bed: { grid: [1, 3], draw: { maxWTw: 1.95, maxHTw: 4.2 }, price: 580 },
+  // A tall oval. Narrower than the usual 2x2 wall cell.
+  bathroom_royal_oval_mirror: { wall: [1, 2] },
 };
 // Drawn, then deliberately held back. Do not add these even if a zip
 // still contains them.
@@ -113,7 +115,7 @@ const TYPES = [
     interaction: { kind: 'mood', label: 'Stretch out', need: 'comfort' }, desc: (n) => 'A low ' + n + ' for a long lounge.' },
   { test: /loveseat$/, kind: 'loveseat', grid: [2, 1], draw: { maxWTw: 1.83, maxHTw: 2.4 }, icon: '▰', price: PRICE(340, 370, 400),
     interaction: { kind: 'mood', label: 'Sit a while', need: 'social' }, desc: (n) => 'A cosy ' + n + ' for two.' },
-  { test: /armchair$/, kind: 'armchair', grid: [1, 1], draw: { maxWTw: 1.22, maxHTw: 2.2 }, icon: '▰', price: PRICE(200, 230, 260),
+  { test: /armchair$|throne_chair$/, kind: 'armchair', grid: [1, 1], draw: { maxWTw: 1.22, maxHTw: 2.2 }, icon: '▰', price: PRICE(200, 230, 260),
     interaction: { kind: 'mood', label: 'Sit a while', need: 'social' }, desc: (n) => 'A plump ' + n + ' to sink into.' },
   { test: /coffee_table$/, kind: 'coffee', grid: [2, 1], draw: { maxWTw: 1.83, maxHTw: 2.2 }, icon: '▤', price: PRICE(160, 180, 200),
     interaction: { kind: 'mood', label: 'Set down a cup', need: 'social' }, desc: (n) => 'A low ' + n + ' for cups and quiet talks.' },
@@ -191,6 +193,11 @@ function wallType(room, stem) {
     return { kind: 'etagere', wall: [2, 1], icon: '▤', price: PRICE(170, 190, 210),
       interaction: { kind: 'mood', label: 'Pick a sweet', need: 'fun' },
       desc: (n) => 'A ' + n + ' of little sweets.' };
+  }
+  if (/patisserie/.test(stem)) {
+    return { kind: 'etagere', wall: [2, 2], icon: '▤', price: PRICE(170, 190, 210),
+      interaction: { kind: 'mood', label: 'Pick a sweet', need: 'fun' },
+      desc: (n) => 'A ' + n + ' of little cakes.' };
   }
   if (/window$|portrait$/.test(stem)) {
     return { kind: 'wall', wall: [2, 2], icon: '▣', price: PRICE(160, 180, 200),

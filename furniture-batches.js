@@ -6711,6 +6711,453 @@ const FURNITURE_BATCHES = [
       2,
       2
     ]
+  },
+  {
+    "id": "angle-l20-bathroom-royal-oval-mirror",
+    "name": "Royal Oval Mirror",
+    "level": 20,
+    "room": "bathroom",
+    "icon": "▣",
+    "price": 410,
+    "file": "level20__bathroom_royal_oval_mirror",
+    "back": false,
+    "desc": "A royal oval mirror for the wall.",
+    "interaction": {
+      "kind": "decor"
+    },
+    "wall": [
+      1,
+      2
+    ]
+  },
+  {
+    "id": "angle-l20-bathroom-royal-toilet",
+    "name": "Royal Toilet",
+    "level": 20,
+    "room": "bathroom",
+    "icon": "▤",
+    "price": 440,
+    "file": "level20__bathroom_royal_toilet",
+    "back": true,
+    "desc": "A royal toilet for the bathroom.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Use the toilet",
+      "need": "hygiene"
+    },
+    "grid": [
+      1,
+      1
+    ],
+    "draw": {
+      "maxWTw": 1.05,
+      "maxHTw": 2.2
+    }
+  },
+  {
+    "id": "angle-l20-bathroom-royal-towel-bar",
+    "name": "Royal Towel Bar",
+    "level": 20,
+    "room": "bathroom",
+    "icon": "▤",
+    "price": 410,
+    "file": "level20__bathroom_royal_towel_bar",
+    "back": false,
+    "desc": "A royal towel bar for a warm towel.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Take a warm towel",
+      "need": "hygiene"
+    },
+    "wall": [
+      2,
+      1
+    ]
+  },
+  {
+    "id": "angle-l20-bathroom-royal-tub",
+    "name": "Royal Tub",
+    "level": 20,
+    "room": "bathroom",
+    "icon": "◉",
+    "price": 1020,
+    "file": "level20__bathroom_royal_tub",
+    "back": true,
+    "desc": "A royal tub deep enough for a long soak.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Have a soak",
+      "need": "hygiene"
+    },
+    "grid": [
+      2,
+      2
+    ],
+    "draw": {
+      "maxWTw": 2.2,
+      "maxHTw": 3.2
+    }
+  },
+  {
+    "id": "angle-l20-bathroom-royal-vanity-sink",
+    "name": "Royal Vanity Sink",
+    "level": 20,
+    "room": "bathroom",
+    "icon": "▤",
+    "price": 650,
+    "file": "level20__bathroom_royal_vanity_sink",
+    "back": true,
+    "desc": "A royal vanity sink for a quick wash.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Wash up",
+      "need": "hygiene"
+    },
+    "grid": [
+      2,
+      1
+    ],
+    "draw": {
+      "maxWTw": 1.65,
+      "maxHTw": 3.2
+    }
+  },
+  {
+    "id": "angle-l20-bathroom-royal-vitrine",
+    "name": "Royal Vitrine",
+    "level": 20,
+    "room": "bathroom",
+    "icon": "▤",
+    "price": 820,
+    "file": "level20__bathroom_royal_vitrine",
+    "back": true,
+    "desc": "A glass royal vitrine of towels and bottles.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Take a warm towel",
+      "need": "hygiene"
+    },
+    "grid": [
+      1,
+      1
+    ],
+    "draw": {
+      "maxWTw": 1,
+      "maxHTw": 3.4
+    }
+  },
+  {
+    "id": "angle-l20-bedroom-royal-armoire",
+    "name": "Royal Armoire",
+    "level": 20,
+    "room": "bedroom",
+    "icon": "▤",
+    "price": 900,
+    "file": "level20__bedroom_royal_armoire",
+    "back": true,
+    "desc": "A royal armoire for the outfits you love.",
+    "interaction": {
+      "kind": "dressup"
+    },
+    "grid": [
+      2,
+      1
+    ],
+    "draw": {
+      "maxWTw": 1.46,
+      "maxHTw": 4.2
+    }
+  },
+  {
+    "id": "angle-l20-bedroom-royal-canopy-bed",
+    "name": "Royal Canopy Bed",
+    "level": 20,
+    "room": "bedroom",
+    "icon": "▰",
+    "price": 1020,
+    "file": "level20__bedroom_royal_canopy_bed",
+    "back": true,
+    "desc": "A soft royal canopy bed to curl up in.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Take a nap",
+      "need": "comfort"
+    },
+    "grid": [
+      2,
+      3
+    ],
+    "draw": {
+      "maxWTw": 2.44,
+      "maxHTw": 4.2
+    }
+  },
+  {
+    "id": "angle-l20-bedroom-royal-heart-lamp",
+    "name": "Royal Heart Lamp",
+    "level": 20,
+    "room": "bedroom",
+    "icon": "✦",
+    "price": 400,
+    "file": "level20__bedroom_royal_heart_lamp",
+    "back": false,
+    "desc": "A little royal heart lamp for the bedside.",
+    "interaction": {
+      "kind": "decor"
+    },
+    "grid": [
+      1,
+      1
+    ],
+    "draw": {
+      "maxWTw": 0.85,
+      "maxHTw": 1.35
+    }
+  },
+  {
+    "id": "angle-l20-bedroom-royal-heart-mirror",
+    "name": "Royal Heart Mirror",
+    "level": 20,
+    "room": "bedroom",
+    "icon": "▣",
+    "price": 410,
+    "file": "level20__bedroom_royal_heart_mirror",
+    "back": false,
+    "desc": "A royal heart mirror for the wall.",
+    "interaction": {
+      "kind": "decor"
+    },
+    "wall": [
+      2,
+      2
+    ]
+  },
+  {
+    "id": "angle-l20-bedroom-royal-nightstand",
+    "name": "Royal Nightstand",
+    "level": 20,
+    "room": "bedroom",
+    "icon": "▤",
+    "price": 400,
+    "file": "level20__bedroom_royal_nightstand",
+    "back": true,
+    "desc": "A small royal nightstand to keep beside the bed.",
+    "interaction": {
+      "kind": "decor"
+    },
+    "grid": [
+      1,
+      1
+    ],
+    "draw": {
+      "maxWTw": 0.92,
+      "maxHTw": 1.45
+    }
+  },
+  {
+    "id": "angle-l20-bedroom-royal-vanity",
+    "name": "Royal Vanity",
+    "level": 20,
+    "room": "bedroom",
+    "icon": "▣",
+    "price": 710,
+    "file": "level20__bedroom_royal_vanity",
+    "back": true,
+    "desc": "A royal vanity with a mirror for getting ready.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Do your makeup",
+      "need": "hygiene"
+    },
+    "grid": [
+      2,
+      1
+    ],
+    "draw": {
+      "maxWTw": 1.55,
+      "maxHTw": 3.6
+    }
+  },
+  {
+    "id": "angle-l20-kitchen-royal-banquet-table",
+    "name": "Royal Banquet Table",
+    "level": 20,
+    "room": "kitchen",
+    "icon": "▤",
+    "price": 630,
+    "file": "level20__kitchen_royal_banquet_table",
+    "back": true,
+    "desc": "A royal banquet table laid for a shared meal.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Share a meal",
+      "need": "social"
+    },
+    "grid": [
+      2,
+      2
+    ],
+    "draw": {
+      "maxWTw": 2.44,
+      "maxHTw": 3.2
+    }
+  },
+  {
+    "id": "angle-l20-kitchen-royal-fridge",
+    "name": "Royal Fridge",
+    "level": 20,
+    "room": "kitchen",
+    "icon": "▤",
+    "price": 690,
+    "file": "level20__kitchen_royal_fridge",
+    "back": true,
+    "desc": "A royal fridge with room for something sweet.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Grab a treat",
+      "need": "fun"
+    },
+    "grid": [
+      1,
+      2
+    ],
+    "draw": {
+      "maxWTw": 1.17,
+      "maxHTw": 3.6
+    }
+  },
+  {
+    "id": "angle-l20-kitchen-royal-patisserie-shelf",
+    "name": "Royal Patisserie Shelf",
+    "level": 20,
+    "room": "kitchen",
+    "icon": "▤",
+    "price": 430,
+    "file": "level20__kitchen_royal_patisserie_shelf",
+    "back": false,
+    "desc": "A royal patisserie shelf of little cakes.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Pick a sweet",
+      "need": "fun"
+    },
+    "wall": [
+      2,
+      2
+    ]
+  },
+  {
+    "id": "angle-l20-kitchen-royal-sink",
+    "name": "Royal Sink",
+    "level": 20,
+    "room": "kitchen",
+    "icon": "▤",
+    "price": 670,
+    "file": "level20__kitchen_royal_sink",
+    "back": true,
+    "desc": "A royal sink for washing up.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Wash up",
+      "need": "hygiene"
+    },
+    "grid": [
+      3,
+      1
+    ],
+    "draw": {
+      "maxWTw": 2.44,
+      "maxHTw": 3.2
+    }
+  },
+  {
+    "id": "angle-l20-kitchen-royal-stove",
+    "name": "Royal Stove",
+    "level": 20,
+    "room": "kitchen",
+    "icon": "♨",
+    "price": 730,
+    "file": "level20__kitchen_royal_stove",
+    "back": true,
+    "desc": "A royal stove for cooking up something lovely.",
+    "interaction": {
+      "kind": "skill",
+      "label": "Cook a meal",
+      "skillId": "cooking",
+      "skillName": "Cooking"
+    },
+    "grid": [
+      1,
+      1
+    ],
+    "draw": {
+      "maxWTw": 1.22,
+      "maxHTw": 2.2
+    }
+  },
+  {
+    "id": "angle-l20-loungeroom-royal-castle-wall-art",
+    "name": "Royal Castle Wall Art",
+    "level": 20,
+    "room": "loungeroom",
+    "icon": "▣",
+    "price": 410,
+    "file": "level20__loungeroom_royal_castle_wall_art",
+    "back": false,
+    "desc": "A royal castle wall art for the wall.",
+    "interaction": {
+      "kind": "decor"
+    },
+    "wall": [
+      2,
+      2
+    ]
+  },
+  {
+    "id": "angle-l20-loungeroom-royal-floor-lamp",
+    "name": "Royal Floor Lamp",
+    "level": 20,
+    "room": "loungeroom",
+    "icon": "✦",
+    "price": 430,
+    "file": "level20__loungeroom_royal_floor_lamp",
+    "back": false,
+    "desc": "A tall royal floor lamp with a warm, even glow.",
+    "interaction": {
+      "kind": "decor"
+    },
+    "grid": [
+      1,
+      1
+    ],
+    "draw": {
+      "maxWTw": 1.22,
+      "maxHTw": 1.68
+    }
+  },
+  {
+    "id": "angle-l20-loungeroom-royal-throne-chair",
+    "name": "Royal Throne Chair",
+    "level": 20,
+    "room": "loungeroom",
+    "icon": "▰",
+    "price": 590,
+    "file": "level20__loungeroom_royal_throne_chair",
+    "back": true,
+    "desc": "A plump royal throne chair to sink into.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Sit a while",
+      "need": "social"
+    },
+    "grid": [
+      1,
+      1
+    ],
+    "draw": {
+      "maxWTw": 1.22,
+      "maxHTw": 2.2
+    }
   }
 ];
 
