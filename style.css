@@ -3429,3 +3429,146 @@ body.tutorial-locked .tutorial-highlight { opacity: 1 !important; }
   font-size: 13px;
   white-space: nowrap;
 }
+
+
+/* ---------- the town map and the shops on it ---------- */
+/* The street fills the phone's screen, so the painting, the hot spots, the sign
+   and the room inside are all placed in fractions of that one rectangle. */
+#townmapscreen { flex: 1; min-height: 0; position: relative; overflow: hidden; }
+#townmap-view { position: absolute; inset: 0; }
+#townmap-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  image-rendering: pixelated;
+  user-select: none;
+  -webkit-user-select: none;
+  pointer-events: none;
+}
+#townmap-spots { position: absolute; inset: 0; }
+.townmap-spot {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  border-radius: 14px;
+  -webkit-tap-highlight-color: transparent;
+  transition: background 140ms ease;
+}
+.townmap-spot:active { background: rgba(255, 255, 255, 0.18); }
+/* The sign hangs over the street with its own Enter key painted on it, and the
+   pressed picture of that key is laid over it while it is held. */
+#townmap-sign {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 84%;
+  transform: translate(-50%, -50%);
+  filter: drop-shadow(0 8px 14px rgba(70, 40, 60, 0.3));
+}
+#townmap-sign.hidden { display: none; }
+#townmap-sign-art { display: block; width: 100%; height: auto; pointer-events: none; }
+#townmap-enter {
+  position: absolute;
+  left: 36.3%;
+  top: 85.2%;
+  width: 27%;
+  height: 7.5%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  border-radius: 10px;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+/* The room inside is a little smaller than the screen, so it sits centred over
+   the street with the shelf and the two panels the painting draws. */
+#townmap-room {
+  position: absolute;
+  left: 7%;
+  top: 50%;
+  width: 86%;
+  transform: translateY(-50%);
+  aspect-ratio: 738 / 1100;
+  container-type: size;
+  filter: drop-shadow(0 10px 18px rgba(60, 34, 52, 0.34));
+}
+#townmap-room.hidden { display: none; }
+#townmap-room-art { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#townmap-shelf {
+  position: absolute;
+  left: 6.5%;
+  top: 38.8%;
+  width: 79.4%;
+  height: 38.5%;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  gap: 9% 6.5%;
+}
+.townmap-item {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  border-radius: 8px;
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 120ms ease;
+}
+.townmap-item canvas { display: block; width: 100%; height: 100%; }
+.townmap-item.on { box-shadow: 0 0 0 2px #ffd9e8, 0 0 0 4px rgba(90, 46, 70, 0.5); }
+.townmap-item:active { transform: scale(0.96); }
+#townmap-showcase {
+  position: absolute;
+  left: 9.2%;
+  top: 82.3%;
+  width: 22.2%;
+  height: 13%;
+  border-radius: 8px;
+  overflow: hidden;
+}
+#townmap-showcase canvas { display: block; width: 100%; height: 100%; }
+#townmap-item-title,
+#townmap-item-price,
+#townmap-item-desc {
+  position: absolute;
+  margin: 0;
+  font-family: 'PixeloidSans', sans-serif;
+  color: #4a2b40;
+  overflow: hidden;
+}
+#townmap-item-title {
+  left: 37.8%;
+  top: 80.3%;
+  width: 32.7%;
+  height: 3.2%;
+  font-size: 11px;
+  font-size: 1.9cqh;
+  line-height: 1.15;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+#townmap-item-price {
+  left: 72.8%;
+  top: 80.5%;
+  width: 11.1%;
+  height: 2.6%;
+  font-size: 10px;
+  font-size: 1.7cqh;
+  line-height: 1.15;
+  text-align: center;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+#townmap-item-price:active { color: #b8567f; }
+#townmap-item-desc {
+  left: 37.8%;
+  top: 84.5%;
+  width: 51.8%;
+  height: 9%;
+  font-size: 9px;
+  font-size: 1.6cqh;
+  line-height: 1.2;
+}

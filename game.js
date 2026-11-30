@@ -87,6 +87,21 @@ const SHOP_CLOTHING_ITEMS = [
   { id: 'cloth-pink-heels', name: 'Pink Heels', category: 'clothing', clothingSubcategory: 'shoes', price: 150, rarity: 'Level 2', icon: '▮', desc: 'Pink strappy heels to complete a dressy look.', playerLevelUnlock: 2 },
   { id: 'cloth-orange-sunnies', name: 'Orange Sunnies', category: 'clothing', clothingSubcategory: 'accessories', price: 110, rarity: 'Level 2', icon: '♧', desc: 'Orange gradient sunglasses for sunny days.', playerLevelUnlock: 2 },
   { id: 'cloth-green-ballet-shoes', name: 'Green Ballet Shoes', category: 'clothing', clothingSubcategory: 'shoes', price: 150, rarity: 'Level 2', icon: '▮', desc: 'Green ballet shoes with delicate ribbons.', playerLevelUnlock: 2 },
+  // The casual level 2 wardrobe: twelve tops and jackets, drawn whole on the
+  // avatar frame like the dresses, each with its own square picture for the
+  // shop and wardrobe tiles. The art skips number five.
+  { id: 'cloth-pastel-ribbed-tank', name: 'Pastel Ribbed Tank', category: 'clothing', clothingSubcategory: 'tops', price: 95, rarity: 'Level 2', icon: '▤', desc: 'A soft ribbed tank in pastel pink, tied with a little bow at the neckline.', playerLevelUnlock: 2, thumbnailId: 'cloth-pastel-ribbed-tank-thumbnail' },
+  { id: 'cloth-buttercream-babydoll-blouse', name: 'Buttercream Babydoll Blouse', category: 'clothing', clothingSubcategory: 'tops', price: 110, rarity: 'Level 2', icon: '▤', desc: 'A buttercream blouse with a gathered babydoll waist.', playerLevelUnlock: 2, thumbnailId: 'cloth-buttercream-babydoll-blouse-thumbnail' },
+  { id: 'cloth-sage-striped-baby-tee', name: 'Sage Striped Baby Tee', category: 'clothing', clothingSubcategory: 'tops', price: 85, rarity: 'Level 2', icon: '▤', desc: 'A cropped sage tee with fine stripes across it.', playerLevelUnlock: 2, thumbnailId: 'cloth-sage-striped-baby-tee-thumbnail' },
+  { id: 'cloth-lavender-off-shoulder-knit', name: 'Lavender Off-Shoulder Knit', category: 'clothing', clothingSubcategory: 'tops', price: 105, rarity: 'Level 2', icon: '▤', desc: 'A soft lavender knit that slips off the shoulders.', playerLevelUnlock: 2, thumbnailId: 'cloth-lavender-off-shoulder-knit-thumbnail' },
+  { id: 'cloth-berry-zip-hoodie', name: 'Cropped Berry Zip Hoodie', category: 'clothing', clothingSubcategory: 'outerwear', price: 165, rarity: 'Level 2', icon: '▤', desc: 'A cropped berry hoodie zipped over everything else.', playerLevelUnlock: 2, thumbnailId: 'cloth-berry-zip-hoodie-thumbnail' },
+  { id: 'cloth-sweet-heart-tee', name: 'Sweetheart Pastel Tee', category: 'clothing', clothingSubcategory: 'tops', price: 90, rarity: 'Level 2', icon: '▤', desc: 'A pastel tee printed with a little sweetheart.', playerLevelUnlock: 2, thumbnailId: 'cloth-sweet-heart-tee-thumbnail' },
+  { id: 'cloth-cloud-sky-hoodie', name: 'Cloud Sky Pullover Hoodie', category: 'clothing', clothingSubcategory: 'outerwear', price: 175, rarity: 'Level 2', icon: '▤', desc: 'A pullover hoodie in soft cloud blue and sky white.', playerLevelUnlock: 2, thumbnailId: 'cloth-cloud-sky-hoodie-thumbnail' },
+  { id: 'cloth-cacao-raglan-hoodie', name: 'Cacao Cream Raglan Hoodie', category: 'clothing', clothingSubcategory: 'outerwear', price: 170, rarity: 'Level 2', icon: '▤', desc: 'A raglan hoodie in cacao brown with cream sleeves.', playerLevelUnlock: 2, thumbnailId: 'cloth-cacao-raglan-hoodie-thumbnail' },
+  { id: 'cloth-cropped-denim-jacket', name: 'Cropped Denim Jacket', category: 'clothing', clothingSubcategory: 'outerwear', price: 190, rarity: 'Level 2', icon: '▤', desc: 'A cropped denim jacket, worn open over a tee.', playerLevelUnlock: 2, thumbnailId: 'cloth-cropped-denim-jacket-thumbnail' },
+  { id: 'cloth-charcoal-moto-jacket', name: 'Charcoal Leather Moto Jacket', category: 'clothing', clothingSubcategory: 'outerwear', price: 210, rarity: 'Level 2', icon: '▤', desc: 'A charcoal leather moto jacket with an open zip.', playerLevelUnlock: 2, thumbnailId: 'cloth-charcoal-moto-jacket-thumbnail' },
+  { id: 'cloth-blush-fluffy-cardigan', name: 'Blush Fluffy Cardigan', category: 'clothing', clothingSubcategory: 'outerwear', price: 185, rarity: 'Level 2', icon: '▤', desc: 'A fluffy blush cardigan to sink into on a slow day.', playerLevelUnlock: 2, thumbnailId: 'cloth-blush-fluffy-cardigan-thumbnail' },
+  { id: 'cloth-plaid-flannel-shacket', name: 'Plaid Flannel Shacket', category: 'clothing', clothingSubcategory: 'outerwear', price: 195, rarity: 'Level 2', icon: '▤', desc: 'A soft plaid flannel shacket, halfway between a shirt and a jacket.', playerLevelUnlock: 2, thumbnailId: 'cloth-plaid-flannel-shacket-thumbnail' },
   // The level 3 wardrobe: 26 outfits drawn on the avatar frame, on sale once the
   // player reaches level 3.
   { id: 'cloth-hydrangea-ballgown', name: 'Hydrangea Ballgown', category: 'clothing', clothingSubcategory: 'dresses', price: 380, rarity: 'Level 3', icon: '♕', desc: 'A ballgown layered in hydrangea petals, pale blue fading into lilac.', playerLevelUnlock: 3 },
@@ -335,6 +350,14 @@ const CLOTHING_FULL_FRAME_IDS = [
   'cloth-african-print-outfit', 'cloth-sci-fi-space-outfit',
   'cloth-romantic-ruffle-dress', 'cloth-historical-court-gown',
   'cloth-detective-trench-outfit',
+  // The casual tops and jackets are on the avatar frame too, so each is drawn
+  // whole rather than into a box on the body.
+  'cloth-pastel-ribbed-tank', 'cloth-buttercream-babydoll-blouse',
+  'cloth-sage-striped-baby-tee', 'cloth-lavender-off-shoulder-knit',
+  'cloth-berry-zip-hoodie', 'cloth-sweet-heart-tee',
+  'cloth-cloud-sky-hoodie', 'cloth-cacao-raglan-hoodie',
+  'cloth-cropped-denim-jacket', 'cloth-charcoal-moto-jacket',
+  'cloth-blush-fluffy-cardigan', 'cloth-plaid-flannel-shacket',
   'cloth-jeans-dark', 'cloth-jeans-light', 'cloth-jeans-black', 'cloth-jeans-low',
   'cloth-tshirt-pink', 'cloth-tshirt-strawberry', 'cloth-tshirt-blue',
   'cloth-basic-tee-black', 'cloth-basic-tee-dark-blue', 'cloth-basic-tee-white',
@@ -396,6 +419,19 @@ const CLOTHING_HAND_LAYER_MASKS = {
   'cloth-basic-tee-black': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
   'cloth-basic-tee-dark-blue': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
   'cloth-basic-tee-white': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
+  // The casual tops and jackets have sleeves too, so the sleeve is restored
+  // over the hand the same way the tees' is.
+  'cloth-buttercream-babydoll-blouse': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
+  'cloth-sage-striped-baby-tee': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
+  'cloth-lavender-off-shoulder-knit': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
+  'cloth-berry-zip-hoodie': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
+  'cloth-sweet-heart-tee': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
+  'cloth-cloud-sky-hoodie': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
+  'cloth-cacao-raglan-hoodie': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
+  'cloth-cropped-denim-jacket': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
+  'cloth-charcoal-moto-jacket': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
+  'cloth-blush-fluffy-cardigan': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
+  'cloth-plaid-flannel-shacket': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
   'cloth-white-lace-undershirt': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
   'cloth-purple-dress': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
   // Every level 3 outfit covers the hand that rests at the hip, so that patch of
@@ -2684,7 +2720,7 @@ function showScreen(screen) {
     drawProfileAvatar();
   }
   const previousScreen = currentScreen;
-  currentScreen = ['tasks', 'shop', 'decorate', 'profile', 'dressup', 'collection', 'streaks', 'diary'].includes(screen) ? screen : 'room';
+  currentScreen = ['tasks', 'shop', 'townmap', 'decorate', 'profile', 'dressup', 'collection', 'streaks', 'diary'].includes(screen) ? screen : 'room';
   // The pinch belongs to looking around the room, so any other screen lets it go
   // and the room opens whole again.
   if (currentScreen !== 'room' && currentScreen !== 'decorate') resetRoomZoom();
@@ -2713,6 +2749,10 @@ function showScreen(screen) {
   $('#roomscreen').classList.toggle('hidden', !onRoom);
   $('#tasksscreen').classList.toggle('hidden', currentScreen !== 'tasks');
   $('#shopscreen').classList.toggle('hidden', currentScreen !== 'shop');
+  $('#townmapscreen').classList.toggle('hidden', currentScreen !== 'townmap');
+  // Leaving the street lets its painting go and closes the shop behind it, so
+  // the town is opened fresh next time.
+  if (currentScreen !== 'townmap' && typeof resetTownMap === 'function') resetTownMap();
   $('#profilescreen').classList.toggle('hidden', currentScreen !== 'profile');
   $('#diaryscreen').classList.toggle('hidden', currentScreen !== 'diary');
   $('#dressupscreen').classList.toggle('hidden', currentScreen !== 'dressup');
@@ -2724,7 +2764,7 @@ function showScreen(screen) {
   $('#weekly-streak-button').classList.toggle('on', currentScreen === 'streaks');
   $('#weekly-streak-button').disabled = !!(S && S.work);
   $('#tasktab').classList.toggle('on', currentScreen === 'tasks');
-  $('#shoptab').classList.toggle('on', currentScreen === 'shop');
+  $('#shoptab').classList.toggle('on', currentScreen === 'shop' || currentScreen === 'townmap');
   $('#decortab').classList.toggle('on', currentScreen === 'decorate');
   $('#profiletab').classList.toggle('on', currentScreen === 'diary');
   $('#dressuptab').classList.toggle('on', currentScreen === 'dressup');
@@ -2750,7 +2790,7 @@ function showScreen(screen) {
   refreshScrollHints();
   syncDressCategoryTabs();
   syncDecorCategoryTabs();
-  if (window.GameAudio) GameAudio.setScene(currentScreen);
+  if (window.GameAudio) GameAudio.setScene(currentScreen === 'townmap' ? 'shop' : currentScreen);
   applyInterfaceTheme();
 }
 
@@ -8150,11 +8190,9 @@ function completeSubtask(taskId, subtaskId, checkbox) {
 }
 
 function initShop() {
-  $('#shoptab').onclick = () => {
-    shopCategory = 'rare';
-    showScreen('shop');
-    renderShop();
-  };
+  // The shop key opens the street rather than a shelf: the shops drawn on the
+  // town map are the way into the shop now.
+  $('#shoptab').onclick = () => openTownMap();
   document.querySelectorAll('.shop-category').forEach((button) => {
     button.onclick = () => {
       shopCategory = button.dataset.shopCategory;
@@ -8168,6 +8206,322 @@ function initShop() {
     };
   });
   initVariantPicker();
+}
+
+/* ---------------- the town map and the shops on it ----------------
+   The shop key opens the street rather than a shelf. Four paintings of the same
+   town cover the parts of the day, and each has one shop lit up when the player
+   picks it; the shop's sign comes up over the street with its Enter key, and the
+   room inside is drawn over the map, a little smaller than the screen, with the
+   day's twelve pieces on its shelf. Tapping the street outside the sign, or the
+   map outside the room, steps back out of what is open.
+   Every one of these pictures is drawn whole, so they are plain images rather
+   than cut sprites, and the ones not on show are let go again. */
+
+// Where each shop sits on the painting, in fractions of the 848 x 1264 street.
+const TOWN_MAP_SPOTS = {
+  pet: { left: 0.010, top: 0.020, width: 0.440, height: 0.300 },
+  'formal-dress': { left: 0.550, top: 0.010, width: 0.440, height: 0.290 },
+  'casual-boutique': { left: 0.010, top: 0.400, width: 0.420, height: 0.240 },
+  'shoes-accessories': { left: 0.550, top: 0.380, width: 0.440, height: 0.250 },
+  furniture: { left: 0.000, top: 0.640, width: 0.460, height: 0.340 },
+  'hair-makeup': { left: 0.550, top: 0.640, width: 0.440, height: 0.340 },
+};
+
+// What each shop sells: clothing subcategories and whole categories, read from
+// the two shelves the game already stocks.
+const TOWN_MAP_SHOP_KINDS = {
+  'casual-boutique': ['tops', 'bottoms', 'dresses', 'outerwear'],
+  'shoes-accessories': ['shoes', 'accessories', 'tights'],
+  'formal-dress': ['dresses'],
+  'hair-makeup': ['hair', 'makeup'],
+  furniture: ['furniture'],
+  pet: ['pets'],
+};
+
+const TOWN_MAP_SHELF_SLOTS = 12;
+let townMapShopId = null;
+let townMapInsideShopId = null;
+let townMapItemId = null;
+let townMapShelfSignature = '';
+
+// Morning is the early part of the day, midday its middle, sunset the evening,
+// and every hour after that is the town at night.
+function townMapTime(date) {
+  const hour = date.getHours();
+  if (hour >= 5 && hour < 11) return 'morning';
+  if (hour >= 11 && hour < 17) return 'midday';
+  if (hour >= 17 && hour < 21) return 'sunset';
+  return 'evening';
+}
+
+// The shelf is drawn once a day: the same pieces for the same shop until
+// tomorrow, from one seed, so a shop does not reshuffle every time it is opened.
+function townMapDaySeed(shopId, date) {
+  const text = shopId + ':' + date.getFullYear() + '-' + (date.getMonth() + 1) + '-' + date.getDate();
+  let seed = 2166136261;
+  for (let index = 0; index < text.length; index += 1) {
+    seed ^= text.charCodeAt(index);
+    seed = Math.imul(seed, 16777619);
+  }
+  return seed >>> 0;
+}
+
+function townMapCandidates(shopId) {
+  const kinds = TOWN_MAP_SHOP_KINDS[shopId] || [];
+  const pools = [SHOP_CLOTHING_ITEMS, SHOP_BASE_ITEMS];
+  const seen = new Set();
+  const items = [];
+  pools.forEach((pool) => {
+    (pool || []).forEach((item) => {
+      if (!item || seen.has(item.id)) return;
+      if (!shopItemCanBeListed(item)) return;
+      // A piece already in the wardrobe has left the shelf, so the shop keeps
+      // offering something the player does not own yet.
+      if (S && Array.isArray(S.inventory) && S.inventory.includes(item.id)) return;
+      const matches = kinds.some((kind) =>
+        item.clothingSubcategory === kind || item.category === kind);
+      if (!matches) return;
+      seen.add(item.id);
+      items.push(item);
+    });
+  });
+  return items;
+}
+
+function townMapStock(shopId) {
+  const items = townMapCandidates(shopId);
+  if (!items.length) return [];
+  let state = townMapDaySeed(shopId, new Date());
+  for (let index = items.length - 1; index > 0; index -= 1) {
+    state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+    const swapAt = state % (index + 1);
+    const held = items[index];
+    items[index] = items[swapAt];
+    items[swapAt] = held;
+  }
+  return items.slice(0, Math.min(TOWN_MAP_SHELF_SLOTS, items.length));
+}
+
+function openTownMap() {
+  townMapShopId = null;
+  townMapInsideShopId = null;
+  townMapItemId = null;
+  townMapShelfSignature = '';
+  showScreen('townmap');
+  renderTownMap();
+}
+
+// Leaving the street drops the painting, the sign and the room, so a megabyte
+// of art is not held while the player is somewhere else.
+function resetTownMap() {
+  townMapShopId = null;
+  townMapInsideShopId = null;
+  townMapItemId = null;
+  townMapShelfSignature = '';
+  ['#townmap-art', '#townmap-sign-art', '#townmap-room-art'].forEach((selector) => {
+    const image = $(selector);
+    if (image) image.removeAttribute('src');
+  });
+  const sign = $('#townmap-sign');
+  if (sign) sign.classList.add('hidden');
+  const room = $('#townmap-room');
+  if (room) room.classList.add('hidden');
+}
+
+function setTownSignPressed(pressed) {
+  const art = $('#townmap-sign-art');
+  if (!art || !townMapShopId) return;
+  const src = pressed ? townMapFile.signPressed(townMapShopId) : townMapFile.sign(townMapShopId);
+  if (src && art.getAttribute('src') !== src) art.src = src;
+}
+
+function renderTownMap() {
+  const art = $('#townmap-art');
+  if (!art) return;
+  // The street changes with the day, and one shop is lit while its sign is up.
+  const time = townMapTime(new Date());
+  const street = townMapShopId ? townMapFile.lit(time, townMapShopId) : townMapFile.street(time);
+  if (street && art.getAttribute('src') !== street) art.src = street;
+  document.querySelectorAll('#townmap-spots .townmap-spot').forEach((spot) => {
+    spot.classList.toggle('hidden', !!townMapShopId);
+  });
+  const sign = $('#townmap-sign');
+  const showSign = !!townMapShopId && !townMapInsideShopId;
+  if (sign) {
+    sign.classList.toggle('hidden', !showSign);
+    if (showSign) setTownSignPressed(false);
+  }
+  renderTownRoom();
+}
+
+function renderTownRoom() {
+  const room = $('#townmap-room');
+  const art = $('#townmap-room-art');
+  if (!room || !art) return;
+  if (!townMapInsideShopId) {
+    room.classList.add('hidden');
+    townMapShelfSignature = '';
+    art.removeAttribute('src');
+    return;
+  }
+  const src = townMapFile.interior(townMapInsideShopId);
+  if (src && art.getAttribute('src') !== src) art.src = src;
+  room.classList.remove('hidden');
+  const stock = townMapStock(townMapInsideShopId);
+  fillTownShelf(townMapInsideShopId, stock);
+  fillTownShowcase(stock);
+}
+
+function fillTownShelf(shopId, stock) {
+  const shelf = $('#townmap-shelf');
+  if (!shelf) return;
+  const signature = shopId + '|' + stock.map((item) => item.id).join(',');
+  // The shelf is rebuilt only when what is on it changes, so picking a piece
+  // does not redraw twelve pictures.
+  if (signature === townMapShelfSignature) return;
+  townMapShelfSignature = signature;
+  shelf.innerHTML = '';
+  const ratio = Math.min(3, window.devicePixelRatio || 1);
+  stock.forEach((item) => {
+    const tile = document.createElement('button');
+    tile.type = 'button';
+    tile.className = 'townmap-item';
+    tile.dataset.itemId = item.id;
+    tile.setAttribute('aria-label', item.name);
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(54 * ratio);
+    canvas.height = Math.round(50 * ratio);
+    drawStorageThumbnail(canvas, { catalogId: item.id });
+    tile.appendChild(canvas);
+    shelf.appendChild(tile);
+  });
+}
+
+function fillTownShowcase(stock) {
+  let item = stock.find((entry) => entry.id === townMapItemId) || null;
+  if (!item && stock.length) {
+    // The first piece on the shelf is on show until another one is picked.
+    townMapItemId = stock[0].id;
+    item = stock[0];
+  }
+  const canvas = $('#townmap-showcase-art');
+  if (canvas) {
+    const ratio = Math.min(3, window.devicePixelRatio || 1);
+    const width = Math.round(96 * ratio);
+    const height = Math.round(88 * ratio);
+    if (canvas.width !== width) canvas.width = width;
+    if (canvas.height !== height) canvas.height = height;
+    const context = canvas.getContext('2d');
+    if (context) {
+      context.clearRect(0, 0, canvas.width, canvas.height);
+      if (item) drawStorageThumbnail(canvas, { catalogId: item.id });
+    }
+  }
+  const title = $('#townmap-item-title');
+  const price = $('#townmap-item-price');
+  const desc = $('#townmap-item-desc');
+  if (title) title.textContent = item ? item.name : '';
+  // The pill carries the number only: the coin beside it is painted on the slip.
+  if (price) price.textContent = item ? String(item.price) : '';
+  if (desc) desc.textContent = item ? (item.desc || '') : '';
+  document.querySelectorAll('#townmap-shelf .townmap-item').forEach((tile) => {
+    tile.classList.toggle('on', !!item && tile.dataset.itemId === item.id);
+  });
+}
+
+function enterTownShop() {
+  if (!townMapShopId) return;
+  townMapInsideShopId = townMapShopId;
+  const stock = townMapStock(townMapInsideShopId);
+  townMapItemId = stock.length ? stock[0].id : null;
+  if (window.GameAudio) GameAudio.play('click');
+  renderTownMap();
+}
+
+function leaveTownRoom() {
+  townMapInsideShopId = null;
+  townMapItemId = null;
+  renderTownMap();
+}
+
+function buyTownMapItem() {
+  if (!townMapItemId) return;
+  purchaseShopItem(townMapItemId);
+  // The piece that was bought has left the shelf, so it is drawn again and the
+  // next one on it is put on show.
+  townMapItemId = null;
+  townMapShelfSignature = '';
+  renderTownRoom();
+}
+
+function initTownMap() {
+  const view = $('#townmap-view');
+  const spots = $('#townmap-spots');
+  if (!view || !spots) return;
+  // Each shop's place on the painting is set here, so the spots live beside the
+  // rest of the map's numbers rather than in the markup.
+  document.querySelectorAll('#townmap-spots .townmap-spot').forEach((spot) => {
+    const place = TOWN_MAP_SPOTS[spot.dataset.townShop];
+    if (!place) return;
+    spot.style.left = (place.left * 100).toFixed(2) + '%';
+    spot.style.top = (place.top * 100).toFixed(2) + '%';
+    spot.style.width = (place.width * 100).toFixed(2) + '%';
+    spot.style.height = (place.height * 100).toFixed(2) + '%';
+  });
+  spots.addEventListener('click', (event) => {
+    const spot = event.target.closest('.townmap-spot');
+    if (!spot || !spot.dataset.townShop) return;
+    event.stopPropagation();
+    townMapShopId = spot.dataset.townShop;
+    townMapInsideShopId = null;
+    townMapItemId = null;
+    if (window.GameAudio) GameAudio.play('click');
+    renderTownMap();
+  });
+  const enter = $('#townmap-enter');
+  if (enter) {
+    // The pressed picture is laid over the sign's own key while it is held.
+    enter.addEventListener('pointerdown', () => setTownSignPressed(true));
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach((type) => {
+      enter.addEventListener(type, () => setTownSignPressed(false));
+    });
+    enter.addEventListener('click', (event) => {
+      event.stopPropagation();
+      setTownSignPressed(false);
+      enterTownShop();
+    });
+  }
+  const shelf = $('#townmap-shelf');
+  if (shelf) {
+    shelf.addEventListener('click', (event) => {
+      const tile = event.target.closest('.townmap-item');
+      if (!tile || !tile.dataset.itemId) return;
+      event.stopPropagation();
+      townMapItemId = tile.dataset.itemId;
+      if (window.GameAudio) GameAudio.play('click');
+      fillTownShowcase(townMapStock(townMapInsideShopId));
+    });
+  }
+  const price = $('#townmap-item-price');
+  if (price) {
+    // The price pill buys the piece on show.
+    price.addEventListener('click', (event) => {
+      event.stopPropagation();
+      buyTownMapItem();
+    });
+  }
+  // Tapping the street outside the sign, or the map outside the room, steps
+  // back out of what is open.
+  view.addEventListener('click', (event) => {
+    if (event.target.closest('#townmap-sign, #townmap-room, .townmap-spot')) return;
+    if (townMapInsideShopId) leaveTownRoom();
+    else if (townMapShopId) {
+      townMapShopId = null;
+      townMapItemId = null;
+      renderTownMap();
+    }
+  });
 }
 
 function shopItemHasImage(item) {
@@ -11499,6 +11853,7 @@ window.addEventListener('resize', applyInterfaceTheme);
 initAuth();
 initTasks();
 initShop();
+initTownMap();
 initDecorate();
 initProfile();
 initDressCategoryTabs();
