@@ -7114,6 +7114,52 @@ const FURNITURE_BATCHES = [
     ]
   },
   {
+    "id": "angle-l20-loungeroom-royal-coffee-table",
+    "name": "Royal Coffee Table",
+    "level": 20,
+    "room": "loungeroom",
+    "icon": "▤",
+    "price": 420,
+    "file": "level20__loungeroom_royal_coffee_table",
+    "back": true,
+    "desc": "A low royal coffee table for cups and quiet talks.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Set down a cup",
+      "need": "social"
+    },
+    "grid": [
+      2,
+      1
+    ],
+    "draw": {
+      "maxWTw": 1.83,
+      "maxHTw": 2.2
+    }
+  },
+  {
+    "id": "angle-l20-loungeroom-royal-credenza",
+    "name": "Royal Credenza",
+    "level": 20,
+    "room": "loungeroom",
+    "icon": "▤",
+    "price": 880,
+    "file": "level20__loungeroom_royal_credenza",
+    "back": true,
+    "desc": "A long royal credenza with a mirror above it.",
+    "interaction": {
+      "kind": "decor"
+    },
+    "grid": [
+      3,
+      1
+    ],
+    "draw": {
+      "maxWTw": 2.35,
+      "maxHTw": 4.2
+    }
+  },
+  {
     "id": "angle-l20-loungeroom-royal-floor-lamp",
     "name": "Royal Floor Lamp",
     "level": 20,
@@ -7157,6 +7203,30 @@ const FURNITURE_BATCHES = [
     "draw": {
       "maxWTw": 1.22,
       "maxHTw": 2.2
+    }
+  },
+  {
+    "id": "angle-l20-loungeroom-royal-throne-sofa",
+    "name": "Royal Throne Sofa",
+    "level": 20,
+    "room": "loungeroom",
+    "icon": "▰",
+    "price": 920,
+    "file": "level20__loungeroom_royal_throne_sofa",
+    "back": true,
+    "desc": "A long royal throne sofa with room to share.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Sit a while",
+      "need": "social"
+    },
+    "grid": [
+      3,
+      1
+    ],
+    "draw": {
+      "maxWTw": 2.1,
+      "maxHTw": 2.6
     }
   }
 ];
