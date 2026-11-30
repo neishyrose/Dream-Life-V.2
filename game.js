@@ -6513,6 +6513,69 @@ function decorStorageEntries() {
 
 const STORAGE_THUMBNAIL_BOUNDS = new WeakMap();
 
+const BATCH_PLACEMENT_BOUNDS = new WeakMap();
+
+// The box the piece stands on. Tiny sparkles painted apart from the object
+// stay in the picture, but they do not widen the base or lift it off the floor.
+// A chair, a bath mat or a hanging towel is large enough to count.
+function batchPlacementBounds(sprite) {
+  if (BATCH_PLACEMENT_BOUNDS.has(sprite)) return BATCH_PLACEMENT_BOUNDS.get(sprite);
+  const full = storageThumbnailBounds(sprite);
+  let bounds = full;
+  try {
+    const width = sprite.width;
+    const height = sprite.height;
+    const pixels = sprite.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, width, height).data;
+    const comp = new Int32Array(width * height).fill(-1);
+    const sizes = [];
+    const boxes = [];
+    const stack = [];
+    let bestSize = 0;
+    for (let p = 0; p < width * height; p++) {
+      if (comp[p] !== -1 || pixels[p * 4 + 3] <= 12) continue;
+      const id = sizes.length;
+      sizes.push(0);
+      boxes.push({ minX: width, minY: height, maxX: -1, maxY: -1 });
+      comp[p] = id;
+      stack.push(p);
+      while (stack.length) {
+        const q = stack.pop();
+        const qx = q % width;
+        const qy = (q - qx) / width;
+        sizes[id]++;
+        const box = boxes[id];
+        if (qx < box.minX) box.minX = qx;
+        if (qy < box.minY) box.minY = qy;
+        if (qx > box.maxX) box.maxX = qx;
+        if (qy > box.maxY) box.maxY = qy;
+        if (sizes[id] > bestSize) bestSize = sizes[id];
+        const next = [qx > 0 ? q - 1 : -1, qx < width - 1 ? q + 1 : -1, q - width, q + width];
+        for (let n = 0; n < next.length; n++) {
+          const index = next[n];
+          if (index < 0 || index >= width * height || comp[index] !== -1 || pixels[index * 4 + 3] <= 12) continue;
+          comp[index] = id;
+          stack.push(index);
+        }
+      }
+    }
+    const minSize = Math.max(40, bestSize * 0.02);
+    let minX = width, minY = height, maxX = -1, maxY = -1;
+    for (let index = 0; index < boxes.length; index++) {
+      if (sizes[index] < minSize) continue;
+      const box = boxes[index];
+      if (box.minX < minX) minX = box.minX;
+      if (box.minY < minY) minY = box.minY;
+      if (box.maxX > maxX) maxX = box.maxX;
+      if (box.maxY > maxY) maxY = box.maxY;
+    }
+    if (maxX >= 0) bounds = { x: minX, y: minY, width: maxX - minX + 1, height: maxY - minY + 1 };
+  } catch (error) {
+    bounds = full;
+  }
+  BATCH_PLACEMENT_BOUNDS.set(sprite, bounds);
+  return bounds;
+}
+
 function storageThumbnailBounds(sprite) {
   if (STORAGE_THUMBNAIL_BOUNDS.has(sprite)) return STORAGE_THUMBNAIL_BOUNDS.get(sprite);
   let bounds = null;
@@ -9700,16 +9763,24 @@ function drawWallMountedItem(it, depth) {
   ctx.save();
   if (catalogItem && catalogItem.batch) ctx.imageSmoothingEnabled = false;
   if (art) {
-    const renderBounds = (isFullLengthMirror || (catalogItem && catalogItem.batch)) ? storageThumbnailBounds(art) : null;
-    const sourceX = renderBounds ? renderBounds.x : 0;
-    const sourceY = renderBounds ? renderBounds.y : 0;
-    const sourceW = renderBounds ? renderBounds.width : art.width;
-    const sourceH = renderBounds ? renderBounds.height : art.height;
-    const scale = Math.min(targetW / sourceW, targetH / sourceH);
-    const drawW = sourceW * scale, drawH = sourceH * scale;
     ctx.translate(centerX, centerY);
     if (isWallClockItem(it) && (it.rotation || 0) % 2) ctx.scale(-1, 1);
-    ctx.drawImage(art, sourceX, sourceY, sourceW, sourceH, -drawW / 2, -drawH / 2, drawW, drawH);
+    if (catalogItem && catalogItem.batch && !isFullLengthMirror) {
+      const place = batchPlacementBounds(art) || { x: 0, y: 0, width: art.width, height: art.height };
+      const scale = Math.min(targetW / place.width, targetH / place.height);
+      const fullW = art.width * scale;
+      const fullH = art.height * scale;
+      ctx.drawImage(art, -(place.x + place.width / 2) * scale, -(place.y + place.height / 2) * scale, fullW, fullH);
+    } else {
+      const renderBounds = isFullLengthMirror ? storageThumbnailBounds(art) : null;
+      const sourceX = renderBounds ? renderBounds.x : 0;
+      const sourceY = renderBounds ? renderBounds.y : 0;
+      const sourceW = renderBounds ? renderBounds.width : art.width;
+      const sourceH = renderBounds ? renderBounds.height : art.height;
+      const scale = Math.min(targetW / sourceW, targetH / sourceH);
+      const drawW = sourceW * scale, drawH = sourceH * scale;
+      ctx.drawImage(art, sourceX, sourceY, sourceW, sourceH, -drawW / 2, -drawH / 2, drawW, drawH);
+    }
   } else {
     ctx.fillStyle = '#f7d7e7';
     ctx.fillRect(centerX - targetW / 2, centerY - targetH / 2, targetW, targetH);
@@ -9850,7 +9921,7 @@ function furnitureAngleArt(catalogId, rotation, fallbackArt) {
 // or blurred. The opaque bottom sits on the near edge of the footprint.
 function drawBatchFloorPiece(it, catalogArt, catalogItem, ax, ayB, depth, rotation) {
   const spec = catalogItem.floorDraw;
-  const bounds = storageThumbnailBounds(catalogArt) || {
+  const bounds = batchPlacementBounds(catalogArt) || {
     x: 0, y: 0, width: catalogArt.width, height: catalogArt.height,
   };
   const maxW = Math.max(1, Number(spec.maxWTw) || 1) * geo.tw;

@@ -144,7 +144,7 @@ const TYPES = [
     interaction: { kind: 'mood', label: 'Have a soak', need: 'hygiene' }, desc: (n) => 'A ' + n + ' deep enough for a long soak.' },
   { test: /toilet$/, kind: 'toilet', grid: [1, 1], draw: { maxWTw: 1.05, maxHTw: 2.2 }, icon: '▤', price: PRICE(180, 200, 220),
     interaction: { kind: 'mood', label: 'Use the toilet', need: 'hygiene' }, desc: (n) => 'A ' + n + ' for the bathroom.' },
-  { test: /vitrine/, kind: 'vitrine', grid: [1, 1], draw: { maxWTw: 1.0, maxHTw: 3.4 }, icon: '▤', price: PRICE(300, 340, 380),
+  { test: /vitrine|cabinet$/, kind: 'vitrine', grid: [1, 1], draw: { maxWTw: 1.0, maxHTw: 3.4 }, icon: '▤', price: PRICE(300, 340, 380),
     interaction: { kind: 'mood', label: 'Take a warm towel', need: 'hygiene' }, desc: (n) => 'A glass ' + n + ' of towels and bottles.' },
   { test: /linen_shelf$|coastal_shelf$|alcove_shelf$|striped_shelf$/, kind: 'shelf', grid: [2, 1], draw: { maxWTw: 1.55, maxHTw: 3.4 }, icon: '▤', price: PRICE(200, 220, 240),
     interaction: { kind: 'mood', label: 'Take a warm towel', need: 'hygiene' }, desc: (n) => 'A ' + n + ' of folded towels and little jars.' },
@@ -176,6 +176,11 @@ function wallType(room, stem) {
     return { kind: 'wall', wall: [2, 2], icon: '▤', price: PRICE(150, 170, 190),
       interaction: { kind: 'mood', label: 'Take a warm towel', need: 'hygiene' },
       desc: (n) => 'A ' + n + ' for a warm towel.' };
+  }
+  if (/tea_shelf$/.test(stem)) {
+    return { kind: 'mug', wall: [3, 1], icon: '▤', price: PRICE(160, 180, 200),
+      interaction: { kind: 'mood', label: 'Brew tea', need: 'comfort' },
+      desc: (n) => 'A ' + n + ' ready for tea.' };
   }
   if (/teapot/.test(stem)) {
     return { kind: 'mug', wall: [2, 1], icon: '▤', price: PRICE(160, 180, 200),
@@ -339,10 +344,10 @@ function classify(group) {
       interaction: { kind: 'mood', label: 'Make a call', need: 'social' },
       desc: (n) => 'A ' + n + ' for a quick call.',
     };
-  } else if (/lamp$/.test(group.stem)) {
-    const floorLamp = group.room === 'loungeroom' || /floor_lamp$|lava_lamp$/.test(group.stem);
+  } else if (/lamp$|floor_lantern$/.test(group.stem)) {
+    const floorLamp = group.room === 'loungeroom' || /floor_lamp$|lava_lamp$|floor_lantern$/.test(group.stem);
     spec = TYPES.find((type) => type.kind === (floorLamp ? 'floorLamp' : 'bedsideLamp'));
-  } else if (group.room === 'bathroom' && /vanity_.*sink$|adobe_sink$|rococo_sink$/.test(group.stem)) {
+  } else if (group.room === 'bathroom' && /vanity_.*sink$|adobe_sink$|rococo_sink$|deco_sink$/.test(group.stem)) {
     spec = TYPES.find((type) => type.kind === 'vanitySink');
   } else if (group.room === 'bathroom' && /_sink$/.test(group.stem)) {
     spec = {
