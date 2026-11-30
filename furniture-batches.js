@@ -4667,6 +4667,2567 @@ const FURNITURE_BATCHES = [
       "maxWTw": 2.35,
       "maxHTw": 4.2
     }
+  },
+  {
+    "id": "angle-l16-bathroom-deco-cabinet",
+    "name": "Deco Cabinet",
+    "level": 16,
+    "room": "bathroom",
+    "icon": "▤",
+    "price": 660,
+    "file": "level16__bathroom_deco_cabinet",
+    "back": true,
+    "desc": "A glass deco cabinet of towels and bottles.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Take a warm towel",
+      "need": "hygiene"
+    },
+    "grid": [
+      1,
+      1
+    ],
+    "draw": {
+      "maxWTw": 1,
+      "maxHTw": 3.4
+    }
+  },
+  {
+    "id": "angle-l16-bathroom-deco-sink",
+    "name": "Deco Sink",
+    "level": 16,
+    "room": "bathroom",
+    "icon": "▤",
+    "price": 530,
+    "file": "level16__bathroom_deco_sink",
+    "back": true,
+    "desc": "A deco sink for a quick wash.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Wash up",
+      "need": "hygiene"
+    },
+    "grid": [
+      2,
+      1
+    ],
+    "draw": {
+      "maxWTw": 1.65,
+      "maxHTw": 3.2
+    }
+  },
+  {
+    "id": "angle-l16-bathroom-deco-toilet",
+    "name": "Deco Toilet",
+    "level": 16,
+    "room": "bathroom",
+    "icon": "▤",
+    "price": 360,
+    "file": "level16__bathroom_deco_toilet",
+    "back": true,
+    "desc": "A deco toilet for the bathroom.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Use the toilet",
+      "need": "hygiene"
+    },
+    "grid": [
+      1,
+      1
+    ],
+    "draw": {
+      "maxWTw": 1.05,
+      "maxHTw": 2.2
+    }
+  },
+  {
+    "id": "angle-l16-bathroom-deco-towel-bar",
+    "name": "Deco Towel Bar",
+    "level": 16,
+    "room": "bathroom",
+    "icon": "▤",
+    "price": 330,
+    "file": "level16__bathroom_deco_towel_bar",
+    "back": false,
+    "desc": "A deco towel bar for a warm towel.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Take a warm towel",
+      "need": "hygiene"
+    },
+    "wall": [
+      2,
+      1
+    ]
+  },
+  {
+    "id": "angle-l16-bathroom-deco-tub",
+    "name": "Deco Tub",
+    "level": 16,
+    "room": "bathroom",
+    "icon": "◉",
+    "price": 860,
+    "file": "level16__bathroom_deco_tub",
+    "back": true,
+    "desc": "A deco tub deep enough for a long soak.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Have a soak",
+      "need": "hygiene"
+    },
+    "grid": [
+      2,
+      2
+    ],
+    "draw": {
+      "maxWTw": 2.2,
+      "maxHTw": 3.2
+    }
+  },
+  {
+    "id": "angle-l16-bathroom-deco-wall-mirror",
+    "name": "Deco Wall Mirror",
+    "level": 16,
+    "room": "bathroom",
+    "icon": "▣",
+    "price": 330,
+    "file": "level16__bathroom_deco_wall_mirror",
+    "back": false,
+    "desc": "A deco wall mirror for the wall.",
+    "interaction": {
+      "kind": "decor"
+    },
+    "wall": [
+      2,
+      2
+    ]
+  },
+  {
+    "id": "angle-l16-bedroom-deco-armoire",
+    "name": "Deco Armoire",
+    "level": 16,
+    "room": "bedroom",
+    "icon": "▤",
+    "price": 740,
+    "file": "level16__bedroom_deco_armoire",
+    "back": true,
+    "desc": "A deco armoire for the outfits you love.",
+    "interaction": {
+      "kind": "dressup"
+    },
+    "grid": [
+      2,
+      1
+    ],
+    "draw": {
+      "maxWTw": 1.46,
+      "maxHTw": 4.2
+    }
+  },
+  {
+    "id": "angle-l16-bedroom-deco-fan-bed",
+    "name": "Deco Fan Bed",
+    "level": 16,
+    "room": "bedroom",
+    "icon": "▰",
+    "price": 860,
+    "file": "level16__bedroom_deco_fan_bed",
+    "back": true,
+    "desc": "A soft deco fan bed to curl up in.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Take a nap",
+      "need": "comfort"
+    },
+    "grid": [
+      2,
+      3
+    ],
+    "draw": {
+      "maxWTw": 2.44,
+      "maxHTw": 4.2
+    }
+  },
+  {
+    "id": "angle-l16-bedroom-deco-fan-lamp",
+    "name": "Deco Fan Lamp",
+    "level": 16,
+    "room": "bedroom",
+    "icon": "✦",
+    "price": 320,
+    "file": "level16__bedroom_deco_fan_lamp",
+    "back": false,
+    "desc": "A little deco fan lamp for the bedside.",
+    "interaction": {
+      "kind": "decor"
+    },
+    "grid": [
+      1,
+      1
+    ],
+    "draw": {
+      "maxWTw": 0.85,
+      "maxHTw": 1.35
+    }
+  },
+  {
+    "id": "angle-l16-bedroom-deco-nightstand",
+    "name": "Deco Nightstand",
+    "level": 16,
+    "room": "bedroom",
+    "icon": "▤",
+    "price": 320,
+    "file": "level16__bedroom_deco_nightstand",
+    "back": true,
+    "desc": "A small deco nightstand to keep beside the bed.",
+    "interaction": {
+      "kind": "decor"
+    },
+    "grid": [
+      1,
+      1
+    ],
+    "draw": {
+      "maxWTw": 0.92,
+      "maxHTw": 1.45
+    }
+  },
+  {
+    "id": "angle-l16-bedroom-deco-sunburst-mirror",
+    "name": "Deco Sunburst Mirror",
+    "level": 16,
+    "room": "bedroom",
+    "icon": "▣",
+    "price": 330,
+    "file": "level16__bedroom_deco_sunburst_mirror",
+    "back": false,
+    "desc": "A deco sunburst mirror for the wall.",
+    "interaction": {
+      "kind": "decor"
+    },
+    "wall": [
+      2,
+      2
+    ]
+  },
+  {
+    "id": "angle-l16-bedroom-deco-vanity",
+    "name": "Deco Vanity",
+    "level": 16,
+    "room": "bedroom",
+    "icon": "▣",
+    "price": 590,
+    "file": "level16__bedroom_deco_vanity",
+    "back": true,
+    "desc": "A deco vanity with a mirror for getting ready.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Do your makeup",
+      "need": "hygiene"
+    },
+    "grid": [
+      2,
+      1
+    ],
+    "draw": {
+      "maxWTw": 1.55,
+      "maxHTw": 3.6
+    }
+  },
+  {
+    "id": "angle-l16-kitchen-deco-bar-shelf",
+    "name": "Deco Bar Shelf",
+    "level": 16,
+    "room": "kitchen",
+    "icon": "▣",
+    "price": 330,
+    "file": "level16__kitchen_deco_bar_shelf",
+    "back": false,
+    "desc": "A deco bar shelf for the wall.",
+    "interaction": {
+      "kind": "decor"
+    },
+    "wall": [
+      2,
+      2
+    ]
+  },
+  {
+    "id": "angle-l16-kitchen-deco-dining-table",
+    "name": "Deco Dining Table",
+    "level": 16,
+    "room": "kitchen",
+    "icon": "▤",
+    "price": 510,
+    "file": "level16__kitchen_deco_dining_table",
+    "back": true,
+    "desc": "A deco dining table laid for a shared meal.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Share a meal",
+      "need": "social"
+    },
+    "grid": [
+      2,
+      2
+    ],
+    "draw": {
+      "maxWTw": 2.44,
+      "maxHTw": 3.2
+    }
+  },
+  {
+    "id": "angle-l16-kitchen-deco-fridge",
+    "name": "Deco Fridge",
+    "level": 16,
+    "room": "kitchen",
+    "icon": "▤",
+    "price": 570,
+    "file": "level16__kitchen_deco_fridge",
+    "back": true,
+    "desc": "A deco fridge with room for something sweet.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Grab a treat",
+      "need": "fun"
+    },
+    "grid": [
+      1,
+      2
+    ],
+    "draw": {
+      "maxWTw": 1.17,
+      "maxHTw": 3.6
+    }
+  },
+  {
+    "id": "angle-l16-kitchen-deco-sink",
+    "name": "Deco Sink",
+    "level": 16,
+    "room": "kitchen",
+    "icon": "▤",
+    "price": 550,
+    "file": "level16__kitchen_deco_sink",
+    "back": true,
+    "desc": "A deco sink for washing up.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Wash up",
+      "need": "hygiene"
+    },
+    "grid": [
+      3,
+      1
+    ],
+    "draw": {
+      "maxWTw": 2.44,
+      "maxHTw": 3.2
+    }
+  },
+  {
+    "id": "angle-l16-kitchen-deco-stove",
+    "name": "Deco Stove",
+    "level": 16,
+    "room": "kitchen",
+    "icon": "♨",
+    "price": 610,
+    "file": "level16__kitchen_deco_stove",
+    "back": true,
+    "desc": "A deco stove for cooking up something lovely.",
+    "interaction": {
+      "kind": "skill",
+      "label": "Cook a meal",
+      "skillId": "cooking",
+      "skillName": "Cooking"
+    },
+    "grid": [
+      1,
+      1
+    ],
+    "draw": {
+      "maxWTw": 1.22,
+      "maxHTw": 2.2
+    }
+  },
+  {
+    "id": "angle-l16-loungeroom-deco-armchair",
+    "name": "Deco Armchair",
+    "level": 16,
+    "room": "loungeroom",
+    "icon": "▰",
+    "price": 470,
+    "file": "level16__loungeroom_deco_armchair",
+    "back": true,
+    "desc": "A plump deco armchair to sink into.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Sit a while",
+      "need": "social"
+    },
+    "grid": [
+      1,
+      1
+    ],
+    "draw": {
+      "maxWTw": 1.22,
+      "maxHTw": 2.2
+    }
+  },
+  {
+    "id": "angle-l16-loungeroom-deco-coffee-table",
+    "name": "Deco Coffee Table",
+    "level": 16,
+    "room": "loungeroom",
+    "icon": "▤",
+    "price": 340,
+    "file": "level16__loungeroom_deco_coffee_table",
+    "back": true,
+    "desc": "A low deco coffee table for cups and quiet talks.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Set down a cup",
+      "need": "social"
+    },
+    "grid": [
+      2,
+      1
+    ],
+    "draw": {
+      "maxWTw": 1.83,
+      "maxHTw": 2.2
+    }
+  },
+  {
+    "id": "angle-l16-loungeroom-deco-credenza",
+    "name": "Deco Credenza",
+    "level": 16,
+    "room": "loungeroom",
+    "icon": "▤",
+    "price": 720,
+    "file": "level16__loungeroom_deco_credenza",
+    "back": true,
+    "desc": "A long deco credenza with a mirror above it.",
+    "interaction": {
+      "kind": "decor"
+    },
+    "grid": [
+      3,
+      1
+    ],
+    "draw": {
+      "maxWTw": 2.35,
+      "maxHTw": 4.2
+    }
+  },
+  {
+    "id": "angle-l16-loungeroom-deco-floor-lamp",
+    "name": "Deco Floor Lamp",
+    "level": 16,
+    "room": "loungeroom",
+    "icon": "✦",
+    "price": 350,
+    "file": "level16__loungeroom_deco_floor_lamp",
+    "back": false,
+    "desc": "A tall deco floor lamp with a warm, even glow.",
+    "interaction": {
+      "kind": "decor"
+    },
+    "grid": [
+      1,
+      1
+    ],
+    "draw": {
+      "maxWTw": 1.22,
+      "maxHTw": 1.68
+    }
+  },
+  {
+    "id": "angle-l16-loungeroom-deco-sofa",
+    "name": "Deco Sofa",
+    "level": 16,
+    "room": "loungeroom",
+    "icon": "▰",
+    "price": 760,
+    "file": "level16__loungeroom_deco_sofa",
+    "back": true,
+    "desc": "A long deco sofa with room to share.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Sit a while",
+      "need": "social"
+    },
+    "grid": [
+      3,
+      1
+    ],
+    "draw": {
+      "maxWTw": 2.1,
+      "maxHTw": 2.6
+    }
+  },
+  {
+    "id": "angle-l16-loungeroom-deco-wall-art",
+    "name": "Deco Wall Art",
+    "level": 16,
+    "room": "loungeroom",
+    "icon": "▣",
+    "price": 330,
+    "file": "level16__loungeroom_deco_wall_art",
+    "back": false,
+    "desc": "A deco wall art for the wall.",
+    "interaction": {
+      "kind": "decor"
+    },
+    "wall": [
+      2,
+      2
+    ]
+  },
+  {
+    "id": "angle-l17-bathroom-sakura-cabinet",
+    "name": "Sakura Cabinet",
+    "level": 17,
+    "room": "bathroom",
+    "icon": "▤",
+    "price": 700,
+    "file": "level17__bathroom_sakura_cabinet",
+    "back": true,
+    "desc": "A glass sakura cabinet of towels and bottles.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Take a warm towel",
+      "need": "hygiene"
+    },
+    "grid": [
+      1,
+      1
+    ],
+    "draw": {
+      "maxWTw": 1,
+      "maxHTw": 3.4
+    }
+  },
+  {
+    "id": "angle-l17-bathroom-sakura-onsen-tub",
+    "name": "Sakura Onsen Tub",
+    "level": 17,
+    "room": "bathroom",
+    "icon": "◉",
+    "price": 900,
+    "file": "level17__bathroom_sakura_onsen_tub",
+    "back": true,
+    "desc": "A sakura onsen tub deep enough for a long soak.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Have a soak",
+      "need": "hygiene"
+    },
+    "grid": [
+      2,
+      2
+    ],
+    "draw": {
+      "maxWTw": 2.2,
+      "maxHTw": 3.2
+    }
+  },
+  {
+    "id": "angle-l17-bathroom-sakura-toilet",
+    "name": "Sakura Toilet",
+    "level": 17,
+    "room": "bathroom",
+    "icon": "▤",
+    "price": 380,
+    "file": "level17__bathroom_sakura_toilet",
+    "back": true,
+    "desc": "A sakura toilet for the bathroom.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Use the toilet",
+      "need": "hygiene"
+    },
+    "grid": [
+      1,
+      1
+    ],
+    "draw": {
+      "maxWTw": 1.05,
+      "maxHTw": 2.2
+    }
+  },
+  {
+    "id": "angle-l17-bathroom-sakura-towel-bar",
+    "name": "Sakura Towel Bar",
+    "level": 17,
+    "room": "bathroom",
+    "icon": "▤",
+    "price": 350,
+    "file": "level17__bathroom_sakura_towel_bar",
+    "back": false,
+    "desc": "A sakura towel bar for a warm towel.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Take a warm towel",
+      "need": "hygiene"
+    },
+    "wall": [
+      2,
+      1
+    ]
+  },
+  {
+    "id": "angle-l17-bathroom-sakura-vanity-sink",
+    "name": "Sakura Vanity Sink",
+    "level": 17,
+    "room": "bathroom",
+    "icon": "▤",
+    "price": 560,
+    "file": "level17__bathroom_sakura_vanity_sink",
+    "back": true,
+    "desc": "A sakura vanity sink for a quick wash.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Wash up",
+      "need": "hygiene"
+    },
+    "grid": [
+      2,
+      1
+    ],
+    "draw": {
+      "maxWTw": 1.65,
+      "maxHTw": 3.2
+    }
+  },
+  {
+    "id": "angle-l17-bathroom-sakura-wall-mirror",
+    "name": "Sakura Wall Mirror",
+    "level": 17,
+    "room": "bathroom",
+    "icon": "▣",
+    "price": 350,
+    "file": "level17__bathroom_sakura_wall_mirror",
+    "back": false,
+    "desc": "A sakura wall mirror for the wall.",
+    "interaction": {
+      "kind": "decor"
+    },
+    "wall": [
+      2,
+      2
+    ]
+  },
+  {
+    "id": "angle-l17-bedroom-sakura-canopy-bed",
+    "name": "Sakura Canopy Bed",
+    "level": 17,
+    "room": "bedroom",
+    "icon": "▰",
+    "price": 900,
+    "file": "level17__bedroom_sakura_canopy_bed",
+    "back": true,
+    "desc": "A soft sakura canopy bed to curl up in.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Take a nap",
+      "need": "comfort"
+    },
+    "grid": [
+      2,
+      3
+    ],
+    "draw": {
+      "maxWTw": 2.44,
+      "maxHTw": 4.2
+    }
+  },
+  {
+    "id": "angle-l17-bedroom-sakura-lantern-lamp",
+    "name": "Sakura Lantern Lamp",
+    "level": 17,
+    "room": "bedroom",
+    "icon": "✦",
+    "price": 340,
+    "file": "level17__bedroom_sakura_lantern_lamp",
+    "back": false,
+    "desc": "A little sakura lantern lamp for the bedside.",
+    "interaction": {
+      "kind": "decor"
+    },
+    "grid": [
+      1,
+      1
+    ],
+    "draw": {
+      "maxWTw": 0.85,
+      "maxHTw": 1.35
+    }
+  },
+  {
+    "id": "angle-l17-bedroom-sakura-moon-mirror",
+    "name": "Sakura Moon Mirror",
+    "level": 17,
+    "room": "bedroom",
+    "icon": "▣",
+    "price": 350,
+    "file": "level17__bedroom_sakura_moon_mirror",
+    "back": false,
+    "desc": "A sakura moon mirror for the wall.",
+    "interaction": {
+      "kind": "decor"
+    },
+    "wall": [
+      2,
+      2
+    ]
+  },
+  {
+    "id": "angle-l17-bedroom-sakura-nightstand",
+    "name": "Sakura Nightstand",
+    "level": 17,
+    "room": "bedroom",
+    "icon": "▤",
+    "price": 340,
+    "file": "level17__bedroom_sakura_nightstand",
+    "back": true,
+    "desc": "A small sakura nightstand to keep beside the bed.",
+    "interaction": {
+      "kind": "decor"
+    },
+    "grid": [
+      1,
+      1
+    ],
+    "draw": {
+      "maxWTw": 0.92,
+      "maxHTw": 1.45
+    }
+  },
+  {
+    "id": "angle-l17-bedroom-sakura-tansu-armoire",
+    "name": "Sakura Tansu Armoire",
+    "level": 17,
+    "room": "bedroom",
+    "icon": "▤",
+    "price": 780,
+    "file": "level17__bedroom_sakura_tansu_armoire",
+    "back": true,
+    "desc": "A sakura tansu armoire for the outfits you love.",
+    "interaction": {
+      "kind": "dressup"
+    },
+    "grid": [
+      2,
+      1
+    ],
+    "draw": {
+      "maxWTw": 1.46,
+      "maxHTw": 4.2
+    }
+  },
+  {
+    "id": "angle-l17-bedroom-sakura-vanity",
+    "name": "Sakura Vanity",
+    "level": 17,
+    "room": "bedroom",
+    "icon": "▣",
+    "price": 620,
+    "file": "level17__bedroom_sakura_vanity",
+    "back": true,
+    "desc": "A sakura vanity with a mirror for getting ready.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Do your makeup",
+      "need": "hygiene"
+    },
+    "grid": [
+      2,
+      1
+    ],
+    "draw": {
+      "maxWTw": 1.55,
+      "maxHTw": 3.6
+    }
+  },
+  {
+    "id": "angle-l17-kitchen-sakura-fridge",
+    "name": "Sakura Fridge",
+    "level": 17,
+    "room": "kitchen",
+    "icon": "▤",
+    "price": 600,
+    "file": "level17__kitchen_sakura_fridge",
+    "back": true,
+    "desc": "A sakura fridge with room for something sweet.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Grab a treat",
+      "need": "fun"
+    },
+    "grid": [
+      1,
+      2
+    ],
+    "draw": {
+      "maxWTw": 1.17,
+      "maxHTw": 3.6
+    }
+  },
+  {
+    "id": "angle-l17-kitchen-sakura-sink",
+    "name": "Sakura Sink",
+    "level": 17,
+    "room": "kitchen",
+    "icon": "▤",
+    "price": 580,
+    "file": "level17__kitchen_sakura_sink",
+    "back": true,
+    "desc": "A sakura sink for washing up.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Wash up",
+      "need": "hygiene"
+    },
+    "grid": [
+      3,
+      1
+    ],
+    "draw": {
+      "maxWTw": 2.44,
+      "maxHTw": 3.2
+    }
+  },
+  {
+    "id": "angle-l17-kitchen-sakura-stove",
+    "name": "Sakura Stove",
+    "level": 17,
+    "room": "kitchen",
+    "icon": "♨",
+    "price": 640,
+    "file": "level17__kitchen_sakura_stove",
+    "back": true,
+    "desc": "A sakura stove for cooking up something lovely.",
+    "interaction": {
+      "kind": "skill",
+      "label": "Cook a meal",
+      "skillId": "cooking",
+      "skillName": "Cooking"
+    },
+    "grid": [
+      1,
+      1
+    ],
+    "draw": {
+      "maxWTw": 1.22,
+      "maxHTw": 2.2
+    }
+  },
+  {
+    "id": "angle-l17-kitchen-sakura-tea-shelf",
+    "name": "Sakura Tea Shelf",
+    "level": 17,
+    "room": "kitchen",
+    "icon": "▤",
+    "price": 360,
+    "file": "level17__kitchen_sakura_tea_shelf",
+    "back": false,
+    "desc": "A sakura tea shelf ready for tea.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Brew tea",
+      "need": "comfort"
+    },
+    "wall": [
+      3,
+      1
+    ]
+  },
+  {
+    "id": "angle-l17-kitchen-sakura-tea-table",
+    "name": "Sakura Tea Table",
+    "level": 17,
+    "room": "kitchen",
+    "icon": "▤",
+    "price": 540,
+    "file": "level17__kitchen_sakura_tea_table",
+    "back": false,
+    "desc": "A sakura tea table laid for a shared meal.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Share a meal",
+      "need": "social"
+    },
+    "grid": [
+      2,
+      2
+    ],
+    "draw": {
+      "maxWTw": 2.44,
+      "maxHTw": 3.2
+    }
+  },
+  {
+    "id": "angle-l17-loungeroom-sakura-armchair",
+    "name": "Sakura Armchair",
+    "level": 17,
+    "room": "loungeroom",
+    "icon": "▰",
+    "price": 500,
+    "file": "level17__loungeroom_sakura_armchair",
+    "back": true,
+    "desc": "A plump sakura armchair to sink into.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Sit a while",
+      "need": "social"
+    },
+    "grid": [
+      1,
+      1
+    ],
+    "draw": {
+      "maxWTw": 1.22,
+      "maxHTw": 2.2
+    }
+  },
+  {
+    "id": "angle-l17-loungeroom-sakura-coffee-table",
+    "name": "Sakura Coffee Table",
+    "level": 17,
+    "room": "loungeroom",
+    "icon": "▤",
+    "price": 360,
+    "file": "level17__loungeroom_sakura_coffee_table",
+    "back": true,
+    "desc": "A low sakura coffee table for cups and quiet talks.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Set down a cup",
+      "need": "social"
+    },
+    "grid": [
+      2,
+      1
+    ],
+    "draw": {
+      "maxWTw": 1.83,
+      "maxHTw": 2.2
+    }
+  },
+  {
+    "id": "angle-l17-loungeroom-sakura-credenza",
+    "name": "Sakura Credenza",
+    "level": 17,
+    "room": "loungeroom",
+    "icon": "▤",
+    "price": 760,
+    "file": "level17__loungeroom_sakura_credenza",
+    "back": true,
+    "desc": "A long sakura credenza with a mirror above it.",
+    "interaction": {
+      "kind": "decor"
+    },
+    "grid": [
+      3,
+      1
+    ],
+    "draw": {
+      "maxWTw": 2.35,
+      "maxHTw": 4.2
+    }
+  },
+  {
+    "id": "angle-l17-loungeroom-sakura-floor-lantern",
+    "name": "Sakura Floor Lantern",
+    "level": 17,
+    "room": "loungeroom",
+    "icon": "✦",
+    "price": 370,
+    "file": "level17__loungeroom_sakura_floor_lantern",
+    "back": false,
+    "desc": "A tall sakura floor lantern with a warm, even glow.",
+    "interaction": {
+      "kind": "decor"
+    },
+    "grid": [
+      1,
+      1
+    ],
+    "draw": {
+      "maxWTw": 1.22,
+      "maxHTw": 1.68
+    }
+  },
+  {
+    "id": "angle-l17-loungeroom-sakura-screen-wall-art",
+    "name": "Sakura Screen Wall Art",
+    "level": 17,
+    "room": "loungeroom",
+    "icon": "▣",
+    "price": 350,
+    "file": "level17__loungeroom_sakura_screen_wall_art",
+    "back": false,
+    "desc": "A sakura screen wall art for the wall.",
+    "interaction": {
+      "kind": "decor"
+    },
+    "wall": [
+      2,
+      2
+    ]
+  },
+  {
+    "id": "angle-l17-loungeroom-sakura-sofa",
+    "name": "Sakura Sofa",
+    "level": 17,
+    "room": "loungeroom",
+    "icon": "▰",
+    "price": 800,
+    "file": "level17__loungeroom_sakura_sofa",
+    "back": true,
+    "desc": "A long sakura sofa with room to share.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Sit a while",
+      "need": "social"
+    },
+    "grid": [
+      3,
+      1
+    ],
+    "draw": {
+      "maxWTw": 2.1,
+      "maxHTw": 2.6
+    }
+  },
+  {
+    "id": "angle-l18-bathroom-crystal-cabinet",
+    "name": "Crystal Cabinet",
+    "level": 18,
+    "room": "bathroom",
+    "icon": "▤",
+    "price": 740,
+    "file": "level18__bathroom_crystal_cabinet",
+    "back": true,
+    "desc": "A glass crystal cabinet of towels and bottles.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Take a warm towel",
+      "need": "hygiene"
+    },
+    "grid": [
+      1,
+      1
+    ],
+    "draw": {
+      "maxWTw": 1,
+      "maxHTw": 3.4
+    }
+  },
+  {
+    "id": "angle-l18-bathroom-crystal-toilet",
+    "name": "Crystal Toilet",
+    "level": 18,
+    "room": "bathroom",
+    "icon": "▤",
+    "price": 400,
+    "file": "level18__bathroom_crystal_toilet",
+    "back": true,
+    "desc": "A crystal toilet for the bathroom.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Use the toilet",
+      "need": "hygiene"
+    },
+    "grid": [
+      1,
+      1
+    ],
+    "draw": {
+      "maxWTw": 1.05,
+      "maxHTw": 2.2
+    }
+  },
+  {
+    "id": "angle-l18-bathroom-crystal-towel-bar",
+    "name": "Crystal Towel Bar",
+    "level": 18,
+    "room": "bathroom",
+    "icon": "▤",
+    "price": 370,
+    "file": "level18__bathroom_crystal_towel_bar",
+    "back": false,
+    "desc": "A crystal towel bar for a warm towel.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Take a warm towel",
+      "need": "hygiene"
+    },
+    "wall": [
+      2,
+      1
+    ]
+  },
+  {
+    "id": "angle-l18-bathroom-crystal-tub",
+    "name": "Crystal Tub",
+    "level": 18,
+    "room": "bathroom",
+    "icon": "◉",
+    "price": 940,
+    "file": "level18__bathroom_crystal_tub",
+    "back": true,
+    "desc": "A crystal tub deep enough for a long soak.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Have a soak",
+      "need": "hygiene"
+    },
+    "grid": [
+      2,
+      2
+    ],
+    "draw": {
+      "maxWTw": 2.2,
+      "maxHTw": 3.2
+    }
+  },
+  {
+    "id": "angle-l18-bathroom-crystal-vanity-sink",
+    "name": "Crystal Vanity Sink",
+    "level": 18,
+    "room": "bathroom",
+    "icon": "▤",
+    "price": 590,
+    "file": "level18__bathroom_crystal_vanity_sink",
+    "back": true,
+    "desc": "A crystal vanity sink for a quick wash.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Wash up",
+      "need": "hygiene"
+    },
+    "grid": [
+      2,
+      1
+    ],
+    "draw": {
+      "maxWTw": 1.65,
+      "maxHTw": 3.2
+    }
+  },
+  {
+    "id": "angle-l18-bathroom-crystal-wall-mirror",
+    "name": "Crystal Wall Mirror",
+    "level": 18,
+    "room": "bathroom",
+    "icon": "▣",
+    "price": 370,
+    "file": "level18__bathroom_crystal_wall_mirror",
+    "back": false,
+    "desc": "A crystal wall mirror for the wall.",
+    "interaction": {
+      "kind": "decor"
+    },
+    "wall": [
+      2,
+      2
+    ]
+  },
+  {
+    "id": "angle-l18-bedroom-crystal-armoire",
+    "name": "Crystal Armoire",
+    "level": 18,
+    "room": "bedroom",
+    "icon": "▤",
+    "price": 820,
+    "file": "level18__bedroom_crystal_armoire",
+    "back": true,
+    "desc": "A crystal armoire for the outfits you love.",
+    "interaction": {
+      "kind": "dressup"
+    },
+    "grid": [
+      2,
+      1
+    ],
+    "draw": {
+      "maxWTw": 1.46,
+      "maxHTw": 4.2
+    }
+  },
+  {
+    "id": "angle-l18-bedroom-crystal-canopy-bed",
+    "name": "Crystal Canopy Bed",
+    "level": 18,
+    "room": "bedroom",
+    "icon": "▰",
+    "price": 940,
+    "file": "level18__bedroom_crystal_canopy_bed",
+    "back": true,
+    "desc": "A soft crystal canopy bed to curl up in.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Take a nap",
+      "need": "comfort"
+    },
+    "grid": [
+      2,
+      3
+    ],
+    "draw": {
+      "maxWTw": 2.44,
+      "maxHTw": 4.2
+    }
+  },
+  {
+    "id": "angle-l18-bedroom-crystal-nightstand",
+    "name": "Crystal Nightstand",
+    "level": 18,
+    "room": "bedroom",
+    "icon": "▤",
+    "price": 360,
+    "file": "level18__bedroom_crystal_nightstand",
+    "back": true,
+    "desc": "A small crystal nightstand to keep beside the bed.",
+    "interaction": {
+      "kind": "decor"
+    },
+    "grid": [
+      1,
+      1
+    ],
+    "draw": {
+      "maxWTw": 0.92,
+      "maxHTw": 1.45
+    }
+  },
+  {
+    "id": "angle-l18-bedroom-crystal-prism-lamp",
+    "name": "Crystal Prism Lamp",
+    "level": 18,
+    "room": "bedroom",
+    "icon": "✦",
+    "price": 360,
+    "file": "level18__bedroom_crystal_prism_lamp",
+    "back": false,
+    "desc": "A little crystal prism lamp for the bedside.",
+    "interaction": {
+      "kind": "decor"
+    },
+    "grid": [
+      1,
+      1
+    ],
+    "draw": {
+      "maxWTw": 0.85,
+      "maxHTw": 1.35
+    }
+  },
+  {
+    "id": "angle-l18-bedroom-crystal-snowflake-mirror",
+    "name": "Crystal Snowflake Mirror",
+    "level": 18,
+    "room": "bedroom",
+    "icon": "▣",
+    "price": 370,
+    "file": "level18__bedroom_crystal_snowflake_mirror",
+    "back": false,
+    "desc": "A crystal snowflake mirror for the wall.",
+    "interaction": {
+      "kind": "decor"
+    },
+    "wall": [
+      2,
+      2
+    ]
+  },
+  {
+    "id": "angle-l18-bedroom-crystal-vanity",
+    "name": "Crystal Vanity",
+    "level": 18,
+    "room": "bedroom",
+    "icon": "▣",
+    "price": 650,
+    "file": "level18__bedroom_crystal_vanity",
+    "back": true,
+    "desc": "A crystal vanity with a mirror for getting ready.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Do your makeup",
+      "need": "hygiene"
+    },
+    "grid": [
+      2,
+      1
+    ],
+    "draw": {
+      "maxWTw": 1.55,
+      "maxHTw": 3.6
+    }
+  },
+  {
+    "id": "angle-l18-kitchen-crystal-dining-table",
+    "name": "Crystal Dining Table",
+    "level": 18,
+    "room": "kitchen",
+    "icon": "▤",
+    "price": 570,
+    "file": "level18__kitchen_crystal_dining_table",
+    "back": true,
+    "desc": "A crystal dining table laid for a shared meal.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Share a meal",
+      "need": "social"
+    },
+    "grid": [
+      2,
+      2
+    ],
+    "draw": {
+      "maxWTw": 2.44,
+      "maxHTw": 3.2
+    }
+  },
+  {
+    "id": "angle-l18-kitchen-crystal-fridge",
+    "name": "Crystal Fridge",
+    "level": 18,
+    "room": "kitchen",
+    "icon": "▤",
+    "price": 630,
+    "file": "level18__kitchen_crystal_fridge",
+    "back": true,
+    "desc": "A crystal fridge with room for something sweet.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Grab a treat",
+      "need": "fun"
+    },
+    "grid": [
+      1,
+      2
+    ],
+    "draw": {
+      "maxWTw": 1.17,
+      "maxHTw": 3.6
+    }
+  },
+  {
+    "id": "angle-l18-kitchen-crystal-icicle-shelf",
+    "name": "Crystal Icicle Shelf",
+    "level": 18,
+    "room": "kitchen",
+    "icon": "▣",
+    "price": 370,
+    "file": "level18__kitchen_crystal_icicle_shelf",
+    "back": false,
+    "desc": "A crystal icicle shelf for the wall.",
+    "interaction": {
+      "kind": "decor"
+    },
+    "wall": [
+      2,
+      2
+    ]
+  },
+  {
+    "id": "angle-l18-kitchen-crystal-sink",
+    "name": "Crystal Sink",
+    "level": 18,
+    "room": "kitchen",
+    "icon": "▤",
+    "price": 610,
+    "file": "level18__kitchen_crystal_sink",
+    "back": true,
+    "desc": "A crystal sink for washing up.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Wash up",
+      "need": "hygiene"
+    },
+    "grid": [
+      3,
+      1
+    ],
+    "draw": {
+      "maxWTw": 2.44,
+      "maxHTw": 3.2
+    }
+  },
+  {
+    "id": "angle-l18-kitchen-crystal-stove",
+    "name": "Crystal Stove",
+    "level": 18,
+    "room": "kitchen",
+    "icon": "♨",
+    "price": 670,
+    "file": "level18__kitchen_crystal_stove",
+    "back": true,
+    "desc": "A crystal stove for cooking up something lovely.",
+    "interaction": {
+      "kind": "skill",
+      "label": "Cook a meal",
+      "skillId": "cooking",
+      "skillName": "Cooking"
+    },
+    "grid": [
+      1,
+      1
+    ],
+    "draw": {
+      "maxWTw": 1.22,
+      "maxHTw": 2.2
+    }
+  },
+  {
+    "id": "angle-l18-loungeroom-crystal-armchair",
+    "name": "Crystal Armchair",
+    "level": 18,
+    "room": "loungeroom",
+    "icon": "▰",
+    "price": 530,
+    "file": "level18__loungeroom_crystal_armchair",
+    "back": true,
+    "desc": "A plump crystal armchair to sink into.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Sit a while",
+      "need": "social"
+    },
+    "grid": [
+      1,
+      1
+    ],
+    "draw": {
+      "maxWTw": 1.22,
+      "maxHTw": 2.2
+    }
+  },
+  {
+    "id": "angle-l18-loungeroom-crystal-coffee-table",
+    "name": "Crystal Coffee Table",
+    "level": 18,
+    "room": "loungeroom",
+    "icon": "▤",
+    "price": 380,
+    "file": "level18__loungeroom_crystal_coffee_table",
+    "back": true,
+    "desc": "A low crystal coffee table for cups and quiet talks.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Set down a cup",
+      "need": "social"
+    },
+    "grid": [
+      2,
+      1
+    ],
+    "draw": {
+      "maxWTw": 1.83,
+      "maxHTw": 2.2
+    }
+  },
+  {
+    "id": "angle-l18-loungeroom-crystal-credenza",
+    "name": "Crystal Credenza",
+    "level": 18,
+    "room": "loungeroom",
+    "icon": "▤",
+    "price": 800,
+    "file": "level18__loungeroom_crystal_credenza",
+    "back": true,
+    "desc": "A long crystal credenza with a mirror above it.",
+    "interaction": {
+      "kind": "decor"
+    },
+    "grid": [
+      3,
+      1
+    ],
+    "draw": {
+      "maxWTw": 2.35,
+      "maxHTw": 4.2
+    }
+  },
+  {
+    "id": "angle-l18-loungeroom-crystal-floor-lamp",
+    "name": "Crystal Floor Lamp",
+    "level": 18,
+    "room": "loungeroom",
+    "icon": "✦",
+    "price": 390,
+    "file": "level18__loungeroom_crystal_floor_lamp",
+    "back": false,
+    "desc": "A tall crystal floor lamp with a warm, even glow.",
+    "interaction": {
+      "kind": "decor"
+    },
+    "grid": [
+      1,
+      1
+    ],
+    "draw": {
+      "maxWTw": 1.22,
+      "maxHTw": 1.68
+    }
+  },
+  {
+    "id": "angle-l18-loungeroom-crystal-sofa",
+    "name": "Crystal Sofa",
+    "level": 18,
+    "room": "loungeroom",
+    "icon": "▰",
+    "price": 840,
+    "file": "level18__loungeroom_crystal_sofa",
+    "back": true,
+    "desc": "A long crystal sofa with room to share.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Sit a while",
+      "need": "social"
+    },
+    "grid": [
+      3,
+      1
+    ],
+    "draw": {
+      "maxWTw": 2.1,
+      "maxHTw": 2.6
+    }
+  },
+  {
+    "id": "angle-l18-loungeroom-crystal-wall-art",
+    "name": "Crystal Wall Art",
+    "level": 18,
+    "room": "loungeroom",
+    "icon": "▣",
+    "price": 370,
+    "file": "level18__loungeroom_crystal_wall_art",
+    "back": false,
+    "desc": "A crystal wall art for the wall.",
+    "interaction": {
+      "kind": "decor"
+    },
+    "wall": [
+      2,
+      2
+    ]
+  },
+  {
+    "id": "angle-l19-bathroom-celestial-cabinet",
+    "name": "Celestial Cabinet",
+    "level": 19,
+    "room": "bathroom",
+    "icon": "▤",
+    "price": 780,
+    "file": "level19__bathroom_celestial_cabinet",
+    "back": true,
+    "desc": "A glass celestial cabinet of towels and bottles.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Take a warm towel",
+      "need": "hygiene"
+    },
+    "grid": [
+      1,
+      1
+    ],
+    "draw": {
+      "maxWTw": 1,
+      "maxHTw": 3.4
+    }
+  },
+  {
+    "id": "angle-l19-bathroom-celestial-toilet",
+    "name": "Celestial Toilet",
+    "level": 19,
+    "room": "bathroom",
+    "icon": "▤",
+    "price": 420,
+    "file": "level19__bathroom_celestial_toilet",
+    "back": true,
+    "desc": "A celestial toilet for the bathroom.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Use the toilet",
+      "need": "hygiene"
+    },
+    "grid": [
+      1,
+      1
+    ],
+    "draw": {
+      "maxWTw": 1.05,
+      "maxHTw": 2.2
+    }
+  },
+  {
+    "id": "angle-l19-bathroom-celestial-towel-bar",
+    "name": "Celestial Towel Bar",
+    "level": 19,
+    "room": "bathroom",
+    "icon": "▤",
+    "price": 390,
+    "file": "level19__bathroom_celestial_towel_bar",
+    "back": false,
+    "desc": "A celestial towel bar for a warm towel.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Take a warm towel",
+      "need": "hygiene"
+    },
+    "wall": [
+      2,
+      1
+    ]
+  },
+  {
+    "id": "angle-l19-bathroom-celestial-tub",
+    "name": "Celestial Tub",
+    "level": 19,
+    "room": "bathroom",
+    "icon": "◉",
+    "price": 980,
+    "file": "level19__bathroom_celestial_tub",
+    "back": true,
+    "desc": "A celestial tub deep enough for a long soak.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Have a soak",
+      "need": "hygiene"
+    },
+    "grid": [
+      2,
+      2
+    ],
+    "draw": {
+      "maxWTw": 2.2,
+      "maxHTw": 3.2
+    }
+  },
+  {
+    "id": "angle-l19-bathroom-celestial-vanity-sink",
+    "name": "Celestial Vanity Sink",
+    "level": 19,
+    "room": "bathroom",
+    "icon": "▤",
+    "price": 620,
+    "file": "level19__bathroom_celestial_vanity_sink",
+    "back": true,
+    "desc": "A celestial vanity sink for a quick wash.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Wash up",
+      "need": "hygiene"
+    },
+    "grid": [
+      2,
+      1
+    ],
+    "draw": {
+      "maxWTw": 1.65,
+      "maxHTw": 3.2
+    }
+  },
+  {
+    "id": "angle-l19-bedroom-celestial-armoire",
+    "name": "Celestial Armoire",
+    "level": 19,
+    "room": "bedroom",
+    "icon": "▤",
+    "price": 860,
+    "file": "level19__bedroom_celestial_armoire",
+    "back": true,
+    "desc": "A celestial armoire for the outfits you love.",
+    "interaction": {
+      "kind": "dressup"
+    },
+    "grid": [
+      2,
+      1
+    ],
+    "draw": {
+      "maxWTw": 1.46,
+      "maxHTw": 4.2
+    }
+  },
+  {
+    "id": "angle-l19-bedroom-celestial-canopy-bed",
+    "name": "Celestial Canopy Bed",
+    "level": 19,
+    "room": "bedroom",
+    "icon": "▰",
+    "price": 980,
+    "file": "level19__bedroom_celestial_canopy_bed",
+    "back": true,
+    "desc": "A soft celestial canopy bed to curl up in.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Take a nap",
+      "need": "comfort"
+    },
+    "grid": [
+      2,
+      3
+    ],
+    "draw": {
+      "maxWTw": 2.44,
+      "maxHTw": 4.2
+    }
+  },
+  {
+    "id": "angle-l19-bedroom-celestial-moon-lamp",
+    "name": "Celestial Moon Lamp",
+    "level": 19,
+    "room": "bedroom",
+    "icon": "✦",
+    "price": 380,
+    "file": "level19__bedroom_celestial_moon_lamp",
+    "back": false,
+    "desc": "A little celestial moon lamp for the bedside.",
+    "interaction": {
+      "kind": "decor"
+    },
+    "grid": [
+      1,
+      1
+    ],
+    "draw": {
+      "maxWTw": 0.85,
+      "maxHTw": 1.35
+    }
+  },
+  {
+    "id": "angle-l19-bedroom-celestial-nightstand",
+    "name": "Celestial Nightstand",
+    "level": 19,
+    "room": "bedroom",
+    "icon": "▤",
+    "price": 380,
+    "file": "level19__bedroom_celestial_nightstand",
+    "back": true,
+    "desc": "A small celestial nightstand to keep beside the bed.",
+    "interaction": {
+      "kind": "decor"
+    },
+    "grid": [
+      1,
+      1
+    ],
+    "draw": {
+      "maxWTw": 0.92,
+      "maxHTw": 1.45
+    }
+  },
+  {
+    "id": "angle-l19-bedroom-celestial-star-mirror",
+    "name": "Celestial Star Mirror",
+    "level": 19,
+    "room": "bedroom",
+    "icon": "▣",
+    "price": 390,
+    "file": "level19__bedroom_celestial_star_mirror",
+    "back": false,
+    "desc": "A celestial star mirror for the wall.",
+    "interaction": {
+      "kind": "decor"
+    },
+    "wall": [
+      2,
+      2
+    ]
+  },
+  {
+    "id": "angle-l19-bedroom-celestial-vanity",
+    "name": "Celestial Vanity",
+    "level": 19,
+    "room": "bedroom",
+    "icon": "▣",
+    "price": 680,
+    "file": "level19__bedroom_celestial_vanity",
+    "back": true,
+    "desc": "A celestial vanity with a mirror for getting ready.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Do your makeup",
+      "need": "hygiene"
+    },
+    "grid": [
+      2,
+      1
+    ],
+    "draw": {
+      "maxWTw": 1.55,
+      "maxHTw": 3.6
+    }
+  },
+  {
+    "id": "angle-l19-kitchen-celestial-dining-table",
+    "name": "Celestial Dining Table",
+    "level": 19,
+    "room": "kitchen",
+    "icon": "▤",
+    "price": 600,
+    "file": "level19__kitchen_celestial_dining_table",
+    "back": true,
+    "desc": "A celestial dining table laid for a shared meal.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Share a meal",
+      "need": "social"
+    },
+    "grid": [
+      2,
+      2
+    ],
+    "draw": {
+      "maxWTw": 2.44,
+      "maxHTw": 3.2
+    }
+  },
+  {
+    "id": "angle-l19-kitchen-celestial-fridge",
+    "name": "Celestial Fridge",
+    "level": 19,
+    "room": "kitchen",
+    "icon": "▤",
+    "price": 660,
+    "file": "level19__kitchen_celestial_fridge",
+    "back": true,
+    "desc": "A celestial fridge with room for something sweet.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Grab a treat",
+      "need": "fun"
+    },
+    "grid": [
+      1,
+      2
+    ],
+    "draw": {
+      "maxWTw": 1.17,
+      "maxHTw": 3.6
+    }
+  },
+  {
+    "id": "angle-l19-kitchen-celestial-moon-shelf",
+    "name": "Celestial Moon Shelf",
+    "level": 19,
+    "room": "kitchen",
+    "icon": "▣",
+    "price": 390,
+    "file": "level19__kitchen_celestial_moon_shelf",
+    "back": false,
+    "desc": "A celestial moon shelf for the wall.",
+    "interaction": {
+      "kind": "decor"
+    },
+    "wall": [
+      2,
+      2
+    ]
+  },
+  {
+    "id": "angle-l19-kitchen-celestial-sink",
+    "name": "Celestial Sink",
+    "level": 19,
+    "room": "kitchen",
+    "icon": "▤",
+    "price": 640,
+    "file": "level19__kitchen_celestial_sink",
+    "back": true,
+    "desc": "A celestial sink for washing up.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Wash up",
+      "need": "hygiene"
+    },
+    "grid": [
+      3,
+      1
+    ],
+    "draw": {
+      "maxWTw": 2.44,
+      "maxHTw": 3.2
+    }
+  },
+  {
+    "id": "angle-l19-kitchen-celestial-stove",
+    "name": "Celestial Stove",
+    "level": 19,
+    "room": "kitchen",
+    "icon": "♨",
+    "price": 700,
+    "file": "level19__kitchen_celestial_stove",
+    "back": true,
+    "desc": "A celestial stove for cooking up something lovely.",
+    "interaction": {
+      "kind": "skill",
+      "label": "Cook a meal",
+      "skillId": "cooking",
+      "skillName": "Cooking"
+    },
+    "grid": [
+      1,
+      1
+    ],
+    "draw": {
+      "maxWTw": 1.22,
+      "maxHTw": 2.2
+    }
+  },
+  {
+    "id": "angle-l19-loungeroom-celestial-armchair",
+    "name": "Celestial Armchair",
+    "level": 19,
+    "room": "loungeroom",
+    "icon": "▰",
+    "price": 560,
+    "file": "level19__loungeroom_celestial_armchair",
+    "back": true,
+    "desc": "A plump celestial armchair to sink into.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Sit a while",
+      "need": "social"
+    },
+    "grid": [
+      1,
+      1
+    ],
+    "draw": {
+      "maxWTw": 1.22,
+      "maxHTw": 2.2
+    }
+  },
+  {
+    "id": "angle-l19-loungeroom-celestial-coffee-table",
+    "name": "Celestial Coffee Table",
+    "level": 19,
+    "room": "loungeroom",
+    "icon": "▤",
+    "price": 400,
+    "file": "level19__loungeroom_celestial_coffee_table",
+    "back": true,
+    "desc": "A low celestial coffee table for cups and quiet talks.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Set down a cup",
+      "need": "social"
+    },
+    "grid": [
+      2,
+      1
+    ],
+    "draw": {
+      "maxWTw": 1.83,
+      "maxHTw": 2.2
+    }
+  },
+  {
+    "id": "angle-l19-loungeroom-celestial-credenza",
+    "name": "Celestial Credenza",
+    "level": 19,
+    "room": "loungeroom",
+    "icon": "▤",
+    "price": 840,
+    "file": "level19__loungeroom_celestial_credenza",
+    "back": true,
+    "desc": "A long celestial credenza with a mirror above it.",
+    "interaction": {
+      "kind": "decor"
+    },
+    "grid": [
+      3,
+      1
+    ],
+    "draw": {
+      "maxWTw": 2.35,
+      "maxHTw": 4.2
+    }
+  },
+  {
+    "id": "angle-l19-loungeroom-celestial-floor-lamp",
+    "name": "Celestial Floor Lamp",
+    "level": 19,
+    "room": "loungeroom",
+    "icon": "✦",
+    "price": 410,
+    "file": "level19__loungeroom_celestial_floor_lamp",
+    "back": false,
+    "desc": "A tall celestial floor lamp with a warm, even glow.",
+    "interaction": {
+      "kind": "decor"
+    },
+    "grid": [
+      1,
+      1
+    ],
+    "draw": {
+      "maxWTw": 1.22,
+      "maxHTw": 1.68
+    }
+  },
+  {
+    "id": "angle-l19-loungeroom-celestial-sofa",
+    "name": "Celestial Sofa",
+    "level": 19,
+    "room": "loungeroom",
+    "icon": "▰",
+    "price": 880,
+    "file": "level19__loungeroom_celestial_sofa",
+    "back": true,
+    "desc": "A long celestial sofa with room to share.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Sit a while",
+      "need": "social"
+    },
+    "grid": [
+      3,
+      1
+    ],
+    "draw": {
+      "maxWTw": 2.1,
+      "maxHTw": 2.6
+    }
+  },
+  {
+    "id": "angle-l19-loungeroom-celestial-wall-art",
+    "name": "Celestial Wall Art",
+    "level": 19,
+    "room": "loungeroom",
+    "icon": "▣",
+    "price": 390,
+    "file": "level19__loungeroom_celestial_wall_art",
+    "back": false,
+    "desc": "A celestial wall art for the wall.",
+    "interaction": {
+      "kind": "decor"
+    },
+    "wall": [
+      2,
+      2
+    ]
+  },
+  {
+    "id": "angle-l20-bathroom-royal-oval-mirror",
+    "name": "Royal Oval Mirror",
+    "level": 20,
+    "room": "bathroom",
+    "icon": "▣",
+    "price": 410,
+    "file": "level20__bathroom_royal_oval_mirror",
+    "back": false,
+    "desc": "A royal oval mirror for the wall.",
+    "interaction": {
+      "kind": "decor"
+    },
+    "wall": [
+      1,
+      2
+    ]
+  },
+  {
+    "id": "angle-l20-bathroom-royal-toilet",
+    "name": "Royal Toilet",
+    "level": 20,
+    "room": "bathroom",
+    "icon": "▤",
+    "price": 440,
+    "file": "level20__bathroom_royal_toilet",
+    "back": true,
+    "desc": "A royal toilet for the bathroom.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Use the toilet",
+      "need": "hygiene"
+    },
+    "grid": [
+      1,
+      1
+    ],
+    "draw": {
+      "maxWTw": 1.05,
+      "maxHTw": 2.2
+    }
+  },
+  {
+    "id": "angle-l20-bathroom-royal-towel-bar",
+    "name": "Royal Towel Bar",
+    "level": 20,
+    "room": "bathroom",
+    "icon": "▤",
+    "price": 410,
+    "file": "level20__bathroom_royal_towel_bar",
+    "back": false,
+    "desc": "A royal towel bar for a warm towel.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Take a warm towel",
+      "need": "hygiene"
+    },
+    "wall": [
+      2,
+      1
+    ]
+  },
+  {
+    "id": "angle-l20-bathroom-royal-tub",
+    "name": "Royal Tub",
+    "level": 20,
+    "room": "bathroom",
+    "icon": "◉",
+    "price": 1020,
+    "file": "level20__bathroom_royal_tub",
+    "back": true,
+    "desc": "A royal tub deep enough for a long soak.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Have a soak",
+      "need": "hygiene"
+    },
+    "grid": [
+      2,
+      2
+    ],
+    "draw": {
+      "maxWTw": 2.2,
+      "maxHTw": 3.2
+    }
+  },
+  {
+    "id": "angle-l20-bathroom-royal-vanity-sink",
+    "name": "Royal Vanity Sink",
+    "level": 20,
+    "room": "bathroom",
+    "icon": "▤",
+    "price": 650,
+    "file": "level20__bathroom_royal_vanity_sink",
+    "back": true,
+    "desc": "A royal vanity sink for a quick wash.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Wash up",
+      "need": "hygiene"
+    },
+    "grid": [
+      2,
+      1
+    ],
+    "draw": {
+      "maxWTw": 1.65,
+      "maxHTw": 3.2
+    }
+  },
+  {
+    "id": "angle-l20-bathroom-royal-vitrine",
+    "name": "Royal Vitrine",
+    "level": 20,
+    "room": "bathroom",
+    "icon": "▤",
+    "price": 820,
+    "file": "level20__bathroom_royal_vitrine",
+    "back": true,
+    "desc": "A glass royal vitrine of towels and bottles.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Take a warm towel",
+      "need": "hygiene"
+    },
+    "grid": [
+      1,
+      1
+    ],
+    "draw": {
+      "maxWTw": 1,
+      "maxHTw": 3.4
+    }
+  },
+  {
+    "id": "angle-l20-bedroom-royal-armoire",
+    "name": "Royal Armoire",
+    "level": 20,
+    "room": "bedroom",
+    "icon": "▤",
+    "price": 900,
+    "file": "level20__bedroom_royal_armoire",
+    "back": true,
+    "desc": "A royal armoire for the outfits you love.",
+    "interaction": {
+      "kind": "dressup"
+    },
+    "grid": [
+      2,
+      1
+    ],
+    "draw": {
+      "maxWTw": 1.46,
+      "maxHTw": 4.2
+    }
+  },
+  {
+    "id": "angle-l20-bedroom-royal-canopy-bed",
+    "name": "Royal Canopy Bed",
+    "level": 20,
+    "room": "bedroom",
+    "icon": "▰",
+    "price": 1020,
+    "file": "level20__bedroom_royal_canopy_bed",
+    "back": true,
+    "desc": "A soft royal canopy bed to curl up in.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Take a nap",
+      "need": "comfort"
+    },
+    "grid": [
+      2,
+      3
+    ],
+    "draw": {
+      "maxWTw": 2.44,
+      "maxHTw": 4.2
+    }
+  },
+  {
+    "id": "angle-l20-bedroom-royal-heart-lamp",
+    "name": "Royal Heart Lamp",
+    "level": 20,
+    "room": "bedroom",
+    "icon": "✦",
+    "price": 400,
+    "file": "level20__bedroom_royal_heart_lamp",
+    "back": false,
+    "desc": "A little royal heart lamp for the bedside.",
+    "interaction": {
+      "kind": "decor"
+    },
+    "grid": [
+      1,
+      1
+    ],
+    "draw": {
+      "maxWTw": 0.85,
+      "maxHTw": 1.35
+    }
+  },
+  {
+    "id": "angle-l20-bedroom-royal-heart-mirror",
+    "name": "Royal Heart Mirror",
+    "level": 20,
+    "room": "bedroom",
+    "icon": "▣",
+    "price": 410,
+    "file": "level20__bedroom_royal_heart_mirror",
+    "back": false,
+    "desc": "A royal heart mirror for the wall.",
+    "interaction": {
+      "kind": "decor"
+    },
+    "wall": [
+      2,
+      2
+    ]
+  },
+  {
+    "id": "angle-l20-bedroom-royal-nightstand",
+    "name": "Royal Nightstand",
+    "level": 20,
+    "room": "bedroom",
+    "icon": "▤",
+    "price": 400,
+    "file": "level20__bedroom_royal_nightstand",
+    "back": true,
+    "desc": "A small royal nightstand to keep beside the bed.",
+    "interaction": {
+      "kind": "decor"
+    },
+    "grid": [
+      1,
+      1
+    ],
+    "draw": {
+      "maxWTw": 0.92,
+      "maxHTw": 1.45
+    }
+  },
+  {
+    "id": "angle-l20-bedroom-royal-vanity",
+    "name": "Royal Vanity",
+    "level": 20,
+    "room": "bedroom",
+    "icon": "▣",
+    "price": 710,
+    "file": "level20__bedroom_royal_vanity",
+    "back": true,
+    "desc": "A royal vanity with a mirror for getting ready.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Do your makeup",
+      "need": "hygiene"
+    },
+    "grid": [
+      2,
+      1
+    ],
+    "draw": {
+      "maxWTw": 1.55,
+      "maxHTw": 3.6
+    }
+  },
+  {
+    "id": "angle-l20-kitchen-royal-banquet-table",
+    "name": "Royal Banquet Table",
+    "level": 20,
+    "room": "kitchen",
+    "icon": "▤",
+    "price": 630,
+    "file": "level20__kitchen_royal_banquet_table",
+    "back": true,
+    "desc": "A royal banquet table laid for a shared meal.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Share a meal",
+      "need": "social"
+    },
+    "grid": [
+      2,
+      2
+    ],
+    "draw": {
+      "maxWTw": 2.44,
+      "maxHTw": 3.2
+    }
+  },
+  {
+    "id": "angle-l20-kitchen-royal-fridge",
+    "name": "Royal Fridge",
+    "level": 20,
+    "room": "kitchen",
+    "icon": "▤",
+    "price": 690,
+    "file": "level20__kitchen_royal_fridge",
+    "back": true,
+    "desc": "A royal fridge with room for something sweet.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Grab a treat",
+      "need": "fun"
+    },
+    "grid": [
+      1,
+      2
+    ],
+    "draw": {
+      "maxWTw": 1.17,
+      "maxHTw": 3.6
+    }
+  },
+  {
+    "id": "angle-l20-kitchen-royal-patisserie-shelf",
+    "name": "Royal Patisserie Shelf",
+    "level": 20,
+    "room": "kitchen",
+    "icon": "▤",
+    "price": 430,
+    "file": "level20__kitchen_royal_patisserie_shelf",
+    "back": false,
+    "desc": "A royal patisserie shelf of little cakes.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Pick a sweet",
+      "need": "fun"
+    },
+    "wall": [
+      2,
+      2
+    ]
+  },
+  {
+    "id": "angle-l20-kitchen-royal-sink",
+    "name": "Royal Sink",
+    "level": 20,
+    "room": "kitchen",
+    "icon": "▤",
+    "price": 670,
+    "file": "level20__kitchen_royal_sink",
+    "back": true,
+    "desc": "A royal sink for washing up.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Wash up",
+      "need": "hygiene"
+    },
+    "grid": [
+      3,
+      1
+    ],
+    "draw": {
+      "maxWTw": 2.44,
+      "maxHTw": 3.2
+    }
+  },
+  {
+    "id": "angle-l20-kitchen-royal-stove",
+    "name": "Royal Stove",
+    "level": 20,
+    "room": "kitchen",
+    "icon": "♨",
+    "price": 730,
+    "file": "level20__kitchen_royal_stove",
+    "back": true,
+    "desc": "A royal stove for cooking up something lovely.",
+    "interaction": {
+      "kind": "skill",
+      "label": "Cook a meal",
+      "skillId": "cooking",
+      "skillName": "Cooking"
+    },
+    "grid": [
+      1,
+      1
+    ],
+    "draw": {
+      "maxWTw": 1.22,
+      "maxHTw": 2.2
+    }
+  },
+  {
+    "id": "angle-l20-loungeroom-royal-castle-wall-art",
+    "name": "Royal Castle Wall Art",
+    "level": 20,
+    "room": "loungeroom",
+    "icon": "▣",
+    "price": 410,
+    "file": "level20__loungeroom_royal_castle_wall_art",
+    "back": false,
+    "desc": "A royal castle wall art for the wall.",
+    "interaction": {
+      "kind": "decor"
+    },
+    "wall": [
+      2,
+      2
+    ]
+  },
+  {
+    "id": "angle-l20-loungeroom-royal-coffee-table",
+    "name": "Royal Coffee Table",
+    "level": 20,
+    "room": "loungeroom",
+    "icon": "▤",
+    "price": 420,
+    "file": "level20__loungeroom_royal_coffee_table",
+    "back": true,
+    "desc": "A low royal coffee table for cups and quiet talks.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Set down a cup",
+      "need": "social"
+    },
+    "grid": [
+      2,
+      1
+    ],
+    "draw": {
+      "maxWTw": 1.83,
+      "maxHTw": 2.2
+    }
+  },
+  {
+    "id": "angle-l20-loungeroom-royal-credenza",
+    "name": "Royal Credenza",
+    "level": 20,
+    "room": "loungeroom",
+    "icon": "▤",
+    "price": 880,
+    "file": "level20__loungeroom_royal_credenza",
+    "back": true,
+    "desc": "A long royal credenza with a mirror above it.",
+    "interaction": {
+      "kind": "decor"
+    },
+    "grid": [
+      3,
+      1
+    ],
+    "draw": {
+      "maxWTw": 2.35,
+      "maxHTw": 4.2
+    }
+  },
+  {
+    "id": "angle-l20-loungeroom-royal-floor-lamp",
+    "name": "Royal Floor Lamp",
+    "level": 20,
+    "room": "loungeroom",
+    "icon": "✦",
+    "price": 430,
+    "file": "level20__loungeroom_royal_floor_lamp",
+    "back": false,
+    "desc": "A tall royal floor lamp with a warm, even glow.",
+    "interaction": {
+      "kind": "decor"
+    },
+    "grid": [
+      1,
+      1
+    ],
+    "draw": {
+      "maxWTw": 1.22,
+      "maxHTw": 1.68
+    }
+  },
+  {
+    "id": "angle-l20-loungeroom-royal-throne-chair",
+    "name": "Royal Throne Chair",
+    "level": 20,
+    "room": "loungeroom",
+    "icon": "▰",
+    "price": 590,
+    "file": "level20__loungeroom_royal_throne_chair",
+    "back": true,
+    "desc": "A plump royal throne chair to sink into.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Sit a while",
+      "need": "social"
+    },
+    "grid": [
+      1,
+      1
+    ],
+    "draw": {
+      "maxWTw": 1.22,
+      "maxHTw": 2.2
+    }
+  },
+  {
+    "id": "angle-l20-loungeroom-royal-throne-sofa",
+    "name": "Royal Throne Sofa",
+    "level": 20,
+    "room": "loungeroom",
+    "icon": "▰",
+    "price": 920,
+    "file": "level20__loungeroom_royal_throne_sofa",
+    "back": true,
+    "desc": "A long royal throne sofa with room to share.",
+    "interaction": {
+      "kind": "mood",
+      "label": "Sit a while",
+      "need": "social"
+    },
+    "grid": [
+      3,
+      1
+    ],
+    "draw": {
+      "maxWTw": 2.1,
+      "maxHTw": 2.6
+    }
   }
 ];
 

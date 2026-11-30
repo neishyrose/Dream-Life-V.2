@@ -588,11 +588,27 @@ button.primary {
   transform: translate(-50%, -50%);
   pointer-events: none;
 }
-.shop-info { padding: 10px; }
+.shop-info { min-width: 0; padding: 10px; }
+.shop-title-row .shop-title { flex: 1; min-width: 0; }
 .shop-title-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 4px; }
 .shop-title { margin: 0; color: var(--ink); font-size: 13px; line-height: 1.25; font-weight: 800; overflow-wrap: anywhere; }
 .shop-heart { flex: none; padding: 3px 6px; border: 1px solid #f0c7d9; border-radius: 9px; color: #d879a8; background: #fff3f7; font-size: 14px; line-height: 1; }
-.shop-desc { display: none; }
+.shop-desc {
+  display: block;
+  margin: 4px 0 0;
+  padding: 4px 6px;
+  border-radius: 8px;
+  max-width: 100%;
+  color: #72558F;
+  background: #E2D4F0;
+  font-family: 'PixeloidSans', 'Avenir Next', 'Segoe UI', sans-serif;
+  font-size: 9px;
+  font-weight: 400;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  word-wrap: break-word;
+}
+.shop-desc.hidden { display: none; }
 .shop-labels { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0; }
 .shop-tag { padding: 3px 6px; border-radius: 99px; background: #f3edf8; color: #927ba8; font-size: 9px; font-weight: 800; }
 .shop-tag.unique { background: #fff3d8; color: #9c7b39; }
