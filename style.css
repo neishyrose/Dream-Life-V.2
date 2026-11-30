@@ -3513,6 +3513,28 @@ body.tutorial-locked .tutorial-highlight { opacity: 1 !important; }
 }
 #townmap-room.hidden { display: none; }
 #townmap-room-art { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+/* The shopkeeper is a bust, and her picture is cut by the counter: the box's
+   bottom edge sits on the counter's top line a hair low, so the flat bottom of
+   the drawing (transparent below her chest) puts her body on the counter's edge.
+   Picking her picture is what moves her along the counter, so `left` slides. */
+#townmap-cashier {
+  position: absolute;
+  left: 45%;
+  bottom: 70.5%;
+  width: 29%;
+  aspect-ratio: 1;
+  pointer-events: none;
+  transition: left 620ms linear;
+}
+#townmap-cashier.hidden { display: none; }
+#townmap-cashier-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  user-select: none;
+  -webkit-user-select: none;
+}
 #townmap-shelf {
   position: absolute;
   left: 6.5%;
