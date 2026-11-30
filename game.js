@@ -4830,10 +4830,6 @@ function hairThumbSpriteFor(id) {
 // the nose level down, so the cheek and chin are drawn over it.
 const HAIR_UNDER_FACE_RIGHT = 0.5;
 const HAIR_UNDER_FACE_TOP = 0.24;
-// The basic ponytails sit a couple of the avatar frame's own pixels left of the
-// head, so they are nudged right as they are painted. The nudge is in the
-// frame's units (its art is 700 tall), so it holds at every size she is drawn at.
-const HAIR_FRAME_NUDGE = { match: /^hair-pony-/, x: 3 };
 
 // Layers that sit behind the avatar's body: the collection effect and bag
 // straps. Called before the body art is painted.
@@ -5060,15 +5056,12 @@ function drawPreviewAppearance(ctx, x, y, w, h, lookOverride, faceExpression = '
 
   const hairArt = hairSpriteFor(look.hair);
   if (hairArt) {
-    // Hair art is painted, not pixel art: the avatar canvas turns smoothing
-    // off, which makes nearest-neighbour downscaling drop thin strands and
-    // leave clear specks in the hairstyle. Smooth this one layer.
+    // Hair is authored on the same full canvas as the body, so it is painted
+    // into that same rectangle. Nearest-neighbour keeps the pixels crisp and
+    // the aspect ratio is the frame's own, with no per-style nudge.
     const smoothing = ctx.imageSmoothingEnabled;
-    ctx.imageSmoothingEnabled = true;
-    const nudgeX = HAIR_FRAME_NUDGE.match.test(String(look.hair || ''))
-      ? HAIR_FRAME_NUDGE.x * clothingFrame.h / 700 : 0;
-    drawFittedClothing(ctx, hairArt,
-      clothingFrame.x + nudgeX, clothingFrame.y, clothingFrame.w, clothingFrame.h);
+    ctx.imageSmoothingEnabled = false;
+    drawFittedClothing(ctx, hairArt, clothingFrame.x, clothingFrame.y, clothingFrame.w, clothingFrame.h);
     ctx.imageSmoothingEnabled = smoothing;
   } else if (look.hair) drawPreviewHair(ctx, x, y, w, h, look.hair);
   if (hairArt && faceArt) {
