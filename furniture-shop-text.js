@@ -1894,5 +1894,41 @@ const FURNITURE_SHOP_TEXT = {
   "pet-decor-tower-green": {
     "name": "Green Cat Tower",
     "description": "A leafy tower with a hideaway and dangling toy."
+  },
+  "pet-cat": {
+    "name": "Black Cat",
+    "description": "A sleek black cat who loves a sunny windowsill."
+  },
+  "pet-cat-brown": {
+    "name": "Brown Tabby Cat",
+    "description": "A cuddly tabby who purrs the moment you sit down."
+  },
+  "pet-cat-white": {
+    "name": "White Cat",
+    "description": "A fluffy white cat with a soft spot for naps."
+  },
+  "pet-dog": {
+    "name": "Golden Retriever",
+    "description": "A golden friend who's always happy to see you."
+  },
+  "pet-dog-sausage": {
+    "name": "Black Sausage Dog",
+    "description": "A little sausage dog with a big, waggy heart."
+  },
+  "pet-dog-maltese": {
+    "name": "White Maltese Dog",
+    "description": "A tiny white pup as soft as a cloud."
+  },
+  "angle-l20-loungeroom-royal-throne-sofa": {
+    "name": "Royal Throne Sofa",
+    "description": "A plush lilac sofa fit for a queen and her friends."
+  },
+  "angle-l20-loungeroom-royal-credenza": {
+    "name": "Royal Credenza",
+    "description": "A gilded sideboard with candelabras and a crown on display."
+  },
+  "angle-l20-loungeroom-royal-coffee-table": {
+    "name": "Royal Coffee Table",
+    "description": "A golden-legged table set for a royal tea party."
   }
 };
