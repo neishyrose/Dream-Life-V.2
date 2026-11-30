@@ -2318,3 +2318,34 @@ const townMapFile = {
     return files ? TOWN_MAP_FOLDER + 'shop_interior_' + files.interior + '.png' : '';
   },
 };
+
+
+/* ------------------------------------------------------------
+   The shopkeeper behind the counter. Every picture is a 512 x 512 portrait of
+   her head, shoulders and hands, one frame of one clip, so each clip is kept
+   here as the file names it plays, in order.
+   ------------------------------------------------------------ */
+const CASHIER_FOLDER = 'assets/Animation frames/';
+const CASHIER_CLIPS = {
+  // A gentle loop with one blink in it.
+  idle: ['6_happy_idle_frame_1', '6_happy_idle_frame_2', '6_happy_idle_frame_3', '6_happy_idle_frame_4'],
+  // The long bored stretch: the turn, the taps and the settle back.
+  bored: [
+    '1b_bored_tapping_long_frame_01', '1b_bored_tapping_long_frame_02',
+    '1b_bored_tapping_long_frame_03', '1b_bored_tapping_long_frame_04',
+    '1b_bored_tapping_long_frame_05', '1b_bored_tapping_long_frame_06',
+    '1b_bored_tapping_long_frame_07', '1b_bored_tapping_long_frame_08',
+    '1b_bored_tapping_long_frame_09', '1b_bored_tapping_long_frame_10',
+    '1b_bored_tapping_long_frame_11', '1b_bored_tapping_long_frame_12',
+    '1b_bored_tapping_long_frame_13', '1b_bored_tapping_long_frame_14',
+  ],
+  // Talking with the hands clasped, and the same line with them relaxed.
+  talkClasped: ['calm_clasped_01_smile', 'calm_clasped_02_talk_open', 'calm_clasped_03_talk_o', 'calm_clasped_04_talk_blink'],
+  talkRelaxed: ['calm_relaxed_05_talk_open', 'calm_relaxed_06_talk_smile', 'calm_relaxed_07_talk_o', 'calm_relaxed_08_pause_smile'],
+  // The checkout: across to the till, ringing it up, back to lean and the bag.
+  walkRight: ['3_walking_right_frame_1', '3_walking_right_frame_2', '3_walking_right_frame_3', '3_walking_right_frame_4'],
+  typing: ['5_typing_register_frame_1', '5_typing_register_frame_2', '5_typing_register_frame_3', '5_typing_register_frame_4'],
+  walkLeft: ['4_walking_left_to_lean_frame_1', '4_walking_left_to_lean_frame_2', '4_walking_left_to_lean_frame_3', '4_walking_left_to_lean_frame_4'],
+  bag: ['2_getting_bag_frame_1', '2_getting_bag_frame_2', '2_getting_bag_frame_3', '2_getting_bag_frame_4'],
+};
+const cashierFrameUrl = (name) => CASHIER_FOLDER + name + '.png';
