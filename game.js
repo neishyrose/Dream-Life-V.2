@@ -533,6 +533,18 @@ const SHOP_RARE_ITEMS = [
   { id: 'rarefind-armchair-mermaid', name: 'Mermaid Shell Chair', category: 'furniture', price: 650, rarity: 'Rare', icon: '▣', desc: 'A shell-backed chair with a dreamy finish.' },
   { id: 'rarefind-dresser-mermaid', name: 'Mermaid Dresser', category: 'furniture', price: 750, rarity: 'Rare', icon: '▤', desc: 'A sea-inspired dresser with coral and shells.' },
 ];
+// Approved shop copy. A listed piece takes that name and description; anything
+// the sheet does not mention keeps the words it already has.
+function applyFurnitureShopText(item) {
+  if (!item || !item.id || typeof FURNITURE_SHOP_TEXT === 'undefined') return;
+  const text = FURNITURE_SHOP_TEXT[item.id];
+  if (!text) return;
+  item.name = text.name;
+  item.description = text.description;
+  if (Object.prototype.hasOwnProperty.call(item, 'desc')) item.desc = text.description;
+}
+SHOP_BASE_ITEMS.concat(SHOP_RARE_ITEMS).forEach(applyFurnitureShopText);
+if (typeof FURNITURE_BATCHES !== 'undefined') FURNITURE_BATCHES.forEach(applyFurnitureShopText);
 const ROOM_DEFAULT_WALL_ID = 'wall-default';
 const ROOM_DEFAULT_FLOOR_ID = 'floor-default';
 // Wall and floor coverings. The defaults are owned from the first load and never
@@ -8440,6 +8452,9 @@ function renderShop() {
     info.className = 'shop-info';
     const isRare = SHOP_RARE_ITEMS.some((rare) => rare.id === item.id);
     const wish = S.wishlist.find((entry) => entry.id === item.id && entry.expiresAt > now);
+    const title = document.createElement('h3');
+    title.className = 'shop-title';
+    title.textContent = item.name;
     if (isRare) {
       const titleRow = document.createElement('div');
       titleRow.className = 'shop-title-row';
@@ -8450,8 +8465,16 @@ function renderShop() {
       heart.setAttribute('aria-label', wish ? 'Remove from wishlist' : 'Save in wishlist for seven days');
       heart.title = wish ? 'Saved · tap to remove' : 'Save for 7 days';
       heart.onclick = () => toggleWishlist(item.id);
-      titleRow.appendChild(heart);
+      titleRow.append(title, heart);
       info.appendChild(titleRow);
+    } else {
+      info.appendChild(title);
+    }
+    if (item.description) {
+      const blurb = document.createElement('p');
+      blurb.className = 'shop-desc';
+      blurb.textContent = item.description;
+      info.appendChild(blurb);
     }
     const price = document.createElement('p');
     price.className = 'shop-price';
@@ -8582,7 +8605,13 @@ function renderVariantPicker() {
     art.setAttribute('aria-label', item.name + ', ' + option.label);
   }
   const name = $('#variant-picker-name');
-  if (name) name.textContent = option.label;
+  if (name) name.textContent = (option.item && option.item.name) || option.label;
+  const blurb = $('#variant-picker-desc');
+  if (blurb) {
+    const description = option.item && option.item.description;
+    blurb.textContent = description || '';
+    blurb.classList.toggle('hidden', !description);
+  }
   const price = $('#variant-picker-price');
   if (price) {
     price.textContent = option.item && option.item.price ? option.item.price + ' coins' : '';
