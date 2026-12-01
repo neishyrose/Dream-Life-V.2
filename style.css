@@ -3370,10 +3370,10 @@ body.theme-on .task-controls {
   0%, 100% { outline-color: rgba(255, 158, 198, 0.95); }
   50% { outline-color: rgba(255, 158, 198, 0.3); }
 }
-/* While the tutorial is asking for something, the rest of the screen is dimmed
-   and does not take taps: only what it marks stays live. */
+/* While the tutorial is asking for something, the rest of the screen does not
+   take taps: only what it marks stays live. Every control stays at full strength
+   through the walkthrough rather than fading, so all its keys are still there. */
 body.tutorial-locked #screen-nav,
-body.tutorial-locked #topbar,
 body.tutorial-locked #addtask,
 body.tutorial-locked #leavework,
 body.tutorial-locked .task-category-tabs,
@@ -3381,23 +3381,19 @@ body.tutorial-locked #dressitems,
 body.tutorial-locked #collection-tabs,
 body.tutorial-locked #console-back,
 body.tutorial-locked #console-gear,
-body.tutorial-locked #console-save {
+body.tutorial-locked #console-save,
+body.tutorial-locked #taskform,
+body.tutorial-locked #popup .pact {
+  pointer-events: none;
+}
+/* The header holds no keys, so it is the one part that still dims. */
+body.tutorial-locked #topbar {
   opacity: 0.45;
   pointer-events: none;
 }
-/* The new-task form is what several steps are talking about, so it is never
-   faded out: only its presses are held back. */
-body.tutorial-locked #taskform {
-  pointer-events: none;
-}
-/* A step on the task screens keeps the whole row of room keys lit, so the key
-   it asks for is not the one bright thing in a faded row. */
+/* A step on the task screens keeps the header lit as well. */
 body.tutorial-locked.tutorial-keep-nav #topbar {
   opacity: 1;
-  pointer-events: none;
-}
-body.tutorial-locked #popup .pact {
-  opacity: 0.45;
   pointer-events: none;
 }
 body.tutorial-locked .tutorial-target {
@@ -3405,6 +3401,23 @@ body.tutorial-locked .tutorial-target {
   pointer-events: auto !important;
 }
 body.tutorial-locked .tutorial-highlight { opacity: 1 !important; }
+/* The shift the walkthrough runs is only pretended, so its whole row of keys
+   stays on the console: a shift started for real still keeps the tasks key
+   alone, as it always has. */
+body.tutorial-locked #app.is-working #roomtab,
+body.tutorial-locked #app.is-working #weekly-streak-button,
+body.tutorial-locked #app.is-working #shoptab,
+body.tutorial-locked #app.is-working #decortab,
+body.tutorial-locked #app.is-working #dressuptab,
+body.tutorial-locked #app.is-working #collectiontab,
+body.tutorial-locked #app.is-working #profiletab {
+  display: block;
+}
+/* A key the walkthrough has taken the press from is still drawn at full
+   strength, so no key looks faded while it is the one being asked for. */
+body.tutorial-locked #screen-nav .console-key:disabled .console-key-face { filter: none; }
+body.tutorial-locked #screen-nav .console-key:disabled .console-key-icon { opacity: 1; }
+body.tutorial-locked #screen-nav .console-key:disabled .console-key-label { color: #5c4636; }
 /* The key inside the dialogue that moves the walkthrough on: it is the player's
    own reply to the line, so it carries their words and never the game's. It is
    the game's pink plaque, small enough to sit at the end of the line, and it
@@ -3474,6 +3487,16 @@ body.tutorial-locked .tutorial-highlight { opacity: 1 !important; }
   transition: background 140ms ease;
 }
 .townmap-spot:active { background: rgba(255, 255, 255, 0.18); }
+/* Every button over the map is a hotspot on the painting, so none of them takes
+   the pastel keycap the game's other buttons wear: only the painting shows. */
+#townmapscreen button {
+  border: 0;
+  background: transparent;
+  border-radius: 0;
+  box-shadow: none !important;
+}
+/* Tapping a shop keeps its soft flash on the painting. */
+#townmap-spots .townmap-spot:active { background: rgba(255, 255, 255, 0.18); }
 /* The sign hangs over the street with its own Enter key painted on it, and the
    pressed picture of that key is laid over it while it is held. */
 #townmap-sign {
@@ -3537,6 +3560,50 @@ body.tutorial-locked .tutorial-highlight { opacity: 1 !important; }
 }
 /* Her walk home is her own walking picture, turned round. */
 #townmap-cashier-art.mirrored { transform: scaleX(-1); }
+/* The furniture shop's second worker stands at the counter beside her. His
+   pictures are cut at the line 496, so the box's bottom edge sits a hair under
+   the counter's own top line and the counter in the painting covers everything
+   below his elbows. He walks the counter by sliding, like she does. */
+#townmap-worker {
+  position: absolute;
+  left: 22%;
+  bottom: 67.6%;
+  width: 29%;
+  aspect-ratio: 1;
+  -webkit-tap-highlight-color: transparent;
+  transition: left 600ms linear;
+}
+#townmap-worker.hidden { display: none; }
+#townmap-worker-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  user-select: none;
+  -webkit-user-select: none;
+  pointer-events: none;
+}
+/* The pet shop's cat sleeps on the counter above the till. Its pictures are cut
+   at the paws, so the box's bottom edge sits on the counter's own top line, and
+   the cat lies along the counter clear of the till at its right. */
+#townmap-cat {
+  position: absolute;
+  left: 30%;
+  bottom: 78.6%;
+  width: 22%;
+  aspect-ratio: 372 / 292;
+  -webkit-tap-highlight-color: transparent;
+}
+#townmap-cat.hidden { display: none; }
+#townmap-cat-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  user-select: none;
+  -webkit-user-select: none;
+  pointer-events: none;
+}
 /* The twelve boxes are painted into every interior, so each piece takes its own
    place on the room and the box's own picture shows through behind it. */
 #townmap-shelf { position: absolute; inset: 0; }

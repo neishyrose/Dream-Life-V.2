@@ -6659,7 +6659,14 @@ function drawStorageThumbnail(canvas, entry) {
     g.fillRect(0, 0, w, h);
   }
   const thumbnailId = item && item.thumbnailId ? item.thumbnailId : entry.catalogId;
-  const sprite = furnitureAngleArt(thumbnailId, 0, hairThumbSpriteFor(thumbnailId) || ASSETS[thumbnailId]);
+  // A piece that names another picture for its thumbnail falls back to its own
+  // art when that one is not there, so no box is left empty for want of it.
+  const sprite = furnitureAngleArt(thumbnailId, 0,
+    hairThumbSpriteFor(thumbnailId) || ASSETS[thumbnailId]) ||
+    (thumbnailId !== entry.catalogId
+      ? furnitureAngleArt(entry.catalogId, 0,
+        hairThumbSpriteFor(entry.catalogId) || ASSETS[entry.catalogId])
+      : null);
   if (sprite) {
     const crop = item && (['clothing', 'hair', 'effects'].includes(item.category) || item.category === 'floor' || PET_ANIMAL_IDS.includes(entry.catalogId)) && sprite._cropMeta ? sprite._cropMeta : null;
     let sx = crop ? Math.round(crop.mx * sprite.width) : 0;
@@ -6682,6 +6689,10 @@ function drawStorageThumbnail(canvas, entry) {
       (w - drawW) / 2, (h - drawH) / 2 + verticalOffset, drawW, drawH);
     return;
   }
+  // The shop on the street paints its own box behind a piece, so a piece whose
+  // art has not arrived yet leaves that box empty rather than laying a pastel
+  // placeholder over it. The box is painted again as the art comes in.
+  if (entry.bare) return;
   const color = item && item.category === 'pets' ? '#9ED3B2' :
     item && item.rarity === 'Unique' ? '#E2D4F0' : '#F9D1D6';
   g.fillStyle = color;
@@ -8424,6 +8435,8 @@ function resetTownMap() {
   townMapItemId = null;
   townMapShelfSignature = '';
   cashierStopAll();
+  petCatStopAll();
+  workerStopAll();
   ['#townmap-art', '#townmap-sign-art', '#townmap-room-art'].forEach((selector) => {
     const image = $(selector);
     if (image) image.removeAttribute('src');
@@ -8475,15 +8488,23 @@ function renderTownRoom() {
     townMapShelfSignature = '';
     art.removeAttribute('src');
     cashierStopAll();
+    petCatStopAll();
+    workerStopAll();
     closeTownDetails();
     return;
   }
   const src = townMapFile.interior(townMapInsideShopId);
   if (src && art.getAttribute('src') !== src) art.src = src;
   room.classList.remove('hidden');
-  // The casual boutique and the furniture shop are staffed.
+  // The casual boutique and the furniture shop are staffed, and the pet shop's
+  // cat sleeps on its counter.
   if (cashierIsStaffed(townMapInsideShopId)) cashierStart();
   else cashierStopAll();
+  if (townMapInsideShopId === PET_SHOP_ID) petCatStart();
+  else petCatStopAll();
+  // The furniture shop has a second worker at the counter beside her.
+  if (townMapInsideShopId === WORKER_SHOP_ID) workerStart();
+  else workerStopAll();
   fillTownShelf(townMapInsideShopId, townMapStock(townMapInsideShopId));
   renderTownDetails();
 }
@@ -8522,6 +8543,20 @@ function fillTownShelf(shopId, stock) {
     tile.appendChild(canvas);
     shelf.appendChild(tile);
   });
+}
+
+// A piece's art can arrive after the shelf was drawn, so every box it fills is
+// painted again with what has come in. The shelf itself is not rebuilt.
+function repaintTownShelf() {
+  const shelf = $('#townmap-shelf');
+  if (!shelf) return;
+  shelf.querySelectorAll('.townmap-item').forEach((tile) => {
+    const canvas = tile.querySelector('canvas');
+    if (canvas && tile.dataset.itemId) {
+      drawStorageThumbnail(canvas, { catalogId: tile.dataset.itemId, bare: true });
+    }
+  });
+  renderTownDetails();
 }
 
 // The piece a card is open for, and the card itself.
@@ -8573,9 +8608,14 @@ function renderTownDetails() {
 }
 
 function openTownDetails(itemId) {
-  if (!itemId || !shopItemById(itemId)) return;
+  const item = shopItemById(itemId);
+  if (!item) return;
   townMapItemId = itemId;
   renderTownDetails();
+  // At the shoes counter she says the piece's line while the card opens.
+  if (townMapInsideShopId === CASHIER_THIRD_SHOP_ID) cashierTalk(item.desc || '');
+  // At the furniture counter it is the worker who says it, book and all.
+  if (townMapInsideShopId === WORKER_SHOP_ID) workerTalk(item.desc || '');
 }
 
 function closeTownDetails() {
@@ -8583,6 +8623,8 @@ function closeTownDetails() {
   const details = $('#townmap-details');
   if (details) details.classList.add('hidden');
   document.querySelectorAll('#townmap-shelf .townmap-item').forEach((tile) => tile.classList.remove('on'));
+  // The furniture shop's worker stops talking once the card has gone.
+  workerEndTalk();
 }
 
 function enterTownShop() {
@@ -8651,6 +8693,15 @@ function buyTownMapItem() {
   cashierScheduleBored();
   // She walks across, rings it up, comes back and holds the bag out, and the
   // piece leaves the shelf as it is handed over.
+  if (townMapInsideShopId === WORKER_SHOP_ID) {
+    // In the furniture shop the sale is the worker's: he crosses to the till and
+    // holds the receipt out, so she keeps to her own side of the counter.
+    workerCheckout(() => {
+      townMapShelfSignature = '';
+      renderTownRoom();
+    });
+    return;
+  }
   if (cashierIsStaffed(townMapInsideShopId)) {
     cashierCheckout(() => {
       townMapShelfSignature = '';
@@ -8706,9 +8757,42 @@ function initTownMap() {
       if (!tile || !tile.dataset.itemId) return;
       event.stopPropagation();
       if (window.GameAudio) GameAudio.play('click');
-      // Picking a piece counts as her being busy, so the bored stretch restarts.
+      // Picking a piece counts as her being busy, so the bored stretch restarts,
+      // and so does the worker's quiet stretch with his book.
       cashierScheduleBored();
+      if (workerIsHere()) workerScheduleAmbient();
       openTownDetails(tile.dataset.itemId);
+    });
+  }
+  // Tapping the cat wakes it up, and the tap is the cat's own rather than the
+  // room's, so it never steps back out onto the street.
+  const cat = $('#townmap-cat');
+  if (cat) {
+    cat.addEventListener('click', (event) => {
+      event.stopPropagation();
+      // The card over the room closes on a tap off it, the cat included.
+      if (townMapItemId) {
+        closeTownDetails();
+        return;
+      }
+      if (window.GameAudio) GameAudio.play('click');
+      petCatNotice();
+    });
+  }
+  // Tapping the furniture shop's worker gets a bashful ruffle of his hair, and a
+  // card over the room closes on the tap as it does anywhere off the card.
+  const worker = $('#townmap-worker');
+  if (worker) {
+    worker.addEventListener('click', (event) => {
+      event.stopPropagation();
+      if (townMapItemId) {
+        closeTownDetails();
+        return;
+      }
+      if (window.GameAudio) GameAudio.play('click');
+      // He shuts his book before he looks up.
+      if (workerMode === 'reading') workerPutAwayBook(workerShy);
+      else workerShy();
     });
   }
   const buy = $('#townmap-buy');
@@ -8768,9 +8852,9 @@ function initTownMap() {
    back to lean, then the bag is held out. */
 
 const CASHIER_SHOP_ID = 'casual-boutique';
-// The furniture shop has the second shopkeeper. She is drawn in the same poses,
-// so she keeps the same rhythm, the same pauses and the same triggers.
-const CASHIER_SECOND_SHOP_ID = 'furniture';
+// The shoes and accessories shop has the third shopkeeper. She is drawn in a set
+// of her own, so she keeps her own frames, her own timing and her own chains.
+const CASHIER_THIRD_SHOP_ID = 'shoes-accessories';
 // Where they stand, in per cent of the room's width: resting, and at the till.
 const CASHIER_REST_LEFT = 45;
 const CASHIER_TILL_LEFT = 52;
@@ -8778,7 +8862,7 @@ const CASHIER_TILL_LEFT = 52;
 const CASHIER_TYPE_MS = 42;
 
 function cashierIsStaffed(shopId) {
-  return shopId === CASHIER_SHOP_ID || shopId === CASHIER_SECOND_SHOP_ID;
+  return shopId === CASHIER_SHOP_ID || shopId === CASHIER_THIRD_SHOP_ID;
 }
 
 let cashierShopId = null;
@@ -8795,14 +8879,14 @@ function cashierRandom(min, max) {
 
 // The clips and the picture files of the shopkeeper who is in the room now.
 function cashierClipSet(shopId) {
-  const second = typeof CASHIER_SECOND_CLIPS !== 'undefined' ? CASHIER_SECOND_CLIPS : null;
-  if (shopId === CASHIER_SECOND_SHOP_ID && second) return second;
+  const third = typeof CASHIER_THIRD_CLIPS !== 'undefined' ? CASHIER_THIRD_CLIPS : null;
+  if (shopId === CASHIER_THIRD_SHOP_ID && third) return third;
   return typeof CASHIER_CLIPS !== 'undefined' ? CASHIER_CLIPS : null;
 }
 
 function cashierFrameSource(shopId, frame) {
-  if (shopId === CASHIER_SECOND_SHOP_ID && typeof cashierSecondFrameUrl === 'function') {
-    return cashierSecondFrameUrl(frame);
+  if (shopId === CASHIER_THIRD_SHOP_ID && typeof cashierThirdFrameUrl === 'function') {
+    return cashierThirdFrameUrl(frame);
   }
   return typeof cashierFrameUrl === 'function' ? cashierFrameUrl(frame) : '';
 }
@@ -8887,7 +8971,7 @@ function cashierStart() {
   const box = $('#townmap-cashier');
   const art = $('#townmap-cashier-art');
   if (!box || !art) return;
-  const shopId = townMapInsideShopId === CASHIER_SECOND_SHOP_ID ? CASHIER_SECOND_SHOP_ID : CASHIER_SHOP_ID;
+  const shopId = cashierIsStaffed(townMapInsideShopId) ? townMapInsideShopId : CASHIER_SHOP_ID;
   // Entering the room, or picking another piece, does not restart her loop.
   if (cashierShopId === shopId && !box.classList.contains('hidden')) return;
   cashierStopTimers();
@@ -8896,7 +8980,9 @@ function cashierStart() {
   box.classList.remove('hidden');
   box.style.left = CASHIER_REST_LEFT + '%';
   art.classList.remove('mirrored');
-  cashierPreload(['idle', 'talkClasped', 'talkRelaxed']);
+  // The third shopkeeper talks through a single chain of her own gestures.
+  cashierPreload(shopId === CASHIER_THIRD_SHOP_ID
+    ? ['idle', 'talk'] : ['idle', 'talkClasped', 'talkRelaxed']);
   cashierIdle();
   cashierScheduleBored();
 }
@@ -8904,6 +8990,11 @@ function cashierStart() {
 function cashierIdle() {
   if (!cashierIsStaffed(cashierShopId)) return;
   if (cashierMode === 'checkout' || cashierMode === 'bored') return;
+  // The shoes and accessories shopkeeper breathes and blinks on her own beat.
+  if (cashierShopId === CASHIER_THIRD_SHOP_ID) {
+    cashierThirdIdle();
+    return;
+  }
   cashierMode = 'idle';
   const gen = cashierGen;
   const blink = () => {
@@ -8930,35 +9021,35 @@ function cashierScheduleBored() {
 
 function cashierBored() {
   if (cashierMode !== 'idle') return;
+  // The shoes and accessories shopkeeper prices a purse instead of stretching.
+  if (cashierShopId === CASHIER_THIRD_SHOP_ID) {
+    cashierThirdPurse();
+    return;
+  }
   cashierStopTimers();
   cashierMode = 'bored';
   const clips = cashierClipSet(cashierShopId) || {};
-  const steps = [];
-  if (clips.bored) {
-    cashierPreload(['bored']);
-    steps.push({ clip: 'bored', frame: 0, ms: 600 });
-    const taps = (from, to) => {
-      for (let index = from; index <= to; index += 1) {
-        steps.push({ clip: 'bored', frame: index, ms: cashierRandom(180, 220) });
-      }
-    };
-    steps.push({ clip: 'bored', frame: 1, ms: 200 });
-    taps(2, 9);
-    // The flat hand rests on the counter between bursts of tapping.
-    steps.push({ clip: 'bored', frame: 2, ms: cashierRandom(500, 800) });
-    taps(3, 9);
-    steps.push({ clip: 'bored', frame: 13, ms: 500 });
-  } else {
-    // The second shopkeeper has no tapping pictures, so the same quiet stretch
-    // is two slow blinks with her eyes resting shut between them.
-    steps.push({ clip: 'idle', frame: 0, ms: 600 });
-    steps.push({ clip: 'idle', frame: 1, ms: cashierRandom(180, 220) });
-    steps.push({ clip: 'idle', frame: 2, ms: cashierRandom(180, 220) });
-    steps.push({ clip: 'idle', frame: 3, ms: cashierRandom(180, 220) });
-    steps.push({ clip: 'idle', frame: 2, ms: cashierRandom(500, 800) });
-    steps.push({ clip: 'idle', frame: 1, ms: cashierRandom(180, 220) });
-    steps.push({ clip: 'idle', frame: 0, ms: 500 });
+  // A shopkeeper drawn without the tapping pictures only keeps breathing.
+  if (!clips.bored) {
+    cashierMode = 'idle';
+    cashierIdle();
+    cashierScheduleBored();
+    return;
   }
+  cashierPreload(['bored']);
+  const steps = [];
+  steps.push({ clip: 'bored', frame: 0, ms: 600 });
+  const taps = (from, to) => {
+    for (let index = from; index <= to; index += 1) {
+      steps.push({ clip: 'bored', frame: index, ms: cashierRandom(180, 220) });
+    }
+  };
+  steps.push({ clip: 'bored', frame: 1, ms: 200 });
+  taps(2, 9);
+  // The flat hand rests on the counter between bursts of tapping.
+  steps.push({ clip: 'bored', frame: 2, ms: cashierRandom(500, 800) });
+  taps(3, 9);
+  steps.push({ clip: 'bored', frame: 13, ms: 500 });
   cashierRun(steps, () => {
     cashierMode = 'idle';
     cashierIdle();
@@ -8975,6 +9066,9 @@ function cashierTalk(text) {
   // A line picked over the top of another stops the old one dead, so two lines
   // can never type into the same box.
   cashierStopTimers();
+  // The shoes and accessories shopkeeper says the line through a chain of her
+  // own gestures rather than in the blonde's two four-frame poses.
+  if (cashierShopId === CASHIER_THIRD_SHOP_ID && cashierThirdTalk(full)) return;
   const clips = cashierClipSet(cashierShopId);
   cashierTalkToggle = !cashierTalkToggle;
   const clipName = cashierTalkToggle ? 'talkClasped' : 'talkRelaxed';
@@ -9030,6 +9124,11 @@ function cashierTalk(text) {
 function cashierCheckout(onDone) {
   cashierStopTimers();
   cashierMode = 'checkout';
+  // The shoes and accessories shopkeeper rings the sale up in a chain of her own.
+  if (cashierShopId === CASHIER_THIRD_SHOP_ID) {
+    cashierThirdCheckout(onDone);
+    return;
+  }
   const clips = cashierClipSet(cashierShopId) || {};
   // Her walk home is her own walking picture, turned round, when she is drawn
   // without a picture of herself walking back.
@@ -9062,6 +9161,736 @@ function cashierCheckout(onDone) {
     if (typeof onDone === 'function') onDone();
     cashierIdle();
     cashierScheduleBored();
+  });
+}
+
+/* ---------------- the shoes and accessories shopkeeper ----------------
+   She is drawn in a set of her own, so her clips move at their own speeds: the
+   breath, the half blink and the blink of her idle loop, the gestures of a line,
+   the two steps of a walk, and the two things she does when she is left alone.
+   Each chain below is the timing table her pictures were drawn to. */
+
+// Her idle loop: two or three breaths, and then one blink.
+function cashierThirdIdle() {
+  if (cashierMode === 'checkout' || cashierMode === 'bored' || cashierMode === 'talking') return;
+  cashierMode = 'idle';
+  const gen = cashierGen;
+  let breaths = 0;
+  const blink = () => {
+    if (gen !== cashierGen || cashierMode !== 'idle') return;
+    cashierRun([
+      { clip: 'idle', frame: 0, ms: 1000 },  // the pause before she blinks
+      { clip: 'idle', frame: 2, ms: 80 },    // the eyes half closed
+      { clip: 'idle', frame: 3, ms: 140 },   // the blink itself
+      { clip: 'idle', frame: 2, ms: 80 },    // and half open again
+    ], () => {
+      if (gen !== cashierGen || cashierMode !== 'idle') return;
+      breaths = 2 + Math.floor(Math.random() * 2);
+      breath();
+    });
+  };
+  const breath = () => {
+    if (gen !== cashierGen || cashierMode !== 'idle') return;
+    if (breaths <= 0) {
+      blink();
+      return;
+    }
+    breaths -= 1;
+    cashierRun([
+      { clip: 'idle', frame: 0, ms: 900 },   // resting
+      { clip: 'idle', frame: 1, ms: 800 },   // the slow breath in
+    ], () => {
+      if (gen !== cashierGen || cashierMode !== 'idle') return;
+      breath();
+    });
+  };
+  breaths = 2 + Math.floor(Math.random() * 2);
+  breath();
+}
+
+// She talks through the line as it lands: the clasped hands, the palm held out,
+// a smile, both hands, and the neutral clasp as the pause between lines. A line
+// longer than one pass of her gestures keeps her going round again.
+function cashierThirdTalk(full) {
+  const desc = $('#townmap-item-desc');
+  const clips = cashierClipSet(cashierShopId) || {};
+  const clip = clips.talk;
+  if (!desc || !clip || !clip.length) return false;
+  if (cashierMode === 'checkout') return true;
+  cashierPreload(['talk']);
+  cashierMode = 'talking';
+  desc.textContent = '';
+  const gen = cashierGen;
+  const gestures = [
+    { clip: 'talk', frame: 1, ms: 350 },  // the hands open, still clasped
+    { clip: 'talk', frame: 2, ms: 550 },  // the palm held out
+    { clip: 'talk', frame: 4, ms: 450 },  // a smile, a hand to the chest
+    { clip: 'talk', frame: 3, ms: 550 },  // both hands raised
+    { clip: 'talk', frame: 1, ms: 350 },  // back to the clasp
+    { clip: 'talk', frame: 0, ms: 650 },  // the neutral pause
+  ];
+  let typed = 0;
+  const type = () => {
+    if (gen !== cashierGen) return;
+    typed += 1;
+    desc.textContent = full.slice(0, typed);
+    if (typed >= full.length) return;
+    cashierTalkTimer = setTimeout(type, CASHIER_TYPE_MS);
+  };
+  type();
+  const chain = () => {
+    if (gen !== cashierGen) return;
+    if (typed < full.length) {
+      cashierRun(gestures, chain);
+      return;
+    }
+    cashierMode = 'idle';
+    cashierIdle();
+    cashierScheduleBored();
+  };
+  cashierRun(gestures, chain);
+  return true;
+}
+
+// One sale at the shoes counter: across to the till, the total checked halfway
+// through ringing it up, back for a breath, and then the gift box held out.
+function cashierThirdCheckout(onDone) {
+  cashierPreload(['walkRight', 'typing', 'walkLeft', 'gift', 'idle']);
+  cashierMove(CASHIER_TILL_LEFT);
+  const steps = [];
+  // Six to eight steps across, her two walking pictures alternating.
+  const across = 6 + Math.floor(Math.random() * 3);
+  for (let step = 0; step < across; step += 1) {
+    steps.push({ clip: 'walkRight', frame: step % 2, ms: 280 });
+  }
+  // She settles on the till, then rings it up, checking the total halfway.
+  steps.push({ clip: 'typing', frame: 0, ms: 350 });
+  const rings = 6 + Math.floor(Math.random() * 3);
+  const checkAt = Math.floor(rings / 2);
+  for (let ring = 0; ring < rings; ring += 1) {
+    steps.push({ clip: 'typing', frame: ring % 2, ms: ring === checkAt ? 450 : 280 });
+  }
+  // Back to her own side of the counter, with a breath before the box comes out.
+  const back = 6 + Math.floor(Math.random() * 3);
+  for (let step = 0; step < back; step += 1) {
+    steps.push({
+      clip: 'walkLeft', frame: step % 2, ms: 280,
+      left: step === 0 ? CASHIER_REST_LEFT : null,
+    });
+  }
+  steps.push({ clip: 'idle', frame: 0, ms: cashierRandom(400, 600) });  // a breath
+  steps.push({ clip: 'gift', frame: 0, ms: 450 });   // down for the box
+  steps.push({ clip: 'gift', frame: 1, ms: 500 });   // the box lifted
+  steps.push({ clip: 'gift', frame: 2, ms: 700 });   // held out
+  // The piece leaves the shelf as she offers the box, so the shelf is told it
+  // has gone while she is still holding it out.
+  cashierRun(steps, () => {
+    if (typeof onDone === 'function') onDone();
+    cashierRun([
+      { clip: 'gift', frame: 3, ms: 1100 },  // held out with a smile
+      { clip: 'gift', frame: 2, ms: 350 },   // drawn back
+      { clip: 'idle', frame: 0, ms: 600 },   // and back to her rest
+    ], () => {
+      cashierMode = 'idle';
+      cashierIdle();
+      cashierScheduleBored();
+    });
+  });
+}
+
+// Left alone for a while, she prices the purse she keeps under the counter:
+// down for it, the tag on, a check of her work, and it goes back.
+function cashierThirdPurse() {
+  cashierStopTimers();
+  cashierMode = 'bored';
+  cashierPreload(['purse', 'idle']);
+  cashierRun([
+    { clip: 'purse', frame: 0, ms: 450 },  // down for the purse
+    { clip: 'purse', frame: 1, ms: 650 },  // held and looked at
+    { clip: 'purse', frame: 2, ms: 950 },  // the price tag goes on
+    { clip: 'purse', frame: 3, ms: 850 },  // her work checked
+    { clip: 'purse', frame: 4, ms: 550 },  // put back under the counter
+    { clip: 'purse', frame: 0, ms: 350 },  // and down once more
+    { clip: 'idle', frame: 0, ms: 600 },   // back to her rest
+  ], () => {
+    cashierMode = 'idle';
+    cashierIdle();
+    cashierScheduleBored();
+  });
+}
+
+/* ---------------- the second worker at the furniture counter ----------------
+   He stands at the counter beside the shopkeeper: she keeps to her side of it,
+   and the till and the receipt are his. His pictures are drawn with the
+   counter's edge at the line 496, so his box is set against that line and the
+   counter in the painting hides everything under his elbows. He reads when the
+   shop is quiet, fusses with his hair when he is left too long, steps across to
+   the till for a sale, and holds the receipt out over the counter. */
+
+const WORKER_SHOP_ID = 'furniture';
+// Where he stands, in per cent of the room's width: his side of the counter,
+// and the till at the right of it.
+const WORKER_REST_LEFT = 22;
+const WORKER_TILL_LEFT = 62;
+
+let workerGen = 0;
+let workerTimer = 0;
+let workerTalkTimer = 0;
+let workerReadTimer = 0;
+let workerShyTimer = 0;
+let workerMode = 'idle';
+
+function workerIsHere() {
+  return townMapInsideShopId === WORKER_SHOP_ID;
+}
+
+function workerPicture(clipName, frameIndex) {
+  const art = $('#townmap-worker-art');
+  const clips = typeof FURNITURE_WORKER_CLIPS !== 'undefined' ? FURNITURE_WORKER_CLIPS : null;
+  const clip = clips ? clips[clipName] : null;
+  if (!art || !clip || !clip.length) return;
+  const frame = clip[Math.max(0, Math.min(clip.length - 1, frameIndex))];
+  const src = typeof furnitureWorkerFrameUrl === 'function' ? furnitureWorkerFrameUrl(frame) : '';
+  if (src && art.getAttribute('src') !== src) art.src = src;
+}
+
+// Every frame of a clip is fetched before it plays, so a pause or a blink is
+// never held up waiting on a picture.
+function workerPreload(clipNames) {
+  const clips = typeof FURNITURE_WORKER_CLIPS !== 'undefined' ? FURNITURE_WORKER_CLIPS : null;
+  if (!clips || typeof furnitureWorkerFrameUrl !== 'function') return;
+  clipNames.forEach((clipName) => {
+    (clips[clipName] || []).forEach((frame) => {
+      const image = new Image();
+      image.decoding = 'async';
+      image.src = furnitureWorkerFrameUrl(frame);
+    });
+  });
+}
+
+// Along the counter, over the time a walk of that many frames takes.
+function workerMove(left, ms) {
+  const box = $('#townmap-worker');
+  if (!box) return;
+  box.style.transitionDuration = Math.max(0, Math.round(Number(ms) || 0)) + 'ms';
+  box.style.left = left + '%';
+}
+
+// One chain of frames, each held for its own time; a step carrying `moveTo`
+// slides him there over `moveMs` as the frames run.
+function workerRun(steps, onDone) {
+  const gen = workerGen;
+  let index = 0;
+  const step = () => {
+    if (gen !== workerGen) return;
+    if (index >= steps.length) {
+      if (typeof onDone === 'function') onDone();
+      return;
+    }
+    const entry = steps[index];
+    index += 1;
+    if (entry.moveTo != null) workerMove(entry.moveTo, entry.moveMs || entry.ms);
+    workerPicture(entry.clip, entry.frame);
+    workerTimer = setTimeout(step, entry.ms);
+  };
+  step();
+}
+
+function workerStopTimers() {
+  workerGen += 1;
+  clearTimeout(workerTimer);
+  clearTimeout(workerTalkTimer);
+  workerTimer = 0;
+  workerTalkTimer = 0;
+}
+
+function workerClearAmbient() {
+  clearTimeout(workerReadTimer);
+  clearTimeout(workerShyTimer);
+  workerReadTimer = 0;
+  workerShyTimer = 0;
+}
+
+function workerStopAll() {
+  workerStopTimers();
+  workerClearAmbient();
+  workerMode = 'idle';
+  const box = $('#townmap-worker');
+  if (box) box.classList.add('hidden');
+  const art = $('#townmap-worker-art');
+  if (art) art.removeAttribute('src');
+}
+
+function workerStart() {
+  const box = $('#townmap-worker');
+  const art = $('#townmap-worker-art');
+  if (!box || !art) return;
+  // Coming back into the room does not restart him.
+  if (!box.classList.contains('hidden')) return;
+  box.classList.remove('hidden');
+  workerMove(WORKER_REST_LEFT, 0);
+  workerPreload(['idle', 'reading', 'putAwayBook', 'talking']);
+  // The player has just walked in, so he looks up from his book to say hello.
+  workerGreet();
+}
+
+// His idle loop: the resting look, the breath and the blink, and the pause
+// before it all starts again.
+function workerIdle() {
+  if (workerMode !== 'idle') return;
+  const gen = workerGen;
+  const breathe = () => {
+    if (gen !== workerGen || workerMode !== 'idle') return;
+    workerRun([
+      { clip: 'idle', frame: 0, ms: cashierRandom(800, 1400) },  // resting
+      { clip: 'idle', frame: 1, ms: 450 },   // the breath in
+      { clip: 'idle', frame: 2, ms: 70 },    // the eyes half closed
+      { clip: 'idle', frame: 3, ms: 110 },   // the blink itself
+      { clip: 'idle', frame: 4, ms: 70 },    // and half open
+      { clip: 'idle', frame: 5, ms: 600 },   // the breath out
+      { clip: 'idle', frame: 6, ms: 500 },   // a soft breath in
+      { clip: 'idle', frame: 7, ms: 700 },   // the pause before the next one
+    ], breathe);
+  };
+  breathe();
+}
+
+// What he gets up to when the player leaves him be: the book after a quiet
+// stretch, and the hair whenever it takes him.
+function workerScheduleAmbient() {
+  workerClearAmbient();
+  if (!workerIsHere()) return;
+  workerReadTimer = setTimeout(() => {
+    if (!workerIsHere() || workerMode !== 'idle') return;
+    workerRead();
+  }, cashierRandom(8000, 12000));
+  workerShyTimer = setTimeout(() => {
+    if (!workerIsHere() || workerMode !== 'idle') return;
+    workerShy();
+  }, cashierRandom(10000, 18000));
+}
+
+// The book: one slow cozy pass after another while nothing interrupts him.
+function workerRead() {
+  workerClearAmbient();
+  workerMode = 'reading';
+  workerPreload(['reading']);
+  const gen = workerGen;
+  const page = [
+    { clip: 'reading', frame: 0, ms: 1000 },  // settled into it
+    { clip: 'reading', frame: 1, ms: 750 },
+    { clip: 'reading', frame: 2, ms: 180 },   // a slow blink
+    { clip: 'reading', frame: 3, ms: 800 },
+    { clip: 'reading', frame: 4, ms: 850 },
+    { clip: 'reading', frame: 5, ms: 550 },   // a cozy smile
+    { clip: 'reading', frame: 6, ms: 850 },
+    { clip: 'reading', frame: 7, ms: 750 },
+    { clip: 'reading', frame: 8, ms: 220 },   // the page lifted
+    { clip: 'reading', frame: 9, ms: 160 },   // and turned
+    { clip: 'reading', frame: 10, ms: 650 },
+    { clip: 'reading', frame: 11, ms: 500 },
+  ];
+  const read = () => {
+    if (gen !== workerGen || workerMode !== 'reading') return;
+    workerRun(page, read);
+  };
+  read();
+}
+
+// The book goes away: he looks up, shuts it and tucks it behind the counter,
+// and then does whatever asked for him.
+function workerPutAwayBook(next) {
+  workerStopTimers();
+  workerClearAmbient();
+  workerMode = 'putAway';
+  workerPreload(['putAwayBook']);
+  const gen = workerGen;
+  workerRun([
+    { clip: 'putAwayBook', frame: 0, ms: 260 },  // caught looking up
+    { clip: 'putAwayBook', frame: 1, ms: 130 },  // the book shut
+    { clip: 'putAwayBook', frame: 2, ms: 120 },
+    { clip: 'putAwayBook', frame: 3, ms: 130 },  // tucked under the counter
+    { clip: 'putAwayBook', frame: 4, ms: 120 },
+    { clip: 'putAwayBook', frame: 5, ms: 180 },
+  ], () => {
+    if (gen !== workerGen) return;
+    workerMode = 'idle';
+    if (typeof next === 'function') next();
+  });
+}
+
+// A bashful ruffle of his hair, then back to his loop.
+function workerShy() {
+  workerStopTimers();
+  workerClearAmbient();
+  workerMode = 'shy';
+  workerPreload(['shy']);
+  const gen = workerGen;
+  workerRun([
+    { clip: 'shy', frame: 0, ms: 140 },
+    { clip: 'shy', frame: 1, ms: 130 },
+    { clip: 'shy', frame: 2, ms: 220 },  // blushing, hand in his hair
+    { clip: 'shy', frame: 3, ms: 280 },  // holding the bashful smile
+    { clip: 'shy', frame: 4, ms: 140 },
+    { clip: 'shy', frame: 5, ms: 350 },
+  ], () => {
+    if (gen !== workerGen) return;
+    workerMode = 'idle';
+    workerIdle();
+    workerScheduleAmbient();
+  });
+}
+
+// The greeting he gives as the player walks in, and after putting his book away.
+function workerGreeting() {
+  workerStopTimers();
+  workerMode = 'talking';
+  workerPreload(['talking']);
+  const gen = workerGen;
+  workerRun([
+    { clip: 'talking', frame: 0, ms: 140 },
+    { clip: 'talking', frame: 1, ms: 140 },
+    { clip: 'talking', frame: 2, ms: 140 },
+    { clip: 'talking', frame: 3, ms: 220 },  // an amused smile
+    { clip: 'talking', frame: 4, ms: 140 },
+    { clip: 'talking', frame: 5, ms: 140 },
+    { clip: 'talking', frame: 6, ms: 140 },
+    { clip: 'talking', frame: 7, ms: 350 },  // the pause on his smile
+  ], () => {
+    if (gen !== workerGen) return;
+    workerMode = 'idle';
+    workerIdle();
+    workerScheduleAmbient();
+  });
+}
+
+function workerGreet() {
+  workerStopTimers();
+  workerClearAmbient();
+  workerMode = 'greeting';
+  const gen = workerGen;
+  workerRun([
+    { clip: 'reading', frame: 0, ms: cashierRandom(1000, 2000) },  // still reading
+  ], () => {
+    if (gen !== workerGen) return;
+    workerPutAwayBook(workerGreeting);
+  });
+}
+
+// A line is typed into the box and he talks while it lands, then rests on his
+// smile and stays there until the box closes.
+function workerTalk(full) {
+  const desc = $('#townmap-item-desc');
+  const line = String(full || '');
+  if (!desc) return;
+  // He shuts his book before he says anything at all.
+  if (workerMode === 'reading') {
+    workerPutAwayBook(() => workerTalk(line));
+    return;
+  }
+  if (workerMode === 'checkout' || workerMode === 'putAway' || workerMode === 'greeting') return;
+  workerStopTimers();
+  workerClearAmbient();
+  workerMode = 'talking';
+  workerPreload(['talking']);
+  const gen = workerGen;
+  desc.textContent = '';
+  if (!line) {
+    workerMode = 'idle';
+    workerIdle();
+    workerScheduleAmbient();
+    return;
+  }
+  let typed = 0;
+  const type = () => {
+    if (gen !== workerGen) return;
+    typed += 1;
+    desc.textContent = line.slice(0, typed);
+    if (typed >= line.length) return;
+    workerTalkTimer = setTimeout(type, CASHIER_TYPE_MS);
+  };
+  type();
+  const gestures = [
+    { clip: 'talking', frame: 0, ms: 140 },
+    { clip: 'talking', frame: 1, ms: 140 },
+    { clip: 'talking', frame: 2, ms: 140 },
+    { clip: 'talking', frame: 3, ms: 220 },  // an amused smile
+    { clip: 'talking', frame: 4, ms: 140 },
+    { clip: 'talking', frame: 5, ms: 140 },
+    { clip: 'talking', frame: 6, ms: 140 },
+    { clip: 'talking', frame: 7, ms: 350 },
+  ];
+  const keep = () => {
+    if (gen !== workerGen || workerMode !== 'talking') return;
+    if (typed < line.length) {
+      workerRun(gestures, keep);
+      return;
+    }
+    // The line has landed, so he waits on his smile until the card closes.
+    workerPicture('talking', 7);
+  };
+  keep();
+}
+
+// The card over the counter has closed, so he goes back to his own loop.
+function workerEndTalk() {
+  if (workerMode !== 'talking') return;
+  workerStopTimers();
+  workerMode = 'idle';
+  workerIdle();
+  workerScheduleAmbient();
+}
+
+// One sale: the book goes away, he crosses to the till, rings it up, comes back
+// and holds the receipt out.
+function workerCheckout(onDone) {
+  // He puts his book away before he crosses to the till.
+  if (workerMode === 'reading') {
+    workerPutAwayBook(() => workerCheckout(onDone));
+    return;
+  }
+  workerStopTimers();
+  workerClearAmbient();
+  workerMode = 'checkout';
+  const gen = workerGen;
+  workerPreload(['walkToRegister', 'typingRegister', 'walkFromRegister', 'handReceipt', 'idle']);
+  const steps = [];
+  // The turn to the till, then the steps across while his box slides.
+  steps.push({ clip: 'walkToRegister', frame: 0, ms: 100 });
+  // The counter is 738 wide in the art, so a step covers about a fifth of a room
+  // a second: a longer walk is the same four stepping frames gone round again.
+  const across = Math.abs(WORKER_TILL_LEFT - WORKER_REST_LEFT) / 100;
+  const walkMs = Math.max(360, Math.round(across * 738 * 5));
+  const passes = Math.max(1, Math.min(6, Math.round(walkMs / 480)));
+  for (let pass = 0; pass < passes; pass += 1) {
+    for (let frame = 1; frame <= 4; frame += 1) {
+      steps.push({
+        clip: 'walkToRegister', frame, ms: 120,
+        moveTo: pass === 0 && frame === 1 ? WORKER_TILL_LEFT : null,
+        moveMs: passes * 480,
+      });
+    }
+  }
+  steps.push({ clip: 'walkToRegister', frame: 5, ms: 120 });  // stopped at the till
+  // Settling on the till, then two or three passes of the keys.
+  steps.push({ clip: 'typingRegister', frame: 0, ms: 150 });
+  const rings = 2 + Math.floor(Math.random() * 2);
+  for (let pass = 0; pass < rings; pass += 1) {
+    for (let frame = 1; frame <= 4; frame += 1) {
+      steps.push({ clip: 'typingRegister', frame, ms: 115 });
+    }
+  }
+  steps.push({ clip: 'typingRegister', frame: 5, ms: 400 });  // the total, with a smile
+  // The steps back to his own side, and the receipt held out.
+  const backPasses = passes;
+  for (let pass = 0; pass < backPasses; pass += 1) {
+    for (let frame = 0; frame <= 3; frame += 1) {
+      steps.push({
+        clip: 'walkFromRegister', frame, ms: 120,
+        moveTo: pass === 0 && frame === 0 ? WORKER_REST_LEFT : null,
+        moveMs: backPasses * 480,
+      });
+    }
+  }
+  steps.push({ clip: 'walkFromRegister', frame: 4, ms: 120 });  // stopped, turning forward
+  steps.push({ clip: 'walkFromRegister', frame: 5, ms: 120 });
+  steps.push({ clip: 'handReceipt', frame: 0, ms: 150 });
+  steps.push({ clip: 'handReceipt', frame: 1, ms: 120 });
+  // Held out until it is taken, or for a moment after.
+  steps.push({ clip: 'handReceipt', frame: 2, ms: 800 });
+  steps.push({ clip: 'handReceipt', frame: 3, ms: 280 });  // an empty hand and a smile
+  steps.push({ clip: 'handReceipt', frame: 4, ms: 140 });
+  steps.push({ clip: 'handReceipt', frame: 5, ms: 200 });
+  steps.push({ clip: 'idle', frame: 0, ms: 600 });
+  workerRun(steps, () => {
+    if (gen !== workerGen) return;
+    workerMode = 'idle';
+    if (typeof onDone === 'function') onDone();
+    workerIdle();
+    workerScheduleAmbient();
+  });
+}
+
+/* ---------------- the pet shop's cat ----------------
+   A cat sleeps on the pet shop's counter above the till. Its four clips are
+   drawn at six frames a second: it snoozes for two to four naps, stretches
+   once, then settles again. Stepping into the shop or tapping it wakes it for a
+   look before it drops back off. */
+
+const PET_SHOP_ID = 'pet';
+// Six frames a second, so every frame of every clip is held for this beat.
+const PET_CAT_FRAME_MS = 165;
+// The cat's pauses: the breath it takes at the end of a nap, the look it holds
+// on the last frame of sitting up, and the moment it rests after a wash.
+const PET_CAT_NAP_PAUSE_MS = 900;
+const PET_CAT_NOTICE_HOLD_MS = 1200;
+const PET_CAT_WASH_PAUSE_MS = 450;
+
+let petCatTimer = 0;
+let petCatGen = 0;
+let petCatMode = 'snoozing';
+// How many naps it still has to take before it stretches.
+let petCatNapsLeft = 0;
+
+function petCatInPetShop() {
+  return townMapInsideShopId === PET_SHOP_ID;
+}
+
+function petCatPicture(clipName, frameIndex) {
+  const art = $('#townmap-cat-art');
+  const clips = typeof PET_SHOP_CAT_CLIPS !== 'undefined' ? PET_SHOP_CAT_CLIPS : null;
+  const clip = clips ? clips[clipName] : null;
+  if (!art || !clip || !clip.length) return;
+  const frame = clip[Math.max(0, Math.min(clip.length - 1, frameIndex))];
+  const src = typeof petShopCatFrameUrl === 'function' ? petShopCatFrameUrl(frame) : '';
+  if (src && art.getAttribute('src') !== src) art.src = src;
+}
+
+// Every frame of a clip is fetched before it plays, so no frame is shown late.
+function petCatPreload(clipNames) {
+  const clips = typeof PET_SHOP_CAT_CLIPS !== 'undefined' ? PET_SHOP_CAT_CLIPS : null;
+  if (!clips || typeof petShopCatFrameUrl !== 'function') return;
+  clipNames.forEach((clipName) => {
+    (clips[clipName] || []).forEach((frame) => {
+      const image = new Image();
+      image.decoding = 'async';
+      image.src = petShopCatFrameUrl(frame);
+    });
+  });
+}
+
+// The frames of one clip, from `first` to `last` as its files number them, each
+// held for the six-a-second beat. A last before the first plays it backwards,
+// which is how the cat lowers itself nose first.
+function petCatFrameSteps(clipName, first, last) {
+  const clips = typeof PET_SHOP_CAT_CLIPS !== 'undefined' ? PET_SHOP_CAT_CLIPS : null;
+  const frames = clips ? clips[clipName] : null;
+  if (!frames || !frames.length) return [];
+  const from = Math.max(1, Math.min(frames.length, Number(first) || 1));
+  const to = Math.max(1, Math.min(frames.length, Number(last) || frames.length));
+  const steps = [];
+  const direction = to >= from ? 1 : -1;
+  for (let number = from; number !== to + direction; number += direction) {
+    steps.push({ clip: clipName, frame: number - 1, ms: PET_CAT_FRAME_MS });
+  }
+  return steps;
+}
+
+// One chain of frames, each held for its own time.
+function petCatRun(steps, onDone) {
+  const gen = petCatGen;
+  let index = 0;
+  const step = () => {
+    if (gen !== petCatGen) return;
+    if (index >= steps.length) {
+      if (typeof onDone === 'function') onDone();
+      return;
+    }
+    const entry = steps[index];
+    index += 1;
+    petCatPicture(entry.clip, entry.frame);
+    petCatTimer = setTimeout(step, entry.ms);
+  };
+  step();
+}
+
+function petCatStopAll() {
+  petCatGen += 1;
+  clearTimeout(petCatTimer);
+  petCatTimer = 0;
+  petCatMode = 'snoozing';
+  const box = $('#townmap-cat');
+  if (box) box.classList.add('hidden');
+  const art = $('#townmap-cat-art');
+  if (art) art.removeAttribute('src');
+}
+
+// Two to four naps before the cat stretches.
+function petCatNapCount() {
+  return 2 + Math.floor(Math.random() * 3);
+}
+
+function petCatStart() {
+  const box = $('#townmap-cat');
+  if (!box || !$('#townmap-cat-art')) return;
+  // Coming back into the room does not restart the cat.
+  if (!box.classList.contains('hidden')) return;
+  box.classList.remove('hidden');
+  petCatPicture('snoozing', 0);
+  petCatPreload(['snoozing', 'sittingUp']);
+  // The player has just walked in, so the cat looks up before it sleeps again.
+  petCatNotice();
+}
+
+function petCatNap() {
+  if (!petCatInPetShop()) return;
+  petCatMode = 'snoozing';
+  const gen = petCatGen;
+  petCatNapsLeft -= 1;
+  const steps = petCatFrameSteps('snoozing');
+  if (!steps.length) return;
+  // The last frame is held: the cat breathes out at the end of a nap.
+  steps[steps.length - 1].ms = PET_CAT_NAP_PAUSE_MS;
+  petCatRun(steps, () => {
+    if (gen !== petCatGen) return;
+    if (petCatNapsLeft > 0) {
+      petCatNap();
+      return;
+    }
+    petCatStretch();
+  });
+}
+
+// A roll on the counter, or one or two washes of its paws.
+function petCatStretch() {
+  if (!petCatInPetShop()) return;
+  petCatMode = 'stretching';
+  petCatNapsLeft = petCatNapCount();
+  const gen = petCatGen;
+  let steps = [];
+  if (Math.random() < 0.5) {
+    petCatPreload(['rolling']);
+    steps = petCatFrameSteps('rolling');
+  } else {
+    petCatPreload(['lickingPaws']);
+    const washes = Math.random() < 0.5 ? 1 : 2;
+    for (let round = 0; round < washes; round += 1) {
+      steps = steps.concat(petCatFrameSteps('lickingPaws'));
+    }
+    if (steps.length) steps[steps.length - 1].ms = PET_CAT_WASH_PAUSE_MS;
+  }
+  if (!steps.length) return;
+  petCatRun(steps, () => {
+    if (gen !== petCatGen) return;
+    petCatNap();
+  });
+}
+
+// A tap on the cat, or stepping into the shop, wakes it: it sits up, holds the
+// look, then either washes a paw or settles back down nose first.
+function petCatNotice() {
+  if (!petCatInPetShop()) return;
+  if (petCatMode === 'noticing') return;
+  petCatGen += 1;
+  clearTimeout(petCatTimer);
+  petCatTimer = 0;
+  petCatMode = 'noticing';
+  petCatNapsLeft = petCatNapCount();
+  const gen = petCatGen;
+  petCatPreload(['sittingUp', 'lickingPaws']);
+  const steps = petCatFrameSteps('sittingUp');
+  if (!steps.length) return;
+  steps[steps.length - 1].ms = PET_CAT_NOTICE_HOLD_MS;
+  if (Math.random() < 0.5) {
+    steps.push(...petCatFrameSteps('lickingPaws'));
+    steps[steps.length - 1].ms = PET_CAT_WASH_PAUSE_MS;
+  } else {
+    // Down the way it came up, nose first, and back to lying on the counter.
+    steps.push(...petCatFrameSteps('sittingUp', 22, 1));
+  }
+  petCatRun(steps, () => {
+    if (gen !== petCatGen) return;
+    petCatNap();
   });
 }
 

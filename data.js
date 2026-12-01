@@ -2166,6 +2166,9 @@ function cutAssetSheet(key, im) {
   if ((key === 'cleaningRoomIcons' || key === 'cleaningUtilityIcons') && window.cleaningTasks) {
     window.cleaningTasks.refreshIcons();
   }
+  // The shop inside the street draws from these same sheets, so the boxes on its
+  // shelf, and the card over them, are painted again as the art arrives.
+  if (currentScreen === 'townmap' && typeof repaintTownShelf === 'function') repaintTownShelf();
 }
 
 function loadAssets() {
@@ -2355,16 +2358,67 @@ const CASHIER_CLIPS = {
 };
 const cashierFrameUrl = (name) => CASHIER_FOLDER + name + '.png';
 
-/* The second shopkeeper, in the furniture shop. She is drawn in the same four
-   poses as the blonde, and each of her pictures is the spare copy beside it,
-   named with a space and a two, so one list of clips reads the same for both. */
-const CASHIER_SECOND_CLIPS = {
-  // The same gentle loop with one blink in it.
-  idle: ['6_happy_idle_frame_1', '6_happy_idle_frame_2', '6_happy_idle_frame_3', '6_happy_idle_frame_4'],
-  // Rendering the sale on the till.
-  typing: ['5_typing_register_frame_1', '5_typing_register_frame_2', '5_typing_register_frame_3', '5_typing_register_frame_4'],
-  // Across the counter, and the bag held out over it.
-  walkRight: ['3_walking_right_frame_1', '3_walking_right_frame_2', '3_walking_right_frame_3', '3_walking_right_frame_4'],
-  bag: ['2_getting_bag_frame_1', '2_getting_bag_frame_2', '2_getting_bag_frame_3', '2_getting_bag_frame_4'],
+/* The third shopkeeper, at the shoes and accessories counter. She is drawn in a
+   set of her own rather than in the blonde's poses, so each clip is kept as the
+   role she plays it in and game.js gives every frame its own time. */
+const CASHIER_THIRD_CLIPS = {
+  // The breath, the half blink and the blink her idle loop is made of.
+  idle: ['idle_01_neutral', 'idle_02_breathe_up', 'idle_03_half_blink', 'idle_04_blink'],
+  // Talking: the clasped hands, the palm, both hands and the smile.
+  talk: [
+    'talk_01_neutral_clasped', 'talk_02_open_clasped', 'talk_03_open_palm_out',
+    'talk_04_both_hands', 'talk_05_smile_chest_gesture',
+  ],
+  // Across to the till and back again, two steps each way.
+  walkRight: ['register_01_walk_right_a', 'register_02_walk_right_b'],
+  typing: ['register_03_type_a', 'register_04_type_b'],
+  walkLeft: ['register_05_walk_left_a', 'register_06_walk_left_b'],
+  // The gift box she hands the player.
+  gift: ['gift_01_reach_down', 'gift_02_lift_box', 'gift_03_offer_box', 'gift_04_offer_smile'],
+  // The purse she prices when she is left alone.
+  purse: [
+    'purse_01_reach_down', 'purse_02_hold_purse', 'purse_03_attach_tag',
+    'purse_04_tag_attached', 'purse_05_put_back',
+  ],
 };
-const cashierSecondFrameUrl = (name) => CASHIER_FOLDER + name + ' 2.png';
+const cashierThirdFrameUrl = (name) => CASHIER_FOLDER + name + '.png';
+
+/* The second worker, at the furniture shop's counter. Every picture has the
+   counter's edge at the line 496, so game.js sets his box against that line and
+   the counter hides everything under his elbows. Each clip is one of the things
+   he does, kept in the order its files number. */
+const furnitureWorkerFrames = (name, count) => Array.from({ length: count },
+  (unused, index) => name + '_' + String(index + 1).padStart(2, '0'));
+const FURNITURE_WORKER_CLIPS = {
+  // The breath, the blinks and the pauses of his own idle loop.
+  idle: furnitureWorkerFrames('00_idle', 8),
+  // A line said while the box prints it, ending on the smile he holds.
+  talking: furnitureWorkerFrames('01_talking', 8),
+  // Caught out, ruffling his hair.
+  shy: furnitureWorkerFrames('02_shy_hair_ruffle', 6),
+  // Across the counter to the till, ringing it up, and back again.
+  walkToRegister: furnitureWorkerFrames('03_walk_to_register', 6),
+  typingRegister: furnitureWorkerFrames('04_typing_register', 6),
+  walkFromRegister: furnitureWorkerFrames('05_walk_from_register', 6),
+  // The book he reads when the shop is quiet, and putting it away.
+  reading: furnitureWorkerFrames('06_reading_book', 12),
+  putAwayBook: furnitureWorkerFrames('07_put_away_book_to_idle', 6),
+  // The receipt he holds out over the counter.
+  handReceipt: furnitureWorkerFrames('08_hand_receipt', 6),
+};
+const furnitureWorkerFrameUrl = (name) => CASHIER_FOLDER + name + '.png';
+
+/* The pet shop's cat, asleep on the counter above the till. Every clip is
+   twenty-eight pictures held at six frames a second: it snoozes, rolls over,
+   sits up to look, and washes its paws. Each file is the clip's name and its
+   two-digit frame, so one list of numbers reads the same for all four. */
+const PET_SHOP_CAT_FOLDER = 'assets/Animation frames/';
+const petShopCatClip = (name) => Array.from({ length: 28 }, (unused, index) =>
+  name + '_' + String(index + 1).padStart(2, '0'));
+const PET_SHOP_CAT_CLIPS = {
+  snoozing: petShopCatClip('cat_snoozing'),
+  rolling: petShopCatClip('cat_rolling'),
+  sittingUp: petShopCatClip('cat_sitting_up'),
+  lickingPaws: petShopCatClip('cat_licking_paws'),
+};
+const petShopCatFrameUrl = (name) => PET_SHOP_CAT_FOLDER + name + '.png';
