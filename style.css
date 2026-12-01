@@ -3540,7 +3540,7 @@ body.tutorial-locked .tutorial-highlight { opacity: 1 !important; }
 #townmap-cashier {
   position: absolute;
   left: 45%;
-  bottom: 70.5%;
+  bottom: 68%;
   width: 29%;
   aspect-ratio: 1;
   pointer-events: none;
@@ -3555,39 +3555,38 @@ body.tutorial-locked .tutorial-highlight { opacity: 1 !important; }
   user-select: none;
   -webkit-user-select: none;
 }
-#townmap-shelf {
-  position: absolute;
-  left: 6.5%;
-  top: 38.8%;
-  width: 79.4%;
-  height: 38.5%;
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  grid-template-rows: repeat(3, 1fr);
-  gap: 9% 6.5%;
-}
+/* Her walk home is her own walking picture, turned round. */
+#townmap-cashier-art.mirrored { transform: scaleX(-1); }
+/* The twelve boxes are painted into every interior, so each piece takes its own
+   place on the room and the box's own picture shows through behind it. */
+#townmap-shelf { position: absolute; inset: 0; }
 .townmap-item {
+  position: absolute;
   padding: 0;
   border: 0;
   background: transparent;
-  border-radius: 8px;
-  overflow: hidden;
+  border-radius: 6px;
   -webkit-tap-highlight-color: transparent;
-  transition: transform 120ms ease;
+  transition: transform 120ms ease, filter 120ms ease;
 }
 .townmap-item canvas { display: block; width: 100%; height: 100%; }
-.townmap-item.on { box-shadow: 0 0 0 2px #ffd9e8, 0 0 0 4px rgba(90, 46, 70, 0.5); }
-.townmap-item:active { transform: scale(0.96); }
-#townmap-showcase {
+.townmap-item.on { filter: drop-shadow(0 0 3px #ffd9e8) drop-shadow(0 0 1px #7a4a62); }
+.townmap-item:active { transform: scale(0.97); }
+/* The card over the room. Its boxes are the ones the neon guide marks, in
+   fractions of the 676 x 490 picture. */
+#townmap-details {
   position: absolute;
-  left: 9.2%;
-  top: 82.3%;
-  width: 22.2%;
-  height: 13%;
-  border-radius: 8px;
-  overflow: hidden;
+  left: 4%;
+  top: 50%;
+  width: 92%;
+  transform: translateY(-50%);
+  aspect-ratio: 676 / 490;
+  container-type: size;
+  filter: drop-shadow(0 10px 18px rgba(60, 34, 52, 0.42));
 }
-#townmap-showcase canvas { display: block; width: 100%; height: 100%; }
+#townmap-details.hidden { display: none; }
+#townmap-details-art { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#townmap-details-image { position: absolute; left: 9.47%; top: 14.08%; width: 28.11%; height: 73.88%; }
 #townmap-item-title,
 #townmap-item-price,
 #townmap-item-desc {
@@ -3598,35 +3597,49 @@ body.tutorial-locked .tutorial-highlight { opacity: 1 !important; }
   overflow: hidden;
 }
 #townmap-item-title {
-  left: 37.8%;
-  top: 80.3%;
-  width: 32.7%;
-  height: 3.2%;
-  font-size: 11px;
-  font-size: 1.9cqh;
-  line-height: 1.15;
+  left: 43.93%;
+  top: 14.08%;
+  width: 46.6%;
+  height: 7.35%;
+  display: flex;
+  align-items: center;
+  font-size: 4.6cqh;
+  line-height: 1.1;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
-#townmap-item-price {
-  left: 72.8%;
-  top: 80.5%;
-  width: 11.1%;
-  height: 2.6%;
-  font-size: 10px;
-  font-size: 1.7cqh;
-  line-height: 1.15;
-  text-align: center;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-#townmap-item-price:active { color: #b8567f; }
 #townmap-item-desc {
-  left: 37.8%;
-  top: 84.5%;
-  width: 51.8%;
-  height: 9%;
-  font-size: 9px;
-  font-size: 1.6cqh;
-  line-height: 1.2;
+  left: 43.93%;
+  top: 30%;
+  width: 46.75%;
+  height: 40.82%;
+  font-size: 3.7cqh;
+  line-height: 1.4;
+  overflow-y: auto;
 }
+#townmap-item-price {
+  left: 52.22%;
+  top: 78.57%;
+  width: 18.64%;
+  height: 9.39%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 4.6cqh;
+  line-height: 1;
+}
+/* The Buy key at the foot of the card and the X in its corner. */
+#townmap-buy,
+#townmap-close {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+#townmap-buy { left: 74.7%; top: 77.14%; width: 17.9%; height: 13.06%; }
+#townmap-close { left: 93.34%; top: 1.63%; width: 5.47%; height: 8.2%; }
+#townmap-buy-art,
+#townmap-close-art { display: block; width: 100%; height: 100%; pointer-events: none; }
+#townmap-buy:active, #townmap-close:active { transform: translateY(1px); }

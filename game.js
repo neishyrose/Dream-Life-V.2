@@ -6667,8 +6667,12 @@ function drawStorageThumbnail(canvas, entry) {
   g.imageSmoothingEnabled = !!item && ['clothing', 'hair', 'effects'].includes(item.category);
   const w = canvas.width, h = canvas.height;
   g.clearRect(0, 0, w, h);
-  g.fillStyle = '#F5EFEB';
-  g.fillRect(0, 0, w, h);
+  // The shop boxes and the card have their own cream behind a piece, so the
+  // canvas stays clear there.
+  if (!entry.bare) {
+    g.fillStyle = '#F5EFEB';
+    g.fillRect(0, 0, w, h);
+  }
   const thumbnailId = item && item.thumbnailId ? item.thumbnailId : entry.catalogId;
   const sprite = furnitureAngleArt(thumbnailId, 0, hairThumbSpriteFor(thumbnailId) || ASSETS[thumbnailId]);
   if (sprite) {
@@ -8322,7 +8326,25 @@ const TOWN_MAP_SHOP_KINDS = {
   pet: ['pets'],
 };
 
-const TOWN_MAP_SHELF_SLOTS = 12;
+// The twelve boxes every interior draws, in fractions of the 738 x 1100 room.
+// Each interior's neon guide marks the same twelve, so a piece always lands in
+// the box that is painted for it.
+const TOWN_MAP_SLOTS = [
+  { left: 0.1003, top: 0.3991, width: 0.2209, height: 0.0973 },
+  { left: 0.3916, top: 0.3991, width: 0.2195, height: 0.0973 },
+  { left: 0.6816, top: 0.3991, width: 0.2195, height: 0.0973 },
+  { left: 0.1003, top: 0.5436, width: 0.2209, height: 0.0973 },
+  { left: 0.3916, top: 0.5436, width: 0.2195, height: 0.0973 },
+  { left: 0.6802, top: 0.5436, width: 0.2209, height: 0.0973 },
+  { left: 0.1003, top: 0.6882, width: 0.2209, height: 0.0982 },
+  { left: 0.3916, top: 0.6882, width: 0.2195, height: 0.0982 },
+  { left: 0.6816, top: 0.6882, width: 0.2209, height: 0.0982 },
+  { left: 0.1003, top: 0.8327, width: 0.2209, height: 0.0982 },
+  { left: 0.3916, top: 0.8327, width: 0.2195, height: 0.0982 },
+  { left: 0.6816, top: 0.8327, width: 0.2195, height: 0.0982 },
+];
+
+const TOWN_MAP_SHELF_SLOTS = TOWN_MAP_SLOTS.length;
 let townMapShopId = null;
 let townMapInsideShopId = null;
 let townMapItemId = null;
@@ -8350,7 +8372,21 @@ function townMapDaySeed(shopId, date) {
   return seed >>> 0;
 }
 
+// The furniture shop does not mix the shelves: it offers the set for the
+// player's level, pieces already owned included, so more of one can be bought.
+// Older pieces fill any boxes the level's own set leaves empty.
+function townMapFurnitureStock() {
+  const level = Math.max(1, Number(S && S.playerLevel) || 1);
+  // shopItemCanBeListed already hides the sets above the player's level.
+  const furniture = SHOP_BASE_ITEMS.filter((item) => item && item.category === 'furniture' &&
+    !['Rare', 'Unique'].includes(item.rarity) && shopItemCanBeListed(item));
+  const atLevel = furniture.filter((item) => (Number(item.playerLevelUnlock) || 0) === level);
+  const earlier = furniture.filter((item) => (Number(item.playerLevelUnlock) || 0) < level);
+  return atLevel.concat(earlier);
+}
+
 function townMapCandidates(shopId) {
+  if (shopId === 'furniture') return townMapFurnitureStock();
   const kinds = TOWN_MAP_SHOP_KINDS[shopId] || [];
   const pools = [SHOP_CLOTHING_ITEMS, SHOP_BASE_ITEMS];
   const seen = new Set();
@@ -8411,6 +8447,12 @@ function resetTownMap() {
   if (sign) sign.classList.add('hidden');
   const room = $('#townmap-room');
   if (room) room.classList.add('hidden');
+  const details = $('#townmap-details');
+  if (details) details.classList.add('hidden');
+  const detailsArt = $('#townmap-details-art');
+  if (detailsArt) detailsArt.removeAttribute('src');
+  const shelf = $('#townmap-shelf');
+  if (shelf) shelf.innerHTML = '';
 }
 
 function setTownSignPressed(pressed) {
@@ -8448,116 +8490,191 @@ function renderTownRoom() {
     townMapShelfSignature = '';
     art.removeAttribute('src');
     cashierStopAll();
+    closeTownDetails();
     return;
   }
   const src = townMapFile.interior(townMapInsideShopId);
   if (src && art.getAttribute('src') !== src) art.src = src;
   room.classList.remove('hidden');
-  // The casual boutique is the one shop that is staffed.
-  if (townMapInsideShopId === CASHIER_SHOP_ID) cashierStart();
+  // The casual boutique and the furniture shop are staffed.
+  if (cashierIsStaffed(townMapInsideShopId)) cashierStart();
   else cashierStopAll();
-  const stock = townMapStock(townMapInsideShopId);
-  fillTownShelf(townMapInsideShopId, stock);
-  fillTownShowcase(stock);
+  fillTownShelf(townMapInsideShopId, townMapStock(townMapInsideShopId));
+  renderTownDetails();
 }
 
+// The day's pieces sit in the twelve boxes the interior draws, each cut to the
+// box it stands in.
 function fillTownShelf(shopId, stock) {
   const shelf = $('#townmap-shelf');
   if (!shelf) return;
   const signature = shopId + '|' + stock.map((item) => item.id).join(',');
-  // The shelf is rebuilt only when what is on it changes, so picking a piece
+  // The shelf is rebuilt only when what is on it changes, so opening a card
   // does not redraw twelve pictures.
   if (signature === townMapShelfSignature) return;
   townMapShelfSignature = signature;
   shelf.innerHTML = '';
   const ratio = Math.min(3, window.devicePixelRatio || 1);
-  stock.forEach((item) => {
+  const roomWidth = shelf.clientWidth || 738;
+  const roomHeight = shelf.clientHeight || 1100;
+  stock.forEach((item, index) => {
+    const slot = TOWN_MAP_SLOTS[index];
+    if (!slot) return;
     const tile = document.createElement('button');
     tile.type = 'button';
     tile.className = 'townmap-item';
     tile.dataset.itemId = item.id;
     tile.setAttribute('aria-label', item.name);
+    tile.style.left = (slot.left * 100).toFixed(2) + '%';
+    tile.style.top = (slot.top * 100).toFixed(2) + '%';
+    tile.style.width = (slot.width * 100).toFixed(2) + '%';
+    tile.style.height = (slot.height * 100).toFixed(2) + '%';
     const canvas = document.createElement('canvas');
-    canvas.width = Math.round(54 * ratio);
-    canvas.height = Math.round(50 * ratio);
-    drawStorageThumbnail(canvas, { catalogId: item.id });
+    // The box's own cream is behind the piece, so the canvas stays clear.
+    canvas.width = Math.max(16, Math.round(roomWidth * slot.width * ratio));
+    canvas.height = Math.max(16, Math.round(roomHeight * slot.height * ratio));
+    drawStorageThumbnail(canvas, { catalogId: item.id, bare: true });
     tile.appendChild(canvas);
     shelf.appendChild(tile);
   });
 }
 
-function fillTownShowcase(stock, options) {
-  let item = stock.find((entry) => entry.id === townMapItemId) || null;
-  if (!item && stock.length) {
-    // The first piece on the shelf is on show until another one is picked.
-    townMapItemId = stock[0].id;
-    item = stock[0];
+// The piece a card is open for, and the card itself.
+function townMapDetailsItem() {
+  return townMapItemId ? shopItemById(townMapItemId) : null;
+}
+
+function setTownKeyArt(selector, src) {
+  const image = $(selector);
+  if (image && src && image.getAttribute('src') !== src) image.src = src;
+}
+
+function renderTownDetails() {
+  const details = $('#townmap-details');
+  if (!details) return;
+  const item = townMapDetailsItem();
+  if (!item) {
+    details.classList.add('hidden');
+    document.querySelectorAll('#townmap-shelf .townmap-item').forEach((tile) => tile.classList.remove('on'));
+    return;
   }
-  const canvas = $('#townmap-showcase-art');
+  setTownKeyArt('#townmap-details-art', townMapFile.details);
+  details.classList.remove('hidden');
+  const canvas = $('#townmap-details-image');
   if (canvas) {
     const ratio = Math.min(3, window.devicePixelRatio || 1);
-    const width = Math.round(96 * ratio);
-    const height = Math.round(88 * ratio);
+    const width = Math.max(24, Math.round(canvas.clientWidth * ratio));
+    const height = Math.max(24, Math.round(canvas.clientHeight * ratio));
     if (canvas.width !== width) canvas.width = width;
     if (canvas.height !== height) canvas.height = height;
     const context = canvas.getContext('2d');
     if (context) {
       context.clearRect(0, 0, canvas.width, canvas.height);
-      if (item) drawStorageThumbnail(canvas, { catalogId: item.id });
+      drawStorageThumbnail(canvas, { catalogId: item.id, bare: true });
     }
   }
   const title = $('#townmap-item-title');
   const price = $('#townmap-item-price');
   const desc = $('#townmap-item-desc');
-  if (title) title.textContent = item ? item.name : '';
-  // The pill carries the number only: the coin beside it is painted on the slip.
-  if (price) price.textContent = item ? String(item.price) : '';
-  if (desc) {
-    const text = item ? (item.desc || '') : '';
-    // A line she says is typed out while she talks; one that arrives with the
-    // room is written at once, so opening a shop does not set her talking.
-    if (options && options.type && text) cashierTalk(text);
-    else {
-      cashierStopTalking();
-      desc.textContent = text;
-    }
-  }
+  if (title) title.textContent = item.name;
+  // The pill carries the number only: the coin beside it is painted on the card.
+  if (price) price.textContent = String(item.price);
+  if (desc) desc.textContent = item.desc || '';
+  setTownKeyArt('#townmap-buy-art', townMapFile.buyKey(false));
+  setTownKeyArt('#townmap-close-art', townMapFile.closeKey(false));
   document.querySelectorAll('#townmap-shelf .townmap-item').forEach((tile) => {
-    tile.classList.toggle('on', !!item && tile.dataset.itemId === item.id);
+    tile.classList.toggle('on', tile.dataset.itemId === item.id);
   });
+}
+
+function openTownDetails(itemId) {
+  if (!itemId || !shopItemById(itemId)) return;
+  townMapItemId = itemId;
+  renderTownDetails();
+}
+
+function closeTownDetails() {
+  townMapItemId = null;
+  const details = $('#townmap-details');
+  if (details) details.classList.add('hidden');
+  document.querySelectorAll('#townmap-shelf .townmap-item').forEach((tile) => tile.classList.remove('on'));
 }
 
 function enterTownShop() {
   if (!townMapShopId) return;
   townMapInsideShopId = townMapShopId;
-  const stock = townMapStock(townMapInsideShopId);
-  townMapItemId = stock.length ? stock[0].id : null;
+  townMapItemId = null;
   if (window.GameAudio) GameAudio.play('click');
   renderTownMap();
 }
 
 function leaveTownRoom() {
   townMapInsideShopId = null;
-  townMapItemId = null;
+  closeTownDetails();
   renderTownMap();
 }
 
+// One more copy of a piece the player may already own: each press pays for it
+// and puts another in storage, so a room can be furnished with several.
+function buyFurnitureCopy(item) {
+  if (!S) return false;
+  if (!S.unlimitedMoney && S.coins < item.price) {
+    toast('You need ' + (item.price - S.coins) + ' more coins');
+    return false;
+  }
+  if (!S.unlimitedMoney) S.coins -= item.price;
+  if (!S.inventory.includes(item.id)) S.inventory.push(item.id);
+  if (!Array.isArray(S.storage)) S.storage = [];
+  const copy = {
+    id: item.id + '-copy-' + Date.now().toString(36) + '-' + Math.floor(Math.random() * 1296).toString(36),
+    catalogId: item.id,
+    rotation: 0,
+  };
+  if (isWallMountedItem(item.id)) {
+    copy.wallMounted = true;
+    copy.w = 1;
+    copy.h = 1;
+  } else {
+    const size = furnitureFootprint(item.id, 0);
+    copy.w = size.w;
+    copy.h = size.h;
+  }
+  S.storage.push(copy);
+  playShopPurchaseSound();
+  save();
+  checkCollectionCardCompletions();
+  updateUI();
+  toast(item.name + ' added to your home');
+  return true;
+}
+
 function buyTownMapItem() {
-  if (!townMapItemId) return;
-  const id = townMapItemId;
-  const ownedBefore = !!(S && Array.isArray(S.inventory) && S.inventory.includes(id));
-  purchaseShopItem(id);
-  const bought = !ownedBefore && !!(S && Array.isArray(S.inventory) && S.inventory.includes(id));
-  // A piece that was not bought stays on show with whatever the shop said about it.
-  if (!bought) return;
-  townMapItemId = null;
+  const item = townMapDetailsItem();
+  if (!item) return;
+  if (window.GameAudio) GameAudio.play('click');
+  if (item.category === 'furniture') {
+    // Furniture is bought a copy at a time, so pressing Buy again adds another.
+    if (!buyFurnitureCopy(item)) return;
+  } else {
+    const ownedBefore = !!(S && Array.isArray(S.inventory) && S.inventory.includes(item.id));
+    purchaseShopItem(item.id);
+    const bought = !ownedBefore && !!(S && Array.isArray(S.inventory) && S.inventory.includes(item.id));
+    // A piece that was not bought stays on the card with whatever the shop said.
+    if (!bought) return;
+  }
+  closeTownDetails();
   cashierScheduleBored();
   // She walks across, rings it up, comes back and holds the bag out, and the
   // piece leaves the shelf as it is handed over.
-  cashierCheckout(() => {
-    townMapShelfSignature = '';
-    renderTownRoom();
-  });
+  if (cashierIsStaffed(townMapInsideShopId)) {
+    cashierCheckout(() => {
+      townMapShelfSignature = '';
+      renderTownRoom();
+    });
+    return;
+  }
+  townMapShelfSignature = '';
+  renderTownRoom();
 }
 
 function initTownMap() {
@@ -8603,47 +8720,81 @@ function initTownMap() {
       const tile = event.target.closest('.townmap-item');
       if (!tile || !tile.dataset.itemId) return;
       event.stopPropagation();
-      townMapItemId = tile.dataset.itemId;
       if (window.GameAudio) GameAudio.play('click');
       // Picking a piece counts as her being busy, so the bored stretch restarts.
       cashierScheduleBored();
-      fillTownShowcase(townMapStock(townMapInsideShopId), { type: true });
+      openTownDetails(tile.dataset.itemId);
     });
   }
-  const price = $('#townmap-item-price');
-  if (price) {
-    // The price pill buys the piece on show.
-    price.addEventListener('click', (event) => {
+  const buy = $('#townmap-buy');
+  if (buy) {
+    const art = $('#townmap-buy-art');
+    const press = (pressed) => { if (art) art.src = townMapFile.buyKey(pressed); };
+    buy.addEventListener('pointerdown', () => press(true));
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach((type) => {
+      buy.addEventListener(type, () => press(false));
+    });
+    buy.addEventListener('click', (event) => {
       event.stopPropagation();
+      press(false);
       buyTownMapItem();
     });
   }
+  const close = $('#townmap-close');
+  if (close) {
+    const art = $('#townmap-close-art');
+    const press = (pressed) => { if (art) art.src = townMapFile.closeKey(pressed); };
+    close.addEventListener('pointerdown', () => press(true));
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach((type) => {
+      close.addEventListener(type, () => press(false));
+    });
+    close.addEventListener('click', (event) => {
+      event.stopPropagation();
+      press(false);
+      closeTownDetails();
+    });
+  }
   // Tapping the street outside the sign, or the map outside the room, steps
-  // back out of what is open.
+  // back out of what is open. A card over the room closes on a tap off it, or
+  // with its X, before the room is left.
   view.addEventListener('click', (event) => {
-    if (event.target.closest('#townmap-sign, #townmap-room, .townmap-spot')) return;
-    if (townMapInsideShopId) leaveTownRoom();
-    else if (townMapShopId) {
+    if (event.target.closest('#townmap-sign, .townmap-spot')) return;
+    if (townMapInsideShopId) {
+      if (townMapItemId) {
+        if (!event.target.closest('#townmap-details')) closeTownDetails();
+        return;
+      }
+      leaveTownRoom();
+      return;
+    }
+    if (townMapShopId) {
       townMapShopId = null;
-      townMapItemId = null;
       renderTownMap();
     }
   });
 }
 
-/* ---------------- the shopkeeper behind the counter ----------------
-   The casual boutique is staffed. She is drawn as portraits, so the counter cuts
-   her at the chest and her hands work the till beside her. She breathes and blinks
-   while the player browses, taps her fingers when she is left alone for a while,
-   and talks only while a line is being typed out. A purchase is one fixed chain:
-   across to the till, ring it up, back to lean, then the bag is held out. */
+/* ---------------- the shopkeepers behind the counter ----------------
+   The casual boutique and the furniture shop are staffed. Each shopkeeper is
+   drawn as portraits, so the counter cuts her at the chest and her hands work the
+   till beside her. She breathes and blinks while the player browses, taps her
+   fingers when she is left alone for a while, and talks only while a line is
+   being typed out. A purchase is one fixed chain: across to the till, ring it up,
+   back to lean, then the bag is held out. */
 
 const CASHIER_SHOP_ID = 'casual-boutique';
-// Where she stands, in per cent of the room's width: resting, and at the till.
+// The furniture shop has the second shopkeeper. She is drawn in the same poses,
+// so she keeps the same rhythm, the same pauses and the same triggers.
+const CASHIER_SECOND_SHOP_ID = 'furniture';
+// Where they stand, in per cent of the room's width: resting, and at the till.
 const CASHIER_REST_LEFT = 45;
 const CASHIER_TILL_LEFT = 52;
 // One character of a description, which is also the beat her frames move on.
 const CASHIER_TYPE_MS = 42;
+
+function cashierIsStaffed(shopId) {
+  return shopId === CASHIER_SHOP_ID || shopId === CASHIER_SECOND_SHOP_ID;
+}
 
 let cashierShopId = null;
 let cashierGen = 0;
@@ -8657,24 +8808,42 @@ function cashierRandom(min, max) {
   return min + Math.random() * (max - min);
 }
 
-function cashierPicture(clipName, frameIndex) {
+// The clips and the picture files of the shopkeeper who is in the room now.
+function cashierClipSet(shopId) {
+  const second = typeof CASHIER_SECOND_CLIPS !== 'undefined' ? CASHIER_SECOND_CLIPS : null;
+  if (shopId === CASHIER_SECOND_SHOP_ID && second) return second;
+  return typeof CASHIER_CLIPS !== 'undefined' ? CASHIER_CLIPS : null;
+}
+
+function cashierFrameSource(shopId, frame) {
+  if (shopId === CASHIER_SECOND_SHOP_ID && typeof cashierSecondFrameUrl === 'function') {
+    return cashierSecondFrameUrl(frame);
+  }
+  return typeof cashierFrameUrl === 'function' ? cashierFrameUrl(frame) : '';
+}
+
+function cashierPicture(clipName, frameIndex, flip) {
   const art = $('#townmap-cashier-art');
-  const clip = typeof CASHIER_CLIPS !== 'undefined' ? CASHIER_CLIPS[clipName] : null;
+  const clips = cashierClipSet(cashierShopId);
+  const clip = clips ? clips[clipName] : null;
   if (!art || !clip || !clip.length) return;
+  // The walk home is her own walking picture played the other way round.
+  art.classList.toggle('mirrored', !!flip);
   const frame = clip[Math.max(0, Math.min(clip.length - 1, frameIndex))];
-  const src = cashierFrameUrl(frame);
+  const src = cashierFrameSource(cashierShopId, frame);
   if (src && art.getAttribute('src') !== src) art.src = src;
 }
 
 // Every frame of a clip is fetched before it plays, so a blink or a tap is never
 // held up waiting on a picture.
 function cashierPreload(clipNames) {
+  const clips = cashierClipSet(cashierShopId);
+  if (!clips) return;
   clipNames.forEach((clipName) => {
-    const clip = typeof CASHIER_CLIPS !== 'undefined' ? CASHIER_CLIPS[clipName] : null;
-    (clip || []).forEach((frame) => {
+    (clips[clipName] || []).forEach((frame) => {
       const image = new Image();
       image.decoding = 'async';
-      image.src = cashierFrameUrl(frame);
+      image.src = cashierFrameSource(cashierShopId, frame);
     });
   });
 }
@@ -8698,7 +8867,7 @@ function cashierRun(steps, onDone) {
     const entry = steps[index];
     index += 1;
     if (entry.left != null) cashierMove(entry.left);
-    cashierPicture(entry.clip, entry.frame);
+    cashierPicture(entry.clip, entry.frame, entry.flip);
     cashierTimer = setTimeout(step, entry.ms);
   };
   step();
@@ -8733,20 +8902,22 @@ function cashierStart() {
   const box = $('#townmap-cashier');
   const art = $('#townmap-cashier-art');
   if (!box || !art) return;
+  const shopId = townMapInsideShopId === CASHIER_SECOND_SHOP_ID ? CASHIER_SECOND_SHOP_ID : CASHIER_SHOP_ID;
   // Entering the room, or picking another piece, does not restart her loop.
-  if (cashierShopId === CASHIER_SHOP_ID && !box.classList.contains('hidden')) return;
+  if (cashierShopId === shopId && !box.classList.contains('hidden')) return;
   cashierStopTimers();
-  cashierShopId = CASHIER_SHOP_ID;
+  cashierShopId = shopId;
   cashierMode = 'idle';
   box.classList.remove('hidden');
   box.style.left = CASHIER_REST_LEFT + '%';
+  art.classList.remove('mirrored');
   cashierPreload(['idle', 'talkClasped', 'talkRelaxed']);
   cashierIdle();
   cashierScheduleBored();
 }
 
 function cashierIdle() {
-  if (cashierShopId !== CASHIER_SHOP_ID) return;
+  if (!cashierIsStaffed(cashierShopId)) return;
   if (cashierMode === 'checkout' || cashierMode === 'bored') return;
   cashierMode = 'idle';
   const gen = cashierGen;
@@ -8764,10 +8935,10 @@ function cashierIdle() {
 
 function cashierScheduleBored() {
   clearTimeout(cashierBoredTimer);
-  // Only the staffed shop has anyone to be bored, and only while she is idle.
-  if (cashierShopId !== CASHIER_SHOP_ID) return;
+  // Only a staffed shop has anyone to be bored, and only while she is idle.
+  if (!cashierIsStaffed(cashierShopId)) return;
   cashierBoredTimer = setTimeout(() => {
-    if (cashierShopId !== CASHIER_SHOP_ID || cashierMode !== 'idle') return;
+    if (!cashierIsStaffed(cashierShopId) || cashierMode !== 'idle') return;
     cashierBored();
   }, cashierRandom(15000, 25000));
 }
@@ -8776,19 +8947,33 @@ function cashierBored() {
   if (cashierMode !== 'idle') return;
   cashierStopTimers();
   cashierMode = 'bored';
-  cashierPreload(['bored']);
-  const steps = [{ clip: 'bored', frame: 0, ms: 600 }];
-  const taps = (from, to) => {
-    for (let index = from; index <= to; index += 1) {
-      steps.push({ clip: 'bored', frame: index, ms: cashierRandom(180, 220) });
-    }
-  };
-  steps.push({ clip: 'bored', frame: 1, ms: 200 });
-  taps(2, 9);
-  // The flat hand rests on the counter between bursts of tapping.
-  steps.push({ clip: 'bored', frame: 2, ms: cashierRandom(500, 800) });
-  taps(3, 9);
-  steps.push({ clip: 'bored', frame: 13, ms: 500 });
+  const clips = cashierClipSet(cashierShopId) || {};
+  const steps = [];
+  if (clips.bored) {
+    cashierPreload(['bored']);
+    steps.push({ clip: 'bored', frame: 0, ms: 600 });
+    const taps = (from, to) => {
+      for (let index = from; index <= to; index += 1) {
+        steps.push({ clip: 'bored', frame: index, ms: cashierRandom(180, 220) });
+      }
+    };
+    steps.push({ clip: 'bored', frame: 1, ms: 200 });
+    taps(2, 9);
+    // The flat hand rests on the counter between bursts of tapping.
+    steps.push({ clip: 'bored', frame: 2, ms: cashierRandom(500, 800) });
+    taps(3, 9);
+    steps.push({ clip: 'bored', frame: 13, ms: 500 });
+  } else {
+    // The second shopkeeper has no tapping pictures, so the same quiet stretch
+    // is two slow blinks with her eyes resting shut between them.
+    steps.push({ clip: 'idle', frame: 0, ms: 600 });
+    steps.push({ clip: 'idle', frame: 1, ms: cashierRandom(180, 220) });
+    steps.push({ clip: 'idle', frame: 2, ms: cashierRandom(180, 220) });
+    steps.push({ clip: 'idle', frame: 3, ms: cashierRandom(180, 220) });
+    steps.push({ clip: 'idle', frame: 2, ms: cashierRandom(500, 800) });
+    steps.push({ clip: 'idle', frame: 1, ms: cashierRandom(180, 220) });
+    steps.push({ clip: 'idle', frame: 0, ms: 500 });
+  }
   cashierRun(steps, () => {
     cashierMode = 'idle';
     cashierIdle();
@@ -8805,10 +8990,20 @@ function cashierTalk(text) {
   // A line picked over the top of another stops the old one dead, so two lines
   // can never type into the same box.
   cashierStopTimers();
+  const clips = cashierClipSet(cashierShopId);
   cashierTalkToggle = !cashierTalkToggle;
   const clipName = cashierTalkToggle ? 'talkClasped' : 'talkRelaxed';
-  const clip = typeof CASHIER_CLIPS !== 'undefined' ? CASHIER_CLIPS[clipName] : null;
+  const clip = clips ? clips[clipName] : null;
   const smile = clipName === 'talkClasped' ? 0 : 3;
+  // A shopkeeper drawn without talking pictures still says her line; she only
+  // rests on her own idle while it lands.
+  if (!clip || !clip.length) {
+    desc.textContent = full;
+    cashierMode = 'idle';
+    cashierIdle();
+    cashierScheduleBored();
+    return;
+  }
   desc.textContent = '';
   if (!full) return;
   cashierPreload([clipName]);
@@ -8850,28 +9045,33 @@ function cashierTalk(text) {
 function cashierCheckout(onDone) {
   cashierStopTimers();
   cashierMode = 'checkout';
+  const clips = cashierClipSet(cashierShopId) || {};
+  // Her walk home is her own walking picture, turned round, when she is drawn
+  // without a picture of herself walking back.
+  const backClip = clips.walkLeft ? 'walkLeft' : 'walkRight';
+  const backFlip = !clips.walkLeft;
   cashierPreload(['walkRight', 'typing', 'walkLeft', 'bag']);
   cashierMove(CASHIER_TILL_LEFT);
   const steps = [];
-  for (let index = 0; index < 4; index += 1) {
+  (clips.walkRight || []).forEach((frame, index) => {
     steps.push({ clip: 'walkRight', frame: index, ms: cashierRandom(130, 160) });
-  }
+  });
   for (let loop = 0; loop < 2; loop += 1) {
-    for (let index = 0; index < 4; index += 1) {
+    (clips.typing || []).forEach((frame, index) => {
       steps.push({ clip: 'typing', frame: index, ms: cashierRandom(170, 200) });
-    }
+    });
   }
   // The receipt comes out of the till before she turns back.
   steps.push({ clip: 'typing', frame: 0, ms: 350 });
-  steps.push({ clip: 'walkLeft', frame: 0, ms: 150, left: CASHIER_REST_LEFT });
-  steps.push({ clip: 'walkLeft', frame: 1, ms: 150 });
-  steps.push({ clip: 'walkLeft', frame: 2, ms: 250 });
-  steps.push({ clip: 'walkLeft', frame: 3, ms: cashierRandom(800, 1500) });
-  steps.push({ clip: 'bag', frame: 0, ms: 350 });
-  steps.push({ clip: 'bag', frame: 1, ms: cashierRandom(220, 280) });
-  steps.push({ clip: 'bag', frame: 2, ms: cashierRandom(220, 280) });
-  // The bag is held out until it is taken, or for a moment after.
-  steps.push({ clip: 'bag', frame: 3, ms: 1400 });
+  steps.push({ clip: backClip, frame: 0, ms: 150, left: CASHIER_REST_LEFT, flip: backFlip });
+  steps.push({ clip: backClip, frame: 1, ms: 150, flip: backFlip });
+  steps.push({ clip: backClip, frame: 2, ms: 250, flip: backFlip });
+  steps.push({ clip: backClip, frame: 3, ms: cashierRandom(800, 1500), flip: backFlip });
+  (clips.bag || []).forEach((frame, index) => {
+    // The bag is held out until it is taken, or for a moment after.
+    const ms = index === 0 ? 350 : index === 3 ? 1400 : cashierRandom(220, 280);
+    steps.push({ clip: 'bag', frame: index, ms });
+  });
   cashierRun(steps, () => {
     cashierMode = 'idle';
     if (typeof onDone === 'function') onDone();

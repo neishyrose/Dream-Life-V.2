@@ -2317,6 +2317,11 @@ const townMapFile = {
     const files = townMapShopFile(shopId);
     return files ? TOWN_MAP_FOLDER + 'shop_interior_' + files.interior + '.png' : '';
   },
+  // The card an item's details are read on, its Buy key and the X that closes
+  // it. Each key's pressed picture is laid over it while it is held.
+  details: TOWN_MAP_FOLDER + 'item_details_popup.png',
+  buyKey: (pressed) => TOWN_MAP_FOLDER + (pressed ? 'button_buy_pressed.png' : 'button_buy_normal.png'),
+  closeKey: (pressed) => TOWN_MAP_FOLDER + (pressed ? 'button_x_pressed.png' : 'button_x_normal.png'),
 };
 
 
@@ -2349,3 +2354,17 @@ const CASHIER_CLIPS = {
   bag: ['2_getting_bag_frame_1', '2_getting_bag_frame_2', '2_getting_bag_frame_3', '2_getting_bag_frame_4'],
 };
 const cashierFrameUrl = (name) => CASHIER_FOLDER + name + '.png';
+
+/* The second shopkeeper, in the furniture shop. She is drawn in the same four
+   poses as the blonde, and each of her pictures is the spare copy beside it,
+   named with a space and a two, so one list of clips reads the same for both. */
+const CASHIER_SECOND_CLIPS = {
+  // The same gentle loop with one blink in it.
+  idle: ['6_happy_idle_frame_1', '6_happy_idle_frame_2', '6_happy_idle_frame_3', '6_happy_idle_frame_4'],
+  // Rendering the sale on the till.
+  typing: ['5_typing_register_frame_1', '5_typing_register_frame_2', '5_typing_register_frame_3', '5_typing_register_frame_4'],
+  // Across the counter, and the bag held out over it.
+  walkRight: ['3_walking_right_frame_1', '3_walking_right_frame_2', '3_walking_right_frame_3', '3_walking_right_frame_4'],
+  bag: ['2_getting_bag_frame_1', '2_getting_bag_frame_2', '2_getting_bag_frame_3', '2_getting_bag_frame_4'],
+};
+const cashierSecondFrameUrl = (name) => CASHIER_FOLDER + name + ' 2.png';
