@@ -2408,6 +2408,28 @@ const FURNITURE_WORKER_CLIPS = {
 };
 const furnitureWorkerFrameUrl = (name) => CASHIER_FOLDER + name + '.png';
 
+/* The salon's shopkeeper, behind the hairdresser's counter. She is drawn on a
+   smaller canvas cut at her waist, in a set of her own: a long idle with her
+   bracelets, a line said while the box prints it, the walk to and from the till,
+   ringing the sale up, and the laptop she works at when the shop is quiet. Her
+   walk was saved beside the furniture worker's own, so its files carry the spare
+   copy's space and two. */
+const salonFrames = (name, count, spare) => Array.from({ length: count },
+  (unused, index) => name + '_' + String(index + 1).padStart(2, '0') + (spare ? ' 2' : ''));
+const SALON_CLIPS = {
+  // Her long idle: the breath, the blinks, the bracelets, the smile.
+  idle: salonFrames('01_idle', 24, false),
+  // A line said while the box prints it.
+  chatting: salonFrames('02_chatting', 12, false),
+  // Across to the till and back, saved beside the worker's own walk.
+  walkToRegister: salonFrames('03_walk_to_register', 6, true),
+  walkFromRegister: salonFrames('04_walk_from_register', 6, false),
+  // The laptop she pulls out and works at, and the keys of the till.
+  laptop: salonFrames('05_laptop_and_typing', 12, false),
+  typing: salonFrames('06_cash_register_typing', 12, false),
+};
+const salonFrameUrl = (name) => CASHIER_FOLDER + name + '.png';
+
 /* The pet shop's cat, asleep on the counter above the till. Every clip is
    twenty-eight pictures held at six frames a second: it snoozes, rolls over,
    sits up to look, and washes its paws. Each file is the clip's name and its

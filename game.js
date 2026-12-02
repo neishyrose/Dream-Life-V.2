@@ -8614,6 +8614,8 @@ function openTownDetails(itemId) {
   renderTownDetails();
   // At the shoes counter she says the piece's line while the card opens.
   if (townMapInsideShopId === CASHIER_THIRD_SHOP_ID) cashierTalk(item.desc || '');
+  // At the salon counter her line is said through her own chatting pictures.
+  if (townMapInsideShopId === SALON_SHOP_ID) cashierTalk(item.desc || '');
   // At the furniture counter it is the worker who says it, book and all.
   if (townMapInsideShopId === WORKER_SHOP_ID) workerTalk(item.desc || '');
 }
@@ -8703,10 +8705,11 @@ function buyTownMapItem() {
     return;
   }
   if (cashierIsStaffed(townMapInsideShopId)) {
+    // Her checkout takes the piece with it, so a big one is rung up twice.
     cashierCheckout(() => {
       townMapShelfSignature = '';
       renderTownRoom();
-    });
+    }, item);
     return;
   }
   townMapShelfSignature = '';
@@ -8862,7 +8865,8 @@ const CASHIER_TILL_LEFT = 52;
 const CASHIER_TYPE_MS = 42;
 
 function cashierIsStaffed(shopId) {
-  return shopId === CASHIER_SHOP_ID || shopId === CASHIER_THIRD_SHOP_ID;
+  return shopId === CASHIER_SHOP_ID || shopId === CASHIER_THIRD_SHOP_ID ||
+    shopId === SALON_SHOP_ID;
 }
 
 let cashierShopId = null;
@@ -8881,12 +8885,17 @@ function cashierRandom(min, max) {
 function cashierClipSet(shopId) {
   const third = typeof CASHIER_THIRD_CLIPS !== 'undefined' ? CASHIER_THIRD_CLIPS : null;
   if (shopId === CASHIER_THIRD_SHOP_ID && third) return third;
+  const salon = typeof SALON_CLIPS !== 'undefined' ? SALON_CLIPS : null;
+  if (shopId === SALON_SHOP_ID && salon) return salon;
   return typeof CASHIER_CLIPS !== 'undefined' ? CASHIER_CLIPS : null;
 }
 
 function cashierFrameSource(shopId, frame) {
   if (shopId === CASHIER_THIRD_SHOP_ID && typeof cashierThirdFrameUrl === 'function') {
     return cashierThirdFrameUrl(frame);
+  }
+  if (shopId === SALON_SHOP_ID && typeof salonFrameUrl === 'function') {
+    return salonFrameUrl(frame);
   }
   return typeof cashierFrameUrl === 'function' ? cashierFrameUrl(frame) : '';
 }
@@ -8978,12 +8987,20 @@ function cashierStart() {
   cashierShopId = shopId;
   cashierMode = 'idle';
   box.classList.remove('hidden');
-  box.style.left = CASHIER_REST_LEFT + '%';
+  // The salon's counter sits higher in its painting and its shopkeeper is drawn
+  // on a smaller canvas, so she keeps her own box and her own place behind it.
+  const salon = shopId === SALON_SHOP_ID;
+  box.style.bottom = salon ? SALON_BOTTOM + '%' : '';
+  box.style.width = salon ? SALON_WIDTH + '%' : '';
+  box.style.left = (salon ? SALON_REST_LEFT : CASHIER_REST_LEFT) + '%';
   art.classList.remove('mirrored');
-  // The third shopkeeper talks through a single chain of her own gestures.
-  cashierPreload(shopId === CASHIER_THIRD_SHOP_ID
-    ? ['idle', 'talk'] : ['idle', 'talkClasped', 'talkRelaxed']);
-  cashierIdle();
+  // Each shopkeeper's pictures are fetched in the set she is drawn in.
+  if (shopId === CASHIER_THIRD_SHOP_ID) cashierPreload(['idle', 'talk']);
+  else if (salon) cashierPreload(['idle', 'chatting', 'laptop']);
+  else cashierPreload(['idle', 'talkClasped', 'talkRelaxed']);
+  // The salon's shopkeeper welcomes the player in; the others just go idle.
+  if (salon) salonGreet();
+  else cashierIdle();
   cashierScheduleBored();
 }
 
@@ -8993,6 +9010,11 @@ function cashierIdle() {
   // The shoes and accessories shopkeeper breathes and blinks on her own beat.
   if (cashierShopId === CASHIER_THIRD_SHOP_ID) {
     cashierThirdIdle();
+    return;
+  }
+  // The salon's shopkeeper keeps her own long idle.
+  if (cashierShopId === SALON_SHOP_ID) {
+    salonIdle();
     return;
   }
   cashierMode = 'idle';
@@ -9013,10 +9035,13 @@ function cashierScheduleBored() {
   clearTimeout(cashierBoredTimer);
   // Only a staffed shop has anyone to be bored, and only while she is idle.
   if (!cashierIsStaffed(cashierShopId)) return;
+  // The salon's shopkeeper takes her laptop out sooner than the others stretch.
+  const wait = cashierShopId === SALON_SHOP_ID
+    ? cashierRandom(12000, 15000) : cashierRandom(15000, 25000);
   cashierBoredTimer = setTimeout(() => {
     if (!cashierIsStaffed(cashierShopId) || cashierMode !== 'idle') return;
     cashierBored();
-  }, cashierRandom(15000, 25000));
+  }, wait);
 }
 
 function cashierBored() {
@@ -9024,6 +9049,11 @@ function cashierBored() {
   // The shoes and accessories shopkeeper prices a purse instead of stretching.
   if (cashierShopId === CASHIER_THIRD_SHOP_ID) {
     cashierThirdPurse();
+    return;
+  }
+  // The salon's shopkeeper takes her laptop out instead of stretching.
+  if (cashierShopId === SALON_SHOP_ID) {
+    salonLaptop();
     return;
   }
   cashierStopTimers();
@@ -9069,6 +9099,8 @@ function cashierTalk(text) {
   // The shoes and accessories shopkeeper says the line through a chain of her
   // own gestures rather than in the blonde's two four-frame poses.
   if (cashierShopId === CASHIER_THIRD_SHOP_ID && cashierThirdTalk(full)) return;
+  // The salon's shopkeeper says hers through the twelve chatting pictures.
+  if (cashierShopId === SALON_SHOP_ID && salonTalk(full)) return;
   const clips = cashierClipSet(cashierShopId);
   cashierTalkToggle = !cashierTalkToggle;
   const clipName = cashierTalkToggle ? 'talkClasped' : 'talkRelaxed';
@@ -9121,12 +9153,18 @@ function cashierTalk(text) {
 }
 
 // One purchase, start to finish: across, ring it up, back to lean, the bag.
-function cashierCheckout(onDone) {
+function cashierCheckout(onDone, item) {
   cashierStopTimers();
   cashierMode = 'checkout';
   // The shoes and accessories shopkeeper rings the sale up in a chain of her own.
   if (cashierShopId === CASHIER_THIRD_SHOP_ID) {
     cashierThirdCheckout(onDone);
+    return;
+  }
+  // The salon's shopkeeper rings hers up at her own till, with a bigger piece
+  // rung up twice.
+  if (cashierShopId === SALON_SHOP_ID) {
+    salonCheckout(onDone, item);
     return;
   }
   const clips = cashierClipSet(cashierShopId) || {};
@@ -9317,6 +9355,233 @@ function cashierThirdPurse() {
     cashierIdle();
     cashierScheduleBored();
   });
+}
+
+/* ---------------- the salon's shopkeeper ----------------
+   She stands behind the hairdresser's counter, drawn on a smaller canvas cut at
+   her waist, and her clips are a set of her own: a long idle while she admires
+   her bracelets, a line said while the box prints it, the walk to and from the
+   till, ringing the sale up, and the laptop she works at when the shop is quiet. */
+
+// Where the salon's counter sits in its painting, and where she stands: her own
+// place, her own box's bottom edge on that counter line, and its own width.
+const SALON_SHOP_ID = 'hair-makeup';
+const SALON_REST_LEFT = 50;
+const SALON_TILL_LEFT = 72;
+const SALON_BOTTOM = 76;
+const SALON_WIDTH = 22;
+
+// Her long idle: one pass of the twenty-four pictures, with her breath, her
+// blinks, the bracelets she admires and the look towards her chair.
+function salonIdle() {
+  if (cashierMode === 'checkout' || cashierMode === 'laptop' || cashierMode === 'talking') return;
+  cashierMode = 'idle';
+  const gen = cashierGen;
+  const page = [
+    { clip: 'idle', frame: 0, ms: cashierRandom(900, 1200) },  // resting
+    { clip: 'idle', frame: 1, ms: 220 },   // the breath in
+    { clip: 'idle', frame: 2, ms: 80 },    // half a blink
+    { clip: 'idle', frame: 3, ms: 110 },   // the blink
+    { clip: 'idle', frame: 4, ms: 180 },   // a glance aside
+    { clip: 'idle', frame: 5, ms: cashierRandom(550, 700) },
+    { clip: 'idle', frame: 6, ms: 160 },   // the bracelets admired
+    { clip: 'idle', frame: 7, ms: cashierRandom(650, 800) },
+    { clip: 'idle', frame: 8, ms: 180 },
+    { clip: 'idle', frame: 9, ms: 80 },    // half a blink
+    { clip: 'idle', frame: 10, ms: 350 },  // the happy closed-eye smile
+    { clip: 'idle', frame: 11, ms: cashierRandom(900, 1200) },
+    { clip: 'idle', frame: 12, ms: 180 },  // towards the chair
+    { clip: 'idle', frame: 13, ms: 500 },
+    { clip: 'idle', frame: 14, ms: 160 },  // her bangs tucked
+    { clip: 'idle', frame: 15, ms: 550 },
+    { clip: 'idle', frame: 16, ms: 110 },  // a blink, hands on her hips
+    { clip: 'idle', frame: 17, ms: cashierRandom(700, 900) },
+    { clip: 'idle', frame: 18, ms: 200 },  // towards the register
+    { clip: 'idle', frame: 19, ms: 500 },
+    { clip: 'idle', frame: 20, ms: 200 },
+    { clip: 'idle', frame: 21, ms: 90 },   // the relaxed blink
+    { clip: 'idle', frame: 22, ms: 120 },
+    { clip: 'idle', frame: 23, ms: cashierRandom(800, 1000) },
+  ];
+  const loop = () => {
+    if (gen !== cashierGen || cashierMode !== 'idle') return;
+    cashierRun(page, loop);
+  };
+  loop();
+}
+
+// A line is said while the box prints it: the twelve chatting pictures, a warmer
+// smile at the fourth, a laugh at the seventh and a closed-mouth smile at the
+// last, and then she goes back to her own idle loop.
+function salonTalk(full) {
+  const desc = $('#townmap-item-desc');
+  const line = String(full || '');
+  const clips = cashierClipSet(cashierShopId) || {};
+  if (!desc || !clips.chatting || !clips.chatting.length) return false;
+  // She puts the laptop away before she says anything at all.
+  if (cashierMode === 'laptop') {
+    salonLaptopAway(() => salonTalk(line));
+    return true;
+  }
+  if (cashierMode === 'checkout') return true;
+  cashierStopTimers();
+  cashierMode = 'talking';
+  cashierPreload(['chatting']);
+  desc.textContent = '';
+  const gen = cashierGen;
+  const gestures = [];
+  for (let index = 0; index < 12; index += 1) {
+    const hold = index === 3 ? 260 : index === 6 ? 280 : index === 11 ? 320 : 140;
+    gestures.push({ clip: 'chatting', frame: index, ms: hold });
+  }
+  let typed = 0;
+  const type = () => {
+    if (gen !== cashierGen) return;
+    typed += 1;
+    desc.textContent = line.slice(0, typed);
+    if (typed >= line.length) return;
+    cashierTalkTimer = setTimeout(type, CASHIER_TYPE_MS);
+  };
+  type();
+  const chain = () => {
+    if (gen !== cashierGen) return;
+    if (typed < line.length) {
+      cashierRun(gestures, chain);
+      return;
+    }
+    // The line has landed, so she holds her smile before she idles again.
+    cashierRun([{ clip: 'chatting', frame: 11, ms: 400 }], () => {
+      if (gen !== cashierGen) return;
+      cashierMode = 'idle';
+      salonIdle();
+      cashierScheduleBored();
+    });
+  };
+  cashierRun(gestures, chain);
+  return true;
+}
+
+// The welcome line as the player walks in: one short pass, then her own loop.
+function salonGreet() {
+  cashierStopTimers();
+  cashierMode = 'talking';
+  cashierPreload(['chatting']);
+  const gen = cashierGen;
+  const steps = [];
+  for (let index = 0; index < 12; index += 1) {
+    const hold = index === 3 ? 260 : index === 6 ? 280 : index === 11 ? 320 : 140;
+    steps.push({ clip: 'chatting', frame: index, ms: hold });
+  }
+  cashierRun(steps, () => {
+    if (gen !== cashierGen) return;
+    cashierMode = 'idle';
+    salonIdle();
+    cashierScheduleBored();
+  });
+}
+
+// Left alone for a while, she takes her laptop out and works at it until the
+// player comes back.
+function salonLaptop() {
+  if (cashierMode !== 'idle') return;
+  cashierStopTimers();
+  cashierMode = 'laptop';
+  cashierPreload(['laptop']);
+  const gen = cashierGen;
+  cashierRun([
+    { clip: 'laptop', frame: 0, ms: 220 },
+    { clip: 'laptop', frame: 1, ms: 180 },
+    { clip: 'laptop', frame: 2, ms: 180 },
+    { clip: 'laptop', frame: 3, ms: 220 },
+    { clip: 'laptop', frame: 4, ms: 180 },
+    { clip: 'laptop', frame: 5, ms: 300 },  // her hands poised
+  ], () => {
+    if (gen !== cashierGen) return;
+    salonLaptopTyping();
+  });
+}
+
+// Typing at the laptop: she works through the rest of her pictures, blinks once
+// and smiles at the screen, and goes round them again while she is undisturbed.
+function salonLaptopTyping() {
+  if (cashierMode !== 'laptop') return;
+  const gen = cashierGen;
+  const loop = [
+    { clip: 'laptop', frame: 6, ms: 140 },
+    { clip: 'laptop', frame: 7, ms: 140 },
+    { clip: 'laptop', frame: 8, ms: 140 },
+    { clip: 'laptop', frame: 9, ms: 160 },   // a blink
+    { clip: 'laptop', frame: 10, ms: 400 },  // a smile at the screen
+    { clip: 'laptop', frame: 11, ms: 140 },
+  ];
+  const type = () => {
+    if (gen !== cashierGen || cashierMode !== 'laptop') return;
+    cashierRun(loop, type);
+  };
+  type();
+}
+
+// The laptop is shut and slid away again, the reverse of pulling it out.
+function salonLaptopAway(next) {
+  cashierStopTimers();
+  const gen = cashierGen;
+  const steps = [];
+  for (let frame = 5; frame >= 0; frame -= 1) {
+    steps.push({ clip: 'laptop', frame, ms: 140 });
+  }
+  cashierRun(steps, () => {
+    if (gen !== cashierGen) return;
+    if (typeof next === 'function') next();
+  });
+}
+
+// One sale: the laptop goes away, she crosses to the till, rings the sale up
+// once (twice for a big piece), and comes back to say thank you.
+function salonCheckout(onDone, item) {
+  const run = () => {
+    cashierStopTimers();
+    cashierMode = 'checkout';
+    const gen = cashierGen;
+    cashierPreload(['walkToRegister', 'typing', 'walkFromRegister', 'chatting', 'idle']);
+    const steps = [];
+    // Across to the till in one smooth glide.
+    for (let frame = 0; frame < 6; frame += 1) {
+      steps.push({
+        clip: 'walkToRegister', frame, ms: 110,
+        left: frame === 0 ? SALON_TILL_LEFT : null,
+      });
+    }
+    // Ringing it up: one pass of the keys, or two for a big purchase.
+    const passes = item && Number(item.price) >= 250 ? 2 : 1;
+    for (let pass = 0; pass < passes; pass += 1) {
+      for (let index = 0; index < 12; index += 1) {
+        const hold = index === 5 ? 150 : index === 7 ? 380 : index === 11 ? 300 : 130;
+        steps.push({ clip: 'typing', frame: index, ms: hold });
+      }
+    }
+    // Back to her own side, and the thank-you line once she is there.
+    for (let frame = 0; frame < 6; frame += 1) {
+      steps.push({
+        clip: 'walkFromRegister', frame, ms: 110,
+        left: frame === 0 ? SALON_REST_LEFT : null,
+      });
+    }
+    for (let index = 0; index < 12; index += 1) {
+      const hold = index === 3 ? 260 : index === 6 ? 280 : index === 11 ? 320 : 140;
+      steps.push({ clip: 'chatting', frame: index, ms: hold });
+    }
+    cashierRun(steps, () => {
+      cashierMode = 'idle';
+      if (typeof onDone === 'function') onDone();
+      salonIdle();
+      cashierScheduleBored();
+    });
+  };
+  if (cashierMode === 'laptop') {
+    salonLaptopAway(run);
+    return;
+  }
+  run();
 }
 
 /* ---------------- the second worker at the furniture counter ----------------
