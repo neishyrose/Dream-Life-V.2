@@ -8,13 +8,6 @@ const $ = (s) => document.querySelector(s);
 const GRID = 8;
 const FLOOR_EDGE_MARGIN = 0;
 const PET_EDGE_MARGIN = 2;
-// Counters are drawn at this height (tiles) so a run lines up and snaps together.
-// It is tall enough for a counter to fill the width of its 3 x 1 footprint while
-// its artwork keeps its own proportions.
-const KITCHEN_COUNTER_HEIGHT = 1.83;
-// Sinks/vanities and oven tops are drawn a little shorter than the counters so
-// their tops stay flush with the counter surface instead of standing proud of it.
-const KITCHEN_FIXTURE_HEIGHT = 1.45;
 const ENERGY_MAX = 20;
 // Daily goals never decay. LIFE_BALANCE in life-balance.js holds the fill rates.
 const PLAYER_XP_FIRST_LEVEL_REQUIREMENT = 100;
@@ -843,7 +836,7 @@ const COLLECTION_CARDS = Array.from({ length: COLLECTION_CARD_COUNT }, (_, index
 // Finishing a card set hands over its prizes (shown in a prize box). A card can
 // carry more than one, so every entry is a list of catalogue ids.
 const COLLECTION_CARD_REWARDS = {
-  1: ['wall-rose-garden-arch', 'floor-green-grass-path', 'charm-mushroom'],
+  1: ['wall-rose-garden-arch', 'floor-green-grass-path'],
   2: ['effect-froggy', 'background-froggy-apartment', 'charm-frog'],
   3: ['background-honey-market', 'charm-bee'],
   4: ['background-pumpkin-farm', 'charm-gardener'],
@@ -891,16 +884,6 @@ const CHAIN_CHARM_SIZE = 0.9;
 // charm with a `level` is earned by reaching that player level; the ones with a
 // `hint` come with an outfit.
 const CHARMS = [
-  {
-    id: 'charm-mushroom',
-    name: 'Mushroom Charm',
-    hint: 'Complete the mushroom outfit to earn it.',
-    art: 'assets/Charms/31_toadstool_mushroom-Photoroom.png',
-    artSize: { w: 320, h: 320 },
-    canvasScale: 1.23223,
-    crop: { x: 85, y: 0, w: 147, h: 211 },
-    anchor: { x: 160, y: 0 },
-  },
   {
     id: 'charm-frog',
     name: 'Frog Charm',
@@ -976,97 +959,43 @@ const CHARMS = [
   },
 ];
 
-// The rest of the chain arrives three at a time as the player levels up. One row
-// per charm, in artwork order: id, name, picture file, that picture's size, the
-// scale it hangs at, the crop its tile shows and the point its link ring hangs
-// from. The level comes from the row's place, so the rows are the unlock order.
+// The rest of the chain arrives as the player levels up. One row per charm, in
+// artwork order: id, name, picture file, that picture's size, the scale it hangs
+// at, the crop its tile shows, the point its link ring hangs from, and the level
+// that earns it. The level is stored on the row so taking a charm out does not
+// move the ones that stay.
 const CHARM_ROWS = [
-  ['charm-scissors', 'Scissors', '01_scissors-Photoroom.png', 320, 320, 0.98113, 112, 0, 129, 265, 137, 0],
-  ['charm-glass-slipper', 'Glass Slipper', '02_glass_slipper-Photoroom.png', 320, 320, 1.06122, 115, 0, 91, 245, 158, 0],
-  ['charm-chocolate-chip-cookie', 'Chocolate Chip Cookie', '03_chocolate_chip_cookie-Photoroom.png', 320, 320, 1.11360, 78, 1, 163, 191, 160, 1],
-  ['charm-dancer-tutu', 'Dancer Tutu', '04_dancer_tutu.png', 320, 320, 0.92000, 63, 1, 200, 250, 160, 1],
-  ['charm-hand-mirror', 'Hand Mirror', '04_hand_mirror-Photoroom.png', 320, 320, 0.87248, 96, 0, 130, 298, 160, 0],
-  ['charm-pink-seashell', 'Pink Seashell', '05_pink_seashell-Photoroom.png', 320, 320, 1.30496, 89, 0, 141, 158, 159, 0],
-  ['charm-glasses', 'Glasses', '06_glasses-Photoroom.png', 320, 320, 1.00000, 96, 0, 102, 260, 160, 0],
-  ['charm-actress-theater-masks', 'Actress Theater Masks', '07_actress_theater_masks.png', 320, 320, 0.88889, 60, 0, 207, 169, 160, 0],
-  ['charm-magnifying-glass', 'Magnifying Glass', '07_magnifying_glass-Photoroom.png', 320, 320, 1.01167, 99, 0, 123, 257, 160, 0],
-  ['charm-old-book', 'Old Book', '08_old_book-Photoroom.png', 320, 320, 0.97455, 129, 1, 146, 216, 160, 1],
-  ['charm-wax-seal-envelope', 'Wax Seal Envelope', '09_wax_seal_envelope-Photoroom.png', 320, 320, 1.00918, 91, 0, 138, 214, 159, 0],
-  ['charm-koala', 'Koala', '10_koala.png', 320, 320, 1.26646, 96, 0, 133, 191, 160, 0],
-  ['charm-pink-hair-bow', 'Pink Hair Bow', '10_pink_hair_bow.png', 320, 320, 1.02793, 72, 0, 179, 185, 160, 0],
-  ['charm-ufo', 'UFO', '10_ufo-Photoroom.png', 320, 320, 1.17197, 78, 0, 157, 137, 160, 0],
-  ['charm-golden-puppy', 'Golden Puppy', '11_golden_puppy-Photoroom.png', 320, 320, 1.45602, 101, 0, 124, 156, 160, 0],
-  ['charm-pink-axolotl', 'Pink Axolotl', '12_pink_axolotl-Photoroom.png', 320, 320, 1.43750, 97, 0, 128, 164, 161, 0],
-  ['charm-spotted-cow', 'Spotted Cow', '13_spotted_cow-Photoroom.png', 320, 320, 1.59245, 103, 1, 114, 139, 160, 1],
-  ['charm-orange-cat', 'Orange Cat', '14_orange_cat-Photoroom.png', 320, 320, 1.57065, 119, 1, 99, 149, 158, 1],
-  ['charm-capybara', 'Capybara', '15_capybara-Photoroom.png', 320, 320, 1.41538, 102, 0, 130, 160, 160, 0],
-  ['charm-white-cloud', 'White Cloud', '16_white_cloud-Photoroom.png', 320, 320, 0.86385, 54, 0, 213, 174, 160, 0],
-  ['charm-blue-crystal', 'Blue Crystal', '17_blue_crystal-Photoroom.png', 320, 320, 1.20370, 98, 0, 114, 216, 160, 0],
-  ['charm-flame', 'Flame', '18_flame-Photoroom.png', 320, 320, 1.24402, 89, 0, 146, 209, 160, 0],
-  ['charm-earth-globe', 'Earth Globe', '19_earth_globe-Photoroom.png', 320, 320, 1.14075, 79, 0, 158, 189, 159, 0],
-  ['charm-ocean-wave', 'Ocean Wave', '20_ocean_wave-Photoroom.png', 320, 320, 1.03760, 72, 1, 174, 201, 159, 1],
-  ['charm-strawberry-donut', 'Strawberry Donut', '21_strawberry_donut-Photoroom.png', 320, 320, 1.20547, 84, 0, 152, 190, 158, 0],
-  ['charm-strawberry-shortcake', 'Strawberry Shortcake', '24_strawberry_shortcake-Photoroom.png', 320, 320, 1.31671, 89, 0, 132, 184, 161, 0],
-  ['charm-ice-cream-cone', 'Ice Cream Cone', '25_ice_cream_cone-Photoroom.png', 320, 320, 0.94545, 107, 0, 113, 275, 160, 0],
-  ['charm-white-bunny', 'White Bunny', '26_white_bunny-Photoroom.png', 320, 320, 1.23810, 102, 0, 119, 210, 160, 0],
-  ['charm-orange-fox', 'Orange Fox', '28_orange_fox-Photoroom.png', 320, 320, 1.31429, 105, 0, 140, 174, 160, 0],
-  ['charm-crescent-moon', 'Crescent Moon', '29_crescent_moon-Photoroom.png', 320, 320, 1.36296, 100, 0, 135, 176, 160, 0],
-  ['charm-pink-camera', 'Pink Camera', '30_pink_camera-Photoroom.png', 320, 320, 1.34956, 88, 0, 135, 144, 159, 0],
-  ['charm-penguin-scarf', 'Penguin Scarf', '33_penguin_scarf-Photoroom.png', 320, 320, 1.18105, 85, 0, 153, 206, 160, 0],
-  ['charm-cherry-blossom', 'Cherry Blossom', '34_cherry_blossom-Photoroom.png', 320, 320, 1.07602, 76, 0, 171, 203, 161, 0],
-  ['charm-sea-turtle', 'Sea Turtle', '35_sea_turtle-Photoroom.png', 320, 320, 1.20370, 87, 0, 149, 216, 160, 0],
-  ['charm-matcha-latte-mug', 'Matcha Latte Mug', '36_matcha_latte_mug-Photoroom.png', 320, 320, 1.06977, 97, 0, 172, 188, 160, 0],
-  ['charm-ukulele', 'Ukulele', '37_ukulele-Photoroom.png', 320, 320, 0.88435, 106, 1, 106, 294, 158, 1],
-  ['charm-purple-butterfly', 'Purple Butterfly', '38_purple_butterfly-Photoroom.png', 320, 320, 0.95337, 63, 0, 193, 156, 160, 0],
-  ['charm-pastel-rainbow', 'Pastel Rainbow', '39_pastel_rainbow-Photoroom.png', 320, 320, 1.02793, 71, 0, 179, 148, 160, 0],
-  ['charm-artist-palette', 'Artist Palette', '41_artist_palette-Photoroom.png', 320, 320, 0.91017, 77, 0, 179, 283, 159, 0],
-  ['charm-dumbbell', 'Dumbbell', '42_pt_dumbbell-Photoroom.png', 320, 320, 0.88136, 104, 0, 112, 295, 160, 0],
-  ['charm-gymnast-leotard', 'Gymnast Leotard', '43_gymnast_leotard-Photoroom.png', 320, 320, 0.88038, 55, 0, 209, 251, 160, 0],
-  ['charm-dancer-ballet-shoes', 'Dancer Ballet Shoes', '44_dancer_ballet_shoes-Photoroom.png', 320, 320, 0.99237, 92, 0, 143, 262, 160, 0],
-  ['charm-musician-treble-clef', 'Musician Treble Clef', '45_musician_treble_clef-Photoroom.png', 320, 320, 0.82540, 98, 0, 105, 315, 160, 0],
-  ['charm-author-quill-inkwell', 'Author Quill Inkwell', '46_author_quill_inkwell-Photoroom.png', 320, 320, 0.82278, 99, 0, 97, 316, 160, 0],
-  ['charm-fashion-designer-mannequin', 'Fashion Designer Mannequin', '48_fashion_designer_mannequin-Photoroom.png', 320, 320, 0.82540, 115, 0, 95, 315, 160, 0],
-  ['charm-chef-hat', 'Chef Hat', '49_chef_hat-Photoroom.png', 320, 320, 0.90196, 59, 0, 204, 226, 160, 0],
-  ['charm-pop-star-microphone', 'Pop Star Microphone', '50_pop_star_microphone-Photoroom.png', 320, 320, 0.92527, 111, 0, 102, 281, 160, 0],
-  ['charm-veterinarian-stethoscope', 'Veterinarian Stethoscope', '51_veterinarian_stethoscope-Photoroom.png', 320, 320, 0.89347, 84, 0, 162, 291, 160, 0],
-  ['charm-kettlebell', 'Kettlebell', '53_pt_kettlebell-Photoroom.png', 320, 320, 1.06122, 96, 0, 130, 245, 159, 0],
-  ['charm-gymnast-medal', 'Gymnast Medal', '54_gymnast_medal-Photoroom.png', 320, 320, 0.88435, 100, 0, 122, 294, 160, 0],
-  ['charm-musician-headphones', 'Musician Headphones', '56_musician_headphones-Photoroom.png', 320, 320, 1.07602, 74, 0, 171, 212, 160, 0],
-  ['charm-author-typewriter', 'Author Typewriter', '57_author_typewriter-Photoroom.png', 320, 320, 1.06304, 76, 0, 169, 191, 160, 0],
-  ['charm-fashion-designer-sewing-machine', 'Fashion Designer Sewing Machine', '59_fashion_designer_sewing_machine-Photoroom.png', 320, 320, 1.00546, 82, 0, 183, 160, 160, 0],
-  ['charm-chef-stand-mixer', 'Chef Stand Mixer', '60_chef_stand_mixer-Photoroom.png', 320, 320, 0.92516, 65, 0, 186, 240, 160, 0],
-  ['charm-pop-star-electric-guitar', 'Pop Star Electric Guitar', '61_pop_star_electric_guitar-Photoroom.png', 320, 320, 0.84416, 103, 0, 112, 308, 160, 0],
-  ['charm-veterinarian-bag', 'Veterinarian Bag', '62_veterinarian_bag-Photoroom.png', 320, 320, 0.94359, 64, 0, 195, 236, 159, 0],
-  ['charm-saturn-planet', 'Saturn Planet', '63_saturn_planet-Photoroom.png', 320, 320, 0.78970, 49, 1, 233, 195, 160, 1],
-  ['charm-space-rocket', 'Space Rocket', '64_space_rocket-Photoroom.png', 320, 320, 1.13043, 96, 0, 131, 230, 160, 0],
-  ['charm-astronaut-helmet', 'Astronaut Helmet', '65_astronaut_helmet-Photoroom.png', 320, 320, 1.06977, 74, 0, 172, 201, 160, 0],
-  ['charm-shooting-star', 'Shooting Star', '66_shooting_star-Photoroom.png', 320, 320, 0.88889, 81, 1, 207, 147, 159, 1],
-  ['charm-telescope', 'Telescope', '67_telescope-Photoroom.png', 320, 320, 1.17197, 81, 1, 157, 199, 161, 1],
-  ['charm-pink-cupcake', 'Pink Cupcake', '68_pink_cupcake-Photoroom.png', 320, 320, 0.97378, 89, 0, 149, 267, 161, 0],
-  ['charm-pancakes', 'Pancakes', '69_pancakes-Photoroom.png', 320, 320, 0.98616, 73, 0, 180, 221, 160, 0],
-  ['charm-strawberry', 'Strawberry', '70_strawberry-Photoroom.png', 320, 320, 1.12100, 89, 0, 143, 226, 160, 0],
-  ['charm-watermelon-slice', 'Watermelon Slice', '71_watermelon_slice-Photoroom.png', 320, 320, 0.99459, 68, 0, 185, 243, 159, 0],
-  ['charm-lavender-macaron', 'Lavender Macaron', '72_lavender_macaron-Photoroom.png', 320, 320, 1.03097, 74, 0, 171, 203, 160, 0],
-  ['charm-potted-cactus', 'Potted Cactus', '73_potted_cactus-Photoroom.png', 320, 320, 1.18182, 94, 0, 133, 220, 160, 0],
-  ['charm-ladybug', 'Ladybug', '74_ladybug-Photoroom.png', 320, 320, 1.37566, 104, 0, 110, 189, 160, 0],
-  ['charm-pink-suitcase', 'Pink Suitcase', '76_pink_suitcase-Photoroom.png', 320, 320, 1.24324, 88, 0, 148, 167, 160, 0],
-  ['charm-hot-air-balloon', 'Hot Air Balloon', '77_hot_air_balloon-Photoroom.png', 320, 320, 1.19816, 104, 1, 113, 217, 160, 1],
-  ['charm-pink-handbag', 'Pink Handbag', '78_pink_handbag-Photoroom.png', 320, 320, 1.12169, 79, 0, 162, 164, 159, 0],
-  ['charm-cateye-sunglasses', 'Cateye Sunglasses', '79_cateye_sunglasses-Photoroom.png', 320, 320, 0.91542, 60, 0, 201, 93, 160, 0],
-  ['charm-pink-high-heel', 'Pink High Heel', '80_pink_high_heel-Photoroom.png', 320, 320, 1.18710, 137, 1, 155, 193, 159, 1],
-  ['charm-straw-sun-hat', 'Straw Sun Hat', '81_straw_sun_hat-Photoroom.png', 320, 320, 0.93878, 60, 0, 196, 163, 160, 0],
-  ['charm-pink-perfume-bottle', 'Pink Perfume Bottle', '83_pink_perfume_bottle-Photoroom.png', 320, 320, 1.07438, 99, 0, 121, 242, 160, 0],
-  ['charm-red-lipstick', 'Red Lipstick', '84_red_lipstick-Photoroom.png', 320, 320, 0.95238, 127, 1, 68, 273, 159, 1],
-  ['charm-pink-nail-polish', 'Pink Nail Polish', '85_pink_nail_polish-Photoroom.png', 320, 320, 1.04839, 114, 0, 92, 248, 159, 0],
+  ['charm-dancer-tutu', 'Dancer Tutu', '04_dancer_tutu.png', 320, 320, 0.92000, 63, 1, 200, 250, 160, 1, 3],
+  ['charm-actress-theater-masks', 'Actress Theater Masks', '07_actress_theater_masks.png', 320, 320, 0.88889, 60, 0, 207, 169, 160, 0, 4],
+  ['charm-koala', 'Koala', '10_koala.png', 320, 320, 1.26646, 96, 0, 133, 191, 160, 0, 5],
+  ['charm-pink-hair-bow', 'Pink Hair Bow', '10_pink_hair_bow.png', 320, 320, 1.02793, 72, 0, 179, 185, 160, 0, 6],
+  ['charm-ufo', 'UFO', '10_ufo-Photoroom.png', 320, 320, 1.17197, 78, 0, 157, 137, 160, 0, 6],
+  ['charm-spotted-cow', 'Spotted Cow', '13_spotted_cow-Photoroom.png', 320, 320, 1.59245, 103, 1, 114, 139, 160, 1, 7],
+  ['charm-orange-cat', 'Orange Cat', '14_orange_cat-Photoroom.png', 320, 320, 1.57065, 119, 1, 99, 149, 158, 1, 7],
+  ['charm-blue-crystal', 'Blue Crystal', '17_blue_crystal-Photoroom.png', 320, 320, 1.20370, 98, 0, 114, 216, 160, 0, 8],
+  ['charm-flame', 'Flame', '18_flame-Photoroom.png', 320, 320, 1.24402, 89, 0, 146, 209, 160, 0, 9],
+  ['charm-earth-globe', 'Earth Globe', '19_earth_globe-Photoroom.png', 320, 320, 1.14075, 79, 0, 158, 189, 159, 0, 9],
+  ['charm-ice-cream-cone', 'Ice Cream Cone', '25_ice_cream_cone-Photoroom.png', 320, 320, 0.94545, 107, 0, 113, 275, 160, 0, 10],
+  ['charm-sea-turtle', 'Sea Turtle', '35_sea_turtle-Photoroom.png', 320, 320, 1.20370, 87, 0, 149, 216, 160, 0, 13],
+  ['charm-astronaut-helmet', 'Astronaut Helmet', '65_astronaut_helmet-Photoroom.png', 320, 320, 1.06977, 74, 0, 172, 201, 160, 0, 21],
+  ['charm-shooting-star', 'Shooting Star', '66_shooting_star-Photoroom.png', 320, 320, 0.88889, 81, 1, 207, 147, 159, 1, 21],
+  ['charm-pancakes', 'Pancakes', '69_pancakes-Photoroom.png', 320, 320, 0.98616, 73, 0, 180, 221, 160, 0, 22],
+  ['charm-strawberry', 'Strawberry', '70_strawberry-Photoroom.png', 320, 320, 1.12100, 89, 0, 143, 226, 160, 0, 23],
+  ['charm-watermelon-slice', 'Watermelon Slice', '71_watermelon_slice-Photoroom.png', 320, 320, 0.99459, 68, 0, 185, 243, 159, 0, 23],
+  ['charm-lavender-macaron', 'Lavender Macaron', '72_lavender_macaron-Photoroom.png', 320, 320, 1.03097, 74, 0, 171, 203, 160, 0, 23],
+  ['charm-potted-cactus', 'Potted Cactus', '73_potted_cactus-Photoroom.png', 320, 320, 1.18182, 94, 0, 133, 220, 160, 0, 24],
+  ['charm-ladybug', 'Ladybug', '74_ladybug-Photoroom.png', 320, 320, 1.37566, 104, 0, 110, 189, 160, 0, 24],
+  ['charm-cateye-sunglasses', 'Cateye Sunglasses', '79_cateye_sunglasses-Photoroom.png', 320, 320, 0.91542, 60, 0, 201, 93, 160, 0, 25],
+  ['charm-straw-sun-hat', 'Straw Sun Hat', '81_straw_sun_hat-Photoroom.png', 320, 320, 0.93878, 60, 0, 196, 163, 160, 0, 26],
+  ['charm-red-lipstick', 'Red Lipstick', '84_red_lipstick-Photoroom.png', 320, 320, 0.95238, 127, 1, 68, 273, 159, 1, 27],
 ];
 
-// The rows become charms: three of them arrive on each level, the first at
-// level 2 and the rest every third of a level after that.
-CHARM_ROWS.forEach(([id, name, file, w, h, scale, cx, cy, cw, ch, ax, ay], index) => {
+// The rows become charms. Each one keeps the level written on its row.
+CHARM_ROWS.forEach(([id, name, file, w, h, scale, cx, cy, cw, ch, ax, ay, level]) => {
   CHARMS.push({
     id,
     name,
-    level: 2 + Math.floor(index / 3),
+    level,
     art: 'assets/Charms/' + file,
     artSize: { w, h },
     canvasScale: scale,
@@ -1297,7 +1226,32 @@ const RESTORABLE_FURNITURE = {
   'angle-sink-rusty': 'angle-sink-restored',
   'angle-bookcase-rusty': 'angle-bookcase-restored',
 };
-const WALL_GRID_ROWS = 6;
+// The two back brick walls each carry an eight-by-four isometric grid of cells
+// for hanging decorations (posters, clocks, windows, shelves). Their four corners
+// were measured off Wall - Brick - Transparent.png (1001 x 834) and are kept as
+// fractions of the picture: the top-left corner of each wall, its top-right one,
+// its bottom-right one and its bottom-left one.
+const LEFT_WALL_CORNERS = {
+  topLeft: { x: 0.0480, y: 0.3633 },
+  topRight: { x: 0.4975, y: 0.0731 },
+  bottomRight: { x: 0.4975, y: 0.3369 },
+  bottomLeft: { x: 0.0480, y: 0.6307 },
+};
+const RIGHT_WALL_CORNERS = {
+  topLeft: { x: 0.4975, y: 0.0731 },
+  topRight: { x: 0.9510, y: 0.3597 },
+  bottomRight: { x: 0.9510, y: 0.6235 },
+  bottomLeft: { x: 0.4975, y: 0.3369 },
+};
+const WALL_COLS = 8;
+const WALL_ROWS = 4;
+// The door is cut through the back-left wall, so nothing can hang over the
+// columns it takes up.
+const WALL_DOOR_COLUMNS = [4, 5];
+// Both eight-by-four grids are drawn over the brick walls while the corners are
+// being checked, with the door's blocked cells tinted. Switch this to false once
+// they are confirmed.
+const SHOW_WALL_GRIDS = true;
 const SINGLE_BED_IDS = ['basic-bed-pink', 'basic-bed-blue', 'angle-bed', 'angle-bed-timber'];
 // Footprints are measured on the 8 × 8 floor grid and kept small so several
 // pieces fit in one room. Every placeable item is sized from this table or, for
@@ -1382,6 +1336,14 @@ const WALL_ART_SIZES = {
 };
 function wallItemFootprint(item) {
   const catalogId = typeof item === 'string' ? item : item && (item.catalogId || item.id);
+  // A piece the tile table measures for a wall takes the cells it names there.
+  const tileSpec = FURNITURE_TILE_SPECS[catalogId];
+  if (tileSpec && tileSpec.surface !== 'floor') {
+    return {
+      w: Math.max(1, Math.round(tileSpec.wCols || 1)),
+      h: Math.max(1, Math.ceil(tileSpec.hRows || 1)),
+    };
+  }
   if (isWallClockItem(item)) return { w: 2, h: 2 };
   if (catalogId === 'hobby-full-length-mirror') return { w: 3, h: 3 };
   const wallArt = WALL_ART_SIZES[catalogId];
@@ -1392,6 +1354,234 @@ function wallItemFootprint(item) {
     return { w: item.wallW, h: item.wallH };
   }
   return { w: 1, h: 1 };
+}
+
+/* ---------------- one tile footprint per piece ----------------
+   A piece is not drawn at a size of its own. Its picture is cropped tight to the
+   pixels it paints, then drawn across the isometric cells its footprint covers,
+   with its bottom-front corner on the near corner of those cells. So a piece that
+   takes three cells is as wide as those three cells on screen, and it lines up
+   with the floor grid instead of floating over it. */
+
+// What each kind of piece stands on (floor, or one of the two back walls), how
+// many cells it takes across (wCols) and deep (dRows, or hRows on a wall), and
+// where its bottom-front corner sits inside its own picture (anchorX: 0 is the
+// left edge, 1 the right one). Anything not listed starts from the sizes above,
+// with an anchor found in its own art.
+const FURNITURE_TILE_SPECS = {
+  // Bed - Front.png: the rustic bed takes a three-by-three square.
+  'angle-bed-timber': { surface: 'floor', wCols: 3, dRows: 3, anchorX: 0.49 },
+  // bedroom_bed_front-Photoroom.png: the pastel bed lies three across and two deep.
+  'basic-bed-pink': { surface: 'floor', wCols: 3, dRows: 2, anchorX: 0.55 },
+  // bedroom_armoire_front.png: narrow, two cells deep.
+  'angle-l8-bedroom-armoire': { surface: 'floor', wCols: 1, dRows: 2, anchorX: 0.27 },
+  // bedroom_boho_nightstand_front.png: one cell, its front corner left of centre.
+  'angle-l12-bedroom-boho-nightstand': { surface: 'floor', wCols: 1, dRows: 1, anchorX: 0.39 },
+  // bedroom_cameo_frame.png: a small frame on the back-right wall.
+  'angle-l8-bedroom-cameo-frame': { surface: 'rightWall', wCols: 1, hRows: 1.5 },
+};
+
+// Each piece's cropped picture, found once from the pixels it paints: the tight
+// box around them (so empty padding never skews the size or the placement) and
+// the bottom-front corner, read from the lowest rows of those pixels.
+const FURNITURE_SPRITE_METRICS = new Map();
+
+function furnitureSpriteMetrics(sprite) {
+  if (!sprite || !sprite.width || !sprite.height) return null;
+  if (FURNITURE_SPRITE_METRICS.has(sprite)) return FURNITURE_SPRITE_METRICS.get(sprite);
+  let metrics = null;
+  try {
+    const pixels = sprite.getContext('2d', { willReadFrequently: true })
+      .getImageData(0, 0, sprite.width, sprite.height).data;
+    let minX = sprite.width, minY = sprite.height, maxX = -1, maxY = -1;
+    for (let y = 0; y < sprite.height; y++) {
+      for (let x = 0; x < sprite.width; x++) {
+        if (pixels[(y * sprite.width + x) * 4 + 3] <= 12) continue;
+        minX = Math.min(minX, x);
+        minY = Math.min(minY, y);
+        maxX = Math.max(maxX, x);
+        maxY = Math.max(maxY, y);
+      }
+    }
+    if (maxX >= 0) {
+      // The bottom-front corner: the average X of the lowest two or three rows of
+      // opaque pixels, read across the cropped picture.
+      const lastRow = maxY;
+      const firstRow = Math.max(minY, lastRow - 2);
+      let sumX = 0, count = 0;
+      for (let y = firstRow; y <= lastRow; y++) {
+        for (let x = minX; x <= maxX; x++) {
+          if (pixels[(y * sprite.width + x) * 4 + 3] <= 12) continue;
+          sumX += x;
+          count += 1;
+        }
+      }
+      const cropW = maxX - minX + 1;
+      metrics = {
+        cropX: minX,
+        cropY: minY,
+        cropW,
+        cropH: maxY - minY + 1,
+        anchorX: count ? Math.min(1, Math.max(0, (sumX / count - minX) / cropW)) : 0.5,
+      };
+    }
+  } catch (error) {
+    metrics = null;
+  }
+  FURNITURE_SPRITE_METRICS.set(sprite, metrics);
+  return metrics;
+}
+
+// The cells a placed piece covers and the anchor it hangs from. A piece turned
+// sideways is drawn mirrored, so its anchor mirrors with it and its footprint
+// swaps across and deep.
+function furnitureTileSpec(item) {
+  const catalogId = typeof item === 'string' ? item : item && (item.catalogId || item.id);
+  const override = FURNITURE_TILE_SPECS[catalogId] || null;
+  const rotation = item && typeof item === 'object' && Number.isFinite(item.rotation) ? item.rotation : 0;
+  if (isWallMountedItem(item) || (override && override.surface !== 'floor')) {
+    const size = wallItemFootprint(item);
+    return {
+      surface: override && override.surface !== 'floor'
+        ? override.surface
+        : (item && item.wallSide === 'left' ? 'leftWall' : 'rightWall'),
+      wCols: size.w,
+      dRows: size.h,
+      anchorX: override && Number.isFinite(override.anchorX) ? override.anchorX : null,
+      wall: true,
+    };
+  }
+  const footprint = furnitureFloorFootprint(item);
+  const flipped = rotation % 2 === 1;
+  return {
+    surface: 'floor',
+    wCols: footprint.w,
+    dRows: footprint.h,
+    anchorX: override && Number.isFinite(override.anchorX)
+      ? (flipped ? 1 - override.anchorX : override.anchorX)
+      : null,
+    wall: false,
+  };
+}
+
+// Half of one floor tile across the room. It comes from the floor's own span,
+// not from where a piece happens to stand, so every piece keeps one size: a
+// three-by-three bed is as wide in a corner as it is in the middle.
+function floorUnitHalfWidth() {
+  const corners = FLOOR_CORNERS;
+  const width = geo ? geo.W : 1;
+  return Math.max(1, ((corners.right.x - corners.left.x) * width) / (2 * GRID_COLS));
+}
+
+// A dragged floor piece is snapped inside the grid at its full footprint: past
+// any border it locks flush against that border instead of shrinking, cropping
+// or slipping out of the room.
+function clampFloorCell(col, row, wCols, dRows) {
+  return {
+    col: Math.max(0, Math.min(GRID_COLS - wCols, Math.round(col))),
+    row: Math.max(0, Math.min(GRID_ROWS - dRows, Math.round(row))),
+  };
+}
+
+// A dragged wall piece is kept inside the wall grid, and off the door on the
+// back-left wall by snapping to whichever side of it is nearer.
+function clampWallColumn(side, col, wCols) {
+  if (side !== 'left') return col;
+  const doorStart = WALL_DOOR_COLUMNS[0];
+  const doorEnd = WALL_DOOR_COLUMNS[WALL_DOOR_COLUMNS.length - 1] + 1;
+  if (col + wCols <= doorStart || col >= doorEnd) return col;
+  const options = [];
+  if (doorStart - wCols >= 0) options.push({ col: doorStart - wCols, distance: Math.abs(col - (doorStart - wCols)) });
+  if (doorEnd <= WALL_COLS - wCols) options.push({ col: doorEnd, distance: Math.abs(doorEnd - col) });
+  if (!options.length) return col;
+  options.sort((a, b) => a.distance - b.distance);
+  return options[0].col;
+}
+
+// The wall cell nearest a pixel on a wall, even off the wall itself: the read
+// back is clamped to the wall, so a piece dragged past the wall stops flush
+// against its edge.
+function wallCellFromPoint(px, py, side) {
+  const point = wallPoint(px, py, side);
+  return {
+    col: Math.max(0, Math.min(WALL_COLS - 1, Math.round(point.col))),
+    row: Math.max(0, Math.min(WALL_ROWS - 1, Math.round(point.row))),
+  };
+}
+
+// A floor piece drawn across the cells it stands on: its width is half a tile
+// for every cell it takes both ways, so it is the same size everywhere in the
+// room, and its bottom-front corner sits on the near corner of its cells. Nothing
+// is clipped away, so a tall piece on the back border rises in front of the wall.
+function drawTiledFloorPiece(ctx, it, art, depth, rotation) {
+  const metrics = furnitureSpriteMetrics(art) || {
+    cropX: 0, cropY: 0, cropW: art.width, cropH: art.height, anchorX: 0.5,
+  };
+  const footprint = furnitureFloorFootprint(it);
+  const spec = furnitureTileSpec(it);
+  const flipped = rotation % 2 === 1;
+  const anchor = spec.anchorX == null
+    ? (flipped ? 1 - metrics.anchorX : metrics.anchorX)
+    : spec.anchorX;
+  const targetW = Math.max(1, Math.round((footprint.w + footprint.h) * floorUnitHalfWidth()));
+  const targetH = Math.max(1, Math.round(targetW * (metrics.cropH / metrics.cropW)));
+  const base = gridToScreen(footprint.gx + footprint.w, footprint.gy + footprint.h);
+  const drawX = Math.round(base.x - anchor * targetW);
+  const drawY = Math.round(base.y - targetH);
+  ctx.save();
+  ctx.imageSmoothingEnabled = false;
+  if (flipped) {
+    ctx.translate(drawX + targetW, drawY);
+    ctx.scale(-1, 1);
+    ctx.drawImage(art, metrics.cropX, metrics.cropY, metrics.cropW, metrics.cropH, 0, 0, targetW, targetH);
+  } else {
+    ctx.drawImage(art, metrics.cropX, metrics.cropY, metrics.cropW, metrics.cropH, drawX, drawY, targetW, targetH);
+  }
+  ctx.restore();
+  HIT.push({ x: drawX, y: drawY, w: targetW, h: targetH, depth, id: it.id });
+}
+
+// The cells a drag is over, tinted green where the piece can go and red where it
+// would collide, so it can be seen locking cleanly against the room's border.
+function drawDragFootprint() {
+  if (!decorDrag || !decorDrag.cell) return;
+  const cell = decorDrag.cell;
+  ctx.save();
+  ctx.fillStyle = cell.valid ? 'rgba(112, 208, 148, 0.34)' : 'rgba(224, 106, 118, 0.34)';
+  ctx.strokeStyle = cell.valid ? 'rgba(74, 170, 116, 0.92)' : 'rgba(186, 66, 82, 0.92)';
+  ctx.lineWidth = 2;
+  if (cell.wall) {
+    const metrics = wallGridMetrics();
+    for (let column = cell.col; column < cell.col + cell.w; column++) {
+      for (let row = cell.row; row < cell.row + cell.h; row++) {
+        const points = wallCellPoints(cell.side, column, row, metrics);
+        ctx.beginPath();
+        ctx.moveTo(points[0].x, points[0].y);
+        for (let i = 1; i < points.length; i++) ctx.lineTo(points[i].x, points[i].y);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      }
+    }
+  } else {
+    for (let column = cell.col; column < cell.col + cell.w; column++) {
+      for (let row = cell.row; row < cell.row + cell.h; row++) {
+        const points = [
+          gridToScreen(column, row),
+          gridToScreen(column + 1, row),
+          gridToScreen(column + 1, row + 1),
+          gridToScreen(column, row + 1),
+        ];
+        ctx.beginPath();
+        ctx.moveTo(points[0].x, points[0].y);
+        for (let i = 1; i < points.length; i++) ctx.lineTo(points[i].x, points[i].y);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      }
+    }
+  }
+  ctx.restore();
 }
 function wallSpaceCount(item) {
   const size = wallItemFootprint(item);
@@ -1468,7 +1658,8 @@ function normalizeRoomSnapshot(room) {
   const occupiedWallCells = new Set();
   const placedFloorItems = [];
   const wallCellsAreFree = (side, col, row, size) => {
-    if (col < 0 || row < 0 || col + size.w > GRID || row + size.h > WALL_GRID_ROWS) return false;
+    if (col < 0 || row < 0 || col + size.w > WALL_COLS || row + size.h > WALL_ROWS) return false;
+    if (wallCellInDoorway({ side, col }, size)) return false;
     for (let x = col; x < col + size.w; x++) {
       for (let y = row; y < row + size.h; y++) {
         if (occupiedWallCells.has(side + ':' + x + ':' + y)) return false;
@@ -1500,8 +1691,8 @@ function normalizeRoomSnapshot(room) {
         ? { side: normalized.wallSide, col: normalized.wallCol, row: normalized.wallRow } : null;
       if (!cell) {
         for (const side of ['right', 'left']) {
-          for (let row = 0; row < WALL_GRID_ROWS && !cell; row++) {
-            for (let col = 0; col < GRID; col++) {
+          for (let row = 0; row < WALL_ROWS && !cell; row++) {
+            for (let col = 0; col < WALL_COLS; col++) {
               if (wallCellsAreFree(side, col, row, size)) { cell = { side, col, row }; break; }
             }
           }
@@ -1564,11 +1755,30 @@ function saveCurrentRoomState() {
 }
 const DOOR_GY = 5.5; // door sits on the left-back wall between tiles 5 and 6
 
+// The floor's four corners, as fractions of the room picture: the back corner is
+// the grid's (0, 0), the right (GRID_COLS, 0), the front (GRID_COLS, GRID_ROWS)
+// and the left (0, GRID_ROWS). They were measured off Wall - Brick - Transparent
+// with no gap: each corner is where the floor's own edge turns.
+const FLOOR_CORNERS = {
+  top: { x: 0.5035, y: 0.3693 },
+  right: { x: 0.9570, y: 0.6667 },
+  bottom: { x: 0.5085, y: 0.9604 },
+  left: { x: 0.0589, y: 0.6667 },
+};
+const GRID_COLS = GRID;
+const GRID_ROWS = GRID;
+// The eight-by-eight tile lines are drawn over the floor between it and the walls
+// while the grid is being checked. Switch this to false once it is confirmed.
+const SHOW_FLOOR_GRID = true;
+
 // where the imported room picture's floor grid sits inside the picture
-// (fractions of the image): the inner corner of the floor and the
-// half-tile step along each diagonal, plus the door's clickable area
+// (fractions of the image): the back corner, the whole step from it to the right
+// corner across and to the left corner down, and the door's clickable area, all
+// taken from the four corners above so everything on the floor shares one grid.
 const ROOM_CAL = {
-  tx: 0.5024, ty: 0.371, htw: 0.0418, hth: 0.0390,
+  tx: FLOOR_CORNERS.top.x, ty: FLOOR_CORNERS.top.y,
+  htw: (FLOOR_CORNERS.right.x - FLOOR_CORNERS.top.x) / GRID_COLS,
+  hth: (FLOOR_CORNERS.bottom.y - FLOOR_CORNERS.top.y) / GRID_ROWS,
   door: { x: 0.345, y: 0.185, w: 0.105, h: 0.315 },
 };
 const OBJ = {
@@ -1921,6 +2131,11 @@ function normalizeState() {
       id === 'card3-butterfly-sunglasses' ? 'cloth-orange-sunnies' : id);
   }
   if (!S.inventory.includes(S.look.hair)) S.inventory.push(S.look.hair);
+  // A charm whose picture was taken out of the game is skipped. An old save can
+  // still name it; that name is dropped so nothing tries to draw a missing picture.
+  S.inventory = S.inventory.filter((id) =>
+    !(typeof id === 'string' && id.indexOf('charm-') === 0 &&
+      !CHARMS.some((charm) => charm.id === id)));
   // Any number of owned charms can hang from the chain at once. Saves that wore
   // a single charm (S.wornCharm) are carried over to the list.
   S.wornCharms = Array.isArray(S.wornCharms)
@@ -2128,7 +2343,8 @@ function normalizeState() {
   const legacyRoomLayout = S.roomLayoutVersion !== 3;
   const occupiedWallCells = new Set();
   const wallCellsAreFree = (side, col, row, size) => {
-    if (col < 0 || row < 0 || col + size.w > GRID || row + size.h > WALL_GRID_ROWS) return false;
+    if (col < 0 || row < 0 || col + size.w > WALL_COLS || row + size.h > WALL_ROWS) return false;
+    if (wallCellInDoorway({ side, col }, size)) return false;
     for (let x = col; x < col + size.w; x++) {
       for (let y = row; y < row + size.h; y++) {
         if (occupiedWallCells.has(side + ':' + x + ':' + y)) return false;
@@ -2158,11 +2374,11 @@ function normalizeState() {
         wallCellsAreFree(item.wallSide, item.wallCol, item.wallRow, size);
       if (!validWallCell) {
         let cell = null;
-        while (wallCellCursor < GRID * WALL_GRID_ROWS * 2 && !cell) {
+        while (wallCellCursor < WALL_COLS * WALL_ROWS * 2 && !cell) {
           const index = wallCellCursor++;
-          const side = index < GRID * WALL_GRID_ROWS ? 'right' : 'left';
-          const offset = index % (GRID * WALL_GRID_ROWS);
-          const candidate = { side, col: offset % GRID, row: Math.floor(offset / GRID) };
+          const side = index < WALL_COLS * WALL_ROWS ? 'right' : 'left';
+          const offset = index % (WALL_COLS * WALL_ROWS);
+          const candidate = { side, col: offset % WALL_COLS, row: Math.floor(offset / WALL_COLS) };
           if (wallCellsAreFree(candidate.side, candidate.col, candidate.row, size)) cell = candidate;
         }
         if (cell) {
@@ -3366,7 +3582,7 @@ function drawCardPrizeFrame(source) {
   const sourceHeight = source.videoHeight || source.naturalHeight || source.height;
   if (!sourceWidth || !sourceHeight) return;
   context.clearRect(0, 0, stage.width, stage.height);
-  context.imageSmoothingEnabled = true;
+  context.imageSmoothingEnabled = false;
   const scale = Math.min(stage.width / sourceWidth, stage.height / sourceHeight);
   const width = Math.round(sourceWidth * scale);
   const height = Math.round(sourceHeight * scale);
@@ -3422,7 +3638,7 @@ function drawCardPrizeReveal(cardId) {
   const pad = 10;
   const maxW = stage.width - pad * 2;
   const maxH = stage.height - pad * 2;
-  context.imageSmoothingEnabled = true;
+  context.imageSmoothingEnabled = false;
   if (prizeArt && prizeItem && prizeItem.category === 'backgrounds') {
     // A backdrop is framed like a picture: the gold frame keeps its own shape
     // and the art is painted across the whole of it, cropped to fit, so the
@@ -3654,7 +3870,7 @@ function drawCollectionCardFrame(card) {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, width, height);
   if (!art) return;
-  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingEnabled = false;
   ctx.drawImage(art, 0, 0, width, height);
 }
 
@@ -3784,6 +4000,7 @@ function cleanCharmArt(image, charm) {
   canvas.height = h;
   const context = canvas.getContext('2d', { willReadFrequently: true });
   if (!context) return null;
+  context.imageSmoothingEnabled = false;
   context.drawImage(image, 0, 0);
   const data = context.getImageData(0, 0, w, h);
   const px = data.data;
@@ -3847,7 +4064,7 @@ function drawCharmTile(canvas, charm, owned) {
     const scale = Math.min(canvas.width / crop.w, canvas.height / crop.h) * 0.94;
     const drawW = Math.max(1, Math.round(crop.w * scale));
     const drawH = Math.max(1, Math.round(crop.h * scale));
-    context.imageSmoothingEnabled = true;
+    context.imageSmoothingEnabled = false;
     context.globalAlpha = owned ? 1 : 0.22;
     context.drawImage(art, crop.x, crop.y, crop.w, crop.h,
       Math.round((canvas.width - drawW) / 2), Math.round((canvas.height - drawH) / 2),
@@ -4021,7 +4238,7 @@ function drawFlowerTile(canvas, flower, grown) {
     const scale = Math.min(canvas.width / image.width, canvas.height / image.height) * 0.94;
     const drawW = Math.max(1, Math.round(image.width * scale));
     const drawH = Math.max(1, Math.round(image.height * scale));
-    context.imageSmoothingEnabled = true;
+    context.imageSmoothingEnabled = false;
     context.globalAlpha = grown ? 1 : 0.94;
     context.drawImage(image,
       Math.round((canvas.width - drawW) / 2), Math.round((canvas.height - drawH) / 2), drawW, drawH);
@@ -4223,7 +4440,6 @@ function renderWallpaperGrid() {
       image.alt = '';
       image.draggable = false;
       image.src = theme.image;
-      image.style.imageRendering = theme.smooth ? 'auto' : 'pixelated';
       preview.appendChild(image);
     } else {
       preview.textContent = unlocked ? 'Soon' : '???';
@@ -4406,7 +4622,7 @@ function paintCollectionCardViewerFrame(complete, sparkles, seconds) {
   if (frameWidth < 2 || frameHeight < 2) return;
   const art = ASSETS[complete ? 'cardFrame' : 'cardFrameIncomplete'];
   if (art) {
-    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingEnabled = false;
     ctx.drawImage(art, left, top, frameWidth, frameHeight);
   }
   if (!sparkles) return;
@@ -4690,6 +4906,7 @@ function shiftDressShoeLayer(delta) {
 
 function drawFittedClothing(ctx, image, x, y, w, h) {
   if (!image) return false;
+  ctx.imageSmoothingEnabled = false;
   ctx.drawImage(image, x, y, w, h);
   return true;
 }
@@ -4751,6 +4968,7 @@ function tintHairSprite(source, colour) {
   out.height = height;
   const ctx = out.getContext('2d', { willReadFrequently: true });
   if (!ctx) return null;
+  ctx.imageSmoothingEnabled = false;
   ctx.drawImage(source, 0, 0);
   const image = ctx.getImageData(0, 0, width, height);
   const px = image.data;
@@ -4819,7 +5037,9 @@ function hairThumbSpriteFor(id) {
   const small = document.createElement('canvas');
   small.width = Math.max(1, Math.round(base.width * scale));
   small.height = Math.max(1, Math.round(base.height * scale));
-  small.getContext('2d').drawImage(base, 0, 0, small.width, small.height);
+  const thumb = small.getContext('2d');
+  thumb.imageSmoothingEnabled = false;
+  thumb.drawImage(base, 0, 0, small.width, small.height);
   if (base._cropMeta) small._cropMeta = { ...base._cropMeta };
   const tinted = tintHairSprite(small, item.tintColour);
   if (tinted) HAIR_THUMB_CACHE.set(id, tinted);
@@ -4838,9 +5058,10 @@ function drawAvatarBackdropLayers(ctx, x, y, w, h, look) {
   const accessories = Array.isArray(look.accessories)
     ? look.accessories : (look.accessory ? [look.accessory] : []);
   const frame = clothingCanvasFrame(x, y, w, h, look);
-  // Painted line art: smooth the downscale so thin straps and outlines survive.
+  // Effects and bag straps are pixel art. Nearest-neighbour keeps them crisp
+  // when they are scaled into the avatar frame.
   const smoothing = ctx.imageSmoothingEnabled;
-  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingEnabled = false;
   const drawFull = (art) => {
     if (art) drawFittedClothing(ctx, art, frame.x, frame.y, frame.w, frame.h);
   };
@@ -5024,7 +5245,7 @@ function drawPreviewAppearance(ctx, x, y, w, h, lookOverride, faceExpression = '
   // The bag's front pocket goes over every clothing layer.
   if (wearsMushroomBag || wearsFroggyBag || wearsButterflyBag || wearsScarecrowBag) {
     const bagSmoothing = ctx.imageSmoothingEnabled;
-    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingEnabled = false;
     if (wearsMushroomBag) drawFullFrame(ASSETS['card1-mushroom-bag-front']);
     if (wearsFroggyBag) drawFullFrame(ASSETS['card2-froggy-bag-front']);
     if (wearsButterflyBag) drawFullFrame(ASSETS['card6-butterfly-bag-front']);
@@ -5088,7 +5309,7 @@ function drawPreviewAppearance(ctx, x, y, w, h, lookOverride, faceExpression = '
   // Earrings sit over the hair, so they stay visible on long styles.
   if (butterflyEarrings) {
     const smoothing = ctx.imageSmoothingEnabled;
-    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingEnabled = false;
     drawFullFrame(butterflyEarrings);
     ctx.imageSmoothingEnabled = smoothing;
   }
@@ -5635,6 +5856,7 @@ function drawDecorIcon(image) {
     probe.width = Math.max(1, Math.round(image.width * probeScale));
     probe.height = Math.max(1, Math.round(image.height * probeScale));
     const pg = probe.getContext('2d', { willReadFrequently: true });
+    pg.imageSmoothingEnabled = false;
     pg.drawImage(image, 0, 0, probe.width, probe.height);
     const pixels = pg.getImageData(0, 0, probe.width, probe.height).data;
     let x0 = probe.width, y0 = probe.height, x1 = -1, y1 = -1;
@@ -5661,7 +5883,7 @@ function drawDecorIcon(image) {
   const scale = Math.min(DECOR_ICON_SIZE / source.w, DECOR_ICON_SIZE / source.h) * DECOR_ICON_FILL;
   const drawW = source.w * scale;
   const drawH = source.h * scale;
-  g.imageSmoothingEnabled = true;
+  g.imageSmoothingEnabled = false;
   g.drawImage(image, source.x, source.y, source.w, source.h,
     (DECOR_ICON_SIZE - drawW) / 2, (DECOR_ICON_SIZE - drawH) / 2, drawW, drawH);
   return canvas.toDataURL('image/png');
@@ -6473,6 +6695,15 @@ function defaultFurnitureSize(catalogId, catalogItem) {
 
 function furnitureFootprint(catalogId, rotation = 0) {
   const catalogItem = shopItemById(catalogId);
+  // A piece the tile table measures takes the cells it names there, so the
+  // footprint it snaps to is the one it is drawn on.
+  const tileSpec = FURNITURE_TILE_SPECS[catalogId];
+  if (tileSpec && tileSpec.surface === 'floor') {
+    return rotatedFootprint({
+      w: Math.max(1, Math.min(GRID, Math.round(Number(tileSpec.wCols) || 1))),
+      h: Math.max(1, Math.min(GRID, Math.round(Number(tileSpec.dRows) || 1))),
+    }, rotation);
+  }
   const declaredSize = catalogItem && (catalogItem.gridSize || catalogItem.floorSize);
   const size = declaredSize || FURNITURE_SIZES[catalogId] || defaultFurnitureSize(catalogId, catalogItem);
   const width = Array.isArray(size) ? size[0] : size.w;
@@ -6662,9 +6893,9 @@ function drawStorageThumbnail(canvas, entry) {
   const g = canvas.getContext('2d');
   const item = shopItemById(entry.catalogId);
   if (item && item.category === 'hair' && drawHairThumbnail(canvas, item.id)) return;
-  // Painted clothing, hair and effect art keeps its thin lines when the
-  // thumbnail is smoothed; pixel furniture and pets stay crisp.
-  g.imageSmoothingEnabled = !!item && ['clothing', 'hair', 'effects'].includes(item.category);
+  // Clothing, hair, effects, furniture and pets are pixel art. The thumbnail
+  // used to smooth clothing crops; nearest-neighbour keeps every crop crisp.
+  g.imageSmoothingEnabled = false;
   const w = canvas.width, h = canvas.height;
   g.clearRect(0, 0, w, h);
   // The shop boxes and the card have their own cream behind a piece, so the
@@ -6949,7 +7180,7 @@ function paintSurfaceThumb(canvas, art, options) {
   const w = art.naturalWidth || art.width;
   const h = art.naturalHeight || art.height;
   if (!w || !h) return;
-  g.imageSmoothingEnabled = true;
+  g.imageSmoothingEnabled = false;
   g.clearRect(0, 0, canvas.width, canvas.height);
   g.fillStyle = '#F5EFEB';
   g.fillRect(0, 0, canvas.width, canvas.height);
@@ -7114,22 +7345,98 @@ function canPlaceFurniture(item, gx, gy, ignoreId) {
 }
 
 function wallGridMetrics() {
-  const hasRoomArt = !!ASSETS.room;
-  const wallHeight = hasRoomArt ? geo.H * 0.385 : geo.WH;
+  const height = LEFT_WALL_CORNERS.bottomLeft.y - LEFT_WALL_CORNERS.topLeft.y;
   return {
-    rows: WALL_GRID_ROWS,
-    wallHeight,
-    wallTaper: hasRoomArt ? 0.045 : 0,
-    cellHeight: wallHeight / WALL_GRID_ROWS,
+    cols: WALL_COLS,
+    rows: WALL_ROWS,
+    cellHeight: (geo ? geo.H : 1) * height / WALL_ROWS,
   };
 }
 
+function wallCornersFor(side) {
+  return side === 'left' ? LEFT_WALL_CORNERS : RIGHT_WALL_CORNERS;
+}
+
+// A wall grid point is interpolated across its wall from the top-left corner: u
+// takes it along the wall towards the top-right corner, v down towards the
+// bottom-left one, and the bottom-right corner catches the two at once
+// (bilinear). Every point is rounded, so a decoration lands on the whole pixel
+// it belongs to.
+function wallGridToScreen(side, col, row, snap = true) {
+  const corners = wallCornersFor(side);
+  const u = col / WALL_COLS, v = row / WALL_ROWS;
+  const width = geo ? geo.W : 1, height = geo ? geo.H : 1;
+  const x = (1 - u) * (1 - v) * corners.topLeft.x + u * (1 - v) * corners.topRight.x +
+    (1 - u) * v * corners.bottomLeft.x + u * v * corners.bottomRight.x;
+  const y = (1 - u) * (1 - v) * corners.topLeft.y + u * (1 - v) * corners.topRight.y +
+    (1 - u) * v * corners.bottomLeft.y + u * v * corners.bottomRight.y;
+  return snap
+    ? { x: Math.round(x * width), y: Math.round(y * height) }
+    : { x: x * width, y: y * height };
+}
+
+// The same interpolation read backwards: which point of a wall a pixel is on.
+// The pixel is first placed by the parallelogram the corners nearly make, and is
+// then settled against the true mapping twice, so a tap is never off by a cell.
+function wallPoint(px, py, side) {
+  const corners = wallCornersFor(side);
+  const width = geo ? geo.W : 1, height = geo ? geo.H : 1;
+  const x = px / width, y = py / height;
+  const alongX = corners.topRight.x - corners.topLeft.x;
+  const alongY = corners.topRight.y - corners.topLeft.y;
+  const downX = corners.bottomLeft.x - corners.topLeft.x;
+  const downY = corners.bottomLeft.y - corners.topLeft.y;
+  const det = alongX * downY - downX * alongY;
+  let u = 0, v = 0;
+  if (Math.abs(det) > 1e-9) {
+    const ex = x - corners.topLeft.x, ey = y - corners.topLeft.y;
+    u = (ex * downY - downX * ey) / det;
+    v = (alongX * ey - ex * alongY) / det;
+  }
+  for (let pass = 0; pass < 2; pass += 1) {
+    const at = wallGridToScreen(side, u * WALL_COLS, v * WALL_ROWS, false);
+    const stepU = Math.max(0.001, 1 / (WALL_COLS * 64));
+    const stepV = Math.max(0.001, 1 / (WALL_ROWS * 64));
+    const alongU = wallGridToScreen(side, (u + stepU) * WALL_COLS, v * WALL_ROWS, false);
+    const alongV = wallGridToScreen(side, u * WALL_COLS, (v + stepV) * WALL_ROWS, false);
+    const ux = (alongU.x - at.x) / (stepU * width), uy = (alongU.y - at.y) / (stepU * height);
+    const vx = (alongV.x - at.x) / (stepV * width), vy = (alongV.y - at.y) / (stepV * height);
+    const ex = x - at.x / width, ey = y - at.y / height;
+    const jacobian = ux * vy - vx * uy;
+    if (Math.abs(jacobian) < 1e-9) break;
+    u = Math.max(0, Math.min(1, u + (ex * vy - vx * ey) / jacobian));
+    v = Math.max(0, Math.min(1, v + (ux * ey - ex * uy) / jacobian));
+  }
+  return { col: u * WALL_COLS, row: v * WALL_ROWS };
+}
+
+// A wall's four corners in pixels, for spotting which wall a pixel is on.
+function wallCornerPoints(side) {
+  return [
+    wallGridToScreen(side, 0, 0),
+    wallGridToScreen(side, WALL_COLS, 0),
+    wallGridToScreen(side, WALL_COLS, WALL_ROWS),
+    wallGridToScreen(side, 0, WALL_ROWS),
+  ];
+}
+
+// A tap or a drag on either back wall finds that wall and snaps to the nearest
+// cell on it; a pixel off both walls is on no cell at all.
+function screenToWallGrid(px, py) {
+  for (const side of ['left', 'right']) {
+    if (!pointInPolygon(px, py, wallCornerPoints(side))) continue;
+    const point = wallPoint(px, py, side);
+    return {
+      side,
+      col: Math.max(0, Math.min(WALL_COLS - 1, Math.round(point.col))),
+      row: Math.max(0, Math.min(WALL_ROWS - 1, Math.round(point.row))),
+    };
+  }
+  return null;
+}
+
 function wallGridPoint(side, column, row, metrics) {
-  const gx = side === 'right' ? column : 0;
-  const gy = side === 'left' ? column : 0;
-  const wallHeight = metrics.wallHeight * (1 - metrics.wallTaper * column / GRID);
-  const elevation = row / metrics.rows * wallHeight;
-  return { x: xAt(gx, gy), y: yAt(gx, gy) - elevation };
+  return wallGridToScreen(side, column, row);
 }
 
 function wallFootprintPoints(side, column, row, width, height, metrics) {
@@ -7155,22 +7462,23 @@ function pointInPolygon(px, py, points) {
 }
 
 function wallCellAt(px, py) {
-  const metrics = wallGridMetrics();
-  for (const side of ['left', 'right']) {
-    for (let column = 0; column < GRID; column++) {
-      for (let row = 0; row < metrics.rows; row++) {
-        if (pointInPolygon(px, py, wallCellPoints(side, column, row, metrics))) {
-          return { side, col: column, row };
-        }
-      }
-    }
+  return screenToWallGrid(px, py);
+}
+
+// The door is cut through the back-left wall over its own columns, so a piece
+// cannot hang across them.
+function wallCellInDoorway(cell, size) {
+  if (cell.side !== 'left') return false;
+  for (let column = cell.col; column < cell.col + size.w; column++) {
+    if (WALL_DOOR_COLUMNS.includes(column)) return true;
   }
-  return null;
+  return false;
 }
 
 function wallCellOccupied(cell, ignoreId, catalogItem) {
   const target = wallItemFootprint(catalogItem);
-  if (cell.col < 0 || cell.row < 0 || cell.col + target.w > GRID || cell.row + target.h > WALL_GRID_ROWS) return true;
+  if (cell.col < 0 || cell.row < 0 || cell.col + target.w > WALL_COLS || cell.row + target.h > WALL_ROWS) return true;
+  if (wallCellInDoorway(cell, target)) return true;
   return getRoomItems().some((item) => {
     if (item.id === ignoreId || !isWallMountedItem(item) || item.wallSide !== cell.side) return false;
     const size = wallItemFootprint(item);
@@ -7191,16 +7499,20 @@ function selectedCatalogItem() {
 }
 
 function floorCellAt(px, py) {
-  let u, v;
-  if (geo.cal) {
-    u = (px / geo.W - geo.cal.tx) / geo.cal.htw;
-    v = (py / geo.H - geo.cal.ty) / geo.cal.hth;
-  } else {
-    u = (px - geo.W / 2) / (geo.tw / 2);
-    v = (py - geo.oy) / (geo.th / 2);
+  if (!geo.cal) {
+    const u = (px - geo.W / 2) / (geo.tw / 2);
+    const v = (py - geo.oy) / (geo.th / 2);
+    const gx = Math.floor((u + v) / 2);
+    const gy = Math.floor((v - u) / 2);
+    return gx >= 0 && gy >= 0 && gx < GRID && gy < GRID ? { gx, gy } : null;
   }
-  const gx = Math.floor((u + v) / 2);
-  const gy = Math.floor((v - u) / 2);
+  // The floor is one quad, so the pixel is read back across it rather than
+  // through a half-tile step: a tap lands on the cell it is really over, and
+  // one outside the floor is on no cell at all.
+  if (!pointInPolygon(px, py, floorCornerPoints())) return null;
+  const point = floorPoint(px, py);
+  const gx = Math.floor(point.col);
+  const gy = Math.floor(point.row);
   return gx >= 0 && gy >= 0 && gx < GRID && gy < GRID ? { gx, gy } : null;
 }
 
@@ -7224,7 +7536,16 @@ function placeSelectedWallItem(cell) {
     return;
   }
   const size = wallItemFootprint(catalogItem);
-  if (wallCellOccupied(cell, item && item.id, catalogItem)) {
+  // The cell is clamped onto the wall grid first, so a piece dropped at the
+  // wall's edge locks flush against it (off the door on the back-left wall)
+  // instead of being refused.
+  const target = {
+    side: cell.side === 'left' ? 'left' : 'right',
+    col: clampWallColumn(cell.side === 'left' ? 'left' : 'right',
+      Math.max(0, Math.min(WALL_COLS - size.w, cell.col)), size.w),
+    row: Math.max(0, Math.min(WALL_ROWS - size.h, cell.row)),
+  };
+  if (wallCellOccupied(target, item && item.id, catalogItem)) {
     toast('That wall area is occupied or too close to the edge');
     return;
   }
@@ -7244,9 +7565,9 @@ function placeSelectedWallItem(cell) {
     if (stored) S.storage = S.storage.filter((entry) => entry.id !== stored.id);
   }
   item.wallMounted = true;
-  item.wallSide = cell.side;
-  item.wallCol = cell.col;
-  item.wallRow = cell.row;
+  item.wallSide = target.side;
+  item.wallCol = target.col;
+  item.wallRow = target.row;
   item.wallW = size.w;
   item.wallH = size.h;
   item.gx = 0;
@@ -7293,11 +7614,18 @@ function placeSelectedFurniture(gx, gy) {
   let item = placed.find((entry) => entry.id === selectedDecorId);
   const storedItem = selectedDecorId.startsWith('stored:')
     ? S.storage.find((entry) => entry.id === selectedDecorId.slice(7)) : null;
-  if (catalogItem && catalogItem.id.startsWith('hobby-computer-')) {
-    const rotation = item ? item.rotation || 0 : storedItem ? storedItem.rotation || 0 : 0;
-    const size = furnitureFootprint(catalogItem.id, rotation);
-    gx = Math.max(0, Math.min(gx, GRID - size.w));
-    gy = Math.max(0, Math.min(gy, GRID - size.h));
+  // Whichever way the piece is being placed, its cell is clamped inside the
+  // grid at its full footprint, so it locks flush to a border rather than
+  // shrinking or sticking out of the room.
+  const placementId = item ? (item.catalogId || item.id)
+    : selectedDecorId.startsWith('new:') ? selectedDecorId.slice(4)
+      : storedItem ? (storedItem.catalogId || storedItem.id) : null;
+  if (placementId) {
+    const currentRotation = item ? item.rotation || 0 : storedItem ? storedItem.rotation || 0 : 0;
+    const size = bedGridSize(placementId) || furnitureFootprint(placementId, currentRotation);
+    const cell = clampFloorCell(gx, gy, size.w, size.h);
+    gx = cell.col;
+    gy = cell.row;
   }
   if (!item && selectedDecorId.startsWith('stored:')) {
     if (!storedItem) return;
@@ -7382,8 +7710,11 @@ function rotateSelectedFurniture() {
   const catalogId = item.catalogId || item.id;
   const baseSize = bedGridSize(catalogId) || furnitureFootprint(catalogId);
   const size = rotatedFootprint(baseSize, rotation);
-  const gx = item.gx;
-  const gy = item.gy;
+  // The footprint swaps across and deep, so the cell is clamped again straight
+  // away: turning a piece at an edge cannot leave it sticking out of the room.
+  const cell = clampFloorCell(item.gx, item.gy, size.w, size.h);
+  const gx = cell.col;
+  const gy = cell.row;
   const candidate = { ...item, gx, gy, rotation, w: size.w, h: size.h };
   if (!canPlaceFurniture(candidate, gx, gy, item.id)) {
     toast('There is not enough room to rotate this furniture here');
@@ -7402,15 +7733,17 @@ function rotateSelectedFurniture() {
 }
 
 function drawWallGrid() {
+  if (!SHOW_WALL_GRIDS) return;
   const metrics = wallGridMetrics();
   if (!(metrics.cellHeight > 0)) return;
   ctx.save();
-  ctx.fillStyle = 'rgba(245, 239, 235, 0.05)';
-  ctx.strokeStyle = 'rgba(114, 85, 143, 0.30)';
   ctx.lineWidth = 1;
   ['left', 'right'].forEach((side) => {
-    for (let column = 0; column < GRID; column++) {
-      for (let row = 0; row < metrics.rows; row++) {
+    for (let column = 0; column < WALL_COLS; column++) {
+      for (let row = 0; row < WALL_ROWS; row++) {
+        const blocked = wallCellInDoorway({ side, col: column }, { w: 1, h: 1 });
+        ctx.fillStyle = blocked ? 'rgba(190, 70, 70, 0.20)' : 'rgba(245, 239, 235, 0.05)';
+        ctx.strokeStyle = blocked ? 'rgba(160, 55, 55, 0.55)' : 'rgba(114, 85, 143, 0.30)';
         const points = wallCellPoints(side, column, row, metrics);
         ctx.beginPath();
         ctx.moveTo(points[0].x, points[0].y);
@@ -8629,6 +8962,8 @@ function openTownDetails(itemId) {
   renderTownDetails();
   // At the shoes counter she says the piece's line while the card opens.
   if (townMapInsideShopId === CASHIER_THIRD_SHOP_ID) cashierTalk(item.desc || '');
+  // At the salon counter her line is said through her own chatting pictures.
+  if (townMapInsideShopId === SALON_SHOP_ID) cashierTalk(item.desc || '');
   // At the furniture counter it is the worker who says it, book and all.
   if (townMapInsideShopId === WORKER_SHOP_ID) workerTalk(item.desc || '');
 }
@@ -8718,10 +9053,11 @@ function buyTownMapItem() {
     return;
   }
   if (cashierIsStaffed(townMapInsideShopId)) {
+    // Her checkout takes the piece with it, so a big one is rung up twice.
     cashierCheckout(() => {
       townMapShelfSignature = '';
       renderTownRoom();
-    });
+    }, item);
     return;
   }
   townMapShelfSignature = '';
@@ -8877,7 +9213,8 @@ const CASHIER_TILL_LEFT = 52;
 const CASHIER_TYPE_MS = 42;
 
 function cashierIsStaffed(shopId) {
-  return shopId === CASHIER_SHOP_ID || shopId === CASHIER_THIRD_SHOP_ID;
+  return shopId === CASHIER_SHOP_ID || shopId === CASHIER_THIRD_SHOP_ID ||
+    shopId === SALON_SHOP_ID;
 }
 
 let cashierShopId = null;
@@ -8896,12 +9233,17 @@ function cashierRandom(min, max) {
 function cashierClipSet(shopId) {
   const third = typeof CASHIER_THIRD_CLIPS !== 'undefined' ? CASHIER_THIRD_CLIPS : null;
   if (shopId === CASHIER_THIRD_SHOP_ID && third) return third;
+  const salon = typeof SALON_CLIPS !== 'undefined' ? SALON_CLIPS : null;
+  if (shopId === SALON_SHOP_ID && salon) return salon;
   return typeof CASHIER_CLIPS !== 'undefined' ? CASHIER_CLIPS : null;
 }
 
 function cashierFrameSource(shopId, frame) {
   if (shopId === CASHIER_THIRD_SHOP_ID && typeof cashierThirdFrameUrl === 'function') {
     return cashierThirdFrameUrl(frame);
+  }
+  if (shopId === SALON_SHOP_ID && typeof salonFrameUrl === 'function') {
+    return salonFrameUrl(frame);
   }
   return typeof cashierFrameUrl === 'function' ? cashierFrameUrl(frame) : '';
 }
@@ -8993,12 +9335,20 @@ function cashierStart() {
   cashierShopId = shopId;
   cashierMode = 'idle';
   box.classList.remove('hidden');
-  box.style.left = CASHIER_REST_LEFT + '%';
+  // The salon's counter sits higher in its painting and its shopkeeper is drawn
+  // on a smaller canvas, so she keeps her own box and her own place behind it.
+  const salon = shopId === SALON_SHOP_ID;
+  box.style.bottom = salon ? SALON_BOTTOM + '%' : '';
+  box.style.width = salon ? SALON_WIDTH + '%' : '';
+  box.style.left = (salon ? SALON_REST_LEFT : CASHIER_REST_LEFT) + '%';
   art.classList.remove('mirrored');
-  // The third shopkeeper talks through a single chain of her own gestures.
-  cashierPreload(shopId === CASHIER_THIRD_SHOP_ID
-    ? ['idle', 'talk'] : ['idle', 'talkClasped', 'talkRelaxed']);
-  cashierIdle();
+  // Each shopkeeper's pictures are fetched in the set she is drawn in.
+  if (shopId === CASHIER_THIRD_SHOP_ID) cashierPreload(['idle', 'talk']);
+  else if (salon) cashierPreload(['idle', 'chatting', 'laptop']);
+  else cashierPreload(['idle', 'talkClasped', 'talkRelaxed']);
+  // The salon's shopkeeper welcomes the player in; the others just go idle.
+  if (salon) salonGreet();
+  else cashierIdle();
   cashierScheduleBored();
 }
 
@@ -9008,6 +9358,11 @@ function cashierIdle() {
   // The shoes and accessories shopkeeper breathes and blinks on her own beat.
   if (cashierShopId === CASHIER_THIRD_SHOP_ID) {
     cashierThirdIdle();
+    return;
+  }
+  // The salon's shopkeeper keeps her own long idle.
+  if (cashierShopId === SALON_SHOP_ID) {
+    salonIdle();
     return;
   }
   cashierMode = 'idle';
@@ -9028,10 +9383,13 @@ function cashierScheduleBored() {
   clearTimeout(cashierBoredTimer);
   // Only a staffed shop has anyone to be bored, and only while she is idle.
   if (!cashierIsStaffed(cashierShopId)) return;
+  // The salon's shopkeeper takes her laptop out sooner than the others stretch.
+  const wait = cashierShopId === SALON_SHOP_ID
+    ? cashierRandom(12000, 15000) : cashierRandom(15000, 25000);
   cashierBoredTimer = setTimeout(() => {
     if (!cashierIsStaffed(cashierShopId) || cashierMode !== 'idle') return;
     cashierBored();
-  }, cashierRandom(15000, 25000));
+  }, wait);
 }
 
 function cashierBored() {
@@ -9039,6 +9397,11 @@ function cashierBored() {
   // The shoes and accessories shopkeeper prices a purse instead of stretching.
   if (cashierShopId === CASHIER_THIRD_SHOP_ID) {
     cashierThirdPurse();
+    return;
+  }
+  // The salon's shopkeeper takes her laptop out instead of stretching.
+  if (cashierShopId === SALON_SHOP_ID) {
+    salonLaptop();
     return;
   }
   cashierStopTimers();
@@ -9084,6 +9447,8 @@ function cashierTalk(text) {
   // The shoes and accessories shopkeeper says the line through a chain of her
   // own gestures rather than in the blonde's two four-frame poses.
   if (cashierShopId === CASHIER_THIRD_SHOP_ID && cashierThirdTalk(full)) return;
+  // The salon's shopkeeper says hers through the twelve chatting pictures.
+  if (cashierShopId === SALON_SHOP_ID && salonTalk(full)) return;
   const clips = cashierClipSet(cashierShopId);
   cashierTalkToggle = !cashierTalkToggle;
   const clipName = cashierTalkToggle ? 'talkClasped' : 'talkRelaxed';
@@ -9136,12 +9501,18 @@ function cashierTalk(text) {
 }
 
 // One purchase, start to finish: across, ring it up, back to lean, the bag.
-function cashierCheckout(onDone) {
+function cashierCheckout(onDone, item) {
   cashierStopTimers();
   cashierMode = 'checkout';
   // The shoes and accessories shopkeeper rings the sale up in a chain of her own.
   if (cashierShopId === CASHIER_THIRD_SHOP_ID) {
     cashierThirdCheckout(onDone);
+    return;
+  }
+  // The salon's shopkeeper rings hers up at her own till, with a bigger piece
+  // rung up twice.
+  if (cashierShopId === SALON_SHOP_ID) {
+    salonCheckout(onDone, item);
     return;
   }
   const clips = cashierClipSet(cashierShopId) || {};
@@ -9332,6 +9703,233 @@ function cashierThirdPurse() {
     cashierIdle();
     cashierScheduleBored();
   });
+}
+
+/* ---------------- the salon's shopkeeper ----------------
+   She stands behind the hairdresser's counter, drawn on a smaller canvas cut at
+   her waist, and her clips are a set of her own: a long idle while she admires
+   her bracelets, a line said while the box prints it, the walk to and from the
+   till, ringing the sale up, and the laptop she works at when the shop is quiet. */
+
+// Where the salon's counter sits in its painting, and where she stands: her own
+// place, her own box's bottom edge on that counter line, and its own width.
+const SALON_SHOP_ID = 'hair-makeup';
+const SALON_REST_LEFT = 50;
+const SALON_TILL_LEFT = 72;
+const SALON_BOTTOM = 76;
+const SALON_WIDTH = 22;
+
+// Her long idle: one pass of the twenty-four pictures, with her breath, her
+// blinks, the bracelets she admires and the look towards her chair.
+function salonIdle() {
+  if (cashierMode === 'checkout' || cashierMode === 'laptop' || cashierMode === 'talking') return;
+  cashierMode = 'idle';
+  const gen = cashierGen;
+  const page = [
+    { clip: 'idle', frame: 0, ms: cashierRandom(900, 1200) },  // resting
+    { clip: 'idle', frame: 1, ms: 220 },   // the breath in
+    { clip: 'idle', frame: 2, ms: 80 },    // half a blink
+    { clip: 'idle', frame: 3, ms: 110 },   // the blink
+    { clip: 'idle', frame: 4, ms: 180 },   // a glance aside
+    { clip: 'idle', frame: 5, ms: cashierRandom(550, 700) },
+    { clip: 'idle', frame: 6, ms: 160 },   // the bracelets admired
+    { clip: 'idle', frame: 7, ms: cashierRandom(650, 800) },
+    { clip: 'idle', frame: 8, ms: 180 },
+    { clip: 'idle', frame: 9, ms: 80 },    // half a blink
+    { clip: 'idle', frame: 10, ms: 350 },  // the happy closed-eye smile
+    { clip: 'idle', frame: 11, ms: cashierRandom(900, 1200) },
+    { clip: 'idle', frame: 12, ms: 180 },  // towards the chair
+    { clip: 'idle', frame: 13, ms: 500 },
+    { clip: 'idle', frame: 14, ms: 160 },  // her bangs tucked
+    { clip: 'idle', frame: 15, ms: 550 },
+    { clip: 'idle', frame: 16, ms: 110 },  // a blink, hands on her hips
+    { clip: 'idle', frame: 17, ms: cashierRandom(700, 900) },
+    { clip: 'idle', frame: 18, ms: 200 },  // towards the register
+    { clip: 'idle', frame: 19, ms: 500 },
+    { clip: 'idle', frame: 20, ms: 200 },
+    { clip: 'idle', frame: 21, ms: 90 },   // the relaxed blink
+    { clip: 'idle', frame: 22, ms: 120 },
+    { clip: 'idle', frame: 23, ms: cashierRandom(800, 1000) },
+  ];
+  const loop = () => {
+    if (gen !== cashierGen || cashierMode !== 'idle') return;
+    cashierRun(page, loop);
+  };
+  loop();
+}
+
+// A line is said while the box prints it: the twelve chatting pictures, a warmer
+// smile at the fourth, a laugh at the seventh and a closed-mouth smile at the
+// last, and then she goes back to her own idle loop.
+function salonTalk(full) {
+  const desc = $('#townmap-item-desc');
+  const line = String(full || '');
+  const clips = cashierClipSet(cashierShopId) || {};
+  if (!desc || !clips.chatting || !clips.chatting.length) return false;
+  // She puts the laptop away before she says anything at all.
+  if (cashierMode === 'laptop') {
+    salonLaptopAway(() => salonTalk(line));
+    return true;
+  }
+  if (cashierMode === 'checkout') return true;
+  cashierStopTimers();
+  cashierMode = 'talking';
+  cashierPreload(['chatting']);
+  desc.textContent = '';
+  const gen = cashierGen;
+  const gestures = [];
+  for (let index = 0; index < 12; index += 1) {
+    const hold = index === 3 ? 260 : index === 6 ? 280 : index === 11 ? 320 : 140;
+    gestures.push({ clip: 'chatting', frame: index, ms: hold });
+  }
+  let typed = 0;
+  const type = () => {
+    if (gen !== cashierGen) return;
+    typed += 1;
+    desc.textContent = line.slice(0, typed);
+    if (typed >= line.length) return;
+    cashierTalkTimer = setTimeout(type, CASHIER_TYPE_MS);
+  };
+  type();
+  const chain = () => {
+    if (gen !== cashierGen) return;
+    if (typed < line.length) {
+      cashierRun(gestures, chain);
+      return;
+    }
+    // The line has landed, so she holds her smile before she idles again.
+    cashierRun([{ clip: 'chatting', frame: 11, ms: 400 }], () => {
+      if (gen !== cashierGen) return;
+      cashierMode = 'idle';
+      salonIdle();
+      cashierScheduleBored();
+    });
+  };
+  cashierRun(gestures, chain);
+  return true;
+}
+
+// The welcome line as the player walks in: one short pass, then her own loop.
+function salonGreet() {
+  cashierStopTimers();
+  cashierMode = 'talking';
+  cashierPreload(['chatting']);
+  const gen = cashierGen;
+  const steps = [];
+  for (let index = 0; index < 12; index += 1) {
+    const hold = index === 3 ? 260 : index === 6 ? 280 : index === 11 ? 320 : 140;
+    steps.push({ clip: 'chatting', frame: index, ms: hold });
+  }
+  cashierRun(steps, () => {
+    if (gen !== cashierGen) return;
+    cashierMode = 'idle';
+    salonIdle();
+    cashierScheduleBored();
+  });
+}
+
+// Left alone for a while, she takes her laptop out and works at it until the
+// player comes back.
+function salonLaptop() {
+  if (cashierMode !== 'idle') return;
+  cashierStopTimers();
+  cashierMode = 'laptop';
+  cashierPreload(['laptop']);
+  const gen = cashierGen;
+  cashierRun([
+    { clip: 'laptop', frame: 0, ms: 220 },
+    { clip: 'laptop', frame: 1, ms: 180 },
+    { clip: 'laptop', frame: 2, ms: 180 },
+    { clip: 'laptop', frame: 3, ms: 220 },
+    { clip: 'laptop', frame: 4, ms: 180 },
+    { clip: 'laptop', frame: 5, ms: 300 },  // her hands poised
+  ], () => {
+    if (gen !== cashierGen) return;
+    salonLaptopTyping();
+  });
+}
+
+// Typing at the laptop: she works through the rest of her pictures, blinks once
+// and smiles at the screen, and goes round them again while she is undisturbed.
+function salonLaptopTyping() {
+  if (cashierMode !== 'laptop') return;
+  const gen = cashierGen;
+  const loop = [
+    { clip: 'laptop', frame: 6, ms: 140 },
+    { clip: 'laptop', frame: 7, ms: 140 },
+    { clip: 'laptop', frame: 8, ms: 140 },
+    { clip: 'laptop', frame: 9, ms: 160 },   // a blink
+    { clip: 'laptop', frame: 10, ms: 400 },  // a smile at the screen
+    { clip: 'laptop', frame: 11, ms: 140 },
+  ];
+  const type = () => {
+    if (gen !== cashierGen || cashierMode !== 'laptop') return;
+    cashierRun(loop, type);
+  };
+  type();
+}
+
+// The laptop is shut and slid away again, the reverse of pulling it out.
+function salonLaptopAway(next) {
+  cashierStopTimers();
+  const gen = cashierGen;
+  const steps = [];
+  for (let frame = 5; frame >= 0; frame -= 1) {
+    steps.push({ clip: 'laptop', frame, ms: 140 });
+  }
+  cashierRun(steps, () => {
+    if (gen !== cashierGen) return;
+    if (typeof next === 'function') next();
+  });
+}
+
+// One sale: the laptop goes away, she crosses to the till, rings the sale up
+// once (twice for a big piece), and comes back to say thank you.
+function salonCheckout(onDone, item) {
+  const run = () => {
+    cashierStopTimers();
+    cashierMode = 'checkout';
+    const gen = cashierGen;
+    cashierPreload(['walkToRegister', 'typing', 'walkFromRegister', 'chatting', 'idle']);
+    const steps = [];
+    // Across to the till in one smooth glide.
+    for (let frame = 0; frame < 6; frame += 1) {
+      steps.push({
+        clip: 'walkToRegister', frame, ms: 110,
+        left: frame === 0 ? SALON_TILL_LEFT : null,
+      });
+    }
+    // Ringing it up: one pass of the keys, or two for a big purchase.
+    const passes = item && Number(item.price) >= 250 ? 2 : 1;
+    for (let pass = 0; pass < passes; pass += 1) {
+      for (let index = 0; index < 12; index += 1) {
+        const hold = index === 5 ? 150 : index === 7 ? 380 : index === 11 ? 300 : 130;
+        steps.push({ clip: 'typing', frame: index, ms: hold });
+      }
+    }
+    // Back to her own side, and the thank-you line once she is there.
+    for (let frame = 0; frame < 6; frame += 1) {
+      steps.push({
+        clip: 'walkFromRegister', frame, ms: 110,
+        left: frame === 0 ? SALON_REST_LEFT : null,
+      });
+    }
+    for (let index = 0; index < 12; index += 1) {
+      const hold = index === 3 ? 260 : index === 6 ? 280 : index === 11 ? 320 : 140;
+      steps.push({ clip: 'chatting', frame: index, ms: hold });
+    }
+    cashierRun(steps, () => {
+      cashierMode = 'idle';
+      if (typeof onDone === 'function') onDone();
+      salonIdle();
+      cashierScheduleBored();
+    });
+  };
+  if (cashierMode === 'laptop') {
+    salonLaptopAway(run);
+    return;
+  }
+  run();
 }
 
 /* ---------------- the second worker at the furniture counter ----------------
@@ -10982,12 +11580,112 @@ if (typeof ResizeObserver !== 'undefined') {
 }
 
 function xAt(gx, gy) {
-  if (geo.cal) return geo.W * (geo.cal.tx + (gx - gy) * geo.cal.htw);
-  return geo.W / 2 + (gx - gy) * geo.tw / 2;
+  if (geo.cal) return gridToScreen(gx, gy, false).x;
+  return Math.round(geo.W / 2 + (gx - gy) * geo.tw / 2);
 }
 function yAt(gx, gy) {
-  if (geo.cal) return geo.H * (geo.cal.ty + (gx + gy) * geo.cal.hth);
-  return geo.oy + (gx + gy) * geo.th / 2;
+  if (geo.cal) return gridToScreen(gx, gy, false).y;
+  return Math.round(geo.oy + (gx + gy) * geo.th / 2);
+}
+
+/* ---------------- the floor's four corners, and the grid over them ----------------
+   The floor is one quad. A grid point is found by interpolating across it from the
+   back corner: u takes it across towards the right corner, v down towards the left
+   one, and the front corner catches the two of them at once (bilinear). Every point
+   is rounded, so a sprite lands on the whole pixel it belongs to rather than on half
+   of one. */
+
+function gridToScreen(col, row, snap = true) {
+  const u = col / GRID_COLS, v = row / GRID_ROWS;
+  const corners = FLOOR_CORNERS;
+  const width = geo ? geo.W : 1, height = geo ? geo.H : 1;
+  const x = (1 - u) * (1 - v) * corners.top.x + u * (1 - v) * corners.right.x +
+    (1 - u) * v * corners.left.x + u * v * corners.bottom.x;
+  const y = (1 - u) * (1 - v) * corners.top.y + u * (1 - v) * corners.right.y +
+    (1 - u) * v * corners.left.y + u * v * corners.bottom.y;
+  return snap
+    ? { x: Math.round(x * width), y: Math.round(y * height) }
+    : { x: x * width, y: y * height };
+}
+
+// The same interpolation read backwards: which point of the floor a pixel is on.
+// The pixel is first placed by the parallelogram the corners nearly make, and is
+// then settled against the true mapping twice, so a tap is never off by a tile.
+function floorPoint(px, py) {
+  const corners = FLOOR_CORNERS;
+  const width = geo ? geo.W : 1, height = geo ? geo.H : 1;
+  const x = px / width, y = py / height;
+  // The step from the back corner to the right one, and down to the left one.
+  const acrossX = corners.right.x - corners.top.x;
+  const acrossY = corners.right.y - corners.top.y;
+  const downX = corners.left.x - corners.top.x;
+  const downY = corners.left.y - corners.top.y;
+  const det = acrossX * downY - downX * acrossY;
+  let u = 0, v = 0;
+  if (Math.abs(det) > 1e-9) {
+    const ex = x - corners.top.x, ey = y - corners.top.y;
+    u = (ex * downY - downX * ey) / det;
+    v = (acrossX * ey - ex * acrossY) / det;
+  }
+  for (let pass = 0; pass < 2; pass += 1) {
+    const at = gridToScreen(u * GRID_COLS, v * GRID_ROWS, false);
+    const stepU = Math.max(0.001, 1 / (GRID_COLS * 64));
+    const stepV = Math.max(0.001, 1 / (GRID_ROWS * 64));
+    const alongU = gridToScreen((u + stepU) * GRID_COLS, v * GRID_ROWS, false);
+    const alongV = gridToScreen(u * GRID_COLS, (v + stepV) * GRID_ROWS, false);
+    const ux = (alongU.x - at.x) / (stepU * width), uy = (alongU.y - at.y) / (stepU * height);
+    const vx = (alongV.x - at.x) / (stepV * width), vy = (alongV.y - at.y) / (stepV * height);
+    const ex = x - at.x / width, ey = y - at.y / height;
+    const jacobian = ux * vy - vx * uy;
+    if (Math.abs(jacobian) < 1e-9) break;
+    u = Math.max(0, Math.min(1, u + (ex * vy - vx * ey) / jacobian));
+    v = Math.max(0, Math.min(1, v + (ux * ey - ex * uy) / jacobian));
+  }
+  return { col: u * GRID_COLS, row: v * GRID_ROWS };
+}
+
+// A tap or a drag snaps to the nearest whole cell, and a piece's own tile
+// footprint is kept inside the room so nothing clips past the walls.
+function screenToGrid(px, py, footprint) {
+  const point = floorPoint(px, py);
+  const spanW = Math.max(1, Math.round(footprint && footprint.w ? footprint.w : 1));
+  const spanH = Math.max(1, Math.round(footprint && footprint.h ? footprint.h : 1));
+  return {
+    col: Math.max(0, Math.min(GRID_COLS - spanW, Math.round(point.col))),
+    row: Math.max(0, Math.min(GRID_ROWS - spanH, Math.round(point.row))),
+  };
+}
+
+// The floor's four corners in pixels, for the floor layer's clip and the grid.
+function floorCornerPoints() {
+  return [
+    gridToScreen(0, 0),
+    gridToScreen(GRID_COLS, 0),
+    gridToScreen(GRID_COLS, GRID_ROWS),
+    gridToScreen(0, GRID_ROWS),
+  ];
+}
+
+// The eight-by-eight tile lines, drawn over the floor layer while the grid is
+// being checked, so the corners can be seen to line up with the room's own edges.
+function drawFloorGrid() {
+  if (!SHOW_FLOOR_GRID) return;
+  ctx.save();
+  ctx.strokeStyle = 'rgba(43, 27, 61, 0.32)';
+  ctx.lineWidth = 1;
+  for (let index = 0; index <= GRID; index += 1) {
+    const across = [gridToScreen(index, 0), gridToScreen(index, GRID_ROWS)];
+    const down = [gridToScreen(0, index), gridToScreen(GRID_COLS, index)];
+    ctx.beginPath();
+    ctx.moveTo(across[0].x + 0.5, across[0].y + 0.5);
+    ctx.lineTo(across[1].x + 0.5, across[1].y + 0.5);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(down[0].x + 0.5, down[0].y + 0.5);
+    ctx.lineTo(down[1].x + 0.5, down[1].y + 0.5);
+    ctx.stroke();
+  }
+  ctx.restore();
 }
 
 function isWalkableRug(item) {
@@ -11303,14 +12001,36 @@ function drawRoomSurfaceArt(image) {
   ctx.drawImage(image, 0, geo.H - drawH, drawW, drawH);
 }
 
+// The floor covering is clipped to the floor's own four corners, so its texture
+// reaches the room's edges exactly: nothing bleeds past the baseboards, and the
+// wall layer is free to sit on top of it without a white sliver.
+function drawFloorTexture(image) {
+  const corners = floorCornerPoints();
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(corners[0].x, corners[0].y);
+  for (let index = 1; index < corners.length; index += 1) {
+    ctx.lineTo(corners[index].x, corners[index].y);
+  }
+  ctx.closePath();
+  ctx.clip();
+  drawRoomSurfaceArt(image);
+  ctx.restore();
+}
+
 function drawRoomSurfaceLayers() {
   const wallId = S && ROOM_WALL_IDS.includes(S.roomWallId) ? S.roomWallId : ROOM_DEFAULT_WALL_ID;
   const floorId = S && ROOM_FLOOR_IDS.includes(S.roomFloorId) ? S.roomFloorId : ROOM_DEFAULT_FLOOR_ID;
   // Ask for the applied pair; the room paints again once each one is cut.
   loadRoomSurface(floorId);
   loadRoomSurface(wallId);
+  // Layer 1: the floor texture, clipped to the four corners. The debug grid
+  // sits on it behind the walls. Layer 2: the wall, whose baseboard and front
+  // trim then cover the floor's edge. Layer 3 is the furniture, drawn above
+  // both and depth-sorted so a piece in front hides one behind it.
   const floor = ASSETS[floorId];
-  if (floor) drawRoomSurfaceArt(floor);
+  if (floor) drawFloorTexture(floor);
+  drawFloorGrid();
   const wall = ASSETS[wallId];
   if (wall) drawRoomSurfaceArt(wall);
 }
@@ -11319,6 +12039,9 @@ function drawRoom() {
   if (!geo || !geo.door) return;
   const { W, H, tw, th, oy, u, charU } = geo;
   HIT = [];
+  // Resizing the room canvas clears this. Set it on every frame so sprites
+  // stay nearest-neighbour after a resize.
+  ctx.imageSmoothingEnabled = false;
   ctx.clearRect(0, 0, W, H);
 
   if (ASSETS.room) {
@@ -11379,7 +12102,12 @@ function drawRoom() {
     }
   }
 
-  if (currentScreen === 'decorate') drawDecorGrid();
+  if (currentScreen === 'decorate') {
+    drawDecorGrid();
+    // The cells a drag is over are tinted green or red on top of the grid, so a
+    // piece dragged to a border can be seen locking flush against it.
+    drawDragFootprint();
+  }
 
   // Render the furniture over the floor grid so selected spaces stay aligned
   // with the object footprint instead of drawing across the furniture art.
@@ -11436,71 +12164,64 @@ function wallQuad(g1x, g1y, g2x, g2y, color) {
 }
 
 function drawWallMountedItem(it, depth) {
-  const metrics = wallGridMetrics();
   const size = wallItemFootprint(it);
-  const points = wallFootprintPoints(it.wallSide, it.wallCol, it.wallRow, size.w, size.h, metrics);
-  const xs = points.map((point) => point.x);
-  const ys = points.map((point) => point.y);
-  const centerX = xs.reduce((sum, value) => sum + value, 0) / points.length;
-  const centerY = ys.reduce((sum, value) => sum + value, 0) / points.length;
-  const boundsW = Math.max(...xs) - Math.min(...xs);
-  const boundsH = Math.max(...ys) - Math.min(...ys);
+  const side = it.wallSide === 'left' ? 'left' : 'right';
   const catalogId = it.catalogId || it.id;
   const catalogItem = shopItemById(catalogId);
-  const isFullLengthMirror = catalogId === 'hobby-full-length-mirror';
-  const targetW = isFullLengthMirror ? boundsW * 0.92 : Math.min(geo.tw * 0.48 * size.w, boundsW * 0.76);
-  const targetH = isFullLengthMirror ? boundsH * 0.92 : Math.min(metrics.cellHeight * 0.78 * size.h, boundsH * 0.68);
+  // The cells the piece hangs over and the middle of them: its width is the one
+  // the wall grid gives those cells, its picture keeps its own proportions, and
+  // it is centred over them.
+  const left = wallGridToScreen(side, it.wallCol, it.wallRow).x;
+  const right = wallGridToScreen(side, it.wallCol + size.w, it.wallRow).x;
+  const middle = wallGridToScreen(side, it.wallCol + size.w / 2, it.wallRow + size.h / 2);
   const art = catalogItem && catalogItem.batch
     ? furnitureAngleArt(catalogId, it.rotation || 0, ASSETS[catalogId])
     : ASSETS[catalogId];
+  const crop = (art && furnitureSpriteMetrics(art)) || {
+    cropX: 0, cropY: 0, cropW: art ? art.width : 1, cropH: art ? art.height : 1, anchorX: 0.5,
+  };
+  const targetW = Math.max(1, Math.round(right - left));
+  const targetH = Math.max(1, Math.round(targetW * crop.cropH / crop.cropW));
+  const drawX = Math.round(middle.x - targetW / 2);
+  const drawY = Math.round(middle.y - targetH / 2);
   ctx.save();
-  if (catalogItem && catalogItem.batch) ctx.imageSmoothingEnabled = false;
+  ctx.imageSmoothingEnabled = false;
   if (art) {
-    ctx.translate(centerX, centerY);
-    if (isWallClockItem(it) && (it.rotation || 0) % 2) ctx.scale(-1, 1);
-    if (catalogItem && catalogItem.batch && !isFullLengthMirror) {
-      const place = batchPlacementBounds(art) || { x: 0, y: 0, width: art.width, height: art.height };
-      const scale = Math.min(targetW / place.width, targetH / place.height);
-      const fullW = art.width * scale;
-      const fullH = art.height * scale;
-      ctx.drawImage(art, -(place.x + place.width / 2) * scale, -(place.y + place.height / 2) * scale, fullW, fullH);
+    if (isWallClockItem(it) && (it.rotation || 0) % 2) {
+      ctx.translate(drawX + targetW, drawY);
+      ctx.scale(-1, 1);
+      ctx.drawImage(art, crop.cropX, crop.cropY, crop.cropW, crop.cropH, 0, 0, targetW, targetH);
     } else {
-      const renderBounds = isFullLengthMirror ? storageThumbnailBounds(art) : null;
-      const sourceX = renderBounds ? renderBounds.x : 0;
-      const sourceY = renderBounds ? renderBounds.y : 0;
-      const sourceW = renderBounds ? renderBounds.width : art.width;
-      const sourceH = renderBounds ? renderBounds.height : art.height;
-      const scale = Math.min(targetW / sourceW, targetH / sourceH);
-      const drawW = sourceW * scale, drawH = sourceH * scale;
-      ctx.drawImage(art, sourceX, sourceY, sourceW, sourceH, -drawW / 2, -drawH / 2, drawW, drawH);
+      ctx.drawImage(art, crop.cropX, crop.cropY, crop.cropW, crop.cropH, drawX, drawY, targetW, targetH);
     }
   } else {
     ctx.fillStyle = '#f7d7e7';
-    ctx.fillRect(centerX - targetW / 2, centerY - targetH / 2, targetW, targetH);
+    ctx.fillRect(drawX, drawY, targetW, targetH);
     ctx.fillStyle = '#6a5a7a';
     ctx.font = Math.max(9, geo.tw * 0.2) + 'px monospace';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(catalogItem ? catalogItem.icon : '◷', centerX, centerY);
+    ctx.fillText(catalogItem ? catalogItem.icon : '◷', middle.x, middle.y);
   }
   ctx.restore();
-  HIT.push({
-    x: Math.min(...xs), y: Math.min(...ys),
-    w: Math.max(...xs) - Math.min(...xs), h: Math.max(...ys) - Math.min(...ys),
-    depth, id: it.id,
-  });
+  HIT.push({ x: drawX, y: drawY, w: targetW, h: targetH, depth, id: it.id });
 }
 
 function clipFloorFurnitureToRoom(ctx) {
-  const metrics = wallGridMetrics();
-  const cornerHeight = metrics.wallHeight * (1 - metrics.wallTaper);
+  // The room's own silhouette: the whole band above the walls down the outer
+  // edges, then the floor round to the left corner. The walls' tops alone would
+  // be too low a ceiling, so a tall piece (a wardrobe, a canopy bed) would lose
+  // its top where it rises past them.
+  const leftTop = wallGridToScreen('left', 0, 0);
+  const rightTop = wallGridToScreen('right', WALL_COLS, 0);
   const points = [
-    { x: xAt(0, 0), y: yAt(0, 0) - metrics.wallHeight },
-    { x: xAt(0, GRID), y: yAt(0, GRID) - cornerHeight },
-    { x: xAt(0, GRID), y: yAt(0, GRID) },
-    { x: xAt(GRID, GRID), y: yAt(GRID, GRID) },
+    { x: leftTop.x, y: 0 },
+    { x: rightTop.x, y: 0 },
+    rightTop,
     { x: xAt(GRID, 0), y: yAt(GRID, 0) },
-    { x: xAt(GRID, 0), y: yAt(GRID, 0) - cornerHeight },
+    { x: xAt(GRID, GRID), y: yAt(GRID, GRID) },
+    { x: xAt(0, GRID), y: yAt(0, GRID) },
+    leftTop,
   ];
   ctx.beginPath();
   ctx.moveTo(points[0].x, points[0].y);
@@ -11608,34 +12329,6 @@ function furnitureAngleArt(catalogId, rotation, fallbackArt) {
   return angleId && ASSETS[angleId] ? ASSETS[angleId] : fallbackArt;
 }
 
-// Batch furniture is scaled from the width of its base, the same width the
-// same kind of piece already uses, and the top of the picture is left to
-// rise. One scale for both axes, nearest-neighbour, so nothing is squashed
-// or blurred. The opaque bottom sits on the near edge of the footprint.
-function drawBatchFloorPiece(it, catalogArt, catalogItem, ax, ayB, depth, rotation) {
-  const spec = catalogItem.floorDraw;
-  const bounds = batchPlacementBounds(catalogArt) || {
-    x: 0, y: 0, width: catalogArt.width, height: catalogArt.height,
-  };
-  const maxW = Math.max(1, Number(spec.maxWTw) || 1) * geo.tw;
-  const maxH = Math.max(1, Number(spec.maxHTw) || 1) * geo.tw;
-  const scale = Math.min(maxW / bounds.width, maxH / bounds.height);
-  const fullW = catalogArt.width * scale;
-  const fullH = catalogArt.height * scale;
-  const opaqueCenterX = (bounds.x + bounds.width / 2) * scale;
-  const opaqueBottom = (bounds.y + bounds.height) * scale;
-  const drawW = bounds.width * scale;
-  const drawH = bounds.height * scale;
-  ctx.save();
-  ctx.imageSmoothingEnabled = false;
-  clipFloorFurnitureToRoom(ctx);
-  ctx.translate(ax, ayB);
-  if (rotation % 2) ctx.scale(-1, 1);
-  ctx.drawImage(catalogArt, -opaqueCenterX, -opaqueBottom, fullW, fullH);
-  ctx.restore();
-  HIT.push({ x: ax - drawW / 2, y: ayB - drawH, w: drawW, h: drawH, depth, id: it.id });
-}
-
 function drawItem(it) {
   const rotation = (it.rotation || 0) % 4;
   const depth = roomItemDepth(it);
@@ -11672,66 +12365,9 @@ function drawItem(it) {
         : furnitureAngleArt(it.catalogId || it.id, rotation, ASSETS[it.catalogId]))
       : null;
     if (catalogArt) {
-      if (catalogItem && catalogItem.floorDraw) {
-        drawBatchFloorPiece(it, catalogArt, catalogItem, ax, ayB, depth, rotation);
-        return;
-      }
-      const isBed = !!bedGridSize(it);
-      const isMiniWardrobe = it.catalogId.startsWith('basic-wardrobe-small-');
-      const isArmchair = it.catalogId.startsWith('basic-chair-') || it.catalogId.startsWith('rare-armchair-') ||
-        it.catalogId.startsWith('rarefind-armchair-') || it.catalogId === 'angle-armchair';
-      const isRareArmchair = it.catalogId.startsWith('rare-armchair-') || it.catalogId.startsWith('rarefind-armchair-');
-      const isDiningChair = it.catalogId === 'angle-dining-chair';
-      const isCouch = it.catalogId.startsWith('basic-sofa-') || it.catalogId.startsWith('rare-sofa-') ||
-        it.catalogId.startsWith('rarefind-sofa-') || it.catalogId === 'angle-sofa' || it.catalogId.startsWith('angle-sofa-');
-      const isDesk = it.catalogId.startsWith('basic-desk-') || it.catalogId.startsWith('hobby-computer-') ||
-        it.catalogId.startsWith('hobby-drafting-table-');
-      const isDresser = it.catalogId.startsWith('basic-dresser-') || it.catalogId.startsWith('rarefind-dresser-');
-      const isFridge = it.catalogId.startsWith('basic-fridge-') || it.catalogId.startsWith('rare-fridge-') || it.catalogId.startsWith('angle-fridge-');
-      const isOven = it.catalogId.startsWith('basic-oven-') || it.catalogId.startsWith('rare-oven-') || it.catalogId.startsWith('angle-oven-');
-      const isSink = it.catalogId.startsWith('angle-sink-');
-      const isCounter = it.catalogId.startsWith('angle-counter-');
-      const isTreadmill = it.catalogId.startsWith('hobby-treadmill-');
-      const isEasel = it.catalogId.startsWith('hobby-easel-');
-      const isDiningTable = ['angle-table-mint', 'angle-table-peach'].includes(it.catalogId);
-      const isSewingDesk = it.catalogId === 'hobby-sewing' || it.catalogId.startsWith('hobby-sewing-');
-      const isStandingClock = it.catalogId.startsWith('rare-standing-clock-');
-      const isDumbbells = it.catalogId === 'hobby-dumbbells';
-      const isYogaMat = it.catalogId === 'hobby-yoga-mat';
-      const isAppliance = isFridge || isOven;
-      const isPetBowl = it.catalogId.startsWith('pet-bowl');
-      const isPetScratcher = it.catalogId === 'pet-scratcher';
-      const footprintW = (floorFootprint.w + floorFootprint.h) * geo.tw * 0.4875;
-      const maxW = isCouch ? geo.tw * 2.1 : (isBed || isCounter || isTreadmill) ? footprintW : Math.min(footprintW * (isDumbbells ? 1 : 1.25),
-        isDumbbells ? geo.tw : isMiniWardrobe ? geo.tw * 0.975 : isArmchair || isDiningChair ? geo.tw * 1.475 :
-          isDesk ? geo.tw * 2.15 : isDresser ? geo.tw * 1.65 : isOven ? footprintW : isAppliance ? geo.tw * 1.225 : footprintW * 1.25);
-      const maxH = (isCouch ? 2.0 : isDiningChair ? 1.5 : isDesk || isDresser || isAppliance || isRareArmchair ? 2.1 : isStandingClock ? 2.4 : Math.max(1.68, (floorFootprint.w + floorFootprint.h) * 0.62)) * geo.tw;
-      const renderBounds = it.catalogId.startsWith('hobby-computer-') ? storageThumbnailBounds(catalogArt) : null;
-      const sourceX = renderBounds ? renderBounds.x : 0;
-      const sourceY = renderBounds ? renderBounds.y : 0;
-      const sourceW = renderBounds ? renderBounds.width : catalogArt.width;
-      const sourceH = renderBounds ? renderBounds.height : catalogArt.height;
-      // Kitchen pieces keep their own proportions and never draw wider than the
-      // floor squares they stand on, so a counter run sits edge to edge instead
-      // of the pieces overlapping each other.
-      const kitchenSurface = isCounter || isSink || isOven;
-      const kitchenSurfaceHeight = isCounter
-        ? KITCHEN_COUNTER_HEIGHT * geo.tw
-        : KITCHEN_FIXTURE_HEIGHT * geo.tw;
-      const scale = kitchenSurface
-        ? Math.min(kitchenSurfaceHeight / sourceH, footprintW / sourceW)
-        : Math.min(maxW / sourceW, maxH / sourceH) *
-          (isYogaMat ? 0.85 : isPetBed(it) ? petBedRenderScale(it) : isPetBowl ? 0.55 : isPetScratcher ? 0.65 : isSewingDesk ? 0.75 : isDesk ? 0.88 : isEasel ? 0.88 : isDiningTable ? 0.7 : 1);
-      const targetW = sourceW * scale;
-      const targetH = sourceH * scale;
-      const bx = ax - targetW / 2, by = ayB - targetH;
-      ctx.save();
-      if (!isCatTower) clipFloorFurnitureToRoom(ctx);
-      ctx.translate(ax, ayB - targetH / 2);
-      if (rotation % 2) ctx.scale(-1, 1);
-      ctx.drawImage(catalogArt, sourceX, sourceY, sourceW, sourceH, -targetW / 2, -targetH / 2, targetW, targetH);
-      ctx.restore();
-      HIT.push({ x: bx, y: by, w: targetW, h: targetH, depth, id: it.id });
+      // The piece is drawn across the cells it stands on, anchored by its own
+      // bottom-front corner, with its padding trimmed away first.
+      drawTiledFloorPiece(ctx, it, catalogArt, depth, rotation);
       return;
     }
     if (isWalkableRug(it)) {
@@ -11744,7 +12380,6 @@ function drawItem(it) {
       ];
       const xs = points.map((point) => point.x), ys = points.map((point) => point.y);
       ctx.save();
-      clipFloorFurnitureToRoom(ctx);
       ctx.beginPath();
       ctx.moveTo(points[0].x, points[0].y);
       for (let i = 1; i < points.length; i++) ctx.lineTo(points[i].x, points[i].y);
@@ -11783,7 +12418,6 @@ function drawItem(it) {
       const color = catalogItem && catalogItem.category === 'pets' ? '#b9dfc9' :
         catalogItem && catalogItem.rarity === 'Unique' ? '#d4c1ed' : '#f2bfd3';
       ctx.save();
-      clipFloorFurnitureToRoom(ctx);
       ctx.translate(ax, ayB - itemH / 2);
       ctx.fillStyle = 'rgba(110, 80, 120, 0.16)';
       ctx.fillRect(-itemW / 2 + 2, -itemH / 2 + 3, itemW, itemH);
@@ -11812,34 +12446,13 @@ function drawItem(it) {
   const dim = SPRDIM[it.sprite];
   const art = furnitureAngleArt(it.catalogId || it.id, rotation, ASSETS[it.sprite]);
   if (art) {
-    const footprintW = (it.w + it.h) * geo.tw * 0.4875;
-    let targetW, targetH;
-    if (it.sprite === 'bed') {
-      targetW = footprintW;
-      targetH = targetW * art.height / art.width;
-    } else if (it.sprite === 'fridge') {
-      targetH = 2.1 * geo.tw;
-      targetW = Math.min(targetH * art.width / art.height, footprintW);
-      targetH = targetW * art.height / art.width;
-    } else {
-      targetW = footprintW;
-      targetH = targetW * art.height / art.width;
-    }
-    const bx = ax - targetW / 2, by = ayB - targetH;
-    ctx.save();
-    clipFloorFurnitureToRoom(ctx);
-    ctx.translate(ax, ayB - targetH / 2);
-    if (rotation % 2) ctx.scale(-1, 1);
-    ctx.drawImage(art, -targetW / 2, -targetH / 2, targetW, targetH);
-    ctx.restore();
-    HIT.push({ x: bx, y: by, w: targetW, h: targetH, depth, id: it.id });
+    drawTiledFloorPiece(ctx, it, art, depth, rotation);
     return;
   }
 
   const sw = dim[0] * u, sh = dim[1] * u;
   const bx = ax - sw / 2, by = ayB - sh;
   ctx.save();
-  clipFloorFurnitureToRoom(ctx);
   if (rotation % 2) {
     ctx.translate(ax, ayB - sh / 2);
     ctx.scale(-1, 1);
@@ -12327,17 +12940,22 @@ function beginDecorDrag(e) {
   if (!item) return;
   selectedDecorId = item.id;
   const wall = isWallMountedItem(item);
-  const cell = wall ? wallCellAt(point.x, point.y) : floorCellAt(point.x, point.y);
+  // The grab is read as the cell under the finger, clamped onto the grid, so a
+  // tall piece picked up by its top still keeps its own corner in the drag.
+  const grab = wall
+    ? (wallCellAt(point.x, point.y) || wallCellFromPoint(point.x, point.y, item.wallSide === 'left' ? 'left' : 'right'))
+    : screenToGrid(point.x, point.y, { w: 1, h: 1 });
   decorDrag = {
     pointerId: e.pointerId,
     itemId: item.id,
     wall,
-    offsetX: cell ? (wall ? cell.col - item.wallCol : cell.gx - item.gx) : 0,
-    offsetY: cell ? (wall ? cell.row - item.wallRow : cell.gy - item.gy) : 0,
+    offsetX: wall ? grab.col - item.wallCol : grab.col - item.gx,
+    offsetY: wall ? grab.row - item.wallRow : grab.row - item.gy,
     startX: point.x,
     startY: point.y,
     moved: false,
     changed: false,
+    cell: null,
   };
   if (typeof cv.setPointerCapture === 'function') cv.setPointerCapture(e.pointerId);
   renderDecorPanel();
@@ -12357,28 +12975,43 @@ function moveDecorDrag(e) {
   const item = getRoomItems().find((entry) => entry.id === decorDrag.itemId);
   if (!item) return;
   if (decorDrag.wall) {
-    const cell = wallCellAt(point.x, point.y);
-    if (!cell) return;
-    const target = { side: cell.side, col: cell.col - decorDrag.offsetX, row: cell.row - decorDrag.offsetY };
+    const size = wallItemFootprint(item);
+    const hitCell = wallCellAt(point.x, point.y);
+    const side = hitCell ? hitCell.side : (item.wallSide === 'left' ? 'left' : 'right');
+    const raw = hitCell && hitCell.side === side
+      ? hitCell
+      : wallCellFromPoint(point.x, point.y, side);
+    // Clamped onto the wall's own cells, so the piece keeps its size and its
+    // length and stops flush against the wall's border (and off the door).
+    const col = clampWallColumn(side,
+      Math.max(0, Math.min(WALL_COLS - size.w, raw.col - decorDrag.offsetX)), size.w);
+    const row = Math.max(0, Math.min(WALL_ROWS - size.h, raw.row - decorDrag.offsetY));
+    const target = { side, col, row };
     const catalogItem = shopItemById(item.catalogId || item.id);
-    if (!catalogItem || wallCellOccupied(target, item.id, item)) return;
-    if (item.wallSide === target.side && item.wallCol === target.col && item.wallRow === target.row) return;
-    item.wallSide = target.side;
-    item.wallCol = target.col;
-    item.wallRow = target.row;
-    decorDrag.changed = true;
+    const valid = !!catalogItem && !wallCellOccupied(target, item.id, item);
+    decorDrag.cell = { side, col, row, w: size.w, h: size.h, wall: true, valid };
+    if (valid && (item.wallSide !== side || item.wallCol !== col || item.wallRow !== row)) {
+      item.wallSide = side;
+      item.wallCol = col;
+      item.wallRow = row;
+      decorDrag.changed = true;
+    }
     drawRoom();
     return;
   }
-  const cell = floorCellAt(point.x, point.y);
-  if (!cell) return;
-  const gx = cell.gx - decorDrag.offsetX;
-  const gy = cell.gy - decorDrag.offsetY;
-  if (item.gx === gx && item.gy === gy) return;
-  if (!canPlaceFurniture(item, gx, gy, item.id)) return;
-  item.gx = gx;
-  item.gy = gy;
-  decorDrag.changed = true;
+  const footprint = furnitureFloorFootprint(item);
+  const raw = screenToGrid(point.x, point.y, { w: 1, h: 1 });
+  // Clamped to the grid at the piece's full footprint: dragged past a border it
+  // locks flush against it rather than shrinking or sticking out.
+  const cell = clampFloorCell(raw.col - decorDrag.offsetX, raw.row - decorDrag.offsetY,
+    footprint.w, footprint.h);
+  const valid = canPlaceFurniture(item, cell.col, cell.row, item.id);
+  decorDrag.cell = { col: cell.col, row: cell.row, w: footprint.w, h: footprint.h, valid };
+  if (valid && (item.gx !== cell.col || item.gy !== cell.row)) {
+    item.gx = cell.col;
+    item.gy = cell.row;
+    decorDrag.changed = true;
+  }
   drawRoom();
 }
 
@@ -12668,9 +13301,9 @@ function initScreenNavScroll() {
 
    speed is the file's tile height divided by the seconds one repeat
    should take (Hearts: one displayed tile every 25 seconds).
-   columnsPerTile 1 and columnsAcross 4 draw the tile at a quarter of
-   the screen width, so a row holds about four tiles, and the tile's
-   own aspect ratio is kept.
+   columnsPerTile 1 and columnsAcross 4 aim for a quarter of the screen
+   width. The tile is then snapped to an integer scale of its file so
+   nearest-neighbour stays even, and the tile's own aspect ratio is kept.
    Choose where it shows by editing THEME_SCREENS. Known screen ids:
      menu      log in / sign up
      room      main room (pattern sits around the scene art and panels)
@@ -12694,7 +13327,6 @@ function wallpaperInterfaceEntry(theme) {
     tileHeight: tileHeight,
     columnsPerTile: theme.columnsPerTile > 0 ? theme.columnsPerTile : 1,
     columnsAcross: theme.columnsAcross > 0 ? theme.columnsAcross : 4,
-    smooth: !!theme.smooth,
     speed: theme.speed > 0 ? theme.speed : tileHeight / 25,
   };
 }
@@ -12711,7 +13343,6 @@ const WALLPAPER_THEME_SOURCES = (typeof WALLPAPER_THEMES !== 'undefined' && WALL
       tileHeight: 342,
       columnsPerTile: 1,
       columnsAcross: 4,
-      smooth: true,
       speed: 342 / 25,
     }];
 const INTERFACE_THEMES = [
@@ -12896,7 +13527,6 @@ function showWallpaperReveal(theme) {
     image.alt = '';
     image.draggable = false;
     image.src = theme.image;
-    image.style.imageRendering = theme.smooth ? 'auto' : 'pixelated';
     swatch.appendChild(image);
   } else {
     swatch.classList.add('is-placeholder');
@@ -12967,9 +13597,40 @@ function themeDisplaySize(theme) {
     return { width: fileW, height: fileH };
   }
   const screenW = Math.max(1, document.documentElement.clientWidth || window.innerWidth || fileW);
-  const width = Math.max(1, Math.round(screenW * theme.columnsPerTile / theme.columnsAcross));
-  const height = Math.max(1, Math.round(width * fileH / fileW));
-  return { width: width, height: height };
+  const desired = screenW * theme.columnsPerTile / theme.columnsAcross;
+  // Nearest-neighbour looks uneven unless every source pixel maps to the same
+  // number of CSS pixels, or the same number of source pixels collapse into
+  // one. Pick the integer multiple or divisor of the file that lands closest
+  // to the intended size (about a quarter of the screen). Both axes share
+  // that factor, so the tile is not squashed. Hearts only divides evenly by
+  // 2, so on a phone it is drawn at half its file size rather than smoothed.
+  const gcd = (a, b) => {
+    a = Math.abs(Math.round(a));
+    b = Math.abs(Math.round(b));
+    while (b) {
+      const next = a % b;
+      a = b;
+      b = next;
+    }
+    return a || 1;
+  };
+  if (desired >= fileW) {
+    const scale = Math.max(1, Math.round(desired / fileW));
+    return { width: fileW * scale, height: fileH * scale };
+  }
+  const step = gcd(fileW, fileH);
+  let bestN = 1;
+  let bestDiff = Math.abs(fileW - desired);
+  for (let n = 1; n <= step; n += 1) {
+    if (step % n !== 0) continue;
+    const width = fileW / n;
+    const diff = Math.abs(width - desired);
+    if (diff < bestDiff || (diff === bestDiff && n < bestN)) {
+      bestDiff = diff;
+      bestN = n;
+    }
+  }
+  return { width: fileW / bestN, height: fileH / bestN };
 }
 
 function applyInterfaceTheme() {
@@ -13003,7 +13664,6 @@ function applyInterfaceTheme() {
     sheet.style.setProperty('--theme-image', 'url("' + theme.image.replace(/"/g, '%22') + '")');
     sheet.style.setProperty('--theme-tile-w', display.width + 'px');
     sheet.style.setProperty('--theme-tile-h', display.height + 'px');
-    sheet.style.imageRendering = theme.smooth ? 'auto' : 'pixelated';
     sheet.style.animation = 'theme-scroll ' + seconds + 's steps(' + steps + ') infinite';
   }
   const moving = !!choice.movingBackground && !document.hidden;
@@ -13118,7 +13778,6 @@ function refreshInterfaceThemeChoices(picker) {
       swatch.style.setProperty('background-position', 'center', 'important');
       swatch.style.setProperty('background-size', 'contain', 'important');
       swatch.style.aspectRatio = (theme.tileWidth || 1) + ' / ' + (theme.tileHeight || 1);
-      swatch.style.imageRendering = theme.smooth ? 'auto' : 'pixelated';
       button.appendChild(swatch);
     }
     const label = document.createElement('span');
@@ -13395,6 +14054,7 @@ function drawVideoFrame(source, canvas) {
   const cropX = Math.min(HEART_VIDEO_CROP.x, Math.max(0, sourceWidth - cropWidth));
   const cropY = Math.min(HEART_VIDEO_CROP.y, Math.max(0, sourceHeight - cropHeight));
   context.clearRect(0, 0, canvas.width, canvas.height);
+  context.imageSmoothingEnabled = false;
   const scale = Math.min(canvas.width / cropWidth, canvas.height / cropHeight);
   const width = cropWidth * scale;
   const height = cropHeight * scale;
@@ -13615,6 +14275,7 @@ function keyCoinFrame(image) {
     canvas.height = win.h;
     const g = canvas.getContext('2d', { willReadFrequently: true });
     if (!g) return '';
+    g.imageSmoothingEnabled = false;
     g.drawImage(image, -win.x, -win.y);
     const frame = g.getImageData(0, 0, win.w, win.h);
     const px = frame.data;
@@ -14530,7 +15191,7 @@ function drawWorkPaycheck() {
   const drawHeight = sourceH * scale;
   const drawX = (width - drawWidth) / 2;
   const drawY = (height - drawHeight) / 2;
-  context.imageSmoothingEnabled = true;
+  context.imageSmoothingEnabled = false;
   context.drawImage(art, sourceX, sourceY, sourceW, sourceH, drawX, drawY, drawWidth, drawHeight);
 
   // The slip's three printed boxes, in the art's own 1258 x 576 pixels, and
