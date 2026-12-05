@@ -940,6 +940,27 @@ button.star-jar-stage .star-jar-flower.is-lifting {
   background-repeat: no-repeat;
   background-size: cover;
 }
+/* Themed outfit scenes sit behind the figure. Cover keeps the portrait's
+   ratio, and nearest-neighbour keeps the pixels square. */
+.outfit-theme-background {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  image-rendering: crisp-edges;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+.outfit-theme-background[hidden] { display: none !important; }
+.dressup-avatar-frame > #dresscanvas,
+.cardviewer-art > #cardviewer-canvas,
+.collection-card-art > .collection-card-avatar {
+  position: relative;
+  z-index: 1;
+}
 #dresscanvas { display: block; width: 100%; height: 100%; image-rendering: crisp-edges; image-rendering: pixelated; }
 #dresscategories {
   position: sticky;
@@ -2745,7 +2766,7 @@ h1, h2, h3, h4, h5, h6,
 .collection-card-header small { color: var(--ink-soft); font-size: 7px; }
 .collection-card-art { position: relative; display: grid; place-items: center; min-height: 112px; margin: 0 6px 14px; overflow: hidden; border-radius: 8px; background: linear-gradient(150deg, #fceaf2, #eee7f8); }
 .collection-card-avatar { display: block; width: 100%; height: 140px; object-fit: contain; image-rendering: crisp-edges; image-rendering: pixelated; }
-.collection-card-lock { position: absolute; inset: 0; display: grid; place-items: center; padding: 6px; background: rgba(58, 45, 68, .48); color: #fff; font-size: 9px; font-weight: 800; text-align: center; }
+.collection-card-lock { position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; padding: 6px; background: rgba(58, 45, 68, .48); color: #fff; font-size: 9px; font-weight: 800; text-align: center; }
 .collection-empty { grid-column: 1 / -1; margin: 0; padding: 8px 6px; color: var(--ink-soft); font-size: 9px; text-align: center; }
 #cardviewer-backdrop { position: fixed; inset: 0; z-index: 1750; display: grid; place-items: center; padding: 16px; background: rgba(28, 45, 58, .65); }
 #cardprize-backdrop { position: fixed; inset: 0; z-index: 1800; display: grid; place-items: center; padding: 16px; background: rgba(28, 45, 58, .72); }
