@@ -8,13 +8,6 @@ const $ = (s) => document.querySelector(s);
 const GRID = 8;
 const FLOOR_EDGE_MARGIN = 0;
 const PET_EDGE_MARGIN = 2;
-// Counters are drawn at this height (tiles) so a run lines up and snaps together.
-// It is tall enough for a counter to fill the width of its 3 x 1 footprint while
-// its artwork keeps its own proportions.
-const KITCHEN_COUNTER_HEIGHT = 1.83;
-// Sinks/vanities and oven tops are drawn a little shorter than the counters so
-// their tops stay flush with the counter surface instead of standing proud of it.
-const KITCHEN_FIXTURE_HEIGHT = 1.45;
 const ENERGY_MAX = 20;
 // Daily goals never decay. LIFE_BALANCE in life-balance.js holds the fill rates.
 const PLAYER_XP_FIRST_LEVEL_REQUIREMENT = 100;
@@ -1297,7 +1290,32 @@ const RESTORABLE_FURNITURE = {
   'angle-sink-rusty': 'angle-sink-restored',
   'angle-bookcase-rusty': 'angle-bookcase-restored',
 };
-const WALL_GRID_ROWS = 6;
+// The two back brick walls each carry an eight-by-four isometric grid of cells
+// for hanging decorations (posters, clocks, windows, shelves). Their four corners
+// were measured off Wall - Brick - Transparent.png (1001 x 834) and are kept as
+// fractions of the picture: the top-left corner of each wall, its top-right one,
+// its bottom-right one and its bottom-left one.
+const LEFT_WALL_CORNERS = {
+  topLeft: { x: 0.0480, y: 0.3633 },
+  topRight: { x: 0.4975, y: 0.0731 },
+  bottomRight: { x: 0.4975, y: 0.3369 },
+  bottomLeft: { x: 0.0480, y: 0.6307 },
+};
+const RIGHT_WALL_CORNERS = {
+  topLeft: { x: 0.4975, y: 0.0731 },
+  topRight: { x: 0.9510, y: 0.3597 },
+  bottomRight: { x: 0.9510, y: 0.6235 },
+  bottomLeft: { x: 0.4975, y: 0.3369 },
+};
+const WALL_COLS = 8;
+const WALL_ROWS = 4;
+// The door is cut through the back-left wall, so nothing can hang over the
+// columns it takes up.
+const WALL_DOOR_COLUMNS = [4, 5];
+// Both eight-by-four grids are drawn over the brick walls while the corners are
+// being checked, with the door's blocked cells tinted. Switch this to false once
+// they are confirmed.
+const SHOW_WALL_GRIDS = true;
 const SINGLE_BED_IDS = ['basic-bed-pink', 'basic-bed-blue', 'angle-bed', 'angle-bed-timber'];
 // Footprints are measured on the 8 × 8 floor grid and kept small so several
 // pieces fit in one room. Every placeable item is sized from this table or, for
@@ -1382,6 +1400,14 @@ const WALL_ART_SIZES = {
 };
 function wallItemFootprint(item) {
   const catalogId = typeof item === 'string' ? item : item && (item.catalogId || item.id);
+  // A piece the tile table measures for a wall takes the cells it names there.
+  const tileSpec = FURNITURE_TILE_SPECS[catalogId];
+  if (tileSpec && tileSpec.surface !== 'floor') {
+    return {
+      w: Math.max(1, Math.round(tileSpec.wCols || 1)),
+      h: Math.max(1, Math.ceil(tileSpec.hRows || 1)),
+    };
+  }
   if (isWallClockItem(item)) return { w: 2, h: 2 };
   if (catalogId === 'hobby-full-length-mirror') return { w: 3, h: 3 };
   const wallArt = WALL_ART_SIZES[catalogId];
@@ -1392,6 +1418,234 @@ function wallItemFootprint(item) {
     return { w: item.wallW, h: item.wallH };
   }
   return { w: 1, h: 1 };
+}
+
+/* ---------------- one tile footprint per piece ----------------
+   A piece is not drawn at a size of its own. Its picture is cropped tight to the
+   pixels it paints, then drawn across the isometric cells its footprint covers,
+   with its bottom-front corner on the near corner of those cells. So a piece that
+   takes three cells is as wide as those three cells on screen, and it lines up
+   with the floor grid instead of floating over it. */
+
+// What each kind of piece stands on (floor, or one of the two back walls), how
+// many cells it takes across (wCols) and deep (dRows, or hRows on a wall), and
+// where its bottom-front corner sits inside its own picture (anchorX: 0 is the
+// left edge, 1 the right one). Anything not listed starts from the sizes above,
+// with an anchor found in its own art.
+const FURNITURE_TILE_SPECS = {
+  // Bed - Front.png: the rustic bed takes a three-by-three square.
+  'angle-bed-timber': { surface: 'floor', wCols: 3, dRows: 3, anchorX: 0.49 },
+  // bedroom_bed_front-Photoroom.png: the pastel bed lies three across and two deep.
+  'basic-bed-pink': { surface: 'floor', wCols: 3, dRows: 2, anchorX: 0.55 },
+  // bedroom_armoire_front.png: narrow, two cells deep.
+  'angle-l8-bedroom-armoire': { surface: 'floor', wCols: 1, dRows: 2, anchorX: 0.27 },
+  // bedroom_boho_nightstand_front.png: one cell, its front corner left of centre.
+  'angle-l12-bedroom-boho-nightstand': { surface: 'floor', wCols: 1, dRows: 1, anchorX: 0.39 },
+  // bedroom_cameo_frame.png: a small frame on the back-right wall.
+  'angle-l8-bedroom-cameo-frame': { surface: 'rightWall', wCols: 1, hRows: 1.5 },
+};
+
+// Each piece's cropped picture, found once from the pixels it paints: the tight
+// box around them (so empty padding never skews the size or the placement) and
+// the bottom-front corner, read from the lowest rows of those pixels.
+const FURNITURE_SPRITE_METRICS = new Map();
+
+function furnitureSpriteMetrics(sprite) {
+  if (!sprite || !sprite.width || !sprite.height) return null;
+  if (FURNITURE_SPRITE_METRICS.has(sprite)) return FURNITURE_SPRITE_METRICS.get(sprite);
+  let metrics = null;
+  try {
+    const pixels = sprite.getContext('2d', { willReadFrequently: true })
+      .getImageData(0, 0, sprite.width, sprite.height).data;
+    let minX = sprite.width, minY = sprite.height, maxX = -1, maxY = -1;
+    for (let y = 0; y < sprite.height; y++) {
+      for (let x = 0; x < sprite.width; x++) {
+        if (pixels[(y * sprite.width + x) * 4 + 3] <= 12) continue;
+        minX = Math.min(minX, x);
+        minY = Math.min(minY, y);
+        maxX = Math.max(maxX, x);
+        maxY = Math.max(maxY, y);
+      }
+    }
+    if (maxX >= 0) {
+      // The bottom-front corner: the average X of the lowest two or three rows of
+      // opaque pixels, read across the cropped picture.
+      const lastRow = maxY;
+      const firstRow = Math.max(minY, lastRow - 2);
+      let sumX = 0, count = 0;
+      for (let y = firstRow; y <= lastRow; y++) {
+        for (let x = minX; x <= maxX; x++) {
+          if (pixels[(y * sprite.width + x) * 4 + 3] <= 12) continue;
+          sumX += x;
+          count += 1;
+        }
+      }
+      const cropW = maxX - minX + 1;
+      metrics = {
+        cropX: minX,
+        cropY: minY,
+        cropW,
+        cropH: maxY - minY + 1,
+        anchorX: count ? Math.min(1, Math.max(0, (sumX / count - minX) / cropW)) : 0.5,
+      };
+    }
+  } catch (error) {
+    metrics = null;
+  }
+  FURNITURE_SPRITE_METRICS.set(sprite, metrics);
+  return metrics;
+}
+
+// The cells a placed piece covers and the anchor it hangs from. A piece turned
+// sideways is drawn mirrored, so its anchor mirrors with it and its footprint
+// swaps across and deep.
+function furnitureTileSpec(item) {
+  const catalogId = typeof item === 'string' ? item : item && (item.catalogId || item.id);
+  const override = FURNITURE_TILE_SPECS[catalogId] || null;
+  const rotation = item && typeof item === 'object' && Number.isFinite(item.rotation) ? item.rotation : 0;
+  if (isWallMountedItem(item) || (override && override.surface !== 'floor')) {
+    const size = wallItemFootprint(item);
+    return {
+      surface: override && override.surface !== 'floor'
+        ? override.surface
+        : (item && item.wallSide === 'left' ? 'leftWall' : 'rightWall'),
+      wCols: size.w,
+      dRows: size.h,
+      anchorX: override && Number.isFinite(override.anchorX) ? override.anchorX : null,
+      wall: true,
+    };
+  }
+  const footprint = furnitureFloorFootprint(item);
+  const flipped = rotation % 2 === 1;
+  return {
+    surface: 'floor',
+    wCols: footprint.w,
+    dRows: footprint.h,
+    anchorX: override && Number.isFinite(override.anchorX)
+      ? (flipped ? 1 - override.anchorX : override.anchorX)
+      : null,
+    wall: false,
+  };
+}
+
+// Half of one floor tile across the room. It comes from the floor's own span,
+// not from where a piece happens to stand, so every piece keeps one size: a
+// three-by-three bed is as wide in a corner as it is in the middle.
+function floorUnitHalfWidth() {
+  const corners = FLOOR_CORNERS;
+  const width = geo ? geo.W : 1;
+  return Math.max(1, ((corners.right.x - corners.left.x) * width) / (2 * GRID_COLS));
+}
+
+// A dragged floor piece is snapped inside the grid at its full footprint: past
+// any border it locks flush against that border instead of shrinking, cropping
+// or slipping out of the room.
+function clampFloorCell(col, row, wCols, dRows) {
+  return {
+    col: Math.max(0, Math.min(GRID_COLS - wCols, Math.round(col))),
+    row: Math.max(0, Math.min(GRID_ROWS - dRows, Math.round(row))),
+  };
+}
+
+// A dragged wall piece is kept inside the wall grid, and off the door on the
+// back-left wall by snapping to whichever side of it is nearer.
+function clampWallColumn(side, col, wCols) {
+  if (side !== 'left') return col;
+  const doorStart = WALL_DOOR_COLUMNS[0];
+  const doorEnd = WALL_DOOR_COLUMNS[WALL_DOOR_COLUMNS.length - 1] + 1;
+  if (col + wCols <= doorStart || col >= doorEnd) return col;
+  const options = [];
+  if (doorStart - wCols >= 0) options.push({ col: doorStart - wCols, distance: Math.abs(col - (doorStart - wCols)) });
+  if (doorEnd <= WALL_COLS - wCols) options.push({ col: doorEnd, distance: Math.abs(doorEnd - col) });
+  if (!options.length) return col;
+  options.sort((a, b) => a.distance - b.distance);
+  return options[0].col;
+}
+
+// The wall cell nearest a pixel on a wall, even off the wall itself: the read
+// back is clamped to the wall, so a piece dragged past the wall stops flush
+// against its edge.
+function wallCellFromPoint(px, py, side) {
+  const point = wallPoint(px, py, side);
+  return {
+    col: Math.max(0, Math.min(WALL_COLS - 1, Math.round(point.col))),
+    row: Math.max(0, Math.min(WALL_ROWS - 1, Math.round(point.row))),
+  };
+}
+
+// A floor piece drawn across the cells it stands on: its width is half a tile
+// for every cell it takes both ways, so it is the same size everywhere in the
+// room, and its bottom-front corner sits on the near corner of its cells. Nothing
+// is clipped away, so a tall piece on the back border rises in front of the wall.
+function drawTiledFloorPiece(ctx, it, art, depth, rotation) {
+  const metrics = furnitureSpriteMetrics(art) || {
+    cropX: 0, cropY: 0, cropW: art.width, cropH: art.height, anchorX: 0.5,
+  };
+  const footprint = furnitureFloorFootprint(it);
+  const spec = furnitureTileSpec(it);
+  const flipped = rotation % 2 === 1;
+  const anchor = spec.anchorX == null
+    ? (flipped ? 1 - metrics.anchorX : metrics.anchorX)
+    : spec.anchorX;
+  const targetW = Math.max(1, Math.round((footprint.w + footprint.h) * floorUnitHalfWidth()));
+  const targetH = Math.max(1, Math.round(targetW * (metrics.cropH / metrics.cropW)));
+  const base = gridToScreen(footprint.gx + footprint.w, footprint.gy + footprint.h);
+  const drawX = Math.round(base.x - anchor * targetW);
+  const drawY = Math.round(base.y - targetH);
+  ctx.save();
+  ctx.imageSmoothingEnabled = false;
+  if (flipped) {
+    ctx.translate(drawX + targetW, drawY);
+    ctx.scale(-1, 1);
+    ctx.drawImage(art, metrics.cropX, metrics.cropY, metrics.cropW, metrics.cropH, 0, 0, targetW, targetH);
+  } else {
+    ctx.drawImage(art, metrics.cropX, metrics.cropY, metrics.cropW, metrics.cropH, drawX, drawY, targetW, targetH);
+  }
+  ctx.restore();
+  HIT.push({ x: drawX, y: drawY, w: targetW, h: targetH, depth, id: it.id });
+}
+
+// The cells a drag is over, tinted green where the piece can go and red where it
+// would collide, so it can be seen locking cleanly against the room's border.
+function drawDragFootprint() {
+  if (!decorDrag || !decorDrag.cell) return;
+  const cell = decorDrag.cell;
+  ctx.save();
+  ctx.fillStyle = cell.valid ? 'rgba(112, 208, 148, 0.34)' : 'rgba(224, 106, 118, 0.34)';
+  ctx.strokeStyle = cell.valid ? 'rgba(74, 170, 116, 0.92)' : 'rgba(186, 66, 82, 0.92)';
+  ctx.lineWidth = 2;
+  if (cell.wall) {
+    const metrics = wallGridMetrics();
+    for (let column = cell.col; column < cell.col + cell.w; column++) {
+      for (let row = cell.row; row < cell.row + cell.h; row++) {
+        const points = wallCellPoints(cell.side, column, row, metrics);
+        ctx.beginPath();
+        ctx.moveTo(points[0].x, points[0].y);
+        for (let i = 1; i < points.length; i++) ctx.lineTo(points[i].x, points[i].y);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      }
+    }
+  } else {
+    for (let column = cell.col; column < cell.col + cell.w; column++) {
+      for (let row = cell.row; row < cell.row + cell.h; row++) {
+        const points = [
+          gridToScreen(column, row),
+          gridToScreen(column + 1, row),
+          gridToScreen(column + 1, row + 1),
+          gridToScreen(column, row + 1),
+        ];
+        ctx.beginPath();
+        ctx.moveTo(points[0].x, points[0].y);
+        for (let i = 1; i < points.length; i++) ctx.lineTo(points[i].x, points[i].y);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      }
+    }
+  }
+  ctx.restore();
 }
 function wallSpaceCount(item) {
   const size = wallItemFootprint(item);
@@ -1468,7 +1722,8 @@ function normalizeRoomSnapshot(room) {
   const occupiedWallCells = new Set();
   const placedFloorItems = [];
   const wallCellsAreFree = (side, col, row, size) => {
-    if (col < 0 || row < 0 || col + size.w > GRID || row + size.h > WALL_GRID_ROWS) return false;
+    if (col < 0 || row < 0 || col + size.w > WALL_COLS || row + size.h > WALL_ROWS) return false;
+    if (wallCellInDoorway({ side, col }, size)) return false;
     for (let x = col; x < col + size.w; x++) {
       for (let y = row; y < row + size.h; y++) {
         if (occupiedWallCells.has(side + ':' + x + ':' + y)) return false;
@@ -1500,8 +1755,8 @@ function normalizeRoomSnapshot(room) {
         ? { side: normalized.wallSide, col: normalized.wallCol, row: normalized.wallRow } : null;
       if (!cell) {
         for (const side of ['right', 'left']) {
-          for (let row = 0; row < WALL_GRID_ROWS && !cell; row++) {
-            for (let col = 0; col < GRID; col++) {
+          for (let row = 0; row < WALL_ROWS && !cell; row++) {
+            for (let col = 0; col < WALL_COLS; col++) {
               if (wallCellsAreFree(side, col, row, size)) { cell = { side, col, row }; break; }
             }
           }
@@ -1564,11 +1819,30 @@ function saveCurrentRoomState() {
 }
 const DOOR_GY = 5.5; // door sits on the left-back wall between tiles 5 and 6
 
+// The floor's four corners, as fractions of the room picture: the back corner is
+// the grid's (0, 0), the right (GRID_COLS, 0), the front (GRID_COLS, GRID_ROWS)
+// and the left (0, GRID_ROWS). They were measured off Wall - Brick - Transparent
+// with no gap: each corner is where the floor's own edge turns.
+const FLOOR_CORNERS = {
+  top: { x: 0.5035, y: 0.3693 },
+  right: { x: 0.9570, y: 0.6667 },
+  bottom: { x: 0.5085, y: 0.9604 },
+  left: { x: 0.0589, y: 0.6667 },
+};
+const GRID_COLS = GRID;
+const GRID_ROWS = GRID;
+// The eight-by-eight tile lines are drawn over the floor between it and the walls
+// while the grid is being checked. Switch this to false once it is confirmed.
+const SHOW_FLOOR_GRID = true;
+
 // where the imported room picture's floor grid sits inside the picture
-// (fractions of the image): the inner corner of the floor and the
-// half-tile step along each diagonal, plus the door's clickable area
+// (fractions of the image): the back corner, the whole step from it to the right
+// corner across and to the left corner down, and the door's clickable area, all
+// taken from the four corners above so everything on the floor shares one grid.
 const ROOM_CAL = {
-  tx: 0.5024, ty: 0.371, htw: 0.0418, hth: 0.0390,
+  tx: FLOOR_CORNERS.top.x, ty: FLOOR_CORNERS.top.y,
+  htw: (FLOOR_CORNERS.right.x - FLOOR_CORNERS.top.x) / GRID_COLS,
+  hth: (FLOOR_CORNERS.bottom.y - FLOOR_CORNERS.top.y) / GRID_ROWS,
   door: { x: 0.345, y: 0.185, w: 0.105, h: 0.315 },
 };
 const OBJ = {
@@ -2128,7 +2402,8 @@ function normalizeState() {
   const legacyRoomLayout = S.roomLayoutVersion !== 3;
   const occupiedWallCells = new Set();
   const wallCellsAreFree = (side, col, row, size) => {
-    if (col < 0 || row < 0 || col + size.w > GRID || row + size.h > WALL_GRID_ROWS) return false;
+    if (col < 0 || row < 0 || col + size.w > WALL_COLS || row + size.h > WALL_ROWS) return false;
+    if (wallCellInDoorway({ side, col }, size)) return false;
     for (let x = col; x < col + size.w; x++) {
       for (let y = row; y < row + size.h; y++) {
         if (occupiedWallCells.has(side + ':' + x + ':' + y)) return false;
@@ -2158,11 +2433,11 @@ function normalizeState() {
         wallCellsAreFree(item.wallSide, item.wallCol, item.wallRow, size);
       if (!validWallCell) {
         let cell = null;
-        while (wallCellCursor < GRID * WALL_GRID_ROWS * 2 && !cell) {
+        while (wallCellCursor < WALL_COLS * WALL_ROWS * 2 && !cell) {
           const index = wallCellCursor++;
-          const side = index < GRID * WALL_GRID_ROWS ? 'right' : 'left';
-          const offset = index % (GRID * WALL_GRID_ROWS);
-          const candidate = { side, col: offset % GRID, row: Math.floor(offset / GRID) };
+          const side = index < WALL_COLS * WALL_ROWS ? 'right' : 'left';
+          const offset = index % (WALL_COLS * WALL_ROWS);
+          const candidate = { side, col: offset % WALL_COLS, row: Math.floor(offset / WALL_COLS) };
           if (wallCellsAreFree(candidate.side, candidate.col, candidate.row, size)) cell = candidate;
         }
         if (cell) {
@@ -6496,6 +6771,15 @@ function defaultFurnitureSize(catalogId, catalogItem) {
 
 function furnitureFootprint(catalogId, rotation = 0) {
   const catalogItem = shopItemById(catalogId);
+  // A piece the tile table measures takes the cells it names there, so the
+  // footprint it snaps to is the one it is drawn on.
+  const tileSpec = FURNITURE_TILE_SPECS[catalogId];
+  if (tileSpec && tileSpec.surface === 'floor') {
+    return rotatedFootprint({
+      w: Math.max(1, Math.min(GRID, Math.round(Number(tileSpec.wCols) || 1))),
+      h: Math.max(1, Math.min(GRID, Math.round(Number(tileSpec.dRows) || 1))),
+    }, rotation);
+  }
   const declaredSize = catalogItem && (catalogItem.gridSize || catalogItem.floorSize);
   const size = declaredSize || FURNITURE_SIZES[catalogId] || defaultFurnitureSize(catalogId, catalogItem);
   const width = Array.isArray(size) ? size[0] : size.w;
@@ -7099,22 +7383,98 @@ function canPlaceFurniture(item, gx, gy, ignoreId) {
 }
 
 function wallGridMetrics() {
-  const hasRoomArt = !!ASSETS.room;
-  const wallHeight = hasRoomArt ? geo.H * 0.385 : geo.WH;
+  const height = LEFT_WALL_CORNERS.bottomLeft.y - LEFT_WALL_CORNERS.topLeft.y;
   return {
-    rows: WALL_GRID_ROWS,
-    wallHeight,
-    wallTaper: hasRoomArt ? 0.045 : 0,
-    cellHeight: wallHeight / WALL_GRID_ROWS,
+    cols: WALL_COLS,
+    rows: WALL_ROWS,
+    cellHeight: (geo ? geo.H : 1) * height / WALL_ROWS,
   };
 }
 
+function wallCornersFor(side) {
+  return side === 'left' ? LEFT_WALL_CORNERS : RIGHT_WALL_CORNERS;
+}
+
+// A wall grid point is interpolated across its wall from the top-left corner: u
+// takes it along the wall towards the top-right corner, v down towards the
+// bottom-left one, and the bottom-right corner catches the two at once
+// (bilinear). Every point is rounded, so a decoration lands on the whole pixel
+// it belongs to.
+function wallGridToScreen(side, col, row, snap = true) {
+  const corners = wallCornersFor(side);
+  const u = col / WALL_COLS, v = row / WALL_ROWS;
+  const width = geo ? geo.W : 1, height = geo ? geo.H : 1;
+  const x = (1 - u) * (1 - v) * corners.topLeft.x + u * (1 - v) * corners.topRight.x +
+    (1 - u) * v * corners.bottomLeft.x + u * v * corners.bottomRight.x;
+  const y = (1 - u) * (1 - v) * corners.topLeft.y + u * (1 - v) * corners.topRight.y +
+    (1 - u) * v * corners.bottomLeft.y + u * v * corners.bottomRight.y;
+  return snap
+    ? { x: Math.round(x * width), y: Math.round(y * height) }
+    : { x: x * width, y: y * height };
+}
+
+// The same interpolation read backwards: which point of a wall a pixel is on.
+// The pixel is first placed by the parallelogram the corners nearly make, and is
+// then settled against the true mapping twice, so a tap is never off by a cell.
+function wallPoint(px, py, side) {
+  const corners = wallCornersFor(side);
+  const width = geo ? geo.W : 1, height = geo ? geo.H : 1;
+  const x = px / width, y = py / height;
+  const alongX = corners.topRight.x - corners.topLeft.x;
+  const alongY = corners.topRight.y - corners.topLeft.y;
+  const downX = corners.bottomLeft.x - corners.topLeft.x;
+  const downY = corners.bottomLeft.y - corners.topLeft.y;
+  const det = alongX * downY - downX * alongY;
+  let u = 0, v = 0;
+  if (Math.abs(det) > 1e-9) {
+    const ex = x - corners.topLeft.x, ey = y - corners.topLeft.y;
+    u = (ex * downY - downX * ey) / det;
+    v = (alongX * ey - ex * alongY) / det;
+  }
+  for (let pass = 0; pass < 2; pass += 1) {
+    const at = wallGridToScreen(side, u * WALL_COLS, v * WALL_ROWS, false);
+    const stepU = Math.max(0.001, 1 / (WALL_COLS * 64));
+    const stepV = Math.max(0.001, 1 / (WALL_ROWS * 64));
+    const alongU = wallGridToScreen(side, (u + stepU) * WALL_COLS, v * WALL_ROWS, false);
+    const alongV = wallGridToScreen(side, u * WALL_COLS, (v + stepV) * WALL_ROWS, false);
+    const ux = (alongU.x - at.x) / (stepU * width), uy = (alongU.y - at.y) / (stepU * height);
+    const vx = (alongV.x - at.x) / (stepV * width), vy = (alongV.y - at.y) / (stepV * height);
+    const ex = x - at.x / width, ey = y - at.y / height;
+    const jacobian = ux * vy - vx * uy;
+    if (Math.abs(jacobian) < 1e-9) break;
+    u = Math.max(0, Math.min(1, u + (ex * vy - vx * ey) / jacobian));
+    v = Math.max(0, Math.min(1, v + (ux * ey - ex * uy) / jacobian));
+  }
+  return { col: u * WALL_COLS, row: v * WALL_ROWS };
+}
+
+// A wall's four corners in pixels, for spotting which wall a pixel is on.
+function wallCornerPoints(side) {
+  return [
+    wallGridToScreen(side, 0, 0),
+    wallGridToScreen(side, WALL_COLS, 0),
+    wallGridToScreen(side, WALL_COLS, WALL_ROWS),
+    wallGridToScreen(side, 0, WALL_ROWS),
+  ];
+}
+
+// A tap or a drag on either back wall finds that wall and snaps to the nearest
+// cell on it; a pixel off both walls is on no cell at all.
+function screenToWallGrid(px, py) {
+  for (const side of ['left', 'right']) {
+    if (!pointInPolygon(px, py, wallCornerPoints(side))) continue;
+    const point = wallPoint(px, py, side);
+    return {
+      side,
+      col: Math.max(0, Math.min(WALL_COLS - 1, Math.round(point.col))),
+      row: Math.max(0, Math.min(WALL_ROWS - 1, Math.round(point.row))),
+    };
+  }
+  return null;
+}
+
 function wallGridPoint(side, column, row, metrics) {
-  const gx = side === 'right' ? column : 0;
-  const gy = side === 'left' ? column : 0;
-  const wallHeight = metrics.wallHeight * (1 - metrics.wallTaper * column / GRID);
-  const elevation = row / metrics.rows * wallHeight;
-  return { x: xAt(gx, gy), y: yAt(gx, gy) - elevation };
+  return wallGridToScreen(side, column, row);
 }
 
 function wallFootprintPoints(side, column, row, width, height, metrics) {
@@ -7140,22 +7500,23 @@ function pointInPolygon(px, py, points) {
 }
 
 function wallCellAt(px, py) {
-  const metrics = wallGridMetrics();
-  for (const side of ['left', 'right']) {
-    for (let column = 0; column < GRID; column++) {
-      for (let row = 0; row < metrics.rows; row++) {
-        if (pointInPolygon(px, py, wallCellPoints(side, column, row, metrics))) {
-          return { side, col: column, row };
-        }
-      }
-    }
+  return screenToWallGrid(px, py);
+}
+
+// The door is cut through the back-left wall over its own columns, so a piece
+// cannot hang across them.
+function wallCellInDoorway(cell, size) {
+  if (cell.side !== 'left') return false;
+  for (let column = cell.col; column < cell.col + size.w; column++) {
+    if (WALL_DOOR_COLUMNS.includes(column)) return true;
   }
-  return null;
+  return false;
 }
 
 function wallCellOccupied(cell, ignoreId, catalogItem) {
   const target = wallItemFootprint(catalogItem);
-  if (cell.col < 0 || cell.row < 0 || cell.col + target.w > GRID || cell.row + target.h > WALL_GRID_ROWS) return true;
+  if (cell.col < 0 || cell.row < 0 || cell.col + target.w > WALL_COLS || cell.row + target.h > WALL_ROWS) return true;
+  if (wallCellInDoorway(cell, target)) return true;
   return getRoomItems().some((item) => {
     if (item.id === ignoreId || !isWallMountedItem(item) || item.wallSide !== cell.side) return false;
     const size = wallItemFootprint(item);
@@ -7176,16 +7537,20 @@ function selectedCatalogItem() {
 }
 
 function floorCellAt(px, py) {
-  let u, v;
-  if (geo.cal) {
-    u = (px / geo.W - geo.cal.tx) / geo.cal.htw;
-    v = (py / geo.H - geo.cal.ty) / geo.cal.hth;
-  } else {
-    u = (px - geo.W / 2) / (geo.tw / 2);
-    v = (py - geo.oy) / (geo.th / 2);
+  if (!geo.cal) {
+    const u = (px - geo.W / 2) / (geo.tw / 2);
+    const v = (py - geo.oy) / (geo.th / 2);
+    const gx = Math.floor((u + v) / 2);
+    const gy = Math.floor((v - u) / 2);
+    return gx >= 0 && gy >= 0 && gx < GRID && gy < GRID ? { gx, gy } : null;
   }
-  const gx = Math.floor((u + v) / 2);
-  const gy = Math.floor((v - u) / 2);
+  // The floor is one quad, so the pixel is read back across it rather than
+  // through a half-tile step: a tap lands on the cell it is really over, and
+  // one outside the floor is on no cell at all.
+  if (!pointInPolygon(px, py, floorCornerPoints())) return null;
+  const point = floorPoint(px, py);
+  const gx = Math.floor(point.col);
+  const gy = Math.floor(point.row);
   return gx >= 0 && gy >= 0 && gx < GRID && gy < GRID ? { gx, gy } : null;
 }
 
@@ -7209,7 +7574,16 @@ function placeSelectedWallItem(cell) {
     return;
   }
   const size = wallItemFootprint(catalogItem);
-  if (wallCellOccupied(cell, item && item.id, catalogItem)) {
+  // The cell is clamped onto the wall grid first, so a piece dropped at the
+  // wall's edge locks flush against it (off the door on the back-left wall)
+  // instead of being refused.
+  const target = {
+    side: cell.side === 'left' ? 'left' : 'right',
+    col: clampWallColumn(cell.side === 'left' ? 'left' : 'right',
+      Math.max(0, Math.min(WALL_COLS - size.w, cell.col)), size.w),
+    row: Math.max(0, Math.min(WALL_ROWS - size.h, cell.row)),
+  };
+  if (wallCellOccupied(target, item && item.id, catalogItem)) {
     toast('That wall area is occupied or too close to the edge');
     return;
   }
@@ -7229,9 +7603,9 @@ function placeSelectedWallItem(cell) {
     if (stored) S.storage = S.storage.filter((entry) => entry.id !== stored.id);
   }
   item.wallMounted = true;
-  item.wallSide = cell.side;
-  item.wallCol = cell.col;
-  item.wallRow = cell.row;
+  item.wallSide = target.side;
+  item.wallCol = target.col;
+  item.wallRow = target.row;
   item.wallW = size.w;
   item.wallH = size.h;
   item.gx = 0;
@@ -7278,11 +7652,18 @@ function placeSelectedFurniture(gx, gy) {
   let item = placed.find((entry) => entry.id === selectedDecorId);
   const storedItem = selectedDecorId.startsWith('stored:')
     ? S.storage.find((entry) => entry.id === selectedDecorId.slice(7)) : null;
-  if (catalogItem && catalogItem.id.startsWith('hobby-computer-')) {
-    const rotation = item ? item.rotation || 0 : storedItem ? storedItem.rotation || 0 : 0;
-    const size = furnitureFootprint(catalogItem.id, rotation);
-    gx = Math.max(0, Math.min(gx, GRID - size.w));
-    gy = Math.max(0, Math.min(gy, GRID - size.h));
+  // Whichever way the piece is being placed, its cell is clamped inside the
+  // grid at its full footprint, so it locks flush to a border rather than
+  // shrinking or sticking out of the room.
+  const placementId = item ? (item.catalogId || item.id)
+    : selectedDecorId.startsWith('new:') ? selectedDecorId.slice(4)
+      : storedItem ? (storedItem.catalogId || storedItem.id) : null;
+  if (placementId) {
+    const currentRotation = item ? item.rotation || 0 : storedItem ? storedItem.rotation || 0 : 0;
+    const size = bedGridSize(placementId) || furnitureFootprint(placementId, currentRotation);
+    const cell = clampFloorCell(gx, gy, size.w, size.h);
+    gx = cell.col;
+    gy = cell.row;
   }
   if (!item && selectedDecorId.startsWith('stored:')) {
     if (!storedItem) return;
@@ -7367,8 +7748,11 @@ function rotateSelectedFurniture() {
   const catalogId = item.catalogId || item.id;
   const baseSize = bedGridSize(catalogId) || furnitureFootprint(catalogId);
   const size = rotatedFootprint(baseSize, rotation);
-  const gx = item.gx;
-  const gy = item.gy;
+  // The footprint swaps across and deep, so the cell is clamped again straight
+  // away: turning a piece at an edge cannot leave it sticking out of the room.
+  const cell = clampFloorCell(item.gx, item.gy, size.w, size.h);
+  const gx = cell.col;
+  const gy = cell.row;
   const candidate = { ...item, gx, gy, rotation, w: size.w, h: size.h };
   if (!canPlaceFurniture(candidate, gx, gy, item.id)) {
     toast('There is not enough room to rotate this furniture here');
@@ -7387,15 +7771,17 @@ function rotateSelectedFurniture() {
 }
 
 function drawWallGrid() {
+  if (!SHOW_WALL_GRIDS) return;
   const metrics = wallGridMetrics();
   if (!(metrics.cellHeight > 0)) return;
   ctx.save();
-  ctx.fillStyle = 'rgba(245, 239, 235, 0.05)';
-  ctx.strokeStyle = 'rgba(114, 85, 143, 0.30)';
   ctx.lineWidth = 1;
   ['left', 'right'].forEach((side) => {
-    for (let column = 0; column < GRID; column++) {
-      for (let row = 0; row < metrics.rows; row++) {
+    for (let column = 0; column < WALL_COLS; column++) {
+      for (let row = 0; row < WALL_ROWS; row++) {
+        const blocked = wallCellInDoorway({ side, col: column }, { w: 1, h: 1 });
+        ctx.fillStyle = blocked ? 'rgba(190, 70, 70, 0.20)' : 'rgba(245, 239, 235, 0.05)';
+        ctx.strokeStyle = blocked ? 'rgba(160, 55, 55, 0.55)' : 'rgba(114, 85, 143, 0.30)';
         const points = wallCellPoints(side, column, row, metrics);
         ctx.beginPath();
         ctx.moveTo(points[0].x, points[0].y);
@@ -11232,12 +11618,112 @@ if (typeof ResizeObserver !== 'undefined') {
 }
 
 function xAt(gx, gy) {
-  if (geo.cal) return geo.W * (geo.cal.tx + (gx - gy) * geo.cal.htw);
-  return geo.W / 2 + (gx - gy) * geo.tw / 2;
+  if (geo.cal) return gridToScreen(gx, gy, false).x;
+  return Math.round(geo.W / 2 + (gx - gy) * geo.tw / 2);
 }
 function yAt(gx, gy) {
-  if (geo.cal) return geo.H * (geo.cal.ty + (gx + gy) * geo.cal.hth);
-  return geo.oy + (gx + gy) * geo.th / 2;
+  if (geo.cal) return gridToScreen(gx, gy, false).y;
+  return Math.round(geo.oy + (gx + gy) * geo.th / 2);
+}
+
+/* ---------------- the floor's four corners, and the grid over them ----------------
+   The floor is one quad. A grid point is found by interpolating across it from the
+   back corner: u takes it across towards the right corner, v down towards the left
+   one, and the front corner catches the two of them at once (bilinear). Every point
+   is rounded, so a sprite lands on the whole pixel it belongs to rather than on half
+   of one. */
+
+function gridToScreen(col, row, snap = true) {
+  const u = col / GRID_COLS, v = row / GRID_ROWS;
+  const corners = FLOOR_CORNERS;
+  const width = geo ? geo.W : 1, height = geo ? geo.H : 1;
+  const x = (1 - u) * (1 - v) * corners.top.x + u * (1 - v) * corners.right.x +
+    (1 - u) * v * corners.left.x + u * v * corners.bottom.x;
+  const y = (1 - u) * (1 - v) * corners.top.y + u * (1 - v) * corners.right.y +
+    (1 - u) * v * corners.left.y + u * v * corners.bottom.y;
+  return snap
+    ? { x: Math.round(x * width), y: Math.round(y * height) }
+    : { x: x * width, y: y * height };
+}
+
+// The same interpolation read backwards: which point of the floor a pixel is on.
+// The pixel is first placed by the parallelogram the corners nearly make, and is
+// then settled against the true mapping twice, so a tap is never off by a tile.
+function floorPoint(px, py) {
+  const corners = FLOOR_CORNERS;
+  const width = geo ? geo.W : 1, height = geo ? geo.H : 1;
+  const x = px / width, y = py / height;
+  // The step from the back corner to the right one, and down to the left one.
+  const acrossX = corners.right.x - corners.top.x;
+  const acrossY = corners.right.y - corners.top.y;
+  const downX = corners.left.x - corners.top.x;
+  const downY = corners.left.y - corners.top.y;
+  const det = acrossX * downY - downX * acrossY;
+  let u = 0, v = 0;
+  if (Math.abs(det) > 1e-9) {
+    const ex = x - corners.top.x, ey = y - corners.top.y;
+    u = (ex * downY - downX * ey) / det;
+    v = (acrossX * ey - ex * acrossY) / det;
+  }
+  for (let pass = 0; pass < 2; pass += 1) {
+    const at = gridToScreen(u * GRID_COLS, v * GRID_ROWS, false);
+    const stepU = Math.max(0.001, 1 / (GRID_COLS * 64));
+    const stepV = Math.max(0.001, 1 / (GRID_ROWS * 64));
+    const alongU = gridToScreen((u + stepU) * GRID_COLS, v * GRID_ROWS, false);
+    const alongV = gridToScreen(u * GRID_COLS, (v + stepV) * GRID_ROWS, false);
+    const ux = (alongU.x - at.x) / (stepU * width), uy = (alongU.y - at.y) / (stepU * height);
+    const vx = (alongV.x - at.x) / (stepV * width), vy = (alongV.y - at.y) / (stepV * height);
+    const ex = x - at.x / width, ey = y - at.y / height;
+    const jacobian = ux * vy - vx * uy;
+    if (Math.abs(jacobian) < 1e-9) break;
+    u = Math.max(0, Math.min(1, u + (ex * vy - vx * ey) / jacobian));
+    v = Math.max(0, Math.min(1, v + (ux * ey - ex * uy) / jacobian));
+  }
+  return { col: u * GRID_COLS, row: v * GRID_ROWS };
+}
+
+// A tap or a drag snaps to the nearest whole cell, and a piece's own tile
+// footprint is kept inside the room so nothing clips past the walls.
+function screenToGrid(px, py, footprint) {
+  const point = floorPoint(px, py);
+  const spanW = Math.max(1, Math.round(footprint && footprint.w ? footprint.w : 1));
+  const spanH = Math.max(1, Math.round(footprint && footprint.h ? footprint.h : 1));
+  return {
+    col: Math.max(0, Math.min(GRID_COLS - spanW, Math.round(point.col))),
+    row: Math.max(0, Math.min(GRID_ROWS - spanH, Math.round(point.row))),
+  };
+}
+
+// The floor's four corners in pixels, for the floor layer's clip and the grid.
+function floorCornerPoints() {
+  return [
+    gridToScreen(0, 0),
+    gridToScreen(GRID_COLS, 0),
+    gridToScreen(GRID_COLS, GRID_ROWS),
+    gridToScreen(0, GRID_ROWS),
+  ];
+}
+
+// The eight-by-eight tile lines, drawn over the floor layer while the grid is
+// being checked, so the corners can be seen to line up with the room's own edges.
+function drawFloorGrid() {
+  if (!SHOW_FLOOR_GRID) return;
+  ctx.save();
+  ctx.strokeStyle = 'rgba(43, 27, 61, 0.32)';
+  ctx.lineWidth = 1;
+  for (let index = 0; index <= GRID; index += 1) {
+    const across = [gridToScreen(index, 0), gridToScreen(index, GRID_ROWS)];
+    const down = [gridToScreen(0, index), gridToScreen(GRID_COLS, index)];
+    ctx.beginPath();
+    ctx.moveTo(across[0].x + 0.5, across[0].y + 0.5);
+    ctx.lineTo(across[1].x + 0.5, across[1].y + 0.5);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(down[0].x + 0.5, down[0].y + 0.5);
+    ctx.lineTo(down[1].x + 0.5, down[1].y + 0.5);
+    ctx.stroke();
+  }
+  ctx.restore();
 }
 
 function isWalkableRug(item) {
@@ -11553,14 +12039,36 @@ function drawRoomSurfaceArt(image) {
   ctx.drawImage(image, 0, geo.H - drawH, drawW, drawH);
 }
 
+// The floor covering is clipped to the floor's own four corners, so its texture
+// reaches the room's edges exactly: nothing bleeds past the baseboards, and the
+// wall layer is free to sit on top of it without a white sliver.
+function drawFloorTexture(image) {
+  const corners = floorCornerPoints();
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(corners[0].x, corners[0].y);
+  for (let index = 1; index < corners.length; index += 1) {
+    ctx.lineTo(corners[index].x, corners[index].y);
+  }
+  ctx.closePath();
+  ctx.clip();
+  drawRoomSurfaceArt(image);
+  ctx.restore();
+}
+
 function drawRoomSurfaceLayers() {
   const wallId = S && ROOM_WALL_IDS.includes(S.roomWallId) ? S.roomWallId : ROOM_DEFAULT_WALL_ID;
   const floorId = S && ROOM_FLOOR_IDS.includes(S.roomFloorId) ? S.roomFloorId : ROOM_DEFAULT_FLOOR_ID;
   // Ask for the applied pair; the room paints again once each one is cut.
   loadRoomSurface(floorId);
   loadRoomSurface(wallId);
+  // Layer 1: the floor texture, clipped to the four corners. The debug grid
+  // sits on it behind the walls. Layer 2: the wall, whose baseboard and front
+  // trim then cover the floor's edge. Layer 3 is the furniture, drawn above
+  // both and depth-sorted so a piece in front hides one behind it.
   const floor = ASSETS[floorId];
-  if (floor) drawRoomSurfaceArt(floor);
+  if (floor) drawFloorTexture(floor);
+  drawFloorGrid();
   const wall = ASSETS[wallId];
   if (wall) drawRoomSurfaceArt(wall);
 }
@@ -11629,7 +12137,12 @@ function drawRoom() {
     }
   }
 
-  if (currentScreen === 'decorate') drawDecorGrid();
+  if (currentScreen === 'decorate') {
+    drawDecorGrid();
+    // The cells a drag is over are tinted green or red on top of the grid, so a
+    // piece dragged to a border can be seen locking flush against it.
+    drawDragFootprint();
+  }
 
   // Render the furniture over the floor grid so selected spaces stay aligned
   // with the object footprint instead of drawing across the furniture art.
@@ -11686,71 +12199,64 @@ function wallQuad(g1x, g1y, g2x, g2y, color) {
 }
 
 function drawWallMountedItem(it, depth) {
-  const metrics = wallGridMetrics();
   const size = wallItemFootprint(it);
-  const points = wallFootprintPoints(it.wallSide, it.wallCol, it.wallRow, size.w, size.h, metrics);
-  const xs = points.map((point) => point.x);
-  const ys = points.map((point) => point.y);
-  const centerX = xs.reduce((sum, value) => sum + value, 0) / points.length;
-  const centerY = ys.reduce((sum, value) => sum + value, 0) / points.length;
-  const boundsW = Math.max(...xs) - Math.min(...xs);
-  const boundsH = Math.max(...ys) - Math.min(...ys);
+  const side = it.wallSide === 'left' ? 'left' : 'right';
   const catalogId = it.catalogId || it.id;
   const catalogItem = shopItemById(catalogId);
-  const isFullLengthMirror = catalogId === 'hobby-full-length-mirror';
-  const targetW = isFullLengthMirror ? boundsW * 0.92 : Math.min(geo.tw * 0.48 * size.w, boundsW * 0.76);
-  const targetH = isFullLengthMirror ? boundsH * 0.92 : Math.min(metrics.cellHeight * 0.78 * size.h, boundsH * 0.68);
+  // The cells the piece hangs over and the middle of them: its width is the one
+  // the wall grid gives those cells, its picture keeps its own proportions, and
+  // it is centred over them.
+  const left = wallGridToScreen(side, it.wallCol, it.wallRow).x;
+  const right = wallGridToScreen(side, it.wallCol + size.w, it.wallRow).x;
+  const middle = wallGridToScreen(side, it.wallCol + size.w / 2, it.wallRow + size.h / 2);
   const art = catalogItem && catalogItem.batch
     ? furnitureAngleArt(catalogId, it.rotation || 0, ASSETS[catalogId])
     : ASSETS[catalogId];
+  const crop = (art && furnitureSpriteMetrics(art)) || {
+    cropX: 0, cropY: 0, cropW: art ? art.width : 1, cropH: art ? art.height : 1, anchorX: 0.5,
+  };
+  const targetW = Math.max(1, Math.round(right - left));
+  const targetH = Math.max(1, Math.round(targetW * crop.cropH / crop.cropW));
+  const drawX = Math.round(middle.x - targetW / 2);
+  const drawY = Math.round(middle.y - targetH / 2);
   ctx.save();
-  if (catalogItem && catalogItem.batch) ctx.imageSmoothingEnabled = false;
+  ctx.imageSmoothingEnabled = false;
   if (art) {
-    ctx.translate(centerX, centerY);
-    if (isWallClockItem(it) && (it.rotation || 0) % 2) ctx.scale(-1, 1);
-    if (catalogItem && catalogItem.batch && !isFullLengthMirror) {
-      const place = batchPlacementBounds(art) || { x: 0, y: 0, width: art.width, height: art.height };
-      const scale = Math.min(targetW / place.width, targetH / place.height);
-      const fullW = art.width * scale;
-      const fullH = art.height * scale;
-      ctx.drawImage(art, -(place.x + place.width / 2) * scale, -(place.y + place.height / 2) * scale, fullW, fullH);
+    if (isWallClockItem(it) && (it.rotation || 0) % 2) {
+      ctx.translate(drawX + targetW, drawY);
+      ctx.scale(-1, 1);
+      ctx.drawImage(art, crop.cropX, crop.cropY, crop.cropW, crop.cropH, 0, 0, targetW, targetH);
     } else {
-      const renderBounds = isFullLengthMirror ? storageThumbnailBounds(art) : null;
-      const sourceX = renderBounds ? renderBounds.x : 0;
-      const sourceY = renderBounds ? renderBounds.y : 0;
-      const sourceW = renderBounds ? renderBounds.width : art.width;
-      const sourceH = renderBounds ? renderBounds.height : art.height;
-      const scale = Math.min(targetW / sourceW, targetH / sourceH);
-      const drawW = sourceW * scale, drawH = sourceH * scale;
-      ctx.drawImage(art, sourceX, sourceY, sourceW, sourceH, -drawW / 2, -drawH / 2, drawW, drawH);
+      ctx.drawImage(art, crop.cropX, crop.cropY, crop.cropW, crop.cropH, drawX, drawY, targetW, targetH);
     }
   } else {
     ctx.fillStyle = '#f7d7e7';
-    ctx.fillRect(centerX - targetW / 2, centerY - targetH / 2, targetW, targetH);
+    ctx.fillRect(drawX, drawY, targetW, targetH);
     ctx.fillStyle = '#6a5a7a';
     ctx.font = Math.max(9, geo.tw * 0.2) + 'px monospace';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(catalogItem ? catalogItem.icon : '◷', centerX, centerY);
+    ctx.fillText(catalogItem ? catalogItem.icon : '◷', middle.x, middle.y);
   }
   ctx.restore();
-  HIT.push({
-    x: Math.min(...xs), y: Math.min(...ys),
-    w: Math.max(...xs) - Math.min(...xs), h: Math.max(...ys) - Math.min(...ys),
-    depth, id: it.id,
-  });
+  HIT.push({ x: drawX, y: drawY, w: targetW, h: targetH, depth, id: it.id });
 }
 
 function clipFloorFurnitureToRoom(ctx) {
-  const metrics = wallGridMetrics();
-  const cornerHeight = metrics.wallHeight * (1 - metrics.wallTaper);
+  // The room's own silhouette: the whole band above the walls down the outer
+  // edges, then the floor round to the left corner. The walls' tops alone would
+  // be too low a ceiling, so a tall piece (a wardrobe, a canopy bed) would lose
+  // its top where it rises past them.
+  const leftTop = wallGridToScreen('left', 0, 0);
+  const rightTop = wallGridToScreen('right', WALL_COLS, 0);
   const points = [
-    { x: xAt(0, 0), y: yAt(0, 0) - metrics.wallHeight },
-    { x: xAt(0, GRID), y: yAt(0, GRID) - cornerHeight },
-    { x: xAt(0, GRID), y: yAt(0, GRID) },
-    { x: xAt(GRID, GRID), y: yAt(GRID, GRID) },
+    { x: leftTop.x, y: 0 },
+    { x: rightTop.x, y: 0 },
+    rightTop,
     { x: xAt(GRID, 0), y: yAt(GRID, 0) },
-    { x: xAt(GRID, 0), y: yAt(GRID, 0) - cornerHeight },
+    { x: xAt(GRID, GRID), y: yAt(GRID, GRID) },
+    { x: xAt(0, GRID), y: yAt(0, GRID) },
+    leftTop,
   ];
   ctx.beginPath();
   ctx.moveTo(points[0].x, points[0].y);
@@ -11858,34 +12364,6 @@ function furnitureAngleArt(catalogId, rotation, fallbackArt) {
   return angleId && ASSETS[angleId] ? ASSETS[angleId] : fallbackArt;
 }
 
-// Batch furniture is scaled from the width of its base, the same width the
-// same kind of piece already uses, and the top of the picture is left to
-// rise. One scale for both axes, nearest-neighbour, so nothing is squashed
-// or blurred. The opaque bottom sits on the near edge of the footprint.
-function drawBatchFloorPiece(it, catalogArt, catalogItem, ax, ayB, depth, rotation) {
-  const spec = catalogItem.floorDraw;
-  const bounds = batchPlacementBounds(catalogArt) || {
-    x: 0, y: 0, width: catalogArt.width, height: catalogArt.height,
-  };
-  const maxW = Math.max(1, Number(spec.maxWTw) || 1) * geo.tw;
-  const maxH = Math.max(1, Number(spec.maxHTw) || 1) * geo.tw;
-  const scale = Math.min(maxW / bounds.width, maxH / bounds.height);
-  const fullW = catalogArt.width * scale;
-  const fullH = catalogArt.height * scale;
-  const opaqueCenterX = (bounds.x + bounds.width / 2) * scale;
-  const opaqueBottom = (bounds.y + bounds.height) * scale;
-  const drawW = bounds.width * scale;
-  const drawH = bounds.height * scale;
-  ctx.save();
-  ctx.imageSmoothingEnabled = false;
-  clipFloorFurnitureToRoom(ctx);
-  ctx.translate(ax, ayB);
-  if (rotation % 2) ctx.scale(-1, 1);
-  ctx.drawImage(catalogArt, -opaqueCenterX, -opaqueBottom, fullW, fullH);
-  ctx.restore();
-  HIT.push({ x: ax - drawW / 2, y: ayB - drawH, w: drawW, h: drawH, depth, id: it.id });
-}
-
 function drawItem(it) {
   const rotation = (it.rotation || 0) % 4;
   const depth = roomItemDepth(it);
@@ -11922,66 +12400,9 @@ function drawItem(it) {
         : furnitureAngleArt(it.catalogId || it.id, rotation, ASSETS[it.catalogId]))
       : null;
     if (catalogArt) {
-      if (catalogItem && catalogItem.floorDraw) {
-        drawBatchFloorPiece(it, catalogArt, catalogItem, ax, ayB, depth, rotation);
-        return;
-      }
-      const isBed = !!bedGridSize(it);
-      const isMiniWardrobe = it.catalogId.startsWith('basic-wardrobe-small-');
-      const isArmchair = it.catalogId.startsWith('basic-chair-') || it.catalogId.startsWith('rare-armchair-') ||
-        it.catalogId.startsWith('rarefind-armchair-') || it.catalogId === 'angle-armchair';
-      const isRareArmchair = it.catalogId.startsWith('rare-armchair-') || it.catalogId.startsWith('rarefind-armchair-');
-      const isDiningChair = it.catalogId === 'angle-dining-chair';
-      const isCouch = it.catalogId.startsWith('basic-sofa-') || it.catalogId.startsWith('rare-sofa-') ||
-        it.catalogId.startsWith('rarefind-sofa-') || it.catalogId === 'angle-sofa' || it.catalogId.startsWith('angle-sofa-');
-      const isDesk = it.catalogId.startsWith('basic-desk-') || it.catalogId.startsWith('hobby-computer-') ||
-        it.catalogId.startsWith('hobby-drafting-table-');
-      const isDresser = it.catalogId.startsWith('basic-dresser-') || it.catalogId.startsWith('rarefind-dresser-');
-      const isFridge = it.catalogId.startsWith('basic-fridge-') || it.catalogId.startsWith('rare-fridge-') || it.catalogId.startsWith('angle-fridge-');
-      const isOven = it.catalogId.startsWith('basic-oven-') || it.catalogId.startsWith('rare-oven-') || it.catalogId.startsWith('angle-oven-');
-      const isSink = it.catalogId.startsWith('angle-sink-');
-      const isCounter = it.catalogId.startsWith('angle-counter-');
-      const isTreadmill = it.catalogId.startsWith('hobby-treadmill-');
-      const isEasel = it.catalogId.startsWith('hobby-easel-');
-      const isDiningTable = ['angle-table-mint', 'angle-table-peach'].includes(it.catalogId);
-      const isSewingDesk = it.catalogId === 'hobby-sewing' || it.catalogId.startsWith('hobby-sewing-');
-      const isStandingClock = it.catalogId.startsWith('rare-standing-clock-');
-      const isDumbbells = it.catalogId === 'hobby-dumbbells';
-      const isYogaMat = it.catalogId === 'hobby-yoga-mat';
-      const isAppliance = isFridge || isOven;
-      const isPetBowl = it.catalogId.startsWith('pet-bowl');
-      const isPetScratcher = it.catalogId === 'pet-scratcher';
-      const footprintW = (floorFootprint.w + floorFootprint.h) * geo.tw * 0.4875;
-      const maxW = isCouch ? geo.tw * 2.1 : (isBed || isCounter || isTreadmill) ? footprintW : Math.min(footprintW * (isDumbbells ? 1 : 1.25),
-        isDumbbells ? geo.tw : isMiniWardrobe ? geo.tw * 0.975 : isArmchair || isDiningChair ? geo.tw * 1.475 :
-          isDesk ? geo.tw * 2.15 : isDresser ? geo.tw * 1.65 : isOven ? footprintW : isAppliance ? geo.tw * 1.225 : footprintW * 1.25);
-      const maxH = (isCouch ? 2.0 : isDiningChair ? 1.5 : isDesk || isDresser || isAppliance || isRareArmchair ? 2.1 : isStandingClock ? 2.4 : Math.max(1.68, (floorFootprint.w + floorFootprint.h) * 0.62)) * geo.tw;
-      const renderBounds = it.catalogId.startsWith('hobby-computer-') ? storageThumbnailBounds(catalogArt) : null;
-      const sourceX = renderBounds ? renderBounds.x : 0;
-      const sourceY = renderBounds ? renderBounds.y : 0;
-      const sourceW = renderBounds ? renderBounds.width : catalogArt.width;
-      const sourceH = renderBounds ? renderBounds.height : catalogArt.height;
-      // Kitchen pieces keep their own proportions and never draw wider than the
-      // floor squares they stand on, so a counter run sits edge to edge instead
-      // of the pieces overlapping each other.
-      const kitchenSurface = isCounter || isSink || isOven;
-      const kitchenSurfaceHeight = isCounter
-        ? KITCHEN_COUNTER_HEIGHT * geo.tw
-        : KITCHEN_FIXTURE_HEIGHT * geo.tw;
-      const scale = kitchenSurface
-        ? Math.min(kitchenSurfaceHeight / sourceH, footprintW / sourceW)
-        : Math.min(maxW / sourceW, maxH / sourceH) *
-          (isYogaMat ? 0.85 : isPetBed(it) ? petBedRenderScale(it) : isPetBowl ? 0.55 : isPetScratcher ? 0.65 : isSewingDesk ? 0.75 : isDesk ? 0.88 : isEasel ? 0.88 : isDiningTable ? 0.7 : 1);
-      const targetW = sourceW * scale;
-      const targetH = sourceH * scale;
-      const bx = ax - targetW / 2, by = ayB - targetH;
-      ctx.save();
-      if (!isCatTower) clipFloorFurnitureToRoom(ctx);
-      ctx.translate(ax, ayB - targetH / 2);
-      if (rotation % 2) ctx.scale(-1, 1);
-      ctx.drawImage(catalogArt, sourceX, sourceY, sourceW, sourceH, -targetW / 2, -targetH / 2, targetW, targetH);
-      ctx.restore();
-      HIT.push({ x: bx, y: by, w: targetW, h: targetH, depth, id: it.id });
+      // The piece is drawn across the cells it stands on, anchored by its own
+      // bottom-front corner, with its padding trimmed away first.
+      drawTiledFloorPiece(ctx, it, catalogArt, depth, rotation);
       return;
     }
     if (isWalkableRug(it)) {
@@ -11994,7 +12415,6 @@ function drawItem(it) {
       ];
       const xs = points.map((point) => point.x), ys = points.map((point) => point.y);
       ctx.save();
-      clipFloorFurnitureToRoom(ctx);
       ctx.beginPath();
       ctx.moveTo(points[0].x, points[0].y);
       for (let i = 1; i < points.length; i++) ctx.lineTo(points[i].x, points[i].y);
@@ -12033,7 +12453,6 @@ function drawItem(it) {
       const color = catalogItem && catalogItem.category === 'pets' ? '#b9dfc9' :
         catalogItem && catalogItem.rarity === 'Unique' ? '#d4c1ed' : '#f2bfd3';
       ctx.save();
-      clipFloorFurnitureToRoom(ctx);
       ctx.translate(ax, ayB - itemH / 2);
       ctx.fillStyle = 'rgba(110, 80, 120, 0.16)';
       ctx.fillRect(-itemW / 2 + 2, -itemH / 2 + 3, itemW, itemH);
@@ -12062,34 +12481,13 @@ function drawItem(it) {
   const dim = SPRDIM[it.sprite];
   const art = furnitureAngleArt(it.catalogId || it.id, rotation, ASSETS[it.sprite]);
   if (art) {
-    const footprintW = (it.w + it.h) * geo.tw * 0.4875;
-    let targetW, targetH;
-    if (it.sprite === 'bed') {
-      targetW = footprintW;
-      targetH = targetW * art.height / art.width;
-    } else if (it.sprite === 'fridge') {
-      targetH = 2.1 * geo.tw;
-      targetW = Math.min(targetH * art.width / art.height, footprintW);
-      targetH = targetW * art.height / art.width;
-    } else {
-      targetW = footprintW;
-      targetH = targetW * art.height / art.width;
-    }
-    const bx = ax - targetW / 2, by = ayB - targetH;
-    ctx.save();
-    clipFloorFurnitureToRoom(ctx);
-    ctx.translate(ax, ayB - targetH / 2);
-    if (rotation % 2) ctx.scale(-1, 1);
-    ctx.drawImage(art, -targetW / 2, -targetH / 2, targetW, targetH);
-    ctx.restore();
-    HIT.push({ x: bx, y: by, w: targetW, h: targetH, depth, id: it.id });
+    drawTiledFloorPiece(ctx, it, art, depth, rotation);
     return;
   }
 
   const sw = dim[0] * u, sh = dim[1] * u;
   const bx = ax - sw / 2, by = ayB - sh;
   ctx.save();
-  clipFloorFurnitureToRoom(ctx);
   if (rotation % 2) {
     ctx.translate(ax, ayB - sh / 2);
     ctx.scale(-1, 1);
@@ -12577,17 +12975,22 @@ function beginDecorDrag(e) {
   if (!item) return;
   selectedDecorId = item.id;
   const wall = isWallMountedItem(item);
-  const cell = wall ? wallCellAt(point.x, point.y) : floorCellAt(point.x, point.y);
+  // The grab is read as the cell under the finger, clamped onto the grid, so a
+  // tall piece picked up by its top still keeps its own corner in the drag.
+  const grab = wall
+    ? (wallCellAt(point.x, point.y) || wallCellFromPoint(point.x, point.y, item.wallSide === 'left' ? 'left' : 'right'))
+    : screenToGrid(point.x, point.y, { w: 1, h: 1 });
   decorDrag = {
     pointerId: e.pointerId,
     itemId: item.id,
     wall,
-    offsetX: cell ? (wall ? cell.col - item.wallCol : cell.gx - item.gx) : 0,
-    offsetY: cell ? (wall ? cell.row - item.wallRow : cell.gy - item.gy) : 0,
+    offsetX: wall ? grab.col - item.wallCol : grab.col - item.gx,
+    offsetY: wall ? grab.row - item.wallRow : grab.row - item.gy,
     startX: point.x,
     startY: point.y,
     moved: false,
     changed: false,
+    cell: null,
   };
   if (typeof cv.setPointerCapture === 'function') cv.setPointerCapture(e.pointerId);
   renderDecorPanel();
@@ -12607,28 +13010,43 @@ function moveDecorDrag(e) {
   const item = getRoomItems().find((entry) => entry.id === decorDrag.itemId);
   if (!item) return;
   if (decorDrag.wall) {
-    const cell = wallCellAt(point.x, point.y);
-    if (!cell) return;
-    const target = { side: cell.side, col: cell.col - decorDrag.offsetX, row: cell.row - decorDrag.offsetY };
+    const size = wallItemFootprint(item);
+    const hitCell = wallCellAt(point.x, point.y);
+    const side = hitCell ? hitCell.side : (item.wallSide === 'left' ? 'left' : 'right');
+    const raw = hitCell && hitCell.side === side
+      ? hitCell
+      : wallCellFromPoint(point.x, point.y, side);
+    // Clamped onto the wall's own cells, so the piece keeps its size and its
+    // length and stops flush against the wall's border (and off the door).
+    const col = clampWallColumn(side,
+      Math.max(0, Math.min(WALL_COLS - size.w, raw.col - decorDrag.offsetX)), size.w);
+    const row = Math.max(0, Math.min(WALL_ROWS - size.h, raw.row - decorDrag.offsetY));
+    const target = { side, col, row };
     const catalogItem = shopItemById(item.catalogId || item.id);
-    if (!catalogItem || wallCellOccupied(target, item.id, item)) return;
-    if (item.wallSide === target.side && item.wallCol === target.col && item.wallRow === target.row) return;
-    item.wallSide = target.side;
-    item.wallCol = target.col;
-    item.wallRow = target.row;
-    decorDrag.changed = true;
+    const valid = !!catalogItem && !wallCellOccupied(target, item.id, item);
+    decorDrag.cell = { side, col, row, w: size.w, h: size.h, wall: true, valid };
+    if (valid && (item.wallSide !== side || item.wallCol !== col || item.wallRow !== row)) {
+      item.wallSide = side;
+      item.wallCol = col;
+      item.wallRow = row;
+      decorDrag.changed = true;
+    }
     drawRoom();
     return;
   }
-  const cell = floorCellAt(point.x, point.y);
-  if (!cell) return;
-  const gx = cell.gx - decorDrag.offsetX;
-  const gy = cell.gy - decorDrag.offsetY;
-  if (item.gx === gx && item.gy === gy) return;
-  if (!canPlaceFurniture(item, gx, gy, item.id)) return;
-  item.gx = gx;
-  item.gy = gy;
-  decorDrag.changed = true;
+  const footprint = furnitureFloorFootprint(item);
+  const raw = screenToGrid(point.x, point.y, { w: 1, h: 1 });
+  // Clamped to the grid at the piece's full footprint: dragged past a border it
+  // locks flush against it rather than shrinking or sticking out.
+  const cell = clampFloorCell(raw.col - decorDrag.offsetX, raw.row - decorDrag.offsetY,
+    footprint.w, footprint.h);
+  const valid = canPlaceFurniture(item, cell.col, cell.row, item.id);
+  decorDrag.cell = { col: cell.col, row: cell.row, w: footprint.w, h: footprint.h, valid };
+  if (valid && (item.gx !== cell.col || item.gy !== cell.row)) {
+    item.gx = cell.col;
+    item.gy = cell.row;
+    decorDrag.changed = true;
+  }
   drawRoom();
 }
 

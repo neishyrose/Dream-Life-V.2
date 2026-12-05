@@ -1,0 +1,185 @@
+/* ---------- the console's two screens on one pixel grid ----------
+   The purple shell, its keychain and its hardware keys are photographed
+   plastic, so they stay smooth. Everything inside the two LCD screens (the
+   header above and the screen below) is drawn on one shared grid: the screen is
+   180 virtual pixels across, and --px (one virtual pixel, set from the screen
+   width in pixel.js) is a whole number of device pixels. Every border, bar and
+   letter inside the screens is an exact multiple of that unit, so nothing lands
+   on half a pixel and nothing shimmers while the screen scrolls.
+
+   One dark outline colour is used for every screen control, and a raised edge
+   is one flat step of the grid rather than a soft shadow. */
+
+:root {
+  /* One virtual pixel. pixel.js writes the exact whole number. */
+  --px: 2px;
+  /* The shared width of both screens, in virtual pixels. */
+  --px-screen: 180;
+  /* The one outline every control in the screens wears. */
+  --px-outline: #2b1b3d;
+  /* Paper, ink and the flat shade of a raised edge. */
+  --px-paper: #f5efeb;
+  --px-ink: #3d1e28;
+  --px-edge: #b49cca;
+  /* The stat bars' flat fills. */
+  --px-energy: #b798e8;
+  --px-xp: #eaa9c5;
+  --px-mood: #9ed3b2;
+}
+
+/* Not a single picture inside the screens is smoothed: it is pixel art, so it is
+   drawn with hard, square pixels whatever the display scale. */
+#console-header-slot img,
+#console-header-slot canvas,
+#console-screen img,
+#console-screen canvas,
+#console-jar-tray img,
+#console-jar-tray canvas {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  -webkit-font-smoothing: none;
+  font-smooth: never;
+}
+
+/* Every fill inside the screens is flat: no gradient, no glass, no soft glow. */
+#console-header-slot,
+#console-header-slot *,
+#console-screen,
+#console-screen *,
+#console-jar-tray,
+#console-jar-tray * {
+  background-image: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  text-shadow: none !important;
+  filter: none !important;
+  border-radius: 0 !important;
+}
+
+/* Type inside the screens is a bitmap font at an exact multiple of the unit:
+   eight virtual pixels for a line of text, sixteen for a heading. It is never
+   antialiased, so a letter has whole, square pixels. */
+#console-header-slot,
+#console-screen,
+#console-jar-tray {
+  font-family: 'PixeloidSans', 'Pixelbasel', sans-serif;
+  font-smooth: never;
+  -webkit-font-smoothing: none;
+  letter-spacing: 0;
+}
+#topbar,
+#topbar #uname,
+#topbar #ujob,
+#topbar .lbl,
+#topbar .energylbl,
+#topbar .walletbox,
+#topbar #energyval,
+#topbar #playerxplabel {
+  font-size: calc(var(--px) * 4);
+  line-height: calc(var(--px) * 6);
+  letter-spacing: 0;
+}
+#topbar #uname {
+  font-size: calc(var(--px) * 6);
+  line-height: calc(var(--px) * 8);
+}
+
+/* The room's two arrows, and every key punched on the screen, wear the same
+   one-step stepped border and a flat fill, and press down by exactly one whole
+   pixel rather than shrinking into a soft shadow. */
+.room-floor-control,
+#console-screen button,
+#console-screen .primary,
+#console-screen .screen-tab,
+#console-screen .shop-category,
+#console-screen .clothing-subcat,
+#console-screen .decor-choice,
+#console-screen .task-category,
+#console-screen .storage-choice {
+  border-width: var(--px) !important;
+  border-style: solid !important;
+  border-color: var(--px-outline) !important;
+  background-image: none !important;
+  box-shadow: var(--px) var(--px) 0 0 var(--px-edge) !important;
+  font-size: calc(var(--px) * 4) !important;
+  line-height: calc(var(--px) * 5);
+  padding: calc(var(--px) * 2) calc(var(--px) * 3) !important;
+}
+#console-screen button:active:not(:disabled),
+.room-floor-control:active:not(:disabled) {
+  transform: translate(var(--px), var(--px));
+  box-shadow: none !important;
+}
+.room-floor-control {
+  background: var(--px-paper) !important;
+  color: var(--px-ink) !important;
+  font-size: calc(var(--px) * 5) !important;
+}
+
+/* The energy and XP bars are flat fills in a hard box, not a rounded pill:
+   the fill is a plain colour with a stepped edge, so the bar never glows. */
+.energybar,
+#playerxpbar,
+.moodbar,
+#needs .need-jar,
+#needs .mood-jar {
+  border-radius: 0 !important;
+  border: var(--px) solid var(--px-outline) !important;
+  background: var(--px-paper) !important;
+  box-shadow: none !important;
+  overflow: hidden;
+}
+#energyfill,
+#playerxpfill {
+  border-radius: 0 !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
+#energyfill { background-color: var(--px-energy) !important; }
+#playerxpfill { background-color: var(--px-xp) !important; }
+
+/* The "↑ 500" badge at the foot of the room, and the coin and XP figures
+   beside it, sit on the grid rather than on a soft pill. */
+.walletbox,
+#energyval,
+#playerxplabel {
+  border-radius: 0 !important;
+  border: var(--px) solid var(--px-outline) !important;
+  background: var(--px-paper) !important;
+  box-shadow: none !important;
+  color: var(--px-ink) !important;
+  padding: 0 calc(var(--px) * 2) !important;
+}
+
+/* A card, a form or a panel inside the screens is a flat box with one square
+   outline, so the screens read as one drawing rather than mixed resolution. */
+#console-screen .authcard,
+#console-screen .workcard,
+#console-screen .task-card,
+#console-screen .task-empty,
+#console-screen .shop-card,
+#console-screen .profile-panel,
+#console-screen .shop-art,
+#console-screen .dressup-avatar-frame,
+#console-screen .profile-avatar-frame,
+#console-screen #popup,
+#console-screen input,
+#console-screen textarea {
+  border-radius: 0 !important;
+  border: var(--px) solid var(--px-outline) !important;
+  background-image: none !important;
+  box-shadow: var(--px) var(--px) 0 0 var(--px-edge) !important;
+}
+#console-screen input,
+#console-screen textarea {
+  font-size: calc(var(--px) * 4);
+  padding: calc(var(--px) * 2) calc(var(--px) * 2) !important;
+}
+
+/* The header portrait and the room are pictures, so their canvases are whole
+   grid cells: the backing store is rounded in pixel.js and the bitmap is never
+   smoothed, so a drawn pixel is a square block of the grid. */
+#console-header-slot canvas,
+#console-screen canvas {
+  -ms-interpolation-mode: nearest-neighbor;
+}
