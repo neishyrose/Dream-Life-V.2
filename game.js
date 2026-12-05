@@ -836,7 +836,7 @@ const COLLECTION_CARDS = Array.from({ length: COLLECTION_CARD_COUNT }, (_, index
 // Finishing a card set hands over its prizes (shown in a prize box). A card can
 // carry more than one, so every entry is a list of catalogue ids.
 const COLLECTION_CARD_REWARDS = {
-  1: ['wall-rose-garden-arch', 'floor-green-grass-path', 'charm-mushroom'],
+  1: ['wall-rose-garden-arch', 'floor-green-grass-path'],
   2: ['effect-froggy', 'background-froggy-apartment', 'charm-frog'],
   3: ['background-honey-market', 'charm-bee'],
   4: ['background-pumpkin-farm', 'charm-gardener'],
@@ -884,16 +884,6 @@ const CHAIN_CHARM_SIZE = 0.9;
 // charm with a `level` is earned by reaching that player level; the ones with a
 // `hint` come with an outfit.
 const CHARMS = [
-  {
-    id: 'charm-mushroom',
-    name: 'Mushroom Charm',
-    hint: 'Complete the mushroom outfit to earn it.',
-    art: 'assets/Charms/31_toadstool_mushroom-Photoroom.png',
-    artSize: { w: 320, h: 320 },
-    canvasScale: 1.23223,
-    crop: { x: 85, y: 0, w: 147, h: 211 },
-    anchor: { x: 160, y: 0 },
-  },
   {
     id: 'charm-frog',
     name: 'Frog Charm',
@@ -969,97 +959,43 @@ const CHARMS = [
   },
 ];
 
-// The rest of the chain arrives three at a time as the player levels up. One row
-// per charm, in artwork order: id, name, picture file, that picture's size, the
-// scale it hangs at, the crop its tile shows and the point its link ring hangs
-// from. The level comes from the row's place, so the rows are the unlock order.
+// The rest of the chain arrives as the player levels up. One row per charm, in
+// artwork order: id, name, picture file, that picture's size, the scale it hangs
+// at, the crop its tile shows, the point its link ring hangs from, and the level
+// that earns it. The level is stored on the row so taking a charm out does not
+// move the ones that stay.
 const CHARM_ROWS = [
-  ['charm-scissors', 'Scissors', '01_scissors-Photoroom.png', 320, 320, 0.98113, 112, 0, 129, 265, 137, 0],
-  ['charm-glass-slipper', 'Glass Slipper', '02_glass_slipper-Photoroom.png', 320, 320, 1.06122, 115, 0, 91, 245, 158, 0],
-  ['charm-chocolate-chip-cookie', 'Chocolate Chip Cookie', '03_chocolate_chip_cookie-Photoroom.png', 320, 320, 1.11360, 78, 1, 163, 191, 160, 1],
-  ['charm-dancer-tutu', 'Dancer Tutu', '04_dancer_tutu.png', 320, 320, 0.92000, 63, 1, 200, 250, 160, 1],
-  ['charm-hand-mirror', 'Hand Mirror', '04_hand_mirror-Photoroom.png', 320, 320, 0.87248, 96, 0, 130, 298, 160, 0],
-  ['charm-pink-seashell', 'Pink Seashell', '05_pink_seashell-Photoroom.png', 320, 320, 1.30496, 89, 0, 141, 158, 159, 0],
-  ['charm-glasses', 'Glasses', '06_glasses-Photoroom.png', 320, 320, 1.00000, 96, 0, 102, 260, 160, 0],
-  ['charm-actress-theater-masks', 'Actress Theater Masks', '07_actress_theater_masks.png', 320, 320, 0.88889, 60, 0, 207, 169, 160, 0],
-  ['charm-magnifying-glass', 'Magnifying Glass', '07_magnifying_glass-Photoroom.png', 320, 320, 1.01167, 99, 0, 123, 257, 160, 0],
-  ['charm-old-book', 'Old Book', '08_old_book-Photoroom.png', 320, 320, 0.97455, 129, 1, 146, 216, 160, 1],
-  ['charm-wax-seal-envelope', 'Wax Seal Envelope', '09_wax_seal_envelope-Photoroom.png', 320, 320, 1.00918, 91, 0, 138, 214, 159, 0],
-  ['charm-koala', 'Koala', '10_koala.png', 320, 320, 1.26646, 96, 0, 133, 191, 160, 0],
-  ['charm-pink-hair-bow', 'Pink Hair Bow', '10_pink_hair_bow.png', 320, 320, 1.02793, 72, 0, 179, 185, 160, 0],
-  ['charm-ufo', 'UFO', '10_ufo-Photoroom.png', 320, 320, 1.17197, 78, 0, 157, 137, 160, 0],
-  ['charm-golden-puppy', 'Golden Puppy', '11_golden_puppy-Photoroom.png', 320, 320, 1.45602, 101, 0, 124, 156, 160, 0],
-  ['charm-pink-axolotl', 'Pink Axolotl', '12_pink_axolotl-Photoroom.png', 320, 320, 1.43750, 97, 0, 128, 164, 161, 0],
-  ['charm-spotted-cow', 'Spotted Cow', '13_spotted_cow-Photoroom.png', 320, 320, 1.59245, 103, 1, 114, 139, 160, 1],
-  ['charm-orange-cat', 'Orange Cat', '14_orange_cat-Photoroom.png', 320, 320, 1.57065, 119, 1, 99, 149, 158, 1],
-  ['charm-capybara', 'Capybara', '15_capybara-Photoroom.png', 320, 320, 1.41538, 102, 0, 130, 160, 160, 0],
-  ['charm-white-cloud', 'White Cloud', '16_white_cloud-Photoroom.png', 320, 320, 0.86385, 54, 0, 213, 174, 160, 0],
-  ['charm-blue-crystal', 'Blue Crystal', '17_blue_crystal-Photoroom.png', 320, 320, 1.20370, 98, 0, 114, 216, 160, 0],
-  ['charm-flame', 'Flame', '18_flame-Photoroom.png', 320, 320, 1.24402, 89, 0, 146, 209, 160, 0],
-  ['charm-earth-globe', 'Earth Globe', '19_earth_globe-Photoroom.png', 320, 320, 1.14075, 79, 0, 158, 189, 159, 0],
-  ['charm-ocean-wave', 'Ocean Wave', '20_ocean_wave-Photoroom.png', 320, 320, 1.03760, 72, 1, 174, 201, 159, 1],
-  ['charm-strawberry-donut', 'Strawberry Donut', '21_strawberry_donut-Photoroom.png', 320, 320, 1.20547, 84, 0, 152, 190, 158, 0],
-  ['charm-strawberry-shortcake', 'Strawberry Shortcake', '24_strawberry_shortcake-Photoroom.png', 320, 320, 1.31671, 89, 0, 132, 184, 161, 0],
-  ['charm-ice-cream-cone', 'Ice Cream Cone', '25_ice_cream_cone-Photoroom.png', 320, 320, 0.94545, 107, 0, 113, 275, 160, 0],
-  ['charm-white-bunny', 'White Bunny', '26_white_bunny-Photoroom.png', 320, 320, 1.23810, 102, 0, 119, 210, 160, 0],
-  ['charm-orange-fox', 'Orange Fox', '28_orange_fox-Photoroom.png', 320, 320, 1.31429, 105, 0, 140, 174, 160, 0],
-  ['charm-crescent-moon', 'Crescent Moon', '29_crescent_moon-Photoroom.png', 320, 320, 1.36296, 100, 0, 135, 176, 160, 0],
-  ['charm-pink-camera', 'Pink Camera', '30_pink_camera-Photoroom.png', 320, 320, 1.34956, 88, 0, 135, 144, 159, 0],
-  ['charm-penguin-scarf', 'Penguin Scarf', '33_penguin_scarf-Photoroom.png', 320, 320, 1.18105, 85, 0, 153, 206, 160, 0],
-  ['charm-cherry-blossom', 'Cherry Blossom', '34_cherry_blossom-Photoroom.png', 320, 320, 1.07602, 76, 0, 171, 203, 161, 0],
-  ['charm-sea-turtle', 'Sea Turtle', '35_sea_turtle-Photoroom.png', 320, 320, 1.20370, 87, 0, 149, 216, 160, 0],
-  ['charm-matcha-latte-mug', 'Matcha Latte Mug', '36_matcha_latte_mug-Photoroom.png', 320, 320, 1.06977, 97, 0, 172, 188, 160, 0],
-  ['charm-ukulele', 'Ukulele', '37_ukulele-Photoroom.png', 320, 320, 0.88435, 106, 1, 106, 294, 158, 1],
-  ['charm-purple-butterfly', 'Purple Butterfly', '38_purple_butterfly-Photoroom.png', 320, 320, 0.95337, 63, 0, 193, 156, 160, 0],
-  ['charm-pastel-rainbow', 'Pastel Rainbow', '39_pastel_rainbow-Photoroom.png', 320, 320, 1.02793, 71, 0, 179, 148, 160, 0],
-  ['charm-artist-palette', 'Artist Palette', '41_artist_palette-Photoroom.png', 320, 320, 0.91017, 77, 0, 179, 283, 159, 0],
-  ['charm-dumbbell', 'Dumbbell', '42_pt_dumbbell-Photoroom.png', 320, 320, 0.88136, 104, 0, 112, 295, 160, 0],
-  ['charm-gymnast-leotard', 'Gymnast Leotard', '43_gymnast_leotard-Photoroom.png', 320, 320, 0.88038, 55, 0, 209, 251, 160, 0],
-  ['charm-dancer-ballet-shoes', 'Dancer Ballet Shoes', '44_dancer_ballet_shoes-Photoroom.png', 320, 320, 0.99237, 92, 0, 143, 262, 160, 0],
-  ['charm-musician-treble-clef', 'Musician Treble Clef', '45_musician_treble_clef-Photoroom.png', 320, 320, 0.82540, 98, 0, 105, 315, 160, 0],
-  ['charm-author-quill-inkwell', 'Author Quill Inkwell', '46_author_quill_inkwell-Photoroom.png', 320, 320, 0.82278, 99, 0, 97, 316, 160, 0],
-  ['charm-fashion-designer-mannequin', 'Fashion Designer Mannequin', '48_fashion_designer_mannequin-Photoroom.png', 320, 320, 0.82540, 115, 0, 95, 315, 160, 0],
-  ['charm-chef-hat', 'Chef Hat', '49_chef_hat-Photoroom.png', 320, 320, 0.90196, 59, 0, 204, 226, 160, 0],
-  ['charm-pop-star-microphone', 'Pop Star Microphone', '50_pop_star_microphone-Photoroom.png', 320, 320, 0.92527, 111, 0, 102, 281, 160, 0],
-  ['charm-veterinarian-stethoscope', 'Veterinarian Stethoscope', '51_veterinarian_stethoscope-Photoroom.png', 320, 320, 0.89347, 84, 0, 162, 291, 160, 0],
-  ['charm-kettlebell', 'Kettlebell', '53_pt_kettlebell-Photoroom.png', 320, 320, 1.06122, 96, 0, 130, 245, 159, 0],
-  ['charm-gymnast-medal', 'Gymnast Medal', '54_gymnast_medal-Photoroom.png', 320, 320, 0.88435, 100, 0, 122, 294, 160, 0],
-  ['charm-musician-headphones', 'Musician Headphones', '56_musician_headphones-Photoroom.png', 320, 320, 1.07602, 74, 0, 171, 212, 160, 0],
-  ['charm-author-typewriter', 'Author Typewriter', '57_author_typewriter-Photoroom.png', 320, 320, 1.06304, 76, 0, 169, 191, 160, 0],
-  ['charm-fashion-designer-sewing-machine', 'Fashion Designer Sewing Machine', '59_fashion_designer_sewing_machine-Photoroom.png', 320, 320, 1.00546, 82, 0, 183, 160, 160, 0],
-  ['charm-chef-stand-mixer', 'Chef Stand Mixer', '60_chef_stand_mixer-Photoroom.png', 320, 320, 0.92516, 65, 0, 186, 240, 160, 0],
-  ['charm-pop-star-electric-guitar', 'Pop Star Electric Guitar', '61_pop_star_electric_guitar-Photoroom.png', 320, 320, 0.84416, 103, 0, 112, 308, 160, 0],
-  ['charm-veterinarian-bag', 'Veterinarian Bag', '62_veterinarian_bag-Photoroom.png', 320, 320, 0.94359, 64, 0, 195, 236, 159, 0],
-  ['charm-saturn-planet', 'Saturn Planet', '63_saturn_planet-Photoroom.png', 320, 320, 0.78970, 49, 1, 233, 195, 160, 1],
-  ['charm-space-rocket', 'Space Rocket', '64_space_rocket-Photoroom.png', 320, 320, 1.13043, 96, 0, 131, 230, 160, 0],
-  ['charm-astronaut-helmet', 'Astronaut Helmet', '65_astronaut_helmet-Photoroom.png', 320, 320, 1.06977, 74, 0, 172, 201, 160, 0],
-  ['charm-shooting-star', 'Shooting Star', '66_shooting_star-Photoroom.png', 320, 320, 0.88889, 81, 1, 207, 147, 159, 1],
-  ['charm-telescope', 'Telescope', '67_telescope-Photoroom.png', 320, 320, 1.17197, 81, 1, 157, 199, 161, 1],
-  ['charm-pink-cupcake', 'Pink Cupcake', '68_pink_cupcake-Photoroom.png', 320, 320, 0.97378, 89, 0, 149, 267, 161, 0],
-  ['charm-pancakes', 'Pancakes', '69_pancakes-Photoroom.png', 320, 320, 0.98616, 73, 0, 180, 221, 160, 0],
-  ['charm-strawberry', 'Strawberry', '70_strawberry-Photoroom.png', 320, 320, 1.12100, 89, 0, 143, 226, 160, 0],
-  ['charm-watermelon-slice', 'Watermelon Slice', '71_watermelon_slice-Photoroom.png', 320, 320, 0.99459, 68, 0, 185, 243, 159, 0],
-  ['charm-lavender-macaron', 'Lavender Macaron', '72_lavender_macaron-Photoroom.png', 320, 320, 1.03097, 74, 0, 171, 203, 160, 0],
-  ['charm-potted-cactus', 'Potted Cactus', '73_potted_cactus-Photoroom.png', 320, 320, 1.18182, 94, 0, 133, 220, 160, 0],
-  ['charm-ladybug', 'Ladybug', '74_ladybug-Photoroom.png', 320, 320, 1.37566, 104, 0, 110, 189, 160, 0],
-  ['charm-pink-suitcase', 'Pink Suitcase', '76_pink_suitcase-Photoroom.png', 320, 320, 1.24324, 88, 0, 148, 167, 160, 0],
-  ['charm-hot-air-balloon', 'Hot Air Balloon', '77_hot_air_balloon-Photoroom.png', 320, 320, 1.19816, 104, 1, 113, 217, 160, 1],
-  ['charm-pink-handbag', 'Pink Handbag', '78_pink_handbag-Photoroom.png', 320, 320, 1.12169, 79, 0, 162, 164, 159, 0],
-  ['charm-cateye-sunglasses', 'Cateye Sunglasses', '79_cateye_sunglasses-Photoroom.png', 320, 320, 0.91542, 60, 0, 201, 93, 160, 0],
-  ['charm-pink-high-heel', 'Pink High Heel', '80_pink_high_heel-Photoroom.png', 320, 320, 1.18710, 137, 1, 155, 193, 159, 1],
-  ['charm-straw-sun-hat', 'Straw Sun Hat', '81_straw_sun_hat-Photoroom.png', 320, 320, 0.93878, 60, 0, 196, 163, 160, 0],
-  ['charm-pink-perfume-bottle', 'Pink Perfume Bottle', '83_pink_perfume_bottle-Photoroom.png', 320, 320, 1.07438, 99, 0, 121, 242, 160, 0],
-  ['charm-red-lipstick', 'Red Lipstick', '84_red_lipstick-Photoroom.png', 320, 320, 0.95238, 127, 1, 68, 273, 159, 1],
-  ['charm-pink-nail-polish', 'Pink Nail Polish', '85_pink_nail_polish-Photoroom.png', 320, 320, 1.04839, 114, 0, 92, 248, 159, 0],
+  ['charm-dancer-tutu', 'Dancer Tutu', '04_dancer_tutu.png', 320, 320, 0.92000, 63, 1, 200, 250, 160, 1, 3],
+  ['charm-actress-theater-masks', 'Actress Theater Masks', '07_actress_theater_masks.png', 320, 320, 0.88889, 60, 0, 207, 169, 160, 0, 4],
+  ['charm-koala', 'Koala', '10_koala.png', 320, 320, 1.26646, 96, 0, 133, 191, 160, 0, 5],
+  ['charm-pink-hair-bow', 'Pink Hair Bow', '10_pink_hair_bow.png', 320, 320, 1.02793, 72, 0, 179, 185, 160, 0, 6],
+  ['charm-ufo', 'UFO', '10_ufo-Photoroom.png', 320, 320, 1.17197, 78, 0, 157, 137, 160, 0, 6],
+  ['charm-spotted-cow', 'Spotted Cow', '13_spotted_cow-Photoroom.png', 320, 320, 1.59245, 103, 1, 114, 139, 160, 1, 7],
+  ['charm-orange-cat', 'Orange Cat', '14_orange_cat-Photoroom.png', 320, 320, 1.57065, 119, 1, 99, 149, 158, 1, 7],
+  ['charm-blue-crystal', 'Blue Crystal', '17_blue_crystal-Photoroom.png', 320, 320, 1.20370, 98, 0, 114, 216, 160, 0, 8],
+  ['charm-flame', 'Flame', '18_flame-Photoroom.png', 320, 320, 1.24402, 89, 0, 146, 209, 160, 0, 9],
+  ['charm-earth-globe', 'Earth Globe', '19_earth_globe-Photoroom.png', 320, 320, 1.14075, 79, 0, 158, 189, 159, 0, 9],
+  ['charm-ice-cream-cone', 'Ice Cream Cone', '25_ice_cream_cone-Photoroom.png', 320, 320, 0.94545, 107, 0, 113, 275, 160, 0, 10],
+  ['charm-sea-turtle', 'Sea Turtle', '35_sea_turtle-Photoroom.png', 320, 320, 1.20370, 87, 0, 149, 216, 160, 0, 13],
+  ['charm-astronaut-helmet', 'Astronaut Helmet', '65_astronaut_helmet-Photoroom.png', 320, 320, 1.06977, 74, 0, 172, 201, 160, 0, 21],
+  ['charm-shooting-star', 'Shooting Star', '66_shooting_star-Photoroom.png', 320, 320, 0.88889, 81, 1, 207, 147, 159, 1, 21],
+  ['charm-pancakes', 'Pancakes', '69_pancakes-Photoroom.png', 320, 320, 0.98616, 73, 0, 180, 221, 160, 0, 22],
+  ['charm-strawberry', 'Strawberry', '70_strawberry-Photoroom.png', 320, 320, 1.12100, 89, 0, 143, 226, 160, 0, 23],
+  ['charm-watermelon-slice', 'Watermelon Slice', '71_watermelon_slice-Photoroom.png', 320, 320, 0.99459, 68, 0, 185, 243, 159, 0, 23],
+  ['charm-lavender-macaron', 'Lavender Macaron', '72_lavender_macaron-Photoroom.png', 320, 320, 1.03097, 74, 0, 171, 203, 160, 0, 23],
+  ['charm-potted-cactus', 'Potted Cactus', '73_potted_cactus-Photoroom.png', 320, 320, 1.18182, 94, 0, 133, 220, 160, 0, 24],
+  ['charm-ladybug', 'Ladybug', '74_ladybug-Photoroom.png', 320, 320, 1.37566, 104, 0, 110, 189, 160, 0, 24],
+  ['charm-cateye-sunglasses', 'Cateye Sunglasses', '79_cateye_sunglasses-Photoroom.png', 320, 320, 0.91542, 60, 0, 201, 93, 160, 0, 25],
+  ['charm-straw-sun-hat', 'Straw Sun Hat', '81_straw_sun_hat-Photoroom.png', 320, 320, 0.93878, 60, 0, 196, 163, 160, 0, 26],
+  ['charm-red-lipstick', 'Red Lipstick', '84_red_lipstick-Photoroom.png', 320, 320, 0.95238, 127, 1, 68, 273, 159, 1, 27],
 ];
 
-// The rows become charms: three of them arrive on each level, the first at
-// level 2 and the rest every third of a level after that.
-CHARM_ROWS.forEach(([id, name, file, w, h, scale, cx, cy, cw, ch, ax, ay], index) => {
+// The rows become charms. Each one keeps the level written on its row.
+CHARM_ROWS.forEach(([id, name, file, w, h, scale, cx, cy, cw, ch, ax, ay, level]) => {
   CHARMS.push({
     id,
     name,
-    level: 2 + Math.floor(index / 3),
+    level,
     art: 'assets/Charms/' + file,
     artSize: { w, h },
     canvasScale: scale,
@@ -2195,6 +2131,11 @@ function normalizeState() {
       id === 'card3-butterfly-sunglasses' ? 'cloth-orange-sunnies' : id);
   }
   if (!S.inventory.includes(S.look.hair)) S.inventory.push(S.look.hair);
+  // A charm whose picture was taken out of the game is skipped. An old save can
+  // still name it; that name is dropped so nothing tries to draw a missing picture.
+  S.inventory = S.inventory.filter((id) =>
+    !(typeof id === 'string' && id.indexOf('charm-') === 0 &&
+      !CHARMS.some((charm) => charm.id === id)));
   // Any number of owned charms can hang from the chain at once. Saves that wore
   // a single charm (S.wornCharm) are carried over to the list.
   S.wornCharms = Array.isArray(S.wornCharms)
