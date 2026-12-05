@@ -1909,7 +1909,7 @@ const FURNITURE_SHOP_TEXT = {
   },
   "pet-dog": {
     "name": "Golden Retriever",
-    "description": "Greets you like a year passed. It was ten minutes."
+    "description": "Wags at the fridge, the postman and you. In that order."
   },
   "pet-dog-sausage": {
     "name": "Black Sausage Dog",
