@@ -355,6 +355,7 @@
     trimmed.height = iconHeight;
     const trimmedContext = trimmed.getContext('2d');
     if (!trimmedContext) return;
+    trimmedContext.imageSmoothingEnabled = false;
     trimmedContext.drawImage(canvas, left, top, iconWidth, iconHeight, 0, 0, iconWidth, iconHeight);
     const scale = Math.min(canvasWidth / iconWidth, canvasHeight / iconHeight);
     const drawWidth = iconWidth * scale;
@@ -444,6 +445,7 @@
     trimmed.height = iconHeight;
     const trimmedContext = trimmed.getContext('2d');
     if (!trimmedContext) return;
+    trimmedContext.imageSmoothingEnabled = false;
     trimmedContext.drawImage(canvas, left, top, iconWidth, iconHeight, 0, 0, iconWidth, iconHeight);
     const scale = Math.min(canvasWidth / iconWidth, canvasHeight / iconHeight);
     const drawWidth = iconWidth * scale;
