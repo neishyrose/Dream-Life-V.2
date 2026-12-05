@@ -526,7 +526,9 @@ const SHOP_BASE_ITEMS = BASIC_FURNITURE_ITEMS.concat(SHOP_ADDITIONAL_FURNITURE_I
   { id: 'pet-dog-sausage', name: 'Black Sausage Dog', category: 'pets', price: 700, rarity: 'Basic', icon: '♡', desc: 'A loyal companion who loves every day.' },
   { id: 'pet-dog-maltese', name: 'White Maltese Dog', category: 'pets', price: 700, rarity: 'Basic', icon: '♡', desc: 'A loyal companion who loves every day.' },
   { id: 'pet-decor-tree-classic', name: 'Classic Cat Tree', category: 'pets', price: 300, rarity: 'Basic', icon: '♧', desc: 'A multi-level climbing tree with cozy perches and dangling toys.' },
-  { id: 'pet-decor-bed-classic', name: 'Mauve Pet Bed', category: 'pets', price: 125, rarity: 'Basic', icon: '▱', desc: 'A soft round bed for a well-rested pet.', shopHidden: true },
+  // The mauve bed was priced like the pink and blue beds but never listed. It is
+  // one card in two sizes, and the large size stays behind the picker.
+  { id: 'pet-decor-bed-classic', name: 'Mauve Pet Bed', category: 'pets', price: 125, rarity: 'Basic', icon: '▱', desc: 'A soft round bed for a well-rested pet. Choose small or large.', variantsLabel: 'size', variants: [['pet-decor-bed-classic', 'Small'], ['pet-decor-bed-classic-large', 'Large']] },
   { id: 'pet-decor-bed-classic-large', name: 'Large Mauve Pet Bed', category: 'pets', price: 185, rarity: 'Basic', icon: '▱', desc: 'A big soft mauve bed for large dogs.', shopHidden: true },
   { id: 'pet-decor-feeder-classic', name: 'Wooden Pet Feeding Station', category: 'pets', price: 95, rarity: 'Basic', icon: '▤', desc: 'A sturdy stand with food and water bowls.' },
   { id: 'pet-decor-tree-pink', name: 'Pink Cat Tree', category: 'pets', price: 300, rarity: 'Basic', icon: '♧', desc: 'A rosy multi-level climbing tree with cozy perches.' },
@@ -8657,15 +8659,56 @@ const TOWN_MAP_SPOTS = {
   'hair-makeup': { left: 0.550, top: 0.640, width: 0.440, height: 0.340 },
 };
 
-// What each shop sells: clothing subcategories and whole categories, read from
-// the two shelves the game already stocks.
+// What each shop sells, besides the dresses, which are placed one by one below.
+// A dress is not in both clothing shops: the art decides, and an unplaced dress
+// stays off both shelves.
 const TOWN_MAP_SHOP_KINDS = {
-  'casual-boutique': ['tops', 'bottoms', 'dresses', 'outerwear'],
+  'casual-boutique': ['tops', 'bottoms', 'outerwear'],
   'shoes-accessories': ['shoes', 'accessories', 'tights'],
-  'formal-dress': ['dresses'],
+  'formal-dress': [],
   'hair-makeup': ['hair', 'makeup'],
   furniture: ['furniture'],
   pet: ['pets'],
+};
+
+// Floor-length gowns and evening looks stay in the formal shop. Shorter day
+// dresses, and the overalls that are filed as a dress, go to the casual boutique.
+// Prices and level locks are the ones already on each piece.
+const TOWN_SHOP_ASSIGNMENTS = {
+  'cloth-cream-dress': 'formal-dress',
+  'cloth-vintage-ruffle-dress': 'formal-dress',
+  'cloth-hydrangea-ballgown': 'formal-dress',
+  'cloth-peony-ballgown': 'formal-dress',
+  'cloth-eighties-prom-dress': 'formal-dress',
+  'cloth-nineties-slip-dress': 'formal-dress',
+  'cloth-2010s-party-dress': 'formal-dress',
+  'cloth-seventies-disco-outfit': 'formal-dress',
+  'cloth-butterfly-garden-gown': 'formal-dress',
+  'cloth-dragonfly-pond-gown': 'formal-dress',
+  'cloth-iridescent-beetle-gown': 'formal-dress',
+  'cloth-spiderweb-gown': 'formal-dress',
+  'cloth-red-cape-costume': 'formal-dress',
+  'cloth-sparkling-blue-ballgown': 'formal-dress',
+  'cloth-mermaid-lagoon-gown': 'formal-dress',
+  'cloth-golden-rose-ballgown': 'formal-dress',
+  'cloth-renaissance-rose-gown': 'formal-dress',
+  'cloth-polynesian-island-outfit': 'formal-dress',
+  'cloth-chinese-silk-outfit': 'formal-dress',
+  'cloth-japanese-kimono-outfit': 'formal-dress',
+  'cloth-african-print-outfit': 'formal-dress',
+  'cloth-sci-fi-space-outfit': 'formal-dress',
+  'cloth-romantic-ruffle-dress': 'formal-dress',
+  'cloth-historical-court-gown': 'formal-dress',
+  'cloth-ombre-dress': 'formal-dress',
+  'amethyst-dress': 'formal-dress',
+  'cloth-purple-dress': 'casual-boutique',
+  'cloth-y2k-party-dress': 'casual-boutique',
+  'cloth-ladybug-picnic-dress': 'casual-boutique',
+  'cloth-parisian-chic-outfit': 'casual-boutique',
+  'cloth-detective-trench-outfit': 'casual-boutique',
+  'card6-butterfly-dress': 'casual-boutique',
+  'card4-pumpkin-gardener-dress': 'casual-boutique',
+  'card1-mushroom-overalls': 'casual-boutique',
 };
 
 // The twelve boxes every interior draws, in fractions of the 738 x 1100 room.
@@ -8727,25 +8770,37 @@ function townMapFurnitureStock() {
   return atLevel.concat(earlier);
 }
 
+// A card that sells several colours or sizes stays until every one of them is
+// owned, so buying the first colour does not take the others off the shelf.
+function townItemFullyOwned(item) {
+  if (!S || !Array.isArray(S.inventory)) return false;
+  if (Array.isArray(item.variants) && item.variants.length) {
+    return item.variants.every(([variantId]) => S.inventory.includes(variantId));
+  }
+  return S.inventory.includes(item.id);
+}
+
+function itemMatchesTownShop(item, shopId) {
+  const assigned = TOWN_SHOP_ASSIGNMENTS[item.id];
+  if (assigned) return assigned === shopId;
+  if (item.clothingSubcategory === 'dresses') return false;
+  const kinds = TOWN_MAP_SHOP_KINDS[shopId] || [];
+  return kinds.some((kind) => item.clothingSubcategory === kind || item.category === kind);
+}
+
 function townMapCandidates(shopId) {
   if (shopId === 'furniture') return townMapFurnitureStock();
-  const kinds = TOWN_MAP_SHOP_KINDS[shopId] || [];
-  const pools = [SHOP_CLOTHING_ITEMS, SHOP_BASE_ITEMS];
   const seen = new Set();
   const items = [];
-  pools.forEach((pool) => {
-    (pool || []).forEach((item) => {
-      if (!item || seen.has(item.id)) return;
-      if (!shopItemCanBeListed(item)) return;
-      // A piece already in the wardrobe has left the shelf, so the shop keeps
-      // offering something the player does not own yet.
-      if (S && Array.isArray(S.inventory) && S.inventory.includes(item.id)) return;
-      const matches = kinds.some((kind) =>
-        item.clothingSubcategory === kind || item.category === kind);
-      if (!matches) return;
-      seen.add(item.id);
-      items.push(item);
-    });
+  SHOP_BASE_ITEMS.forEach((item) => {
+    if (!item || seen.has(item.id)) return;
+    if (!shopItemCanBeListed(item)) return;
+    // A piece already in the wardrobe has left the shelf, so the shop keeps
+    // offering something the player does not own yet.
+    if (townItemFullyOwned(item)) return;
+    if (!itemMatchesTownShop(item, shopId)) return;
+    seen.add(item.id);
+    items.push(item);
   });
   return items;
 }
@@ -9023,20 +9078,7 @@ function buyFurnitureCopy(item) {
   return true;
 }
 
-function buyTownMapItem() {
-  const item = townMapDetailsItem();
-  if (!item) return;
-  if (window.GameAudio) GameAudio.play('click');
-  if (item.category === 'furniture') {
-    // Furniture is bought a copy at a time, so pressing Buy again adds another.
-    if (!buyFurnitureCopy(item)) return;
-  } else {
-    const ownedBefore = !!(S && Array.isArray(S.inventory) && S.inventory.includes(item.id));
-    purchaseShopItem(item.id);
-    const bought = !ownedBefore && !!(S && Array.isArray(S.inventory) && S.inventory.includes(item.id));
-    // A piece that was not bought stays on the card with whatever the shop said.
-    if (!bought) return;
-  }
+function finishTownPurchase(item) {
   closeTownDetails();
   cashierScheduleBored();
   // She walks across, rings it up, comes back and holds the bag out, and the
@@ -9060,6 +9102,30 @@ function buyTownMapItem() {
   }
   townMapShelfSignature = '';
   renderTownRoom();
+}
+
+function buyTownMapItem() {
+  const item = townMapDetailsItem();
+  if (!item) return;
+  if (window.GameAudio) GameAudio.play('click');
+  // Jeans, tees and pet beds are one card for several colours or sizes. The
+  // picker is the same one the catalogue shop uses, so the other options can
+  // be bought from the street.
+  if (item.category !== 'furniture' && Array.isArray(item.variants) && item.variants.length) {
+    openJeansColourPicker(item);
+    return;
+  }
+  if (item.category === 'furniture') {
+    // Furniture is bought a copy at a time, so pressing Buy again adds another.
+    if (!buyFurnitureCopy(item)) return;
+  } else {
+    const ownedBefore = !!(S && Array.isArray(S.inventory) && S.inventory.includes(item.id));
+    purchaseShopItem(item.id);
+    const bought = !ownedBefore && !!(S && Array.isArray(S.inventory) && S.inventory.includes(item.id));
+    // A piece that was not bought stays on the card with whatever the shop said.
+    if (!bought) return;
+  }
+  finishTownPurchase(item);
 }
 
 function initTownMap() {
@@ -10908,8 +10974,17 @@ function closeJeansColourPicker() {
 function buyVariantPickerOption() {
   const option = variantPicker.options[variantPicker.index];
   if (!option) return;
+  const fromTown = currentScreen === 'townmap';
   closeJeansColourPicker();
+  if (!fromTown) {
+    purchaseShopItem(option.id);
+    return;
+  }
+  const ownedBefore = !!(S && Array.isArray(S.inventory) && S.inventory.includes(option.id));
   purchaseShopItem(option.id);
+  const bought = !ownedBefore && !!(S && Array.isArray(S.inventory) && S.inventory.includes(option.id));
+  if (!bought) return;
+  finishTownPurchase(option.item || shopItemById(option.id));
 }
 
 function initVariantPicker() {
