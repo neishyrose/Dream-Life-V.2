@@ -3366,7 +3366,7 @@ function drawCardPrizeFrame(source) {
   const sourceHeight = source.videoHeight || source.naturalHeight || source.height;
   if (!sourceWidth || !sourceHeight) return;
   context.clearRect(0, 0, stage.width, stage.height);
-  context.imageSmoothingEnabled = true;
+  context.imageSmoothingEnabled = false;
   const scale = Math.min(stage.width / sourceWidth, stage.height / sourceHeight);
   const width = Math.round(sourceWidth * scale);
   const height = Math.round(sourceHeight * scale);
@@ -3422,7 +3422,7 @@ function drawCardPrizeReveal(cardId) {
   const pad = 10;
   const maxW = stage.width - pad * 2;
   const maxH = stage.height - pad * 2;
-  context.imageSmoothingEnabled = true;
+  context.imageSmoothingEnabled = false;
   if (prizeArt && prizeItem && prizeItem.category === 'backgrounds') {
     // A backdrop is framed like a picture: the gold frame keeps its own shape
     // and the art is painted across the whole of it, cropped to fit, so the
@@ -3654,7 +3654,7 @@ function drawCollectionCardFrame(card) {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, width, height);
   if (!art) return;
-  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingEnabled = false;
   ctx.drawImage(art, 0, 0, width, height);
 }
 
@@ -3784,6 +3784,7 @@ function cleanCharmArt(image, charm) {
   canvas.height = h;
   const context = canvas.getContext('2d', { willReadFrequently: true });
   if (!context) return null;
+  context.imageSmoothingEnabled = false;
   context.drawImage(image, 0, 0);
   const data = context.getImageData(0, 0, w, h);
   const px = data.data;
@@ -3847,7 +3848,7 @@ function drawCharmTile(canvas, charm, owned) {
     const scale = Math.min(canvas.width / crop.w, canvas.height / crop.h) * 0.94;
     const drawW = Math.max(1, Math.round(crop.w * scale));
     const drawH = Math.max(1, Math.round(crop.h * scale));
-    context.imageSmoothingEnabled = true;
+    context.imageSmoothingEnabled = false;
     context.globalAlpha = owned ? 1 : 0.22;
     context.drawImage(art, crop.x, crop.y, crop.w, crop.h,
       Math.round((canvas.width - drawW) / 2), Math.round((canvas.height - drawH) / 2),
@@ -4021,7 +4022,7 @@ function drawFlowerTile(canvas, flower, grown) {
     const scale = Math.min(canvas.width / image.width, canvas.height / image.height) * 0.94;
     const drawW = Math.max(1, Math.round(image.width * scale));
     const drawH = Math.max(1, Math.round(image.height * scale));
-    context.imageSmoothingEnabled = true;
+    context.imageSmoothingEnabled = false;
     context.globalAlpha = grown ? 1 : 0.94;
     context.drawImage(image,
       Math.round((canvas.width - drawW) / 2), Math.round((canvas.height - drawH) / 2), drawW, drawH);
@@ -4223,7 +4224,6 @@ function renderWallpaperGrid() {
       image.alt = '';
       image.draggable = false;
       image.src = theme.image;
-      image.style.imageRendering = theme.smooth ? 'auto' : 'pixelated';
       preview.appendChild(image);
     } else {
       preview.textContent = unlocked ? 'Soon' : '???';
@@ -4406,7 +4406,7 @@ function paintCollectionCardViewerFrame(complete, sparkles, seconds) {
   if (frameWidth < 2 || frameHeight < 2) return;
   const art = ASSETS[complete ? 'cardFrame' : 'cardFrameIncomplete'];
   if (art) {
-    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingEnabled = false;
     ctx.drawImage(art, left, top, frameWidth, frameHeight);
   }
   if (!sparkles) return;
@@ -4690,6 +4690,7 @@ function shiftDressShoeLayer(delta) {
 
 function drawFittedClothing(ctx, image, x, y, w, h) {
   if (!image) return false;
+  ctx.imageSmoothingEnabled = false;
   ctx.drawImage(image, x, y, w, h);
   return true;
 }
@@ -4751,6 +4752,7 @@ function tintHairSprite(source, colour) {
   out.height = height;
   const ctx = out.getContext('2d', { willReadFrequently: true });
   if (!ctx) return null;
+  ctx.imageSmoothingEnabled = false;
   ctx.drawImage(source, 0, 0);
   const image = ctx.getImageData(0, 0, width, height);
   const px = image.data;
@@ -4819,7 +4821,9 @@ function hairThumbSpriteFor(id) {
   const small = document.createElement('canvas');
   small.width = Math.max(1, Math.round(base.width * scale));
   small.height = Math.max(1, Math.round(base.height * scale));
-  small.getContext('2d').drawImage(base, 0, 0, small.width, small.height);
+  const thumb = small.getContext('2d');
+  thumb.imageSmoothingEnabled = false;
+  thumb.drawImage(base, 0, 0, small.width, small.height);
   if (base._cropMeta) small._cropMeta = { ...base._cropMeta };
   const tinted = tintHairSprite(small, item.tintColour);
   if (tinted) HAIR_THUMB_CACHE.set(id, tinted);
@@ -4838,9 +4842,10 @@ function drawAvatarBackdropLayers(ctx, x, y, w, h, look) {
   const accessories = Array.isArray(look.accessories)
     ? look.accessories : (look.accessory ? [look.accessory] : []);
   const frame = clothingCanvasFrame(x, y, w, h, look);
-  // Painted line art: smooth the downscale so thin straps and outlines survive.
+  // Effects and bag straps are pixel art. Nearest-neighbour keeps them crisp
+  // when they are scaled into the avatar frame.
   const smoothing = ctx.imageSmoothingEnabled;
-  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingEnabled = false;
   const drawFull = (art) => {
     if (art) drawFittedClothing(ctx, art, frame.x, frame.y, frame.w, frame.h);
   };
@@ -5024,7 +5029,7 @@ function drawPreviewAppearance(ctx, x, y, w, h, lookOverride, faceExpression = '
   // The bag's front pocket goes over every clothing layer.
   if (wearsMushroomBag || wearsFroggyBag || wearsButterflyBag || wearsScarecrowBag) {
     const bagSmoothing = ctx.imageSmoothingEnabled;
-    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingEnabled = false;
     if (wearsMushroomBag) drawFullFrame(ASSETS['card1-mushroom-bag-front']);
     if (wearsFroggyBag) drawFullFrame(ASSETS['card2-froggy-bag-front']);
     if (wearsButterflyBag) drawFullFrame(ASSETS['card6-butterfly-bag-front']);
@@ -5088,7 +5093,7 @@ function drawPreviewAppearance(ctx, x, y, w, h, lookOverride, faceExpression = '
   // Earrings sit over the hair, so they stay visible on long styles.
   if (butterflyEarrings) {
     const smoothing = ctx.imageSmoothingEnabled;
-    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingEnabled = false;
     drawFullFrame(butterflyEarrings);
     ctx.imageSmoothingEnabled = smoothing;
   }
@@ -5650,6 +5655,7 @@ function drawDecorIcon(image) {
     probe.width = Math.max(1, Math.round(image.width * probeScale));
     probe.height = Math.max(1, Math.round(image.height * probeScale));
     const pg = probe.getContext('2d', { willReadFrequently: true });
+    pg.imageSmoothingEnabled = false;
     pg.drawImage(image, 0, 0, probe.width, probe.height);
     const pixels = pg.getImageData(0, 0, probe.width, probe.height).data;
     let x0 = probe.width, y0 = probe.height, x1 = -1, y1 = -1;
@@ -5676,7 +5682,7 @@ function drawDecorIcon(image) {
   const scale = Math.min(DECOR_ICON_SIZE / source.w, DECOR_ICON_SIZE / source.h) * DECOR_ICON_FILL;
   const drawW = source.w * scale;
   const drawH = source.h * scale;
-  g.imageSmoothingEnabled = true;
+  g.imageSmoothingEnabled = false;
   g.drawImage(image, source.x, source.y, source.w, source.h,
     (DECOR_ICON_SIZE - drawW) / 2, (DECOR_ICON_SIZE - drawH) / 2, drawW, drawH);
   return canvas.toDataURL('image/png');
@@ -6647,9 +6653,9 @@ function storageThumbnailBounds(sprite) {
 function drawStorageThumbnail(canvas, entry) {
   const g = canvas.getContext('2d');
   const item = shopItemById(entry.catalogId);
-  // Painted clothing, hair and effect art keeps its thin lines when the
-  // thumbnail is smoothed; pixel furniture and pets stay crisp.
-  g.imageSmoothingEnabled = !!item && ['clothing', 'hair', 'effects'].includes(item.category);
+  // Clothing, hair, effects, furniture and pets are pixel art. The thumbnail
+  // used to smooth clothing crops; nearest-neighbour keeps every crop crisp.
+  g.imageSmoothingEnabled = false;
   const w = canvas.width, h = canvas.height;
   g.clearRect(0, 0, w, h);
   // The shop boxes and the card have their own cream behind a piece, so the
@@ -6934,7 +6940,7 @@ function paintSurfaceThumb(canvas, art, options) {
   const w = art.naturalWidth || art.width;
   const h = art.naturalHeight || art.height;
   if (!w || !h) return;
-  g.imageSmoothingEnabled = true;
+  g.imageSmoothingEnabled = false;
   g.clearRect(0, 0, canvas.width, canvas.height);
   g.fillStyle = '#F5EFEB';
   g.fillRect(0, 0, canvas.width, canvas.height);
@@ -11569,6 +11575,9 @@ function drawRoom() {
   if (!geo || !geo.door) return;
   const { W, H, tw, th, oy, u, charU } = geo;
   HIT = [];
+  // Resizing the room canvas clears this. Set it on every frame so sprites
+  // stay nearest-neighbour after a resize.
+  ctx.imageSmoothingEnabled = false;
   ctx.clearRect(0, 0, W, H);
 
   if (ASSETS.room) {
@@ -11704,7 +11713,7 @@ function drawWallMountedItem(it, depth) {
     ? furnitureAngleArt(catalogId, it.rotation || 0, ASSETS[catalogId])
     : ASSETS[catalogId];
   ctx.save();
-  if (catalogItem && catalogItem.batch) ctx.imageSmoothingEnabled = false;
+  ctx.imageSmoothingEnabled = false;
   if (art) {
     ctx.translate(centerX, centerY);
     if (isWallClockItem(it) && (it.rotation || 0) % 2) ctx.scale(-1, 1);
@@ -12918,9 +12927,9 @@ function initScreenNavScroll() {
 
    speed is the file's tile height divided by the seconds one repeat
    should take (Hearts: one displayed tile every 25 seconds).
-   columnsPerTile 1 and columnsAcross 4 draw the tile at a quarter of
-   the screen width, so a row holds about four tiles, and the tile's
-   own aspect ratio is kept.
+   columnsPerTile 1 and columnsAcross 4 aim for a quarter of the screen
+   width. The tile is then snapped to an integer scale of its file so
+   nearest-neighbour stays even, and the tile's own aspect ratio is kept.
    Choose where it shows by editing THEME_SCREENS. Known screen ids:
      menu      log in / sign up
      room      main room (pattern sits around the scene art and panels)
@@ -12944,7 +12953,6 @@ function wallpaperInterfaceEntry(theme) {
     tileHeight: tileHeight,
     columnsPerTile: theme.columnsPerTile > 0 ? theme.columnsPerTile : 1,
     columnsAcross: theme.columnsAcross > 0 ? theme.columnsAcross : 4,
-    smooth: !!theme.smooth,
     speed: theme.speed > 0 ? theme.speed : tileHeight / 25,
   };
 }
@@ -12961,7 +12969,6 @@ const WALLPAPER_THEME_SOURCES = (typeof WALLPAPER_THEMES !== 'undefined' && WALL
       tileHeight: 342,
       columnsPerTile: 1,
       columnsAcross: 4,
-      smooth: true,
       speed: 342 / 25,
     }];
 const INTERFACE_THEMES = [
@@ -13146,7 +13153,6 @@ function showWallpaperReveal(theme) {
     image.alt = '';
     image.draggable = false;
     image.src = theme.image;
-    image.style.imageRendering = theme.smooth ? 'auto' : 'pixelated';
     swatch.appendChild(image);
   } else {
     swatch.classList.add('is-placeholder');
@@ -13217,9 +13223,40 @@ function themeDisplaySize(theme) {
     return { width: fileW, height: fileH };
   }
   const screenW = Math.max(1, document.documentElement.clientWidth || window.innerWidth || fileW);
-  const width = Math.max(1, Math.round(screenW * theme.columnsPerTile / theme.columnsAcross));
-  const height = Math.max(1, Math.round(width * fileH / fileW));
-  return { width: width, height: height };
+  const desired = screenW * theme.columnsPerTile / theme.columnsAcross;
+  // Nearest-neighbour looks uneven unless every source pixel maps to the same
+  // number of CSS pixels, or the same number of source pixels collapse into
+  // one. Pick the integer multiple or divisor of the file that lands closest
+  // to the intended size (about a quarter of the screen). Both axes share
+  // that factor, so the tile is not squashed. Hearts only divides evenly by
+  // 2, so on a phone it is drawn at half its file size rather than smoothed.
+  const gcd = (a, b) => {
+    a = Math.abs(Math.round(a));
+    b = Math.abs(Math.round(b));
+    while (b) {
+      const next = a % b;
+      a = b;
+      b = next;
+    }
+    return a || 1;
+  };
+  if (desired >= fileW) {
+    const scale = Math.max(1, Math.round(desired / fileW));
+    return { width: fileW * scale, height: fileH * scale };
+  }
+  const step = gcd(fileW, fileH);
+  let bestN = 1;
+  let bestDiff = Math.abs(fileW - desired);
+  for (let n = 1; n <= step; n += 1) {
+    if (step % n !== 0) continue;
+    const width = fileW / n;
+    const diff = Math.abs(width - desired);
+    if (diff < bestDiff || (diff === bestDiff && n < bestN)) {
+      bestDiff = diff;
+      bestN = n;
+    }
+  }
+  return { width: fileW / bestN, height: fileH / bestN };
 }
 
 function applyInterfaceTheme() {
@@ -13253,7 +13290,6 @@ function applyInterfaceTheme() {
     sheet.style.setProperty('--theme-image', 'url("' + theme.image.replace(/"/g, '%22') + '")');
     sheet.style.setProperty('--theme-tile-w', display.width + 'px');
     sheet.style.setProperty('--theme-tile-h', display.height + 'px');
-    sheet.style.imageRendering = theme.smooth ? 'auto' : 'pixelated';
     sheet.style.animation = 'theme-scroll ' + seconds + 's steps(' + steps + ') infinite';
   }
   const moving = !!choice.movingBackground && !document.hidden;
@@ -13368,7 +13404,6 @@ function refreshInterfaceThemeChoices(picker) {
       swatch.style.setProperty('background-position', 'center', 'important');
       swatch.style.setProperty('background-size', 'contain', 'important');
       swatch.style.aspectRatio = (theme.tileWidth || 1) + ' / ' + (theme.tileHeight || 1);
-      swatch.style.imageRendering = theme.smooth ? 'auto' : 'pixelated';
       button.appendChild(swatch);
     }
     const label = document.createElement('span');
@@ -13645,6 +13680,7 @@ function drawVideoFrame(source, canvas) {
   const cropX = Math.min(HEART_VIDEO_CROP.x, Math.max(0, sourceWidth - cropWidth));
   const cropY = Math.min(HEART_VIDEO_CROP.y, Math.max(0, sourceHeight - cropHeight));
   context.clearRect(0, 0, canvas.width, canvas.height);
+  context.imageSmoothingEnabled = false;
   const scale = Math.min(canvas.width / cropWidth, canvas.height / cropHeight);
   const width = cropWidth * scale;
   const height = cropHeight * scale;
@@ -13865,6 +13901,7 @@ function keyCoinFrame(image) {
     canvas.height = win.h;
     const g = canvas.getContext('2d', { willReadFrequently: true });
     if (!g) return '';
+    g.imageSmoothingEnabled = false;
     g.drawImage(image, -win.x, -win.y);
     const frame = g.getImageData(0, 0, win.w, win.h);
     const px = frame.data;
@@ -14780,7 +14817,7 @@ function drawWorkPaycheck() {
   const drawHeight = sourceH * scale;
   const drawX = (width - drawWidth) / 2;
   const drawY = (height - drawHeight) / 2;
-  context.imageSmoothingEnabled = true;
+  context.imageSmoothingEnabled = false;
   context.drawImage(art, sourceX, sourceY, sourceW, sourceH, drawX, drawY, drawWidth, drawHeight);
 
   // The slip's three printed boxes, in the art's own 1258 x 576 pixels, and

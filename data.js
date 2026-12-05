@@ -1329,10 +1329,10 @@ function processRegion(img, crop, alreadyTransparent) {
     c.width = sw;
     c.height = sh;
     const g = c.getContext('2d', { willReadFrequently: true });
-    // A batch sprite is already transparent. Copy it 1:1, nearest-neighbour,
-    // and skip every colour key so the painted pixels stay as they are.
+    // Sprites stay nearest-neighbour, including a crop that is scaled down
+    // to maxSide. Smoothing here is what blurred shop clothing crops.
+    g.imageSmoothingEnabled = false;
     if (crop.leavePixels) {
-      g.imageSmoothingEnabled = false;
       g.drawImage(img, sx, sy, srcW, srcH, 0, 0, sw, sh);
       return c;
     }
@@ -1976,7 +1976,9 @@ function processRegion(img, crop, alreadyTransparent) {
       out = document.createElement('canvas');
       out.width = maxX - minX + 1;
       out.height = maxY - minY + 1;
-      out.getContext('2d').drawImage(c, minX, minY, out.width, out.height, 0, 0, out.width, out.height);
+      const trimmed = out.getContext('2d');
+      trimmed.imageSmoothingEnabled = false;
+      trimmed.drawImage(c, minX, minY, out.width, out.height, 0, 0, out.width, out.height);
       meta = {
         mx: minX / sw, my: minY / sh,
         mw: out.width / sw, mh: out.height / sh,
@@ -1991,7 +1993,9 @@ function processRegion(img, crop, alreadyTransparent) {
       const c2 = document.createElement('canvas');
       c2.width = w2;
       c2.height = out.height;
-      c2.getContext('2d').drawImage(out, -x0, 0);
+      const cropped = c2.getContext('2d');
+      cropped.imageSmoothingEnabled = false;
+      cropped.drawImage(out, -x0, 0);
       meta.mx += (x0 / out.width) * meta.mw;
       meta.mw *= w2 / out.width;
       out = c2;
@@ -2003,6 +2007,7 @@ function processRegion(img, crop, alreadyTransparent) {
       f.width = out.width;
       f.height = out.height;
       const fg = f.getContext('2d');
+      fg.imageSmoothingEnabled = false;
       fg.translate(out.width, 0);
       fg.scale(-1, 1);
       fg.drawImage(out, 0, 0);
@@ -2015,7 +2020,9 @@ function processRegion(img, crop, alreadyTransparent) {
       frame.width = out.width;
       frame.height = crop.frameHeight;
       const offsetY = crop.alignBottom ? frame.height - originalHeight : Math.floor((frame.height - originalHeight) / 2);
-      frame.getContext('2d').drawImage(out, 0, offsetY);
+      const framed = frame.getContext('2d');
+      framed.imageSmoothingEnabled = false;
+      framed.drawImage(out, 0, offsetY);
       meta.my = (meta.my * originalHeight + offsetY) / frame.height;
       meta.mh *= originalHeight / frame.height;
       out = frame;
