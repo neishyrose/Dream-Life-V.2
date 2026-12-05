@@ -4564,6 +4564,16 @@ function renderCollectionScreen() {
     avatar.setAttribute('role', 'img');
     avatar.setAttribute('aria-label', complete ? 'Completed collection avatar' : 'Silhouette collection avatar');
     drawCollectionCardAvatar(avatar, card, complete);
+    const cardTheme = outfitThemeForCard(card);
+    if (cardTheme) {
+      const scene = document.createElement('img');
+      scene.className = 'outfit-theme-background';
+      scene.alt = '';
+      scene.decoding = 'async';
+      scene.loading = 'lazy';
+      scene.src = cardTheme.file;
+      art.appendChild(scene);
+    }
     art.appendChild(avatar);
     if (!unlocked) {
       const lock = document.createElement('div');
@@ -4700,6 +4710,7 @@ function openCollectionCardViewer(card, complete, unlocked) {
       : pieces.length ? ownedPieces + ' / ' + pieces.length + ' outfit pieces collected'
         : 'Outfit pieces will be added later';
   drawCollectionCardAvatar(canvas, card, complete);
+  showOutfitThemeBackground($('#cardviewer-outfit-background'), outfitThemeForCard(card));
   const pieceGrid = $('#cardviewer-pieces');
   pieceGrid.innerHTML = '';
   if (!pieces.length) {
@@ -4732,6 +4743,7 @@ function closeCollectionCardViewer() {
   const backdrop = $('#cardviewer-backdrop');
   if (!backdrop || backdrop.classList.contains('hidden')) return;
   stopCollectionCardViewerFrame();
+  showOutfitThemeBackground($('#cardviewer-outfit-background'), null);
   backdrop.classList.add('hidden');
 }
 
@@ -4829,6 +4841,7 @@ function drawProfileAvatar() {
     scaleFactor: 0.93,
     offsetFraction: 0.02,
   });
+  renderDressupOutfitBackground();
   drawMoodPortrait();
 }
 
@@ -10968,6 +10981,114 @@ function equipRoomSurface(id) {
   toast('Surface applied');
 }
 
+// Portrait scenes for outfit themes 6–50. The number is the owner's theme
+// number, and for 24–49 it is also the number on the level 3 clothing file.
+// Each picture is a nearest-neighbour half of the original 1536×2752 art
+// (768×1376), so the pixels stay square. These files stay out of ASSET_FILES:
+// dress-up asks for one image when that theme is on screen, and startup does
+// not fetch the set. A theme with an empty item list has its scene ready, and
+// no wearable piece in the catalogue belongs to it yet.
+const OUTFIT_THEME_BACKGROUNDS = [
+  { number: 6, name: 'Amethyst', file: 'assets/outfit-backgrounds/06-amethyst.jpg', itemIds: ['amethyst-dress', 'amethyst-hair'] },
+  { number: 7, name: 'Ruby', file: 'assets/outfit-backgrounds/07-ruby.jpg', itemIds: [] },
+  { number: 8, name: 'Emerald', file: 'assets/outfit-backgrounds/08-emerald.jpg', itemIds: [] },
+  { number: 9, name: 'Opal', file: 'assets/outfit-backgrounds/09-opal.jpg', itemIds: [] },
+  { number: 10, name: 'Sapphire', file: 'assets/outfit-backgrounds/10-sapphire.jpg', itemIds: [] },
+  { number: 11, name: 'Strawberry Cow', file: 'assets/outfit-backgrounds/11-strawberry-cow.jpg', itemIds: [] },
+  { number: 12, name: 'Capybara', file: 'assets/outfit-backgrounds/12-capybara.jpg', itemIds: [] },
+  { number: 13, name: 'Axolotl', file: 'assets/outfit-backgrounds/13-axolotl.jpg', itemIds: [] },
+  { number: 14, name: 'Golden Retriever', file: 'assets/outfit-backgrounds/14-golden-retriever.jpg', itemIds: [] },
+  { number: 15, name: 'Calico Cat', file: 'assets/outfit-backgrounds/15-calico-cat.jpg', itemIds: [] },
+  { number: 16, name: 'Water', file: 'assets/outfit-backgrounds/16-water.jpg', itemIds: [] },
+  { number: 17, name: 'Earth', file: 'assets/outfit-backgrounds/17-earth.jpg', itemIds: [] },
+  { number: 18, name: 'Ice', file: 'assets/outfit-backgrounds/18-ice.jpg', itemIds: [] },
+  { number: 19, name: 'Fire', file: 'assets/outfit-backgrounds/19-fire.jpg', itemIds: [] },
+  { number: 20, name: 'Air / Wind', file: 'assets/outfit-backgrounds/20-air-wind.jpg', itemIds: [] },
+  { number: 21, name: 'Rose', file: 'assets/outfit-backgrounds/21-rose.jpg', itemIds: [] },
+  { number: 22, name: 'Lavender', file: 'assets/outfit-backgrounds/22-lavender.jpg', itemIds: [] },
+  { number: 23, name: 'Poppy', file: 'assets/outfit-backgrounds/23-poppy.jpg', itemIds: [] },
+  { number: 24, name: 'Hydrangea', file: 'assets/outfit-backgrounds/24-hydrangea.jpg', itemIds: ['cloth-hydrangea-ballgown'] },
+  { number: 25, name: 'Peony', file: 'assets/outfit-backgrounds/25-peony.jpg', itemIds: ['cloth-peony-ballgown'] },
+  { number: 26, name: '80s', file: 'assets/outfit-backgrounds/26-80s.jpg', itemIds: ['cloth-eighties-prom-dress'] },
+  { number: 27, name: '90s', file: 'assets/outfit-backgrounds/27-90s.jpg', itemIds: ['cloth-nineties-slip-dress'] },
+  { number: 28, name: '2000s', file: 'assets/outfit-backgrounds/28-2000s.jpg', itemIds: ['cloth-y2k-party-dress'] },
+  { number: 29, name: '2010s', file: 'assets/outfit-backgrounds/29-2010s.jpg', itemIds: ['cloth-2010s-party-dress'] },
+  { number: 30, name: '70s', file: 'assets/outfit-backgrounds/30-70s.jpg', itemIds: ['cloth-seventies-disco-outfit'] },
+  { number: 31, name: 'Butterfly', file: 'assets/outfit-backgrounds/31-butterfly.jpg', itemIds: [
+    'cloth-butterfly-garden-gown',
+    'card6-butterfly-dress', 'card6-butterfly-bag', 'card6-butterfly-boots',
+    'card6-butterfly-hair', 'card6-butterfly-earrings',
+  ] },
+  { number: 32, name: 'Dragonfly', file: 'assets/outfit-backgrounds/32-dragonfly.jpg', itemIds: ['cloth-dragonfly-pond-gown'] },
+  { number: 33, name: 'Ladybug', file: 'assets/outfit-backgrounds/33-ladybug.jpg', itemIds: ['cloth-ladybug-picnic-dress'] },
+  { number: 34, name: 'Iridescent Beetle', file: 'assets/outfit-backgrounds/34-iridescent-beetle.jpg', itemIds: ['cloth-iridescent-beetle-gown'] },
+  { number: 35, name: 'Spider', file: 'assets/outfit-backgrounds/35-spider.jpg', itemIds: ['cloth-spiderweb-gown'] },
+  { number: 36, name: 'Little Red Riding Hood', file: 'assets/outfit-backgrounds/36-little-red-riding-hood.jpg', itemIds: ['cloth-red-cape-costume'] },
+  { number: 37, name: 'Cinderella', file: 'assets/outfit-backgrounds/37-cinderella.jpg', itemIds: ['cloth-sparkling-blue-ballgown'] },
+  { number: 38, name: 'The Little Mermaid', file: 'assets/outfit-backgrounds/38-the-little-mermaid.jpg', itemIds: ['cloth-mermaid-lagoon-gown'] },
+  { number: 39, name: 'Beauty and the Beast', file: 'assets/outfit-backgrounds/39-beauty-and-the-beast.jpg', itemIds: ['cloth-golden-rose-ballgown'] },
+  { number: 40, name: 'Rapunzel', file: 'assets/outfit-backgrounds/40-rapunzel.jpg', itemIds: ['cloth-renaissance-rose-gown'] },
+  { number: 41, name: 'Polynesian', file: 'assets/outfit-backgrounds/41-polynesian.jpg', itemIds: ['cloth-polynesian-island-outfit'] },
+  { number: 42, name: 'French', file: 'assets/outfit-backgrounds/42-french.jpg', itemIds: ['cloth-parisian-chic-outfit'] },
+  { number: 43, name: 'Chinese', file: 'assets/outfit-backgrounds/43-chinese.jpg', itemIds: ['cloth-chinese-silk-outfit'] },
+  { number: 44, name: 'Japanese', file: 'assets/outfit-backgrounds/44-japanese.jpg', itemIds: ['cloth-japanese-kimono-outfit'] },
+  { number: 45, name: 'African', file: 'assets/outfit-backgrounds/45-african.jpg', itemIds: ['cloth-african-print-outfit'] },
+  { number: 46, name: 'Sci-fi', file: 'assets/outfit-backgrounds/46-sci-fi.jpg', itemIds: ['cloth-sci-fi-space-outfit'] },
+  { number: 47, name: 'Romantic', file: 'assets/outfit-backgrounds/47-romantic.jpg', itemIds: ['cloth-romantic-ruffle-dress'] },
+  { number: 48, name: 'Historical', file: 'assets/outfit-backgrounds/48-historical.jpg', itemIds: ['cloth-historical-court-gown'] },
+  { number: 49, name: 'Detective', file: 'assets/outfit-backgrounds/49-detective.jpg', itemIds: ['cloth-detective-trench-outfit'] },
+  { number: 50, name: 'YA Protagonist', file: 'assets/outfit-backgrounds/50-ya-protagonist.jpg', itemIds: [] },
+];
+const OUTFIT_THEME_BY_ITEM_ID = new Map();
+OUTFIT_THEME_BACKGROUNDS.forEach((theme) => {
+  theme.itemIds.forEach((itemId) => OUTFIT_THEME_BY_ITEM_ID.set(itemId, theme));
+});
+// A dress is the outfit. Hair, shoes and accessories only choose the scene
+// when nothing in front of them already belongs to a theme.
+const OUTFIT_THEME_SLOT_ORDER = ['dress', 'top', 'outerwear', 'bottom', 'tights', 'shoes', 'hair'];
+
+function outfitThemeForLook(look) {
+  if (!look) return null;
+  for (let index = 0; index < OUTFIT_THEME_SLOT_ORDER.length; index += 1) {
+    const theme = OUTFIT_THEME_BY_ITEM_ID.get(look[OUTFIT_THEME_SLOT_ORDER[index]]);
+    if (theme) return theme;
+  }
+  const accessories = Array.isArray(look.accessories) ? look.accessories : [];
+  for (let index = 0; index < accessories.length; index += 1) {
+    const theme = OUTFIT_THEME_BY_ITEM_ID.get(accessories[index]);
+    if (theme) return theme;
+  }
+  return null;
+}
+
+// Collection cards use their own look. An empty card is not the player's
+// current outfit, so it does not borrow a theme from whatever is being worn.
+function outfitThemeForCard(card) {
+  if (!card || !card.look || typeof card.look !== 'object') return null;
+  return outfitThemeForLook(card.look);
+}
+
+function showOutfitThemeBackground(img, theme) {
+  if (!img) return;
+  if (!theme) {
+    img.hidden = true;
+    return;
+  }
+  if (img.getAttribute('src') !== theme.file) img.src = theme.file;
+  img.hidden = false;
+}
+
+// Dress-up shows the theme behind the figure, and keeps the purchased avatar
+// background (or the plain frame) when the worn look is not one of these sets.
+// The image is only given a source while dress-up is open, so the set is not
+// downloaded at startup.
+function renderDressupOutfitBackground() {
+  const screen = $('#dressupscreen');
+  const visible = screen && !screen.classList.contains('hidden');
+  const theme = visible ? outfitThemeForLook(currentAvatarLook()) : null;
+  showOutfitThemeBackground($('#dressup-outfit-background'), theme);
+}
+
 function renderAvatarBackground() {
   document.querySelectorAll('.profile-avatar-frame, .dressup-avatar-frame').forEach((frame) => {
     const backgroundId = profileDressMode && frame.classList.contains('dressup-avatar-frame')
@@ -10983,6 +11104,7 @@ function renderAvatarBackground() {
       frame.style.removeProperty('background-image');
     }
   });
+  renderDressupOutfitBackground();
   if (S) drawMoodPortrait();
 }
 
