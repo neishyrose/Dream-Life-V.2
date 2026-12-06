@@ -73,10 +73,10 @@ const SHOP_HOBBY_ITEMS = [
   { id: 'hobby-grand-piano', name: 'Grand Piano', category: 'hobby', price: 900, rarity: 'Basic', icon: '♫', desc: 'Make music at a beautiful grand piano.', skillId: 'musicality', skillName: 'Musicality', energyCost: 12, xp: 15 },
 ];
 const SHOP_CLOTHING_ITEMS = [
-  { id: 'cloth-cream-dress', name: 'Cream Dress', category: 'clothing', clothingSubcategory: 'dresses', price: 330, rarity: 'Basic', icon: '♕', desc: 'A soft cream dress with a lace bodice.' },
-  { id: 'cloth-vintage-ruffle-dress', name: 'Vintage Ruffle Dress', category: 'clothing', clothingSubcategory: 'dresses', price: 365, rarity: 'Basic', icon: '♕', desc: 'A vintage dress finished with cascading ruffles.' },
+  { id: 'cloth-cream-dress', name: 'Cream Dress', category: 'clothing', clothingSubcategory: 'dresses', price: 330, rarity: 'Basic', icon: '♕', desc: 'A soft cream dress with a lace bodice.', thumbnailId: 'cloth-cream-dress-thumbnail' },
+  { id: 'cloth-vintage-ruffle-dress', name: 'Vintage Ruffle Dress', category: 'clothing', clothingSubcategory: 'dresses', price: 365, rarity: 'Basic', icon: '♕', desc: 'A vintage dress finished with cascading ruffles.', thumbnailId: 'cloth-vintage-ruffle-dress-thumbnail' },
   { id: 'cloth-white-lace-undershirt', name: 'White Lace Undershirt', category: 'clothing', clothingSubcategory: 'tops', price: 130, rarity: 'Basic', icon: '▤', desc: 'A delicate white lace top for layering.' },
-  { id: 'cloth-purple-dress', name: 'Purple Dress', category: 'clothing', clothingSubcategory: 'dresses', price: 350, rarity: 'Level 2', icon: '♕', desc: 'A flowing lilac gown with a graceful shoulder drape.', playerLevelUnlock: 2 },
+  { id: 'cloth-purple-dress', name: 'Purple Dress', category: 'clothing', clothingSubcategory: 'dresses', price: 350, rarity: 'Level 2', icon: '♕', desc: 'A flowing lilac gown with a graceful shoulder drape.', playerLevelUnlock: 2, thumbnailId: 'cloth-purple-dress-thumbnail' },
   { id: 'cloth-pink-heels', name: 'Pink Heels', category: 'clothing', clothingSubcategory: 'shoes', price: 150, rarity: 'Level 2', icon: '▮', desc: 'Pink strappy heels to complete a dressy look.', playerLevelUnlock: 2 },
   { id: 'cloth-orange-sunnies', name: 'Orange Sunnies', category: 'clothing', clothingSubcategory: 'accessories', price: 110, rarity: 'Level 2', icon: '♧', desc: 'Orange gradient sunglasses for sunny days.', playerLevelUnlock: 2 },
   { id: 'cloth-green-ballet-shoes', name: 'Green Ballet Shoes', category: 'clothing', clothingSubcategory: 'shoes', price: 150, rarity: 'Level 2', icon: '▮', desc: 'Green ballet shoes with delicate ribbons.', playerLevelUnlock: 2 },
@@ -100,30 +100,30 @@ const SHOP_CLOTHING_ITEMS = [
   { id: 'cloth-hydrangea-ballgown', name: 'Hydrangea Ballgown', category: 'clothing', clothingSubcategory: 'dresses', price: 380, rarity: 'Level 3', icon: '♕', desc: 'A ballgown layered in hydrangea petals, pale blue fading into lilac.', playerLevelUnlock: 3 },
   { id: 'cloth-peony-ballgown', name: 'Peony Ballgown', category: 'clothing', clothingSubcategory: 'dresses', price: 375, rarity: 'Level 3', icon: '♕', desc: 'A peony ballgown in ruffled pink, opening wider at the hem.', playerLevelUnlock: 3 },
   { id: 'cloth-eighties-prom-dress', name: 'Eighties Prom Dress', category: 'clothing', clothingSubcategory: 'dresses', price: 350, rarity: 'Level 3', icon: '♕', desc: 'An eighties prom dress in vivid purple and pink with a big skirt.', playerLevelUnlock: 3 },
-  { id: 'cloth-nineties-slip-dress', name: 'Nineties Slip Dress', category: 'clothing', clothingSubcategory: 'dresses', price: 340, rarity: 'Level 3', icon: '♕', desc: 'A nineties slip dress in dark satin with a flash of hot pink.', playerLevelUnlock: 3 },
-  { id: 'cloth-y2k-party-dress', name: '2000s Party Dress', category: 'clothing', clothingSubcategory: 'dresses', price: 345, rarity: 'Level 3', icon: '♕', desc: 'A 2000s party dress in white and blue with a shiny finish.', playerLevelUnlock: 3 },
-  { id: 'cloth-2010s-party-dress', name: '2010s Party Dress', category: 'clothing', clothingSubcategory: 'dresses', price: 350, rarity: 'Level 3', icon: '♕', desc: 'A 2010s party dress in white and green with a flared hem.', playerLevelUnlock: 3 },
-  { id: 'cloth-seventies-disco-outfit', name: 'Seventies Disco Outfit', category: 'clothing', clothingSubcategory: 'dresses', price: 355, rarity: 'Level 3', icon: '♕', desc: 'A seventies disco outfit in warm orange with a swinging skirt.', playerLevelUnlock: 3 },
+  { id: 'cloth-nineties-slip-dress', name: 'Nineties Slip Dress', category: 'clothing', clothingSubcategory: 'dresses', price: 340, rarity: 'Level 3', icon: '♕', desc: 'A nineties slip dress in dark satin with a flash of hot pink.', playerLevelUnlock: 3, thumbnailId: 'cloth-nineties-slip-dress-thumbnail' },
+  { id: 'cloth-y2k-party-dress', name: '2000s Party Dress', category: 'clothing', clothingSubcategory: 'dresses', price: 345, rarity: 'Level 3', icon: '♕', desc: 'A 2000s party dress in white and blue with a shiny finish.', playerLevelUnlock: 3, thumbnailId: 'cloth-y2k-party-dress-thumbnail' },
+  { id: 'cloth-2010s-party-dress', name: '2010s Party Dress', category: 'clothing', clothingSubcategory: 'dresses', price: 350, rarity: 'Level 3', icon: '♕', desc: 'A 2010s party dress in white and green with a flared hem.', playerLevelUnlock: 3, thumbnailId: 'cloth-2010s-party-dress-thumbnail' },
+  { id: 'cloth-seventies-disco-outfit', name: 'Seventies Disco Outfit', category: 'clothing', clothingSubcategory: 'dresses', price: 355, rarity: 'Level 3', icon: '♕', desc: 'A seventies disco outfit in warm orange with a swinging skirt.', playerLevelUnlock: 3, thumbnailId: 'cloth-seventies-disco-outfit-thumbnail' },
   { id: 'cloth-butterfly-garden-gown', name: 'Butterfly Garden Gown', category: 'clothing', clothingSubcategory: 'dresses', price: 390, rarity: 'Level 3', icon: '♕', desc: 'A butterfly garden gown in purple and pink, scattered with wings.', playerLevelUnlock: 3 },
-  { id: 'cloth-dragonfly-pond-gown', name: 'Dragonfly Pond Gown', category: 'clothing', clothingSubcategory: 'dresses', price: 385, rarity: 'Level 3', icon: '♕', desc: 'A dragonfly gown in sky blue and soft green with shimmering wings.', playerLevelUnlock: 3 },
+  { id: 'cloth-dragonfly-pond-gown', name: 'Dragonfly Pond Gown', category: 'clothing', clothingSubcategory: 'dresses', price: 385, rarity: 'Level 3', icon: '♕', desc: 'A dragonfly gown in sky blue and soft green with shimmering wings.', playerLevelUnlock: 3, thumbnailId: 'cloth-dragonfly-pond-gown-thumbnail' },
   { id: 'cloth-ladybug-picnic-dress', name: 'Ladybug Picnic Dress', category: 'clothing', clothingSubcategory: 'dresses', price: 360, rarity: 'Level 3', icon: '♕', desc: 'A ladybug picnic dress in bold pink with a full, round skirt.', playerLevelUnlock: 3 },
-  { id: 'cloth-iridescent-beetle-gown', name: 'Iridescent Beetle Gown', category: 'clothing', clothingSubcategory: 'dresses', price: 395, rarity: 'Level 3', icon: '♕', desc: 'An iridescent beetle gown in teal and blue that shifts as it moves.', playerLevelUnlock: 3 },
+  { id: 'cloth-iridescent-beetle-gown', name: 'Iridescent Beetle Gown', category: 'clothing', clothingSubcategory: 'dresses', price: 395, rarity: 'Level 3', icon: '♕', desc: 'An iridescent beetle gown in teal and blue that shifts as it moves.', playerLevelUnlock: 3, thumbnailId: 'cloth-iridescent-beetle-gown-thumbnail' },
   { id: 'cloth-spiderweb-gown', name: 'Spiderweb Gown', category: 'clothing', clothingSubcategory: 'dresses', price: 370, rarity: 'Level 3', icon: '♕', desc: 'A spiderweb gown woven in dark grey and charcoal lace.', playerLevelUnlock: 3 },
-  { id: 'cloth-red-cape-costume', name: 'Red Cape Storybook Costume', category: 'clothing', clothingSubcategory: 'dresses', price: 400, rarity: 'Level 3', icon: '♕', desc: 'A red caped costume with a hood, made for a storybook.', playerLevelUnlock: 3 },
-  { id: 'cloth-sparkling-blue-ballgown', name: 'Sparkling Blue Ballgown', category: 'clothing', clothingSubcategory: 'dresses', price: 415, rarity: 'Level 3', icon: '♕', desc: 'A sparkling ballgown in pale blue, dusted with tiny stars.', playerLevelUnlock: 3 },
+  { id: 'cloth-red-cape-costume', name: 'Red Cape Storybook Costume', category: 'clothing', clothingSubcategory: 'dresses', price: 400, rarity: 'Level 3', icon: '♕', desc: 'A red caped costume with a hood, made for a storybook.', playerLevelUnlock: 3, thumbnailId: 'cloth-red-cape-costume-thumbnail' },
+  { id: 'cloth-sparkling-blue-ballgown', name: 'Sparkling Blue Ballgown', category: 'clothing', clothingSubcategory: 'dresses', price: 415, rarity: 'Level 3', icon: '♕', desc: 'A sparkling ballgown in pale blue, dusted with tiny stars.', playerLevelUnlock: 3, thumbnailId: 'cloth-sparkling-blue-ballgown-thumbnail' },
   { id: 'cloth-mermaid-lagoon-gown', name: 'Mermaid Lagoon Gown', category: 'clothing', clothingSubcategory: 'dresses', price: 405, rarity: 'Level 3', icon: '♕', desc: 'A mermaid gown in teal and seafoam that flares into a sweeping tail.', playerLevelUnlock: 3 },
-  { id: 'cloth-golden-rose-ballgown', name: 'Golden Rose Ballgown', category: 'clothing', clothingSubcategory: 'dresses', price: 410, rarity: 'Level 3', icon: '♕', desc: 'A golden ballgown opening into a rose at the waist.', playerLevelUnlock: 3 },
-  { id: 'cloth-renaissance-rose-gown', name: 'Renaissance Rose Gown', category: 'clothing', clothingSubcategory: 'dresses', price: 400, rarity: 'Level 3', icon: '♕', desc: 'A renaissance gown in pink and purple with a jewelled bodice.', playerLevelUnlock: 3 },
+  { id: 'cloth-golden-rose-ballgown', name: 'Golden Rose Ballgown', category: 'clothing', clothingSubcategory: 'dresses', price: 410, rarity: 'Level 3', icon: '♕', desc: 'A golden ballgown opening into a rose at the waist.', playerLevelUnlock: 3, thumbnailId: 'cloth-golden-rose-ballgown-thumbnail' },
+  { id: 'cloth-renaissance-rose-gown', name: 'Renaissance Rose Gown', category: 'clothing', clothingSubcategory: 'dresses', price: 400, rarity: 'Level 3', icon: '♕', desc: 'A renaissance gown in pink and purple with a jewelled bodice.', playerLevelUnlock: 3, thumbnailId: 'cloth-renaissance-rose-gown-thumbnail' },
   { id: 'cloth-polynesian-island-outfit', name: 'Polynesian Island Outfit', category: 'clothing', clothingSubcategory: 'dresses', price: 365, rarity: 'Level 3', icon: '♕', desc: 'An island outfit in warm orange over a dark, patterned skirt.', playerLevelUnlock: 3 },
-  { id: 'cloth-parisian-chic-outfit', name: 'Parisian Chic Outfit', category: 'clothing', clothingSubcategory: 'dresses', price: 370, rarity: 'Level 3', icon: '♕', desc: 'A Parisian outfit in white and sky blue with a neat little skirt.', playerLevelUnlock: 3 },
-  { id: 'cloth-chinese-silk-outfit', name: 'Chinese Silk Outfit', category: 'clothing', clothingSubcategory: 'dresses', price: 375, rarity: 'Level 3', icon: '♕', desc: 'A red silk outfit with fine trim and a long, sweeping hem.', playerLevelUnlock: 3 },
-  { id: 'cloth-japanese-kimono-outfit', name: 'Japanese Kimono Outfit', category: 'clothing', clothingSubcategory: 'dresses', price: 375, rarity: 'Level 3', icon: '♕', desc: 'A kimono outfit in soft red with a neatly tied sash.', playerLevelUnlock: 3 },
+  { id: 'cloth-parisian-chic-outfit', name: 'Parisian Chic Outfit', category: 'clothing', clothingSubcategory: 'dresses', price: 370, rarity: 'Level 3', icon: '♕', desc: 'A Parisian outfit in white and sky blue with a neat little skirt.', playerLevelUnlock: 3, thumbnailId: 'cloth-parisian-chic-outfit-thumbnail' },
+  { id: 'cloth-chinese-silk-outfit', name: 'Chinese Silk Outfit', category: 'clothing', clothingSubcategory: 'dresses', price: 375, rarity: 'Level 3', icon: '♕', desc: 'A red silk outfit with fine trim and a long, sweeping hem.', playerLevelUnlock: 3, thumbnailId: 'cloth-chinese-silk-outfit-thumbnail' },
+  { id: 'cloth-japanese-kimono-outfit', name: 'Japanese Kimono Outfit', category: 'clothing', clothingSubcategory: 'dresses', price: 375, rarity: 'Level 3', icon: '♕', desc: 'A kimono outfit in soft red with a neatly tied sash.', playerLevelUnlock: 3, thumbnailId: 'cloth-japanese-kimono-outfit-thumbnail' },
   { id: 'cloth-african-print-outfit', name: 'African Print Outfit', category: 'clothing', clothingSubcategory: 'dresses', price: 370, rarity: 'Level 3', icon: '♕', desc: 'A patterned outfit in warm orange and deep charcoal.', playerLevelUnlock: 3 },
-  { id: 'cloth-sci-fi-space-outfit', name: 'Sci-Fi Space Outfit', category: 'clothing', clothingSubcategory: 'dresses', price: 385, rarity: 'Level 3', icon: '♕', desc: 'A sci-fi outfit in deep blue with a metallic, futuristic cut.', playerLevelUnlock: 3 },
+  { id: 'cloth-sci-fi-space-outfit', name: 'Sci-Fi Space Outfit', category: 'clothing', clothingSubcategory: 'dresses', price: 385, rarity: 'Level 3', icon: '♕', desc: 'A sci-fi outfit in deep blue with a metallic, futuristic cut.', playerLevelUnlock: 3, thumbnailId: 'cloth-sci-fi-space-outfit-thumbnail' },
   { id: 'cloth-romantic-ruffle-dress', name: 'Romantic Ruffle Dress', category: 'clothing', clothingSubcategory: 'dresses', price: 380, rarity: 'Level 3', icon: '♕', desc: 'A romantic dress in soft white with a touch of rose.', playerLevelUnlock: 3 },
-  { id: 'cloth-historical-court-gown', name: 'Historical Court Gown', category: 'clothing', clothingSubcategory: 'dresses', price: 395, rarity: 'Level 3', icon: '♕', desc: 'A historical court gown in white and green with a formal cut.', playerLevelUnlock: 3 },
-  { id: 'cloth-detective-trench-outfit', name: 'Detective Trench Outfit', category: 'clothing', clothingSubcategory: 'dresses', price: 360, rarity: 'Level 3', icon: '♕', desc: 'A detective outfit in warm tan with a long coat and neat skirt.', playerLevelUnlock: 3 },
-  { id: 'cloth-chef-outfit', name: 'Dress Chef Outfit', category: 'clothing', clothingSubcategory: 'dresses', price: 325, rarity: 'Basic', icon: '♨', desc: 'A complete chef look with a crisp jacket and apron.', careerUnlock: { careerId: 'chef', level: 3 }, careerReward: true, shopHidden: true },
+  { id: 'cloth-historical-court-gown', name: 'Historical Court Gown', category: 'clothing', clothingSubcategory: 'dresses', price: 395, rarity: 'Level 3', icon: '♕', desc: 'A historical court gown in white and green with a formal cut.', playerLevelUnlock: 3, thumbnailId: 'cloth-historical-court-gown-thumbnail' },
+  { id: 'cloth-detective-trench-outfit', name: 'Detective Trench Outfit', category: 'clothing', clothingSubcategory: 'dresses', price: 360, rarity: 'Level 3', icon: '♕', desc: 'A detective outfit in warm tan with a long coat and neat skirt.', playerLevelUnlock: 3, thumbnailId: 'cloth-detective-trench-outfit-thumbnail' },
+  { id: 'cloth-chef-outfit', name: 'Dress Chef Outfit', category: 'clothing', clothingSubcategory: 'dresses', price: 325, rarity: 'Basic', icon: '♨', desc: 'A complete chef look with a crisp jacket and apron.', careerUnlock: { careerId: 'chef', level: 3 }, careerReward: true, shopHidden: true, thumbnailId: 'cloth-chef-outfit-thumbnail' },
   { id: 'cloth-popstar-bodysuit', name: 'Popstar Stage Bodysuit', category: 'clothing', clothingSubcategory: 'dresses', price: 330, rarity: 'Basic', icon: '♪', desc: 'A sparkling pink stage bodysuit that shines under the lights.', careerUnlock: { careerId: 'popstar', level: 5 }, careerReward: true, shopHidden: true },
   { id: 'cloth-popstar-boots', name: 'Popstar Stage Boots', category: 'clothing', clothingSubcategory: 'shoes', price: 140, rarity: 'Basic', icon: '▮', desc: 'Glittering white heeled boots made for the encore.', careerUnlock: { careerId: 'popstar', level: 5 }, careerReward: true, shopHidden: true },
   { id: 'hair-popstar', name: 'Popstar Stage Hair', category: 'hair', price: 170, rarity: 'Basic', icon: '〰', desc: 'Long honey-blonde hair with a sweeping fringe.', careerUnlock: { careerId: 'popstar', level: 5 }, careerReward: true, shopHidden: true },
@@ -162,7 +162,7 @@ const SHOP_CLOTHING_ITEMS = [
   { id: 'card2-froggy-pants', name: 'Froggy Pants', category: 'clothing', clothingSubcategory: 'bottoms', price: 140, rarity: 'Basic', icon: '▮', desc: 'Comfy rolled-up jeans to match the froggy look.' },
   { id: 'card2-froggy-boots', name: 'Froggy Boots', category: 'clothing', clothingSubcategory: 'shoes', price: 130, rarity: 'Basic', icon: '▮', desc: 'Green rain boots that splash in style.' },
   { id: 'card2-froggy-bag', name: 'Froggy Bag', category: 'clothing', clothingSubcategory: 'accessories', price: 90, rarity: 'Basic', icon: '♧', desc: 'A little froggy bag with a cross-body strap.' },
-  { id: 'card6-butterfly-dress', name: 'Butterfly Dress', category: 'clothing', clothingSubcategory: 'dresses', price: 350, rarity: 'Basic', icon: '♕', desc: 'A flowing dress patterned with soft butterflies.' },
+  { id: 'card6-butterfly-dress', name: 'Butterfly Dress', category: 'clothing', clothingSubcategory: 'dresses', price: 350, rarity: 'Basic', icon: '♕', desc: 'A flowing dress patterned with soft butterflies.', thumbnailId: 'card6-butterfly-dress-thumbnail' },
   { id: 'card6-butterfly-bag', name: 'Butterfly Bag', category: 'clothing', clothingSubcategory: 'accessories', price: 120, rarity: 'Basic', icon: '♧', desc: 'A little butterfly bag to finish the look.' },
   { id: 'card6-butterfly-boots', name: 'Butterfly Boots', category: 'clothing', clothingSubcategory: 'shoes', price: 140, rarity: 'Basic', icon: '▮', desc: 'Soft boots finished with butterfly details.' },
   { id: 'card6-butterfly-hair', name: 'Butterfly Hair', category: 'hair', price: 160, rarity: 'Basic', icon: '〰', desc: 'Long hair tied back with butterfly clips.' },
@@ -173,7 +173,7 @@ const SHOP_CLOTHING_ITEMS = [
   { id: 'card3-bee-skirt', name: 'Bee Skirt', category: 'clothing', clothingSubcategory: 'bottoms', price: 110, rarity: 'Basic', icon: '▮', desc: 'A little striped skirt that flares out like wings.' },
   { id: 'card4-pumpkin-gardener-hair-hat', name: 'Pumpkin Gardener Hair with Hat', category: 'hair', price: 170, rarity: 'Basic', icon: '♧', desc: 'Braided gardening hair with a sunny orange hat. Includes a hat-free style.', grants: ['card4-pumpkin-gardener-hair-no-hat'] },
   { id: 'card4-pumpkin-gardener-hair-no-hat', name: 'Pumpkin Gardener Hair (No Hat)', category: 'hair', price: 170, rarity: 'Basic', icon: '〰', desc: 'Braided gardening hair without the hat.', shopHidden: true },
-  { id: 'card4-pumpkin-gardener-dress', name: 'Pumpkin Gardener Dress', category: 'clothing', clothingSubcategory: 'dresses', price: 350, rarity: 'Basic', icon: '♕', desc: 'An autumn orange dress with leafy details.' },
+  { id: 'card4-pumpkin-gardener-dress', name: 'Pumpkin Gardener Dress', category: 'clothing', clothingSubcategory: 'dresses', price: 350, rarity: 'Basic', icon: '♕', desc: 'An autumn orange dress with leafy details.', thumbnailId: 'card4-pumpkin-gardener-dress-thumbnail' },
   { id: 'card4-pumpkin-gardener-boots', name: 'Pumpkin Gardener Boots', category: 'clothing', clothingSubcategory: 'shoes', price: 145, rarity: 'Basic', icon: '▮', desc: 'Orange boots with green garden laces.' },
   { id: 'card4-pumpkin-gardener-gloves', name: 'Gardening Gloves', category: 'clothing', clothingSubcategory: 'accessories', price: 90, rarity: 'Basic', icon: '♧', desc: 'A pair of gloves for a day in the garden.', thumbnailId: 'card4-pumpkin-gardener-gloves-thumbnail' },
   { id: 'card5-scarecrow-hair', name: 'Scarecrow Hat and Hair', category: 'hair', price: 160, rarity: 'Basic', icon: '〰', desc: 'A wide sunflower hat with tousled dark hair. Includes a hat-free version.', grants: ['card5-scarecrow-hair-no-hat'] },
@@ -186,13 +186,13 @@ const SHOP_CLOTHING_ITEMS = [
   { id: 'card6-garden-hair', name: 'Garden Hair', category: 'hair', price: 160, rarity: 'Basic', icon: '〰', desc: 'A long garden braid decorated with tiny flowers and leaves.', shopHidden: true },
   { id: 'card6-gardening-hair-hat', name: 'Gardening Hair with Hat', category: 'hair', price: 170, rarity: 'Basic', icon: '♧', desc: 'Braided hair with a sunny gardening hat. Includes a hat-free style.', grants: ['card6-gardening-hair-no-hat'], shopHidden: true },
   { id: 'card6-gardening-hair-no-hat', name: 'Gardening Hair (No Hat)', category: 'hair', price: 170, rarity: 'Basic', icon: '〰', desc: 'Braided hair styled without the gardening hat.', shopHidden: true },
-  { id: 'card6-garden-dress', name: 'Garden Dress', category: 'clothing', clothingSubcategory: 'dresses', price: 350, rarity: 'Basic', icon: '♕', desc: 'A leafy green dress inspired by the garden.', shopHidden: true },
+  { id: 'card6-garden-dress', name: 'Garden Dress', category: 'clothing', clothingSubcategory: 'dresses', price: 350, rarity: 'Basic', icon: '♕', desc: 'A leafy green dress inspired by the garden.', thumbnailId: 'card6-garden-dress-thumbnail', shopHidden: true },
   { id: 'card6-gardening-gloves', name: 'Gardening Gloves', category: 'clothing', clothingSubcategory: 'accessories', price: 90, rarity: 'Basic', icon: '♧', desc: 'A pair of gloves for a day in the garden.', thumbnailId: 'card6-gardening-gloves-thumbnail', shopHidden: true },
-  { id: 'card6-pumpkin-gardener-dress', name: 'Pumpkin Gardener Dress', category: 'clothing', clothingSubcategory: 'dresses', price: 350, rarity: 'Basic', icon: '♕', desc: 'An autumn orange dress with leafy details.', shopHidden: true },
+  { id: 'card6-pumpkin-gardener-dress', name: 'Pumpkin Gardener Dress', category: 'clothing', clothingSubcategory: 'dresses', price: 350, rarity: 'Basic', icon: '♕', desc: 'An autumn orange dress with leafy details.', thumbnailId: 'card4-pumpkin-gardener-dress-thumbnail', shopHidden: true },
   { id: 'card6-pumpkin-gardener-boots', name: 'Pumpkin Gardener Boots', category: 'clothing', clothingSubcategory: 'shoes', price: 145, rarity: 'Basic', icon: '▮', desc: 'Orange boots with green garden laces.', shopHidden: true },
   // Card 6 amethyst pieces: the dress and hair are here, with the rest of the
   // outfit still to come.
-  { id: 'amethyst-dress', name: 'Amethyst Dress', category: 'clothing', clothingSubcategory: 'dresses', price: 380, rarity: 'Level 2', icon: '♕', desc: 'A shimmering amethyst gown with crystal shoulders.', playerLevelUnlock: 2 },
+  { id: 'amethyst-dress', name: 'Amethyst Dress', category: 'clothing', clothingSubcategory: 'dresses', price: 380, rarity: 'Level 2', icon: '♕', desc: 'A shimmering amethyst gown with crystal shoulders.', playerLevelUnlock: 2, thumbnailId: 'amethyst-dress-thumbnail' },
   { id: 'amethyst-hair', name: 'Amethyst Hair', category: 'hair', price: 170, rarity: 'Level 2', icon: '〰', desc: 'Long amethyst hair braided with violet crystals.', playerLevelUnlock: 2 },
   // Collection rewards are not sold: they arrive when a card set is finished.
   { id: 'effect-froggy', name: 'Froggy Aura', category: 'effects', price: 0, rarity: 'Unique', icon: '✦', desc: 'A froggy glow that follows you around.', shopHidden: true, collectionReward: true }
@@ -526,7 +526,9 @@ const SHOP_BASE_ITEMS = BASIC_FURNITURE_ITEMS.concat(SHOP_ADDITIONAL_FURNITURE_I
   { id: 'pet-dog-sausage', name: 'Black Sausage Dog', category: 'pets', price: 700, rarity: 'Basic', icon: '♡', desc: 'A loyal companion who loves every day.' },
   { id: 'pet-dog-maltese', name: 'White Maltese Dog', category: 'pets', price: 700, rarity: 'Basic', icon: '♡', desc: 'A loyal companion who loves every day.' },
   { id: 'pet-decor-tree-classic', name: 'Classic Cat Tree', category: 'pets', price: 300, rarity: 'Basic', icon: '♧', desc: 'A multi-level climbing tree with cozy perches and dangling toys.' },
-  { id: 'pet-decor-bed-classic', name: 'Mauve Pet Bed', category: 'pets', price: 125, rarity: 'Basic', icon: '▱', desc: 'A soft round bed for a well-rested pet.', shopHidden: true },
+  // The mauve bed was priced like the pink and blue beds but never listed. It is
+  // one card in two sizes, and the large size stays behind the picker.
+  { id: 'pet-decor-bed-classic', name: 'Mauve Pet Bed', category: 'pets', price: 125, rarity: 'Basic', icon: '▱', desc: 'A soft round bed for a well-rested pet. Choose small or large.', variantsLabel: 'size', variants: [['pet-decor-bed-classic', 'Small'], ['pet-decor-bed-classic-large', 'Large']] },
   { id: 'pet-decor-bed-classic-large', name: 'Large Mauve Pet Bed', category: 'pets', price: 185, rarity: 'Basic', icon: '▱', desc: 'A big soft mauve bed for large dogs.', shopHidden: true },
   { id: 'pet-decor-feeder-classic', name: 'Wooden Pet Feeding Station', category: 'pets', price: 95, rarity: 'Basic', icon: '▤', desc: 'A sturdy stand with food and water bowls.' },
   { id: 'pet-decor-tree-pink', name: 'Pink Cat Tree', category: 'pets', price: 300, rarity: 'Basic', icon: '♧', desc: 'A rosy multi-level climbing tree with cozy perches.' },
@@ -4564,6 +4566,16 @@ function renderCollectionScreen() {
     avatar.setAttribute('role', 'img');
     avatar.setAttribute('aria-label', complete ? 'Completed collection avatar' : 'Silhouette collection avatar');
     drawCollectionCardAvatar(avatar, card, complete);
+    const cardTheme = outfitThemeForCard(card);
+    if (cardTheme) {
+      const scene = document.createElement('img');
+      scene.className = 'outfit-theme-background';
+      scene.alt = '';
+      scene.decoding = 'async';
+      scene.loading = 'lazy';
+      scene.src = cardTheme.file;
+      art.appendChild(scene);
+    }
     art.appendChild(avatar);
     if (!unlocked) {
       const lock = document.createElement('div');
@@ -4700,6 +4712,7 @@ function openCollectionCardViewer(card, complete, unlocked) {
       : pieces.length ? ownedPieces + ' / ' + pieces.length + ' outfit pieces collected'
         : 'Outfit pieces will be added later';
   drawCollectionCardAvatar(canvas, card, complete);
+  showOutfitThemeBackground($('#cardviewer-outfit-background'), outfitThemeForCard(card));
   const pieceGrid = $('#cardviewer-pieces');
   pieceGrid.innerHTML = '';
   if (!pieces.length) {
@@ -4732,6 +4745,7 @@ function closeCollectionCardViewer() {
   const backdrop = $('#cardviewer-backdrop');
   if (!backdrop || backdrop.classList.contains('hidden')) return;
   stopCollectionCardViewerFrame();
+  showOutfitThemeBackground($('#cardviewer-outfit-background'), null);
   backdrop.classList.add('hidden');
 }
 
@@ -4829,6 +4843,7 @@ function drawProfileAvatar() {
     scaleFactor: 0.93,
     offsetFraction: 0.02,
   });
+  renderDressupOutfitBackground();
   drawMoodPortrait();
 }
 
@@ -8659,15 +8674,56 @@ const TOWN_MAP_SPOTS = {
   'hair-makeup': { left: 0.550, top: 0.640, width: 0.440, height: 0.340 },
 };
 
-// What each shop sells: clothing subcategories and whole categories, read from
-// the two shelves the game already stocks.
+// What each shop sells, besides the dresses, which are placed one by one below.
+// A dress is not in both clothing shops: the art decides, and an unplaced dress
+// stays off both shelves.
 const TOWN_MAP_SHOP_KINDS = {
-  'casual-boutique': ['tops', 'bottoms', 'dresses', 'outerwear'],
+  'casual-boutique': ['tops', 'bottoms', 'outerwear'],
   'shoes-accessories': ['shoes', 'accessories', 'tights'],
-  'formal-dress': ['dresses'],
+  'formal-dress': [],
   'hair-makeup': ['hair', 'makeup'],
   furniture: ['furniture'],
   pet: ['pets'],
+};
+
+// Floor-length gowns and evening looks stay in the formal shop. Shorter day
+// dresses, and the overalls that are filed as a dress, go to the casual boutique.
+// Prices and level locks are the ones already on each piece.
+const TOWN_SHOP_ASSIGNMENTS = {
+  'cloth-cream-dress': 'formal-dress',
+  'cloth-vintage-ruffle-dress': 'formal-dress',
+  'cloth-hydrangea-ballgown': 'formal-dress',
+  'cloth-peony-ballgown': 'formal-dress',
+  'cloth-eighties-prom-dress': 'formal-dress',
+  'cloth-nineties-slip-dress': 'formal-dress',
+  'cloth-2010s-party-dress': 'formal-dress',
+  'cloth-seventies-disco-outfit': 'formal-dress',
+  'cloth-butterfly-garden-gown': 'formal-dress',
+  'cloth-dragonfly-pond-gown': 'formal-dress',
+  'cloth-iridescent-beetle-gown': 'formal-dress',
+  'cloth-spiderweb-gown': 'formal-dress',
+  'cloth-red-cape-costume': 'formal-dress',
+  'cloth-sparkling-blue-ballgown': 'formal-dress',
+  'cloth-mermaid-lagoon-gown': 'formal-dress',
+  'cloth-golden-rose-ballgown': 'formal-dress',
+  'cloth-renaissance-rose-gown': 'formal-dress',
+  'cloth-polynesian-island-outfit': 'formal-dress',
+  'cloth-chinese-silk-outfit': 'formal-dress',
+  'cloth-japanese-kimono-outfit': 'formal-dress',
+  'cloth-african-print-outfit': 'formal-dress',
+  'cloth-sci-fi-space-outfit': 'formal-dress',
+  'cloth-romantic-ruffle-dress': 'formal-dress',
+  'cloth-historical-court-gown': 'formal-dress',
+  'cloth-ombre-dress': 'formal-dress',
+  'amethyst-dress': 'formal-dress',
+  'cloth-purple-dress': 'casual-boutique',
+  'cloth-y2k-party-dress': 'casual-boutique',
+  'cloth-ladybug-picnic-dress': 'casual-boutique',
+  'cloth-parisian-chic-outfit': 'casual-boutique',
+  'cloth-detective-trench-outfit': 'casual-boutique',
+  'card6-butterfly-dress': 'casual-boutique',
+  'card4-pumpkin-gardener-dress': 'casual-boutique',
+  'card1-mushroom-overalls': 'casual-boutique',
 };
 
 // The twelve boxes every interior draws, in fractions of the 738 x 1100 room.
@@ -8729,25 +8785,37 @@ function townMapFurnitureStock() {
   return atLevel.concat(earlier);
 }
 
+// A card that sells several colours or sizes stays until every one of them is
+// owned, so buying the first colour does not take the others off the shelf.
+function townItemFullyOwned(item) {
+  if (!S || !Array.isArray(S.inventory)) return false;
+  if (Array.isArray(item.variants) && item.variants.length) {
+    return item.variants.every(([variantId]) => S.inventory.includes(variantId));
+  }
+  return S.inventory.includes(item.id);
+}
+
+function itemMatchesTownShop(item, shopId) {
+  const assigned = TOWN_SHOP_ASSIGNMENTS[item.id];
+  if (assigned) return assigned === shopId;
+  if (item.clothingSubcategory === 'dresses') return false;
+  const kinds = TOWN_MAP_SHOP_KINDS[shopId] || [];
+  return kinds.some((kind) => item.clothingSubcategory === kind || item.category === kind);
+}
+
 function townMapCandidates(shopId) {
   if (shopId === 'furniture') return townMapFurnitureStock();
-  const kinds = TOWN_MAP_SHOP_KINDS[shopId] || [];
-  const pools = [SHOP_CLOTHING_ITEMS, SHOP_BASE_ITEMS];
   const seen = new Set();
   const items = [];
-  pools.forEach((pool) => {
-    (pool || []).forEach((item) => {
-      if (!item || seen.has(item.id)) return;
-      if (!shopItemCanBeListed(item)) return;
-      // A piece already in the wardrobe has left the shelf, so the shop keeps
-      // offering something the player does not own yet.
-      if (S && Array.isArray(S.inventory) && S.inventory.includes(item.id)) return;
-      const matches = kinds.some((kind) =>
-        item.clothingSubcategory === kind || item.category === kind);
-      if (!matches) return;
-      seen.add(item.id);
-      items.push(item);
-    });
+  SHOP_BASE_ITEMS.forEach((item) => {
+    if (!item || seen.has(item.id)) return;
+    if (!shopItemCanBeListed(item)) return;
+    // A piece already in the wardrobe has left the shelf, so the shop keeps
+    // offering something the player does not own yet.
+    if (townItemFullyOwned(item)) return;
+    if (!itemMatchesTownShop(item, shopId)) return;
+    seen.add(item.id);
+    items.push(item);
   });
   return items;
 }
@@ -9025,20 +9093,7 @@ function buyFurnitureCopy(item) {
   return true;
 }
 
-function buyTownMapItem() {
-  const item = townMapDetailsItem();
-  if (!item) return;
-  if (window.GameAudio) GameAudio.play('click');
-  if (item.category === 'furniture') {
-    // Furniture is bought a copy at a time, so pressing Buy again adds another.
-    if (!buyFurnitureCopy(item)) return;
-  } else {
-    const ownedBefore = !!(S && Array.isArray(S.inventory) && S.inventory.includes(item.id));
-    purchaseShopItem(item.id);
-    const bought = !ownedBefore && !!(S && Array.isArray(S.inventory) && S.inventory.includes(item.id));
-    // A piece that was not bought stays on the card with whatever the shop said.
-    if (!bought) return;
-  }
+function finishTownPurchase(item) {
   closeTownDetails();
   cashierScheduleBored();
   // She walks across, rings it up, comes back and holds the bag out, and the
@@ -9062,6 +9117,30 @@ function buyTownMapItem() {
   }
   townMapShelfSignature = '';
   renderTownRoom();
+}
+
+function buyTownMapItem() {
+  const item = townMapDetailsItem();
+  if (!item) return;
+  if (window.GameAudio) GameAudio.play('click');
+  // Jeans, tees and pet beds are one card for several colours or sizes. The
+  // picker is the same one the catalogue shop uses, so the other options can
+  // be bought from the street.
+  if (item.category !== 'furniture' && Array.isArray(item.variants) && item.variants.length) {
+    openJeansColourPicker(item);
+    return;
+  }
+  if (item.category === 'furniture') {
+    // Furniture is bought a copy at a time, so pressing Buy again adds another.
+    if (!buyFurnitureCopy(item)) return;
+  } else {
+    const ownedBefore = !!(S && Array.isArray(S.inventory) && S.inventory.includes(item.id));
+    purchaseShopItem(item.id);
+    const bought = !ownedBefore && !!(S && Array.isArray(S.inventory) && S.inventory.includes(item.id));
+    // A piece that was not bought stays on the card with whatever the shop said.
+    if (!bought) return;
+  }
+  finishTownPurchase(item);
 }
 
 function initTownMap() {
@@ -10910,8 +10989,17 @@ function closeJeansColourPicker() {
 function buyVariantPickerOption() {
   const option = variantPicker.options[variantPicker.index];
   if (!option) return;
+  const fromTown = currentScreen === 'townmap';
   closeJeansColourPicker();
+  if (!fromTown) {
+    purchaseShopItem(option.id);
+    return;
+  }
+  const ownedBefore = !!(S && Array.isArray(S.inventory) && S.inventory.includes(option.id));
   purchaseShopItem(option.id);
+  const bought = !ownedBefore && !!(S && Array.isArray(S.inventory) && S.inventory.includes(option.id));
+  if (!bought) return;
+  finishTownPurchase(option.item || shopItemById(option.id));
 }
 
 function initVariantPicker() {
@@ -10983,6 +11071,114 @@ function equipRoomSurface(id) {
   toast('Surface applied');
 }
 
+// Portrait scenes for outfit themes 6–50. The number is the owner's theme
+// number, and for 24–49 it is also the number on the level 3 clothing file.
+// Each picture is a nearest-neighbour half of the original 1536×2752 art
+// (768×1376), so the pixels stay square. These files stay out of ASSET_FILES:
+// dress-up asks for one image when that theme is on screen, and startup does
+// not fetch the set. A theme with an empty item list has its scene ready, and
+// no wearable piece in the catalogue belongs to it yet.
+const OUTFIT_THEME_BACKGROUNDS = [
+  { number: 6, name: 'Amethyst', file: 'assets/outfit-backgrounds/06-amethyst.jpg', itemIds: ['amethyst-dress', 'amethyst-hair'] },
+  { number: 7, name: 'Ruby', file: 'assets/outfit-backgrounds/07-ruby.jpg', itemIds: [] },
+  { number: 8, name: 'Emerald', file: 'assets/outfit-backgrounds/08-emerald.jpg', itemIds: [] },
+  { number: 9, name: 'Opal', file: 'assets/outfit-backgrounds/09-opal.jpg', itemIds: [] },
+  { number: 10, name: 'Sapphire', file: 'assets/outfit-backgrounds/10-sapphire.jpg', itemIds: [] },
+  { number: 11, name: 'Strawberry Cow', file: 'assets/outfit-backgrounds/11-strawberry-cow.jpg', itemIds: [] },
+  { number: 12, name: 'Capybara', file: 'assets/outfit-backgrounds/12-capybara.jpg', itemIds: [] },
+  { number: 13, name: 'Axolotl', file: 'assets/outfit-backgrounds/13-axolotl.jpg', itemIds: [] },
+  { number: 14, name: 'Golden Retriever', file: 'assets/outfit-backgrounds/14-golden-retriever.jpg', itemIds: [] },
+  { number: 15, name: 'Calico Cat', file: 'assets/outfit-backgrounds/15-calico-cat.jpg', itemIds: [] },
+  { number: 16, name: 'Water', file: 'assets/outfit-backgrounds/16-water.jpg', itemIds: [] },
+  { number: 17, name: 'Earth', file: 'assets/outfit-backgrounds/17-earth.jpg', itemIds: [] },
+  { number: 18, name: 'Ice', file: 'assets/outfit-backgrounds/18-ice.jpg', itemIds: [] },
+  { number: 19, name: 'Fire', file: 'assets/outfit-backgrounds/19-fire.jpg', itemIds: [] },
+  { number: 20, name: 'Air / Wind', file: 'assets/outfit-backgrounds/20-air-wind.jpg', itemIds: [] },
+  { number: 21, name: 'Rose', file: 'assets/outfit-backgrounds/21-rose.jpg', itemIds: [] },
+  { number: 22, name: 'Lavender', file: 'assets/outfit-backgrounds/22-lavender.jpg', itemIds: [] },
+  { number: 23, name: 'Poppy', file: 'assets/outfit-backgrounds/23-poppy.jpg', itemIds: [] },
+  { number: 24, name: 'Hydrangea', file: 'assets/outfit-backgrounds/24-hydrangea.jpg', itemIds: ['cloth-hydrangea-ballgown'] },
+  { number: 25, name: 'Peony', file: 'assets/outfit-backgrounds/25-peony.jpg', itemIds: ['cloth-peony-ballgown'] },
+  { number: 26, name: '80s', file: 'assets/outfit-backgrounds/26-80s.jpg', itemIds: ['cloth-eighties-prom-dress'] },
+  { number: 27, name: '90s', file: 'assets/outfit-backgrounds/27-90s.jpg', itemIds: ['cloth-nineties-slip-dress'] },
+  { number: 28, name: '2000s', file: 'assets/outfit-backgrounds/28-2000s.jpg', itemIds: ['cloth-y2k-party-dress'] },
+  { number: 29, name: '2010s', file: 'assets/outfit-backgrounds/29-2010s.jpg', itemIds: ['cloth-2010s-party-dress'] },
+  { number: 30, name: '70s', file: 'assets/outfit-backgrounds/30-70s.jpg', itemIds: ['cloth-seventies-disco-outfit'] },
+  { number: 31, name: 'Butterfly', file: 'assets/outfit-backgrounds/31-butterfly.jpg', itemIds: [
+    'cloth-butterfly-garden-gown',
+    'card6-butterfly-dress', 'card6-butterfly-bag', 'card6-butterfly-boots',
+    'card6-butterfly-hair', 'card6-butterfly-earrings',
+  ] },
+  { number: 32, name: 'Dragonfly', file: 'assets/outfit-backgrounds/32-dragonfly.jpg', itemIds: ['cloth-dragonfly-pond-gown'] },
+  { number: 33, name: 'Ladybug', file: 'assets/outfit-backgrounds/33-ladybug.jpg', itemIds: ['cloth-ladybug-picnic-dress'] },
+  { number: 34, name: 'Iridescent Beetle', file: 'assets/outfit-backgrounds/34-iridescent-beetle.jpg', itemIds: ['cloth-iridescent-beetle-gown'] },
+  { number: 35, name: 'Spider', file: 'assets/outfit-backgrounds/35-spider.jpg', itemIds: ['cloth-spiderweb-gown'] },
+  { number: 36, name: 'Little Red Riding Hood', file: 'assets/outfit-backgrounds/36-little-red-riding-hood.jpg', itemIds: ['cloth-red-cape-costume'] },
+  { number: 37, name: 'Cinderella', file: 'assets/outfit-backgrounds/37-cinderella.jpg', itemIds: ['cloth-sparkling-blue-ballgown'] },
+  { number: 38, name: 'The Little Mermaid', file: 'assets/outfit-backgrounds/38-the-little-mermaid.jpg', itemIds: ['cloth-mermaid-lagoon-gown'] },
+  { number: 39, name: 'Beauty and the Beast', file: 'assets/outfit-backgrounds/39-beauty-and-the-beast.jpg', itemIds: ['cloth-golden-rose-ballgown'] },
+  { number: 40, name: 'Rapunzel', file: 'assets/outfit-backgrounds/40-rapunzel.jpg', itemIds: ['cloth-renaissance-rose-gown'] },
+  { number: 41, name: 'Polynesian', file: 'assets/outfit-backgrounds/41-polynesian.jpg', itemIds: ['cloth-polynesian-island-outfit'] },
+  { number: 42, name: 'French', file: 'assets/outfit-backgrounds/42-french.jpg', itemIds: ['cloth-parisian-chic-outfit'] },
+  { number: 43, name: 'Chinese', file: 'assets/outfit-backgrounds/43-chinese.jpg', itemIds: ['cloth-chinese-silk-outfit'] },
+  { number: 44, name: 'Japanese', file: 'assets/outfit-backgrounds/44-japanese.jpg', itemIds: ['cloth-japanese-kimono-outfit'] },
+  { number: 45, name: 'African', file: 'assets/outfit-backgrounds/45-african.jpg', itemIds: ['cloth-african-print-outfit'] },
+  { number: 46, name: 'Sci-fi', file: 'assets/outfit-backgrounds/46-sci-fi.jpg', itemIds: ['cloth-sci-fi-space-outfit'] },
+  { number: 47, name: 'Romantic', file: 'assets/outfit-backgrounds/47-romantic.jpg', itemIds: ['cloth-romantic-ruffle-dress'] },
+  { number: 48, name: 'Historical', file: 'assets/outfit-backgrounds/48-historical.jpg', itemIds: ['cloth-historical-court-gown'] },
+  { number: 49, name: 'Detective', file: 'assets/outfit-backgrounds/49-detective.jpg', itemIds: ['cloth-detective-trench-outfit'] },
+  { number: 50, name: 'YA Protagonist', file: 'assets/outfit-backgrounds/50-ya-protagonist.jpg', itemIds: [] },
+];
+const OUTFIT_THEME_BY_ITEM_ID = new Map();
+OUTFIT_THEME_BACKGROUNDS.forEach((theme) => {
+  theme.itemIds.forEach((itemId) => OUTFIT_THEME_BY_ITEM_ID.set(itemId, theme));
+});
+// A dress is the outfit. Hair, shoes and accessories only choose the scene
+// when nothing in front of them already belongs to a theme.
+const OUTFIT_THEME_SLOT_ORDER = ['dress', 'top', 'outerwear', 'bottom', 'tights', 'shoes', 'hair'];
+
+function outfitThemeForLook(look) {
+  if (!look) return null;
+  for (let index = 0; index < OUTFIT_THEME_SLOT_ORDER.length; index += 1) {
+    const theme = OUTFIT_THEME_BY_ITEM_ID.get(look[OUTFIT_THEME_SLOT_ORDER[index]]);
+    if (theme) return theme;
+  }
+  const accessories = Array.isArray(look.accessories) ? look.accessories : [];
+  for (let index = 0; index < accessories.length; index += 1) {
+    const theme = OUTFIT_THEME_BY_ITEM_ID.get(accessories[index]);
+    if (theme) return theme;
+  }
+  return null;
+}
+
+// Collection cards use their own look. An empty card is not the player's
+// current outfit, so it does not borrow a theme from whatever is being worn.
+function outfitThemeForCard(card) {
+  if (!card || !card.look || typeof card.look !== 'object') return null;
+  return outfitThemeForLook(card.look);
+}
+
+function showOutfitThemeBackground(img, theme) {
+  if (!img) return;
+  if (!theme) {
+    img.hidden = true;
+    return;
+  }
+  if (img.getAttribute('src') !== theme.file) img.src = theme.file;
+  img.hidden = false;
+}
+
+// Dress-up shows the theme behind the figure, and keeps the purchased avatar
+// background (or the plain frame) when the worn look is not one of these sets.
+// The image is only given a source while dress-up is open, so the set is not
+// downloaded at startup.
+function renderDressupOutfitBackground() {
+  const screen = $('#dressupscreen');
+  const visible = screen && !screen.classList.contains('hidden');
+  const theme = visible ? outfitThemeForLook(currentAvatarLook()) : null;
+  showOutfitThemeBackground($('#dressup-outfit-background'), theme);
+}
+
 function renderAvatarBackground() {
   document.querySelectorAll('.profile-avatar-frame, .dressup-avatar-frame').forEach((frame) => {
     const backgroundId = profileDressMode && frame.classList.contains('dressup-avatar-frame')
@@ -10998,6 +11194,7 @@ function renderAvatarBackground() {
       frame.style.removeProperty('background-image');
     }
   });
+  renderDressupOutfitBackground();
   if (S) drawMoodPortrait();
 }
 
