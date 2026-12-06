@@ -2346,15 +2346,33 @@ LEVEL_FIVE_FURNITURE.forEach(([id, , , , file, angle]) => {
    ------------------------------------------------------------ */
 const TOWN_MAP_FOLDER = 'assets/Town Map/';
 const TOWN_MAP_TIMES = ['morning', 'midday', 'sunset', 'evening'];
-// Each shop's file names differ from shop to shop, so they are listed once and
-// every picture is built from them.
+// Each shop's files and counter coordinates are listed once; the counter and
+// register coordinates are percentages of the 671 x 1000 interior artwork.
 const TOWN_MAP_SHOP_FILES = {
-  'casual-boutique': { map: 'casual_clothes_boutique', sign: 'casual_boutique', interior: 'casual_fast_fashion' },
-  'shoes-accessories': { map: 'shoes_accessories_shop', sign: 'shoes_accessories', interior: 'shoes_accessories' },
-  'formal-dress': { map: 'formal_dress_shop', sign: 'formal_dress_shop', interior: 'formal_dress_shop' },
-  'hair-makeup': { map: 'beauty_salon', sign: 'beauty_salon', interior: 'hair_makeup_salon' },
-  furniture: { map: 'furniture_shop', sign: 'furniture_shop', interior: 'furniture_shop' },
-  pet: { map: 'pet_shop', sign: 'pet_shop', interior: 'pet_shop' },
+  'casual-boutique': {
+    map: 'casual_clothes_boutique', sign: 'casual_boutique', interior: 'casual_fast_fashion',
+    counterTopLine: 24.8, registerCenterX: 81.5, registerCenterY: 22.4,
+  },
+  'shoes-accessories': {
+    map: 'shoes_accessories_shop', sign: 'shoes_accessories', interior: 'shoes_accessories',
+    counterTopLine: 29.0, registerCenterX: 82.5, registerCenterY: 26.0,
+  },
+  'formal-dress': {
+    map: 'formal_dress_shop', sign: 'formal_dress_shop', interior: 'formal_dress_shop',
+    counterTopLine: 24.2, registerCenterX: 82.5, registerCenterY: 22.2,
+  },
+  'hair-makeup': {
+    map: 'beauty_salon', sign: 'beauty_salon', interior: 'hair_makeup_salon',
+    counterTopLine: 24.8, registerCenterX: 85.8, registerCenterY: 22.3,
+  },
+  furniture: {
+    map: 'furniture_shop', sign: 'furniture_shop', interior: 'furniture_shop',
+    counterTopLine: 26.8, registerCenterX: 83.8, registerCenterY: 25.8,
+  },
+  pet: {
+    map: 'pet_shop', sign: 'pet_shop', interior: 'pet_shop',
+    counterTopLine: 25.3, registerCenterX: 83.2, registerCenterY: 22.9,
+  },
 };
 const townMapShopFile = (shopId) => TOWN_MAP_SHOP_FILES[shopId] || null;
 const townMapFile = {
@@ -2381,6 +2399,10 @@ const townMapFile = {
     const files = townMapShopFile(shopId);
     return files ? TOWN_MAP_FOLDER + 'shop_interior_' + files.interior + '.png' : '';
   },
+  counter: (shopId) => {
+    const files = townMapShopFile(shopId);
+    return files ? TOWN_MAP_FOLDER + 'counter_' + files.interior + '.png' : '';
+  },
   // The card an item's details are read on, its Buy key and the X that closes
   // it. Each key's pressed picture is laid over it while it is held.
   details: TOWN_MAP_FOLDER + 'item_details_popup.png',
@@ -2396,8 +2418,18 @@ const townMapFile = {
    ------------------------------------------------------------ */
 const CASHIER_FOLDER = 'assets/Animation frames/';
 const CASHIER_CLIPS = {
-  // A gentle loop with one blink in it.
-  idle: ['6_happy_idle_frame_1', '6_happy_idle_frame_2', '6_happy_idle_frame_3', '6_happy_idle_frame_4'],
+  // The full fast-fashion cashier idle animation.
+  idle: [
+    '6_happy_idle_frame_1',
+    '6_happy_idle_frame_02 (1)', '6_happy_idle_frame_03 (1)',
+    '6_happy_idle_frame_04 (1)', '6_happy_idle_frame_05 (1)',
+    '6_happy_idle_frame_06 (1)', '6_happy_idle_frame_07 (1)',
+    '6_happy_idle_frame_08 (1)', '6_happy_idle_frame_09 (1)',
+    '6_happy_idle_frame_10 (1)', '6_happy_idle_frame_11 (1)',
+    '6_happy_idle_frame_12 (1)', '6_happy_idle_frame_13 (1)',
+    '6_happy_idle_frame_14 (1)', '6_happy_idle_frame_15 (1)',
+    '6_happy_idle_frame_16 (1)',
+  ],
   // The long bored stretch: the turn, the taps and the settle back.
   bored: [
     '1b_bored_tapping_long_frame_01', '1b_bored_tapping_long_frame_02',
@@ -2443,6 +2475,57 @@ const CASHIER_THIRD_CLIPS = {
   ],
 };
 const cashierThirdFrameUrl = (name) => CASHIER_FOLDER + name + '.png';
+
+/* The formal dressmaker has a separate frame set; four matching poses are
+   stored alongside the shared animation frames. */
+const FORMAL_CASHIER_FOLDER = 'assets/Animation frames/Formal Boutique/';
+const FORMAL_CASHIER_SHARED_FRAMES = new Set([
+  'idle_05_blink',
+  'talk_02_mouth_half',
+  'register_03_walk_right_swing_out',
+  'bag_04_lift_bag',
+]);
+const CASHIER_FORMAL_CLIPS = {
+  idle: [
+    'idle_01_neutral', 'idle_02_breathe_mid', 'idle_03_breathe_up',
+    'idle_04_half_blink', 'idle_05_blink', 'idle_06_subtle_glance',
+    'idle_07_glance_blink',
+  ],
+  sewing: [
+    'sewing_01_reach_down', 'sewing_02_lift_mid', 'sewing_03_hold_dress',
+    'sewing_04_needle_in', 'sewing_05_pull_mid', 'sewing_06_pull_thread',
+    'sewing_07_stitch_next', 'sewing_08_smooth_fabric',
+    'sewing_09_inspect_dress', 'sewing_10_put_dress_back',
+  ],
+  talk: [
+    'talk_02_mouth_half', 'talk_03_open_clasped',
+    'talk_04_gesture_mid', 'talk_05_small_gesture_a',
+    'talk_04_gesture_mid', 'talk_02_mouth_half',
+    'talk_06_small_gesture_b', 'talk_03_open_clasped',
+    'talk_07_happy_smile_blink', 'talk_01_neutral',
+  ],
+  walkRight: [
+    'register_01_walk_right_sides', 'register_02_walk_right_swing_mid',
+    'register_03_walk_right_swing_out',
+  ],
+  typing: [
+    'register_04_type_a', 'register_05_type_mid',
+    'register_06_type_b', 'register_07_type_enter_check',
+  ],
+  walkLeft: [
+    'register_08_walk_left_sides', 'register_09_walk_left_swing_mid',
+    'register_10_walk_left_swing_out',
+  ],
+  bag: [
+    'bag_01_hold_bag_receipt', 'bag_02_put_receipt_in',
+    'bag_03_receipt_tucked', 'bag_04_lift_bag', 'bag_05_extend_mid',
+    'bag_06_hold_out_bag', 'bag_07_empty_hands_out',
+    'bag_08_hands_relaxing', 'bag_09_hands_lowering',
+  ],
+};
+const cashierFormalFrameUrl = (name) =>
+  (FORMAL_CASHIER_SHARED_FRAMES.has(name) ? CASHIER_FOLDER : FORMAL_CASHIER_FOLDER) +
+  name + '.png';
 
 /* The second worker, at the furniture shop's counter. Every picture has the
    counter's edge at the line 496, so game.js sets his box against that line and

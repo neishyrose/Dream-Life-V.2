@@ -374,13 +374,11 @@
     if (typeof getGameSettings !== 'function') return;
     const settings = getGameSettings();
     if (!settings) return;
-    settings.soundEffects = volume;
     settings.music = volume;
-    settings.soundEnabled = volume > 0;
     settings.musicEnabled = volume > 0;
     if (window.GameAudio) {
-      if (typeof GameAudio.setSoundVolume === 'function') GameAudio.setSoundVolume(volume);
       if (typeof GameAudio.setMusicVolume === 'function') GameAudio.setMusicVolume(volume);
+      if (typeof GameAudio.setMusicEnabled === 'function') GameAudio.setMusicEnabled(volume > 0);
     }
     if (typeof save === 'function') save();
   }
@@ -475,11 +473,11 @@
       const gear = document.getElementById('console-gear');
       if (gear) gear.click();
     });
-    controls.icons.sound = makeIcon('console-volume-icon', 'sound-icon.png', 'Turn the volume up', () => {
+    controls.icons.sound = makeIcon('console-volume-icon', 'sound-icon.png', 'Turn the music volume up', () => {
       setConsoleVolume(Math.min(100, consoleVolume() + 20));
       placeVolumeThumb();
     });
-    controls.icons.mute = makeIcon('console-mute-icon', 'mute-icon.png', 'Mute the console', () => {
+    controls.icons.mute = makeIcon('console-mute-icon', 'mute-icon.png', 'Mute the music', () => {
       setConsoleVolume(0);
       placeVolumeThumb();
     });
@@ -967,10 +965,10 @@
     else overlay.setAttribute('hidden', '');
   }
 
-  // The furniture sheet and the toasts belong to the display, not the phone.
-  // The screen clips them, so they cannot cover the shell or scroll the page.
+  // Dialogs and toasts belong to the display, not the phone. The screen clips
+  // them, so they cannot cover the shell or scroll the page.
   if (screenEl) {
-    ['popupback', 'toasts'].forEach(function (id) {
+    ['popupback', 'toasts', 'cardprize-backdrop'].forEach(function (id) {
       const el = document.getElementById(id);
       if (el && el.parentElement !== screenEl) screenEl.appendChild(el);
     });

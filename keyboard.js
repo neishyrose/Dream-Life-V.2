@@ -286,14 +286,16 @@
     }
   }
 
-  // Return does what Enter does in the rest of the game: a text area gets a new
-  // line, and anything else fires the Enter handlers (the gift code field listens
-  // for one) and then submits its form if it has one.
+  // Return on the task title dismisses the keyboard without submitting the task.
   function submit() {
     const field = state.field;
     if (!field) return;
     if (field.tagName === 'TEXTAREA') {
       insert('\n');
+      return;
+    }
+    if (field.closest && field.closest('#taskform')) {
+      hide();
       return;
     }
     field.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', keyCode: 13, which: 13, bubbles: true, cancelable: true }));
@@ -452,6 +454,14 @@
     document.addEventListener('focusin', (event) => {
       const field = fieldFrom(event.target);
       if (field && state.field !== field) show(field);
+    }, true);
+
+    document.addEventListener('keydown', (event) => {
+      const field = state.field || document.activeElement;
+      if (event.key !== 'Enter' || !(field instanceof Element) || field.tagName === 'TEXTAREA' ||
+          !field.closest || !field.closest('#taskform')) return;
+      event.preventDefault();
+      hide();
     }, true);
 
     // A tap anywhere else puts it away, which is what a phone does.

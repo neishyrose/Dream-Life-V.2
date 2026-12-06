@@ -1045,6 +1045,7 @@
       task.progressPercent = 100;
       task.nextAt = (typeof nextRepeatAt === 'function' ? nextRepeatAt(task.intervalMs) : Date.now() + task.intervalMs);
       task.delegated = true;
+      task.favorite = false;
       context.save();
       renderDashboard();
       if (context.toast) context.toast('Task delegated without rewards');
@@ -1084,7 +1085,9 @@
   }
 
   function awardCleaningTaskCompletion(task) {
-    if (!task || task.completionRewarded) return;
+    if (!task) return;
+    task.favorite = false;
+    if (task.completionRewarded) return;
     task.completionRewardSnapshot = context.rewardTaskComplete
       ? context.rewardTaskComplete(task.energy, task) || { coins: 0, energy: 0, xp: 0, multiplierCoins: 0 }
       : { coins: 0, energy: 0, xp: 0, multiplierCoins: 0 };
@@ -1325,8 +1328,8 @@
     });
     stepDetails.append(stepSummary, steps);
     card.appendChild(stepDetails);
-    if (window.lifeGoals && window.lifeGoals.decoratePlanCard) {
-      window.lifeGoals.decoratePlanCard(card, 'cleaning:' + task.id);
+    if (window.lifeGoals && window.lifeGoals.decorateFavoriteTaskCard) {
+      window.lifeGoals.decorateFavoriteTaskCard(card, task, waiting);
     }
     return card;
   }
@@ -1386,10 +1389,10 @@
       return;
     }
     tasks.sort((a, b) => {
-      if (!window.lifeGoals || !window.lifeGoals.comparePlanTasks) return 0;
+      if (!window.lifeGoals || !window.lifeGoals.compareFavoriteTasks) return 0;
       const now = Date.now();
       const done = (task) => Number.isFinite(task.nextAt) && task.nextAt > now;
-      return window.lifeGoals.comparePlanTasks('cleaning:' + a.id, done(a), 'cleaning:' + b.id, done(b));
+      return window.lifeGoals.compareFavoriteTasks(a, done(a), b, done(b));
     });
     tasks.forEach((task) => list.appendChild(createTaskCard(task)));
     if (window.lifeGoals && window.lifeGoals.refreshEnergySurfaces) window.lifeGoals.refreshEnergySurfaces();

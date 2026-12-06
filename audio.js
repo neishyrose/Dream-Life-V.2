@@ -1,56 +1,9 @@
-/* Sound and music for My Dream Life.
-   Swap a sound by replacing the file in assets/audio and keeping the same name,
-   or point the entry in SFX / MUSIC at a new file. MP3 plays in iOS Safari and Chrome. */
+/* Audio controls are retained for replacement music and sounds. */
 (function () {
   const STORAGE_KEY = 'dreamlife-audio';
   const DEFAULTS = { soundEnabled: true, soundEffects: 70, musicEnabled: true, music: 30 };
-  const SFX = {
-    click: 'assets/audio/sfx/click.mp3',
-    error: 'assets/audio/sfx/error.mp3',
-    confirm: 'assets/audio/sfx/confirm.mp3',
-    cancel: 'assets/audio/sfx/cancel.mp3',
-    tick: 'assets/audio/sfx/tick.mp3',
-    notify: 'assets/audio/sfx/notify.mp3',
-    coins: 'assets/audio/sfx/coins.mp3',
-    'shop-coins': 'assets/audio/sfx/shop-coins.mp3',
-    xp: 'assets/audio/sfx/xp.mp3',
-    energy: 'assets/audio/sfx/energy.mp3',
-    multiplier: 'assets/audio/sfx/multiplier.mp3',
-    levelup: 'assets/audio/sfx/levelup.mp3',
-    plan: 'assets/audio/sfx/plan.mp3',
-    surprise: 'assets/audio/sfx/surprise.mp3',
-    combo: 'assets/audio/sfx/combo.mp3',
-    card: 'assets/audio/sfx/card.mp3',
-    streak: 'assets/audio/sfx/streak.mp3',
-    rest: 'assets/audio/sfx/rest.mp3',
-    'mood-rise': 'assets/audio/sfx/mood-rise.mp3',
-    'mood-full': 'assets/audio/sfx/mood-full.mp3',
-    chest: 'assets/audio/sfx/chest.mp3',
-    'gift-jingle': 'assets/audio/sfx/gift-jingle.mp3',
-    cloth: 'assets/audio/sfx/cloth.mp3',
-    'furniture-place': 'assets/audio/sfx/furniture-place.mp3',
-    'furniture-rotate': 'assets/audio/sfx/furniture-rotate.mp3',
-    'furniture-remove': 'assets/audio/sfx/furniture-remove.mp3',
-    'furniture-select': 'assets/audio/sfx/furniture-select.mp3',
-    footstep: ['assets/audio/sfx/footstep-1.mp3', 'assets/audio/sfx/footstep-2.mp3', 'assets/audio/sfx/footstep-3.mp3'],
-    chat: 'assets/audio/sfx/chat.mp3',
-    'focus-finish': 'assets/audio/sfx/focus-finish.mp3',
-    wakeup: 'assets/audio/sfx/wakeup.mp3',
-    chop: 'assets/audio/sfx/chop.mp3',
-    knife: 'assets/audio/sfx/knife.mp3',
-    water: ['assets/audio/sfx/water.mp3', 'assets/audio/sfx/water-drip.mp3'],
-    eat: 'assets/audio/sfx/eat.mp3',
-    sleep: 'assets/audio/sfx/sleep.mp3',
-    yoga: 'assets/audio/sfx/yoga.mp3',
-    sweep: 'assets/audio/sfx/sweep.mp3',
-    pet: 'assets/audio/sfx/pet.mp3',
-  };
-  const MUSIC = {
-    home: 'assets/audio/music/my-street.mp3',
-    morning: 'assets/audio/music/good-morning.mp3',
-    shop: 'assets/audio/music/shop-town.mp3',
-    night: 'assets/audio/music/my-street-lullaby.mp3',
-  };
+  const SFX = {};
+  const MUSIC = {};
   const CREDITS = [
     {
       title: 'Kenney Interface Sounds',
@@ -206,17 +159,7 @@
   }
 
   function unlock() {
-    const firstUnlock = !unlocked;
     unlocked = true;
-    if (firstUnlock) {
-      // A silent element played inside the gesture satisfies iOS's autoplay rule
-      // for every element that follows.
-      try {
-        const primer = elementAudio(SFX.click);
-        primer.volume = 0;
-        startElement(primer);
-      } catch (error) {}
-    }
     followScene();
   }
 
@@ -508,9 +451,12 @@
   }
 
   function followScene() {
-    desiredTrack = resolveTrack(sceneTrack(screen)) || 'home';
+    desiredTrack = resolveTrack(sceneTrack(screen));
+    if (!desiredTrack) {
+      stopSources();
+      return;
+    }
     if (!booted || !unlocked || !inGame || !settings.musicEnabled || document.hidden) return;
-    if (!desiredTrack) return;
     if (currentTrack === desiredTrack && active) return;
     startTrack(desiredTrack);
   }
@@ -537,7 +483,6 @@
 
   window.GameAudio = {
     unlock,
-    testSound,
     play,
     playAction,
     playTask(title) { playAction(title, 'confirm'); },
@@ -606,7 +551,6 @@
         try { bridge.postMessage({ kind: 'musicVolume', volume: musicVolume() }); } catch (error) {}
       }
     },
-    creditsHtml,
     snapshot() {
       return {
         unlocked, booted, inGame, decoded,

@@ -759,6 +759,7 @@
     if (context.canProgressTask && !context.canProgressTask(task.energy)) return;
     confirmAction('Are you sure you wish to delegate task to someone else?', 'Confirm', () => {
       task.completed = true;
+      task.favorite = false;
       task.nextAt = Date.now() + task.intervalMs;
       task.delegated = true;
       if (context.save) context.save();
@@ -777,6 +778,7 @@
       return;
     }
     task.completed = true;
+    task.favorite = false;
     task.delegated = false;
     task.nextAt = typeof nextRepeatAt === 'function' ? nextRepeatAt(task.intervalMs) : Date.now() + task.intervalMs;
     task.rewardSnapshot = context.rewardTask ? context.rewardTask(task.energy, checkbox, task) : null;
@@ -861,8 +863,8 @@
         : 'Completed · Next due ' + dueDate;
       card.appendChild(next);
     }
-    if (window.lifeGoals && window.lifeGoals.decoratePlanCard) {
-      window.lifeGoals.decoratePlanCard(card, 'pets:' + task.id);
+    if (window.lifeGoals && window.lifeGoals.decorateFavoriteTaskCard) {
+      window.lifeGoals.decorateFavoriteTaskCard(card, task, done);
     }
     return card;
   }
@@ -887,8 +889,8 @@
         (filterStatus === '*' || (filterStatus === 'completed') === done);
     });
     tasks.sort((a, b) => {
-      if (window.lifeGoals && window.lifeGoals.comparePlanTasks) {
-        return window.lifeGoals.comparePlanTasks('pets:' + a.id, isTaskComplete(a, now), 'pets:' + b.id, isTaskComplete(b, now));
+      if (window.lifeGoals && window.lifeGoals.compareFavoriteTasks) {
+        return window.lifeGoals.compareFavoriteTasks(a, isTaskComplete(a, now), b, isTaskComplete(b, now));
       }
       return Number(isTaskComplete(a, now)) - Number(isTaskComplete(b, now));
     });

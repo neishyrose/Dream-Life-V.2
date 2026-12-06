@@ -146,9 +146,8 @@
   /* ---------------- reading goal ---------------- */
 
   // A reading goal is a number of books, the chapters in all of them, and the
-  // weeks to read them in. What is left of the chapters is shared between the
-  // reading days still to come, so a day that is skipped hands its chapters to
-  // the days after it rather than breaking the plan.
+  // weeks to read them in. Remaining chapters are shared across the days left,
+  // so partial days automatically rebalance the upcoming daily quota.
 
   function readingTotal(goal) {
     return Math.max(0, Math.floor(Number(goal && goal.chapters) || 0));
@@ -193,7 +192,7 @@
     return Math.max(1, readingWeeksLeft(goal, date) * perWeek - used);
   }
 
-  // How many chapters today asks for.
+  // How many chapters today suggests, rebalancing any earlier shortfall.
   function readingDailyQuota(goal, streak, date = new Date()) {
     const remaining = readingRemaining(goal);
     if (remaining <= 0) return 0;
@@ -970,7 +969,8 @@
       // still to read in, so this number rises when a day is skipped.
       const quota = readingDailyQuota(goal, getStreak(), dateFromKey(dateKey));
       const place = readingPlace(goal);
-      appendText(parent, 'Read ' + quota + (quota === 1 ? ' chapter' : ' chapters') + ' today', 'weekly-streak-day-prompt');
+      appendText(parent, 'Goal: ' + quota + (quota === 1 ? ' chapter' : ' chapters') +
+        ' today. Any remaining chapters are shared evenly over the days ahead.', 'weekly-streak-day-prompt');
       appendText(parent, 'Book ' + place.book + ' of ' + place.books + ' · chapter ' + place.chapter + ' of ' + place.chaptersInBook);
       const status = appendText(parent, 'Chapters today: ' + (Number(record.chapters) || 0) + ' / ' + quota);
       const stepper = makeNumberStepper(Number(record.chapters) || 0, 0, 999, 'chapters');
@@ -989,10 +989,7 @@
       const done = document.createElement('button');
       done.type = 'button';
       done.textContent = 'Done for the day';
-      done.addEventListener('click', () => {
-        if ((Number(record.chapters) || 0) >= quota) completeDay(dateKey);
-        else if (typeof toast === 'function') toast('Read ' + quota + (quota === 1 ? ' chapter' : ' chapters') + ' first, or leave the rest for tomorrow.');
-      });
+      done.addEventListener('click', () => completeDay(dateKey));
       parent.appendChild(done);
       return;
     }
@@ -1001,10 +998,7 @@
       const waterInput = bindDayStepper(parent, record, 'value', 0, 100, dateKey);
       waterInput.addEventListener('change', () => { waterStatus.textContent = 'Water: ' + (Number(record.value) || 0) + ' / ' + goal.target + ' ' + goal.unit; });
       const done = document.createElement('button'); done.type = 'button'; done.textContent = 'Done for the day';
-      done.addEventListener('click', () => {
-        if ((Number(record.value) || 0) >= goal.target) completeDay(dateKey);
-        else missDay(dateKey, 'You marked the day done before reaching your water goal.');
-      });
+      done.addEventListener('click', () => completeDay(dateKey));
       parent.appendChild(done);
       return;
     }
@@ -1046,10 +1040,7 @@
       const countInput = bindDayStepper(parent, record, 'value', 0, 999999, dateKey);
       countInput.addEventListener('change', () => { countStatus.textContent = 'Count: ' + (Number(record.value) || 0) + ' / ' + goal.target; });
       const done = document.createElement('button'); done.type = 'button'; done.textContent = 'Done for the day';
-      done.addEventListener('click', () => {
-        if ((Number(record.value) || 0) >= goal.target) completeDay(dateKey);
-        else missDay(dateKey, 'You marked the day done before reaching your number goal.');
-      });
+      done.addEventListener('click', () => completeDay(dateKey));
       parent.appendChild(done);
     } else if (goal.type === 'write') {
       const input = document.createElement('textarea'); input.maxLength = 1000; input.value = record.response || ''; input.setAttribute('aria-label', 'Daily written response');

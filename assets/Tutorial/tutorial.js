@@ -44,10 +44,7 @@ const Tutorial = (() => {
       // than a box being drawn around the Hair key.
       p: 'explaining', text: "For now, let's pick a hairstyle!",
       cursor: { mode: 'slide', selector: '#dressitems' },
-      wait: 'hair',
-      // The player can say they have picked one and move on, or pick and let
-      // the step do it for them.
-      reply: 'I did!',
+      wait: 'hairstyle',
     },
     {
       p: 'happy', text: "Great choice! Now I'll let you finish your avatar, and don't forget to hit Save when you're done.",
@@ -141,7 +138,8 @@ const Tutorial = (() => {
     },
     {
       p: 'armsCrossed', text: "Before you go crazy with your to-do list, don't forget there's a separate tab for Cleaning and caring for your real-life pets (if you have any!).",
-      highlight: '#cleaning-task-category',
+      scrollTop: '#tasksscreen',
+      highlight: ['#cleaning-task-category', '#pets-task-category'],
       reply: 'Ok. Got it.',
     },
     {
@@ -220,7 +218,6 @@ const Tutorial = (() => {
   let cursorMode = '';
   let handFrame = 0;
   let handTimer = null;
-  let hairstylePicked = false;
   let cursorSpec = null;   // what the hand is pointing at, re-measured as it moves
   let cursorTimer = null;
   let marked = [];        // elements the cursor or highlight is on
@@ -351,16 +348,13 @@ const Tutorial = (() => {
     const compact = !!(s.cursor || s.highlight || s.highlightPopup || s.wait);
     card.classList.toggle('is-centred', !compact);
     card.classList.toggle('is-waiting', !!s.wait && !s.tapAdvance);
-    card.classList.toggle('is-hairstyle-step', s.wait === 'hairstyle');
-    card.classList.toggle('is-hairstyle-picked', s.wait === 'hairstyle' && hairstylePicked);
     card.classList.toggle('above-moods', !!s.moods);
     // The key is the player's own reply to the line. A line they wrote no
     // reply for has no key at all, and the shift is ended with End Shift,
     // never from the dialogue.
     if (doneEl) {
       doneEl.textContent = s.reply || '';
-      doneEl.classList.toggle('hidden', !s.reply || !!s.hideDone ||
-        (s.wait === 'hairstyle' && !hairstylePicked));
+      doneEl.classList.toggle('hidden', !s.reply || !!s.hideDone);
     }
     if (s.moods) placeAboveMoods();
     else clearAboveMoods();
@@ -549,6 +543,18 @@ const Tutorial = (() => {
     };
   }
 
+  function roomHitTargetAt(x, y) {
+    const s = STEPS[step];
+    if (!isRunning() || !s || s.wait !== 'bookshelf' ||
+        !s.cursor || s.cursor.room !== 'bookshelf' ||
+        typeof HIT === 'undefined' || typeof getRoomItems !== 'function') return null;
+    const item = getRoomItems().find((entry) =>
+      /bookcase|bookshelf|book.?shelf/.test(String(entry.catalogId || entry.id || '')));
+    const hit = item && HIT.find((entry) => entry.id === item.id);
+    if (!hit || x < hit.x || x > hit.x + hit.w || y < hit.y || y > hit.y + hit.h) return null;
+    return item.id;
+  }
+
   // Where a piece's art sits inside its own picture, worked out the same way the
   // room works it out before drawing the piece.
   function furnitureArtMeta(item) {
@@ -600,7 +606,10 @@ const Tutorial = (() => {
   function showCursor(s) {
     hideCursor();
     if (s.target) mark(document.querySelector(s.target));
-    if (s.highlight) mark(document.querySelector(s.highlight));
+    if (s.highlight) {
+      const selectors = Array.isArray(s.highlight) ? s.highlight : [s.highlight];
+      selectors.forEach((selector) => mark(document.querySelector(selector)));
+    }
     if (s.highlightPopup) markHighlight(popupOption(s.highlightPopup));
     if (s.cursor) {
       if (s.cursor.mode === 'slide' && cursorEl) {
@@ -647,7 +656,10 @@ const Tutorial = (() => {
     S.tutorialStep = step;
     hideCursor();
     const s = STEPS[step];
-    if (s.wait === 'hairstyle') hairstylePicked = false;
+    if (s.scrollTop) {
+      const scroller = document.querySelector(s.scrollTop);
+      if (scroller) scroller.scrollTop = 0;
+    }
     if (s.screen) {
       if (s.screen === 'collection') {
         showScreen('collection');
@@ -802,17 +814,14 @@ const Tutorial = (() => {
       if (isRunning() && STEPS[step].wait === 'hairstyle') hideCursor();
     }, true);
 
-    // The Hair key in the dress up's own row of categories.
+    // Choosing the Hair category opens the choices; the tutorial waits for
+    // the player to pick an actual hairstyle before moving on.
     on(document, 'click', (event) => {
-      if (!isRunning() || STEPS[step].wait !== 'hair') return;
+      if (!isRunning() || STEPS[step].wait !== 'hairstyle') return;
       const target = event.target instanceof Element ? event.target : null;
       const key = target ? target.closest('.screen-tab') : null;
       if (!key || key.getAttribute('data-dress-category') !== 'hair') return;
-      setTimeout(() => {
-        hideCursor();
-        waiting = false;
-        actionDone('hair');
-      }, 60);
+      setTimeout(hideCursor, 60);
     }, true);
 
     // The Tasks key.
@@ -902,9 +911,7 @@ const Tutorial = (() => {
         game.chooseOnboardingItem.apply(this, arguments);
         if (isRunning() && STEPS[step].wait === 'hairstyle' &&
             typeof dressItemSlot === 'function' && dressItemSlot(item) === 'hair') {
-          hideCursor();
-          hairstylePicked = true;
-          showCard(STEPS[step]);
+          actionDone('hairstyle');
         }
       };
     }
@@ -934,7 +941,7 @@ const Tutorial = (() => {
             if (!S || S.work) return;
             const minutes = (typeof LIFE_BALANCE === 'object' && LIFE_BALANCE &&
               LIFE_BALANCE.shiftMinMinutes) || 5;
-            if (typeof startWork === 'function') startWork(minutes, false, 'gentle');
+            if (typeof startWork === 'function') startWork(minutes);
           }, 80);
         }
       };
@@ -1042,7 +1049,7 @@ const Tutorial = (() => {
     }, 500);
   }
 
-  return { start, resume, finish, install, steps: STEPS };
+  return { start, resume, finish, install, roomHitTargetAt, steps: STEPS };
 })();
 
 Tutorial.install();

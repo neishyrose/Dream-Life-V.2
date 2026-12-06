@@ -514,6 +514,7 @@
       friend.stars = Math.min(100, currentStars + awarded);
       friend.starsUpdatedAt = now;
       task.completed = true;
+      task.favorite = false;
       task.completedAt = now;
       let reward = null;
       if (typeof grantStandardRealTask === 'function') reward = grantStandardRealTask(task, complete);
@@ -528,8 +529,8 @@
       render();
     });
     card.append(description, complete);
-    if (window.lifeGoals && window.lifeGoals.decoratePlanCard) {
-      window.lifeGoals.decoratePlanCard(card, 'friends:' + friend.id + ':' + task.id);
+    if (window.lifeGoals && window.lifeGoals.decorateFavoriteTaskCard) {
+      window.lifeGoals.decorateFavoriteTaskCard(card, task, task.completed);
     }
     return card;
   }
@@ -679,10 +680,8 @@
     taskList.className = 'friend-task-list';
     friend.tasks.filter((task) => !task.completed)
       .sort((a, b) => {
-        if (!window.lifeGoals || !window.lifeGoals.comparePlanTasks) return 0;
-        return window.lifeGoals.comparePlanTasks(
-          'friends:' + friend.id + ':' + a.id, false,
-          'friends:' + friend.id + ':' + b.id, false);
+        if (!window.lifeGoals || !window.lifeGoals.compareFavoriteTasks) return 0;
+        return window.lifeGoals.compareFavoriteTasks(a, false, b, false);
       })
       .forEach((task) => taskList.appendChild(makeTaskCard(friend, task)));
     card.append(header, editorHost, planHost, details, taskList);

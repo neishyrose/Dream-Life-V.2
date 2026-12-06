@@ -16,7 +16,7 @@ const PLAYER_XP_PROGRESSION_VERSION = 2;
 function playerXPRequirement(level) {
   return PLAYER_XP_FIRST_LEVEL_REQUIREMENT + (Math.max(1, Math.floor(Number(level) || 1)) - 1) * PLAYER_XP_LEVEL_INCREMENT;
 }
-const SKIP_LOGIN_FOR_NOW = true;
+const SKIP_LOGIN_FOR_NOW = false;
 const PREVIEW_STORAGE_KEY = 'pastel_preview_v1';
 
 const NEEDS = GOAL_BARS.map(([id, label]) => [id, label]);
@@ -782,7 +782,6 @@ const COLLECTION_CARDS = Array.from({ length: COLLECTION_CARD_COUNT }, (_, index
   ] : index === 5 ? [
     'card6-butterfly-dress', 'card6-butterfly-bag', 'card6-butterfly-boots',
     'card6-butterfly-hair', 'card6-butterfly-earrings',
-    'amethyst-dress', 'amethyst-hair',
   ] : [],
   look: index === 0 ? {
     hair: 'card1-mushroom-hair-hat',
@@ -970,7 +969,6 @@ const CHARM_ROWS = [
   ['charm-dancer-tutu', 'Dancer Tutu', '04_dancer_tutu.png', 320, 320, 0.92000, 63, 1, 200, 250, 160, 1, 3],
   ['charm-actress-theater-masks', 'Actress Theater Masks', '07_actress_theater_masks.png', 320, 320, 0.88889, 60, 0, 207, 169, 160, 0, 4],
   ['charm-koala', 'Koala', '10_koala.png', 320, 320, 1.26646, 96, 0, 133, 191, 160, 0, 5],
-  ['charm-pink-hair-bow', 'Pink Hair Bow', '10_pink_hair_bow.png', 320, 320, 1.02793, 72, 0, 179, 185, 160, 0, 6],
   ['charm-ufo', 'UFO', '10_ufo-Photoroom.png', 320, 320, 1.17197, 78, 0, 157, 137, 160, 0, 6],
   ['charm-spotted-cow', 'Spotted Cow', '13_spotted_cow-Photoroom.png', 320, 320, 1.59245, 103, 1, 114, 139, 160, 1, 7],
   ['charm-orange-cat', 'Orange Cat', '14_orange_cat-Photoroom.png', 320, 320, 1.57065, 119, 1, 99, 149, 158, 1, 7],
@@ -1216,8 +1214,8 @@ function isRetiredFurnitureId(id) {
 //   against it (rotation 1, a 2 x 1 footprint) and still draws its front art,
 //   with the bed standing to its right.
 const DEFAULT_ROOM_ITEMS = [
-  { id: 'placed_angle-fridge-rusty', catalogId: 'angle-fridge-rusty', sprite: 'decor', gx: 0, gy: 3, w: 1, h: 2, rotation: 0 },
-  { id: 'placed_angle-sink-rusty', catalogId: 'angle-sink-rusty', sprite: 'decor', gx: 0, gy: 5, w: 1, h: 1, rotation: 0 },
+  { id: 'placed_angle-fridge-rusty', catalogId: 'angle-fridge-rusty', sprite: 'decor', gx: 0, gy: 4, w: 1, h: 2, rotation: 0 },
+  { id: 'placed_angle-sink-rusty', catalogId: 'angle-sink-rusty', sprite: 'decor', gx: 0, gy: 6, w: 1, h: 1, rotation: 0 },
   { id: 'placed_angle-bookcase-rusty', catalogId: 'angle-bookcase-rusty', sprite: 'decor', gx: 2, gy: 0, w: 2, h: 1, rotation: 1 },
   { id: 'placed_angle-bed-timber', catalogId: 'angle-bed-timber', sprite: 'decor', gx: 4, gy: 0, w: 1, h: 3, rotation: 0 },
 ];
@@ -1515,6 +1513,8 @@ function wallCellFromPoint(px, py, side) {
 // for every cell it takes both ways, so it is the same size everywhere in the
 // room, and its bottom-front corner sits on the near corner of its cells. Nothing
 // is clipped away, so a tall piece on the back border rises in front of the wall.
+const STARTER_FRIDGE_BOOKCASE_HEIGHT_RATIO = 0.92;
+
 function drawTiledFloorPiece(ctx, it, art, depth, rotation) {
   const metrics = furnitureSpriteMetrics(art) || {
     cropX: 0, cropY: 0, cropW: art.width, cropH: art.height, anchorX: 0.5,
@@ -1525,8 +1525,19 @@ function drawTiledFloorPiece(ctx, it, art, depth, rotation) {
   const anchor = spec.anchorX == null
     ? (flipped ? 1 - metrics.anchorX : metrics.anchorX)
     : spec.anchorX;
-  const targetW = Math.max(1, Math.round((footprint.w + footprint.h) * floorUnitHalfWidth()));
-  const targetH = Math.max(1, Math.round(targetW * (metrics.cropH / metrics.cropW)));
+  const catalogId = it.catalogId || it.id;
+  const bookcaseId = catalogId === 'angle-fridge-rusty' ? 'angle-bookcase-rusty' :
+    catalogId === 'angle-fridge-restored' ? 'angle-bookcase-restored' : '';
+  const bookcaseArt = bookcaseId
+    ? furnitureAngleArt(bookcaseId, rotation, ASSETS[bookcaseId]) : null;
+  const bookcaseMetrics = bookcaseArt ? furnitureSpriteMetrics(bookcaseArt) : null;
+  const baseTargetW = Math.max(1, Math.round((footprint.w + footprint.h) * floorUnitHalfWidth()));
+  const targetH = Math.max(1, Math.round(baseTargetW *
+    (bookcaseMetrics ? bookcaseMetrics.cropH / bookcaseMetrics.cropW : metrics.cropH / metrics.cropW) *
+    (bookcaseMetrics ? STARTER_FRIDGE_BOOKCASE_HEIGHT_RATIO : 1)));
+  const targetW = bookcaseMetrics
+    ? Math.max(1, Math.round(targetH * metrics.cropW / metrics.cropH))
+    : baseTargetW;
   const base = gridToScreen(footprint.gx + footprint.w, footprint.gy + footprint.h);
   const drawX = Math.round(base.x - anchor * targetW);
   const drawY = Math.round(base.y - targetH);
@@ -2010,8 +2021,12 @@ function normalizeState() {
   };
   S.pendingMultiplierCoinOffers = Math.max(0, Math.floor(Number(S.pendingMultiplierCoinOffers) || 0));
   S.stashedMultiplierCoins = Math.min(S.multiplierCoins, Math.max(0, Math.floor(Number(S.stashedMultiplierCoins) || 0)));
-  S.workAlarmEnabled = !!S.workAlarmEnabled;
-  S.workAlarmSound = ['gentle', 'bright', 'melody'].includes(S.workAlarmSound) ? S.workAlarmSound : 'gentle';
+  delete S.workAlarmEnabled;
+  delete S.workAlarmSound;
+  if (S.work && typeof S.work === 'object') {
+    delete S.work.alarmEnabled;
+    delete S.work.alarmSound;
+  }
   S.energy = Number.isFinite(S.energy) ? Math.max(0, Math.min(ENERGY_MAX, S.energy)) : ENERGY_MAX;
   Object.keys(S.skills || {}).forEach((skillId) => {
     S.skills[skillId] = Math.max(0, Number(S.skills[skillId]) || 0);
@@ -2538,6 +2553,24 @@ function normalizeState() {
       furnitureFootprint('angle-bookcase-rusty', 1));
     shiftStarterItem(['angle-bed-timber'], 6, 4,
       furnitureFootprint('angle-bed-timber', 0));
+  }
+  if (!S.roomKitchenFurnitureShifted) {
+    S.roomKitchenFurnitureShifted = true;
+    const starterFridge = S.roomItems.find((item) =>
+      (item.catalogId || item.id) === 'angle-fridge-rusty' && item.gx === 0 && item.gy === 3);
+    const starterSink = S.roomItems.find((item) =>
+      (item.catalogId || item.id) === 'angle-sink-rusty' && item.gx === 0 && item.gy === 5);
+    if (starterFridge && starterSink) {
+      const moving = new Set([starterFridge, starterSink]);
+      const isFree = (item, gx, gy) => !S.roomItems.some((other) =>
+        !moving.has(other) && !isWallMountedItem(other) &&
+        gx < other.gx + other.w && gx + item.w > other.gx &&
+        gy < other.gy + other.h && gy + item.h > other.gy);
+      if (isFree(starterFridge, 0, 4) && isFree(starterSink, 0, 6)) {
+        starterFridge.gy = 4;
+        starterSink.gy = 6;
+      }
+    }
   }
   const savedRoomCount = Number(S.unlockedRoomCount);
   S.unlockedRoomCount = Number.isInteger(savedRoomCount)
@@ -4566,7 +4599,7 @@ function renderCollectionScreen() {
     avatar.setAttribute('role', 'img');
     avatar.setAttribute('aria-label', complete ? 'Completed collection avatar' : 'Silhouette collection avatar');
     drawCollectionCardAvatar(avatar, card, complete);
-    const cardTheme = outfitThemeForCard(card);
+    const cardTheme = outfitThemeForCollectionCard(card, complete);
     if (cardTheme) {
       const scene = document.createElement('img');
       scene.className = 'outfit-theme-background';
@@ -4712,7 +4745,7 @@ function openCollectionCardViewer(card, complete, unlocked) {
       : pieces.length ? ownedPieces + ' / ' + pieces.length + ' outfit pieces collected'
         : 'Outfit pieces will be added later';
   drawCollectionCardAvatar(canvas, card, complete);
-  showOutfitThemeBackground($('#cardviewer-outfit-background'), outfitThemeForCard(card));
+  showOutfitThemeBackground($('#cardviewer-outfit-background'), outfitThemeForCollectionCard(card, complete));
   const pieceGrid = $('#cardviewer-pieces');
   pieceGrid.innerHTML = '';
   if (!pieces.length) {
@@ -4873,7 +4906,8 @@ function toggleTopTuck() {
 }
 
 function dressShoeLayer(look) {
-  return Math.max(0, Math.min(2, Math.round(Number(look && look.shoeLayer) || 0)));
+  const layer = Number(look && look.shoeLayer);
+  return Math.max(0, Math.min(2, Number.isFinite(layer) ? Math.round(layer) : 1));
 }
 
 function dressAccessoryLayer(look) {
@@ -5177,10 +5211,8 @@ function drawPreviewAppearance(ctx, x, y, w, h, lookOverride, faceExpression = '
       ctx.fillRect(shoeBox[0] + shoeBox[2] * 0.12, shoeBox[1] + shoeBox[3] * 0.3, shoeBox[2] * 0.76, shoeBox[3] * 0.45);
     }
   };
-  // 0 = over trousers but under skirts/dresses (default), 1 = in front of
-  // those too, 2 = in front of accessories as well.
-  const shoeLayer = Math.max(0, Math.min(2, Math.round(Number(look.shoeLayer) || 0)));
-  // Shoes always paint over trousers, but under skirts and dresses.
+  // 0 = behind bottoms/dresses, 1 = over clothes (default), 2 = over accessories.
+  const shoeLayer = dressShoeLayer(look);
   const bottomIsSkirt = !look.dress && ['cloth-skirt', 'card3-bee-skirt'].includes(look.bottom);
   drawTights();
   if (look.topTucked !== false) {
@@ -5222,15 +5254,18 @@ function drawPreviewAppearance(ctx, x, y, w, h, lookOverride, faceExpression = '
     });
     ctx.clip();
   };
+  const handsBehindEightiesDress = look.dress === 'cloth-eighties-prom-dress';
   if (armArt) {
-    const handForegroundMasks = AVATAR_HAND_FOREGROUND_MASKS.concat(activeHandLayers.flatMap((layer) => [
+    const handForegroundMasks = (handsBehindEightiesDress ? [] : AVATAR_HAND_FOREGROUND_MASKS).concat(activeHandLayers.flatMap((layer) => [
       ...(layer.masks.handForeground || []),
       ...(layer.masks.handOverApron || []),
     ]));
-    ctx.save();
-    clipAvatarLayerMasks(handForegroundMasks);
-    drawFittedClothing(ctx, armArt, clothingFrame.x, clothingFrame.y, clothingFrame.w, clothingFrame.h);
-    ctx.restore();
+    if (handForegroundMasks.length) {
+      ctx.save();
+      clipAvatarLayerMasks(handForegroundMasks);
+      drawFittedClothing(ctx, armArt, clothingFrame.x, clothingFrame.y, clothingFrame.w, clothingFrame.h);
+      ctx.restore();
+    }
 
     activeHandLayers.forEach((layer) => {
       const sleeveMasks = layer.masks.sleeveForeground || [];
@@ -5248,9 +5283,9 @@ function drawPreviewAppearance(ctx, x, y, w, h, lookOverride, faceExpression = '
       : [x + w * 0.14, y + h * 0.18, w * 0.72, h * 0.5];
     drawFittedClothing(ctx, ASSETS[look.outerwear], ...outerBox);
   }
-  // The exposed hands stay on top of the coat/jacket so they are not swallowed
-  // by the outerwear at the waist.
-  if (armArt) {
+  // Usually exposed hands stay on top of outerwear; this dress keeps them behind
+  // its skirt and bow instead.
+  if (armArt && !handsBehindEightiesDress) {
     ctx.save();
     clipAvatarLayerMasks(AVATAR_HAND_FOREGROUND_MASKS);
     drawFittedClothing(ctx, armArt, clothingFrame.x, clothingFrame.y, clothingFrame.w, clothingFrame.h);
@@ -5345,10 +5380,6 @@ function drawAvatarPreview(canvas, faceExpression = 'neutral', options) {
   const opts = options || {};
   const topFraction = Number.isFinite(opts.topFraction) ? opts.topFraction : AVATAR_PREVIEW_TOP_INSET;
   const bottomFraction = Number.isFinite(opts.bottomFraction) ? opts.bottomFraction : AVATAR_PREVIEW_BOTTOM_INSET;
-  // Optional nudge down the frame, and an overall size trim, so a caller can make
-  // room for a taller hairstyle without changing the default fit.
-  const offsetFraction = Number.isFinite(opts.offsetFraction) ? opts.offsetFraction : 0;
-  const scaleFactor = Number.isFinite(opts.scaleFactor) ? opts.scaleFactor : 1;
   const look = currentAvatarLook();
   const c = canvas.getContext('2d');
   c.imageSmoothingEnabled = false;
@@ -5364,11 +5395,11 @@ function drawAvatarPreview(canvas, faceExpression = 'neutral', options) {
     const scale = Math.min(
       (canvas.width - 24) / (art.width * meta.mw),
       availableHeight / (art.height * meta.mh),
-    ) * scaleFactor;
+    );
     const frameW = art.width * scale, frameH = art.height * scale;
     const w = frameW * meta.mw, h = frameH * meta.mh;
     const x = (canvas.width - w) / 2;
-    const y = topInset + (availableHeight - h) / 2 + Math.round(canvas.height * offsetFraction);
+    const y = topInset + (availableHeight - h) / 2;
     const frameX = x - meta.mx * frameW, frameY = y - meta.my * frameH;
     drawAvatarBackdropLayers(c, x, y, w, h, look);
     c.drawImage(art, frameX, frameY, frameW, frameH);
@@ -5611,8 +5642,8 @@ function dressItemButton(item) {
   button.setAttribute('aria-label', action + ' this ' + kind);
   const thumbnail = document.createElement('canvas');
   thumbnail.className = 'dress-item-image';
-  thumbnail.width = item.category === 'hair' ? 112 : 96;
-  thumbnail.height = item.category === 'hair' ? 112 : 112;
+  thumbnail.width = 96;
+  thumbnail.height = 112;
   drawStorageThumbnail(thumbnail, { catalogId: shown.id });
   button.append(thumbnail);
   button.onclick = () => applyDressItem(shown);
@@ -5765,8 +5796,8 @@ function renderOnboardingDressItems() {
     button.setAttribute('aria-label', (selected ? 'Wearing ' : 'Choose ') + item.name);
     const thumbnail = document.createElement('canvas');
     thumbnail.className = 'dress-item-image';
-    thumbnail.width = item.category === 'hair' ? 112 : 96;
-    thumbnail.height = item.category === 'hair' ? 112 : 112;
+    thumbnail.width = 96;
+    thumbnail.height = 112;
     thumbnail.setAttribute('role', 'img');
     thumbnail.setAttribute('aria-label', item.name);
     drawStorageThumbnail(thumbnail, { catalogId: item.id });
@@ -6172,6 +6203,10 @@ function consoleBack() {
       form.classList.add('hidden');
       return;
     }
+  }
+  if (currentScreen === 'townmap' && townMapInsideShopId) {
+    leaveTownRoom();
+    return;
   }
   if (currentScreen === 'decorate') {
     // Back is the cancel key while decorating: the room goes back to how it was
@@ -6867,49 +6902,10 @@ function storageThumbnailBounds(sprite) {
   return bounds;
 }
 
-function drawHairThumbnail(canvas, hairId) {
-  if (!canvas || !hairId) return false;
-  const g = canvas.getContext('2d');
-  if (!g) return false;
-  const baseLook = currentAvatarLook();
-  const look = { ...baseLook, hair: hairId };
-  const art = avatarCharacterArt(look);
-  if (!art) return false;
-
-  g.imageSmoothingEnabled = false;
-  g.clearRect(0, 0, canvas.width, canvas.height);
-  g.fillStyle = '#F5EFEB';
-  g.fillRect(0, 0, canvas.width, canvas.height);
-
-  const meta = art._cropMeta || { mx: 0, my: 0, mw: 1, mh: 1 };
-  const topInset = Math.round(canvas.height * 0.035);
-  const bottomInset = Math.round(canvas.height * 0.015);
-  const availableHeight = canvas.height - topInset - bottomInset;
-  const scale = Math.min(
-    (canvas.width - 8) / (art.width * meta.mw),
-    availableHeight / (art.height * meta.mh),
-  ) * 0.93;
-  const frameW = art.width * scale;
-  const frameH = art.height * scale;
-  const w = frameW * meta.mw;
-  const h = frameH * meta.mh;
-  const x = (canvas.width - w) / 2;
-  const y = topInset + (availableHeight - h) / 2 + Math.round(canvas.height * 0.02);
-  const frameX = x - meta.mx * frameW;
-  const frameY = y - meta.my * frameH;
-
-  drawAvatarBackdropLayers(g, x, y, w, h, look);
-  g.drawImage(art, frameX, frameY, frameW, frameH);
-  drawPreviewAppearance(g, x, y, w, h, look, 'neutral');
-  return true;
-}
-
 function drawStorageThumbnail(canvas, entry) {
   const g = canvas.getContext('2d');
   const item = shopItemById(entry.catalogId);
-  if (item && item.category === 'hair' && drawHairThumbnail(canvas, item.id)) return;
-  // Clothing, hair, effects, furniture and pets are pixel art. The thumbnail
-  // used to smooth clothing crops; nearest-neighbour keeps every crop crisp.
+  // Nearest-neighbour keeps the pixel art in the crop crisp.
   g.imageSmoothingEnabled = false;
   const w = canvas.width, h = canvas.height;
   g.clearRect(0, 0, w, h);
@@ -8253,7 +8249,7 @@ function renderTasks() {
       (energyFilter === '*' || taskEnergyTag(task.energyLevel) === energyFilter) &&
       (status === '*' || (status === 'completed') === done);
   });
-  tasks.sort((a, b) => comparePlanTasks('personal:' + a.id, taskIsDone(a, now), 'personal:' + b.id, taskIsDone(b, now)));
+  tasks.sort((a, b) => compareFavoriteTasks(a, taskIsDone(a, now), b, taskIsDone(b, now)));
   if (!tasks.length) {
     const empty = document.createElement('div');
     empty.className = 'task-empty';
@@ -8284,13 +8280,11 @@ function renderTasks() {
     title.textContent = task.title;
     heading.append(check, title);
     heading.appendChild(taskEnergyIndicator(task.energyLevel));
-    if (isEnergyPlanned('personal:' + task.id)) {
-      heading.appendChild(makeTodayPlanTag());
-      card.classList.add('on-today-plan');
-    }
     const delegate = makeTaskActionButton('Delegate task', '', () => delegateTask(task.id), true);
     delegate.disabled = done;
     heading.appendChild(delegate);
+    const favourite = makeFavoriteTaskToggle(task, done);
+    if (favourite) heading.appendChild(favourite);
     card.appendChild(heading);
 
     const meta = document.createElement('div');
@@ -8380,7 +8374,6 @@ function renderTasks() {
       renderTasks();
     };
     card.appendChild(addStep);
-    card.appendChild(makePlanToggle('personal:' + task.id));
     list.appendChild(card);
   });
 }
@@ -8558,6 +8551,7 @@ function delegateTask(id) {
       }
     });
     task.completed = true;
+    task.favorite = false;
     task.progressPercent = 100;
     task.nextAt = task.repeatMs ? nextRepeatAt(task.repeatMs) : 0;
     task.completionRewarded = true;
@@ -8584,6 +8578,7 @@ function completeTask(id, checkbox, silent) {
     return;
   }
   task.completed = true;
+  task.favorite = false;
   task.delegated = false;
   task.progressPercent = 100;
   if (task.repeatMs) task.nextAt = nextRepeatAt(task.repeatMs);
@@ -8657,10 +8652,10 @@ function initShop() {
 /* ---------------- the town map and the shops on it ----------------
    The shop key opens the street rather than a shelf. Four paintings of the same
    town cover the parts of the day, and each has one shop lit up when the player
-   picks it; the shop's sign comes up over the street with its Enter key, and the
+   picks it;    the shop's sign comes up over the street with its Enter key, and the
    room inside is drawn over the map, a little smaller than the screen, with the
-   day's twelve pieces on its shelf. Tapping the street outside the sign, or the
-   map outside the room, steps back out of what is open.
+   day's twelve pieces on its shelf. Tapping the street outside the sign closes
+   the selection; blank taps inside a shop leave it open.
    Every one of these pictures is drawn whole, so they are plain images rather
    than cut sprites, and the ones not on show are let go again. */
 
@@ -8898,11 +8893,13 @@ function renderTownMap() {
 function renderTownRoom() {
   const room = $('#townmap-room');
   const art = $('#townmap-room-art');
-  if (!room || !art) return;
+  const counterArt = $('#townmap-counter-art');
+  if (!room || !art || !counterArt) return;
   if (!townMapInsideShopId) {
     room.classList.add('hidden');
     townMapShelfSignature = '';
     art.removeAttribute('src');
+    counterArt.removeAttribute('src');
     cashierStopAll();
     petCatStopAll();
     workerStopAll();
@@ -8911,9 +8908,11 @@ function renderTownRoom() {
   }
   const src = townMapFile.interior(townMapInsideShopId);
   if (src && art.getAttribute('src') !== src) art.src = src;
+  const counterSrc = townMapFile.counter(townMapInsideShopId);
+  if (counterSrc && counterArt.getAttribute('src') !== counterSrc) counterArt.src = counterSrc;
   room.classList.remove('hidden');
-  // The casual boutique and the furniture shop are staffed, and the pet shop's
-  // cat sleeps on its counter.
+  // The casual, formal and shoe shops have cashiers, while the furniture shop
+  // has its own worker and the pet shop has a cat on the counter.
   if (cashierIsStaffed(townMapInsideShopId)) cashierStart();
   else cashierStopAll();
   if (townMapInsideShopId === PET_SHOP_ID) petCatStart();
@@ -9028,10 +9027,8 @@ function openTownDetails(itemId) {
   if (!item) return;
   townMapItemId = itemId;
   renderTownDetails();
-  // At the shoes counter she says the piece's line while the card opens.
-  if (townMapInsideShopId === CASHIER_THIRD_SHOP_ID) cashierTalk(item.desc || '');
-  // At the salon counter her line is said through her own chatting pictures.
-  if (townMapInsideShopId === SALON_SHOP_ID) cashierTalk(item.desc || '');
+  // The staffed cashier says the piece's line while the card opens.
+  if (cashierIsStaffed(townMapInsideShopId)) cashierTalk(item.desc || '');
   // At the furniture counter it is the worker who says it, book and all.
   if (townMapInsideShopId === WORKER_SHOP_ID) workerTalk(item.desc || '');
 }
@@ -9041,6 +9038,7 @@ function closeTownDetails() {
   const details = $('#townmap-details');
   if (details) details.classList.add('hidden');
   document.querySelectorAll('#townmap-shelf .townmap-item').forEach((tile) => tile.classList.remove('on'));
+  cashierStopTalking();
   // The furniture shop's worker stops talking once the card has gone.
   workerEndTalk();
 }
@@ -9194,6 +9192,26 @@ function initTownMap() {
       openTownDetails(tile.dataset.itemId);
     });
   }
+  const cashier = $('#townmap-cashier');
+  if (cashier) {
+    const talkToCashier = (event) => {
+      if (cashierShopId !== FORMAL_DRESS_SHOP_ID) return;
+      if (event.type === 'keydown') {
+        if (event.key !== 'Enter' && event.key !== ' ') return;
+        event.preventDefault();
+      }
+      event.stopPropagation();
+      if (cashierMode === 'checkout') return;
+      if (townMapItemId) {
+        closeTownDetails();
+        return;
+      }
+      cashierStopTimers();
+      cashierFormalTalk('', true);
+    };
+    cashier.addEventListener('click', talkToCashier);
+    cashier.addEventListener('keydown', talkToCashier);
+  }
   // Tapping the cat wakes it up, and the tap is the cat's own rather than the
   // room's, so it never steps back out onto the street.
   const cat = $('#townmap-cat');
@@ -9206,6 +9224,7 @@ function initTownMap() {
         return;
       }
       if (window.GameAudio) GameAudio.play('click');
+      petCatShowHeart();
       petCatNotice();
     });
   }
@@ -9253,9 +9272,8 @@ function initTownMap() {
       closeTownDetails();
     });
   }
-  // Tapping the street outside the sign, or the map outside the room, steps
-  // back out of what is open. A card over the room closes on a tap off it, or
-  // with its X, before the room is left.
+  // Tapping the street outside the sign closes the selected shop. Inside a shop,
+  // only tapping off an open item card closes the card; the room stays open.
   view.addEventListener('click', (event) => {
     if (event.target.closest('#townmap-sign, .townmap-spot')) return;
     if (townMapInsideShopId) {
@@ -9263,7 +9281,6 @@ function initTownMap() {
         if (!event.target.closest('#townmap-details')) closeTownDetails();
         return;
       }
-      leaveTownRoom();
       return;
     }
     if (townMapShopId) {
@@ -9274,25 +9291,47 @@ function initTownMap() {
 }
 
 /* ---------------- the shopkeepers behind the counter ----------------
-   The casual boutique and the furniture shop are staffed. Each shopkeeper is
-   drawn as portraits, so the counter cuts her at the chest and her hands work the
-   till beside her. She breathes and blinks while the player browses, taps her
-   fingers when she is left alone for a while, and talks only while a line is
-   being typed out. A purchase is one fixed chain: across to the till, ring it up,
-   back to lean, then the bag is held out. */
+   The cashiers and furniture worker are portraits placed against their own
+   register. The foreground counter hides their lower bodies and the register
+   covers the typing hands. */
 
 const CASHIER_SHOP_ID = 'casual-boutique';
 // The shoes and accessories shop has the third shopkeeper. She is drawn in a set
 // of her own, so she keeps her own frames, her own timing and her own chains.
 const CASHIER_THIRD_SHOP_ID = 'shoes-accessories';
+const FORMAL_DRESS_SHOP_ID = 'formal-dress';
 // Where they stand, in per cent of the room's width: resting, and at the till.
 const CASHIER_REST_LEFT = 45;
-const CASHIER_TILL_LEFT = 52;
+const TOWNMAP_ACTOR_WIDTH_PERCENT = 29;
+const TOWNMAP_ACTOR_HEIGHT_PERCENT = TOWNMAP_ACTOR_WIDTH_PERCENT * 738 / 1100;
+const CASHIER_REGISTER_HANDS = {
+  [CASHIER_SHOP_ID]: { x: 394 / 512, y: 318 / 512, visibleBottom: 439 / 512 },
+  [FORMAL_DRESS_SHOP_ID]: { x: 408 / 512, y: 407 / 512, visibleBottom: 454 / 512 },
+  [CASHIER_THIRD_SHOP_ID]: { x: 435 / 512, y: 405 / 512, visibleBottom: 469 / 512 },
+};
 // One character of a description, which is also the beat her frames move on.
 const CASHIER_TYPE_MS = 42;
 
+function townMapRegisterPosition(shopId, hand) {
+  const shop = townMapShopFile(shopId);
+  if (!shop || !hand) throw new Error('Missing counter layout for shop "' + shopId + '".');
+  const topAtRegister = shop.registerCenterY - hand.y * TOWNMAP_ACTOR_HEIGHT_PERCENT;
+  const topAtCounter = shop.counterTopLine - hand.visibleBottom * TOWNMAP_ACTOR_HEIGHT_PERCENT;
+  const top = Math.max(topAtRegister, topAtCounter);
+  return {
+    left: shop.registerCenterX - hand.x * TOWNMAP_ACTOR_WIDTH_PERCENT,
+    bottom: 100 - top - TOWNMAP_ACTOR_HEIGHT_PERCENT,
+  };
+}
+
+function cashierRegisterPosition(shopId) {
+  return townMapRegisterPosition(shopId, CASHIER_REGISTER_HANDS[shopId]);
+}
+
 function cashierIsStaffed(shopId) {
-  return shopId === CASHIER_SHOP_ID || shopId === CASHIER_THIRD_SHOP_ID ||
+  return shopId === CASHIER_SHOP_ID ||
+    shopId === FORMAL_DRESS_SHOP_ID ||
+    shopId === CASHIER_THIRD_SHOP_ID ||
     shopId === SALON_SHOP_ID;
 }
 
@@ -9314,6 +9353,8 @@ function cashierClipSet(shopId) {
   if (shopId === CASHIER_THIRD_SHOP_ID && third) return third;
   const salon = typeof SALON_CLIPS !== 'undefined' ? SALON_CLIPS : null;
   if (shopId === SALON_SHOP_ID && salon) return salon;
+  const formal = typeof CASHIER_FORMAL_CLIPS !== 'undefined' ? CASHIER_FORMAL_CLIPS : null;
+  if (shopId === FORMAL_DRESS_SHOP_ID && formal) return formal;
   return typeof CASHIER_CLIPS !== 'undefined' ? CASHIER_CLIPS : null;
 }
 
@@ -9323,6 +9364,9 @@ function cashierFrameSource(shopId, frame) {
   }
   if (shopId === SALON_SHOP_ID && typeof salonFrameUrl === 'function') {
     return salonFrameUrl(frame);
+  }
+  if (shopId === FORMAL_DRESS_SHOP_ID && typeof cashierFormalFrameUrl === 'function') {
+    return cashierFormalFrameUrl(frame);
   }
   return typeof cashierFrameUrl === 'function' ? cashierFrameUrl(frame) : '';
 }
@@ -9337,6 +9381,23 @@ function cashierPicture(clipName, frameIndex, flip) {
   const frame = clip[Math.max(0, Math.min(clip.length - 1, frameIndex))];
   const src = cashierFrameSource(cashierShopId, frame);
   if (src && art.getAttribute('src') !== src) art.src = src;
+  cashierSetTapLayer(src, clipName === 'bored' && frameIndex < 10);
+}
+
+function cashierSetTapLayer(src, visible) {
+  const layer = $('#townmap-cashier-tap-layer');
+  const layerArt = $('#townmap-cashier-tap-art');
+  if (!layer || !layerArt) return;
+  if (!visible || !src || cashierShopId === CASHIER_THIRD_SHOP_ID) {
+    layer.classList.add('hidden');
+    if (layerArt.hasAttribute('src')) layerArt.removeAttribute('src');
+    return;
+  }
+  const cashier = $('#townmap-cashier');
+  layer.style.left = cashier ? cashier.style.left : CASHIER_REST_LEFT + '%';
+  layer.style.bottom = cashier ? cashier.style.bottom : '';
+  if (layerArt.getAttribute('src') !== src) layerArt.src = src;
+  layer.classList.remove('hidden');
 }
 
 // Every frame of a clip is fetched before it plays, so a blink or a tap is never
@@ -9353,9 +9414,14 @@ function cashierPreload(clipNames) {
   });
 }
 
-function cashierMove(left) {
+function cashierMove(left, duration) {
   const box = $('#townmap-cashier');
-  if (box) box.style.left = left + '%';
+  if (box) {
+    box.style.transitionDuration = duration == null ? '' : duration + 'ms';
+    box.style.left = left + '%';
+  }
+  const tapLayer = $('#townmap-cashier-tap-layer');
+  if (tapLayer && !tapLayer.classList.contains('hidden')) tapLayer.style.left = left + '%';
 }
 
 // One chain of frames, each held for its own time; a step carrying `left` walks
@@ -9371,7 +9437,7 @@ function cashierRun(steps, onDone) {
     }
     const entry = steps[index];
     index += 1;
-    if (entry.left != null) cashierMove(entry.left);
+    if (entry.left != null) cashierMove(entry.left, entry.moveDuration);
     cashierPicture(entry.clip, entry.frame, entry.flip);
     cashierTimer = setTimeout(step, entry.ms);
   };
@@ -9389,16 +9455,28 @@ function cashierStopTimers() {
 }
 
 function cashierStopTalking() {
-  clearTimeout(cashierTalkTimer);
-  cashierTalkTimer = 0;
+  if (cashierMode !== 'talking') return;
+  cashierStopTimers();
+  cashierMode = 'idle';
+  cashierIdle();
+  cashierScheduleBored();
 }
 
 function cashierStopAll() {
   cashierStopTimers();
   cashierShopId = null;
   cashierMode = 'idle';
+  cashierSetTapLayer('', false);
   const box = $('#townmap-cashier');
-  if (box) box.classList.add('hidden');
+  if (box) {
+    box.classList.add('hidden');
+    box.classList.remove('formal-interactive');
+    box.setAttribute('aria-hidden', 'true');
+    box.removeAttribute('role');
+    box.removeAttribute('tabindex');
+    box.removeAttribute('aria-label');
+    box.style.transitionDuration = '';
+  }
   const art = $('#townmap-cashier-art');
   if (art) art.removeAttribute('src');
 }
@@ -9413,27 +9491,49 @@ function cashierStart() {
   cashierStopTimers();
   cashierShopId = shopId;
   cashierMode = 'idle';
+  cashierSetTapLayer('', false);
   box.classList.remove('hidden');
-  // The salon's counter sits higher in its painting and its shopkeeper is drawn
-  // on a smaller canvas, so she keeps her own box and her own place behind it.
+  box.style.transitionDuration = '';
   const salon = shopId === SALON_SHOP_ID;
   box.style.bottom = salon ? SALON_BOTTOM + '%' : '';
   box.style.width = salon ? SALON_WIDTH + '%' : '';
   box.style.left = (salon ? SALON_REST_LEFT : CASHIER_REST_LEFT) + '%';
+  if (!salon) box.style.bottom = cashierRegisterPosition(shopId).bottom + '%';
   art.classList.remove('mirrored');
-  // Each shopkeeper's pictures are fetched in the set she is drawn in.
-  if (shopId === CASHIER_THIRD_SHOP_ID) cashierPreload(['idle', 'talk']);
-  else if (salon) cashierPreload(['idle', 'chatting', 'laptop']);
-  else cashierPreload(['idle', 'talkClasped', 'talkRelaxed']);
-  // The salon's shopkeeper welcomes the player in; the others just go idle.
+  if (shopId === FORMAL_DRESS_SHOP_ID) {
+    box.classList.add('formal-interactive');
+    box.removeAttribute('aria-hidden');
+    box.setAttribute('role', 'button');
+    box.setAttribute('tabindex', '0');
+    box.setAttribute('aria-label', 'Talk to the dressmaker');
+  } else {
+    box.classList.remove('formal-interactive');
+    box.setAttribute('aria-hidden', 'true');
+    box.removeAttribute('role');
+    box.removeAttribute('tabindex');
+    box.removeAttribute('aria-label');
+  }
+  // Each shopkeeper gets her own complete set of frames.
+  cashierPreload(shopId === CASHIER_THIRD_SHOP_ID
+    ? ['idle', 'talk']
+    : salon
+      ? ['idle', 'chatting', 'laptop']
+    : shopId === FORMAL_DRESS_SHOP_ID
+      ? ['idle', 'sewing', 'talk', 'walkRight', 'typing', 'walkLeft', 'bag']
+      : ['idle', 'talkClasped', 'talkRelaxed']);
   if (salon) salonGreet();
-  else cashierIdle();
-  cashierScheduleBored();
+  else if (shopId === FORMAL_DRESS_SHOP_ID) {
+    cashierFormalIdle();
+    cashierScheduleBored();
+  } else {
+    cashierIdle();
+    cashierScheduleBored();
+  }
 }
 
 function cashierIdle() {
   if (!cashierIsStaffed(cashierShopId)) return;
-  if (cashierMode === 'checkout' || cashierMode === 'bored') return;
+  if (cashierMode === 'checkout' || cashierMode === 'bored' || cashierMode === 'sewing') return;
   // The shoes and accessories shopkeeper breathes and blinks on her own beat.
   if (cashierShopId === CASHIER_THIRD_SHOP_ID) {
     cashierThirdIdle();
@@ -9444,18 +9544,26 @@ function cashierIdle() {
     salonIdle();
     return;
   }
+  if (cashierShopId === FORMAL_DRESS_SHOP_ID) {
+    cashierFormalIdle();
+    return;
+  }
   cashierMode = 'idle';
   const gen = cashierGen;
-  const blink = () => {
+  const idleFrameCount = cashierClipSet(cashierShopId).idle.length;
+  const loop = () => {
     if (gen !== cashierGen || cashierMode !== 'idle') return;
-    cashierRun([
-      { clip: 'idle', frame: 0, ms: cashierRandom(1500, 3000) },
-      { clip: 'idle', frame: 1, ms: cashierRandom(120, 180) },
-      { clip: 'idle', frame: 2, ms: cashierRandom(120, 180) },
-      { clip: 'idle', frame: 3, ms: cashierRandom(120, 180) },
-    ], blink);
+    const steps = [];
+    for (let frame = 0; frame < idleFrameCount; frame++) {
+      steps.push({
+        clip: 'idle',
+        frame,
+        ms: frame === 0 ? cashierRandom(1500, 3000) : cashierRandom(120, 180),
+      });
+    }
+    cashierRun(steps, loop);
   };
-  blink();
+  loop();
 }
 
 function cashierScheduleBored() {
@@ -9467,6 +9575,10 @@ function cashierScheduleBored() {
     ? cashierRandom(12000, 15000) : cashierRandom(15000, 25000);
   cashierBoredTimer = setTimeout(() => {
     if (!cashierIsStaffed(cashierShopId) || cashierMode !== 'idle') return;
+    if (cashierShopId === FORMAL_DRESS_SHOP_ID) {
+      cashierFormalSew();
+      return;
+    }
     cashierBored();
   }, wait);
 }
@@ -9494,19 +9606,19 @@ function cashierBored() {
     return;
   }
   cashierPreload(['bored']);
-  const steps = [];
-  steps.push({ clip: 'bored', frame: 0, ms: 600 });
-  const taps = (from, to) => {
-    for (let index = from; index <= to; index += 1) {
-      steps.push({ clip: 'bored', frame: index, ms: cashierRandom(180, 220) });
-    }
-  };
-  steps.push({ clip: 'bored', frame: 1, ms: 200 });
-  taps(2, 9);
-  // The flat hand rests on the counter between bursts of tapping.
-  steps.push({ clip: 'bored', frame: 2, ms: cashierRandom(500, 800) });
-  taps(3, 9);
-  steps.push({ clip: 'bored', frame: 13, ms: 500 });
+  const steps = [
+    { clip: 'bored', frame: 0, ms: 240 },
+    { clip: 'bored', frame: 1, ms: 220 },
+  ];
+  for (let frame = 2; frame <= 9; frame += 1) {
+    steps.push({ clip: 'bored', frame, ms: 210 });
+  }
+  steps.push(
+    { clip: 'bored', frame: 10, ms: 240 },
+    { clip: 'bored', frame: 11, ms: 220 },
+    { clip: 'bored', frame: 12, ms: 220 },
+    { clip: 'bored', frame: 13, ms: 320 },
+  );
   cashierRun(steps, () => {
     cashierMode = 'idle';
     cashierIdle();
@@ -9514,15 +9626,20 @@ function cashierBored() {
   });
 }
 
-// A line is typed out and she talks while it lands: one group of poses per line,
-// a beat held at a comma or a full stop, and a smile as it finishes.
+// The line types at console speed while a steady gesture loop gives each pose
+// the longer beat it needs.
 function cashierTalk(text) {
   const desc = $('#townmap-item-desc');
   const full = String(text || '');
   if (!desc) return;
+  if (cashierMode === 'checkout') return;
   // A line picked over the top of another stops the old one dead, so two lines
   // can never type into the same box.
   cashierStopTimers();
+  if (cashierShopId === FORMAL_DRESS_SHOP_ID) {
+    cashierFormalTalk(full);
+    return;
+  }
   // The shoes and accessories shopkeeper says the line through a chain of her
   // own gestures rather than in the blonde's two four-frame poses.
   if (cashierShopId === CASHIER_THIRD_SHOP_ID && cashierThirdTalk(full)) return;
@@ -9532,7 +9649,6 @@ function cashierTalk(text) {
   cashierTalkToggle = !cashierTalkToggle;
   const clipName = cashierTalkToggle ? 'talkClasped' : 'talkRelaxed';
   const clip = clips ? clips[clipName] : null;
-  const smile = clipName === 'talkClasped' ? 0 : 3;
   // A shopkeeper drawn without talking pictures still says her line; she only
   // rests on her own idle while it lands.
   if (!clip || !clip.length) {
@@ -9543,36 +9659,61 @@ function cashierTalk(text) {
     return;
   }
   desc.textContent = '';
-  if (!full) return;
+  if (!full) {
+    cashierMode = 'idle';
+    cashierIdle();
+    cashierScheduleBored();
+    return;
+  }
   cashierPreload([clipName]);
-  if (cashierMode === 'checkout') return;
   cashierMode = 'talking';
   const gen = cashierGen;
   let index = 0;
-  let frameIndex = 0;
-  let hold = 0;
-  cashierPicture(clipName, 0);
+  let finishedTyping = false;
+  const talkSteps = [];
+  for (let beat = 0; beat < 10; beat += 1) {
+    talkSteps.push({
+      clip: clipName,
+      frame: beat % 3,
+      ms: clipName === 'talkClasped'
+        ? cashierRandom(150, 180)
+        : cashierRandom(160, 180),
+    });
+  }
+  if (clipName === 'talkClasped') {
+    talkSteps.push(
+      { clip: clipName, frame: 3, ms: 140 },
+      { clip: clipName, frame: 0, ms: 260 },
+    );
+  } else {
+    talkSteps.push({ clip: clipName, frame: 3, ms: cashierRandom(240, 300) });
+  }
+  const animateTalk = () => {
+    if (gen !== cashierGen || cashierMode !== 'talking') return;
+    cashierRun(talkSteps, () => {
+      if (finishedTyping) {
+        cashierStopTimers();
+        cashierMode = 'idle';
+        cashierIdle();
+        cashierScheduleBored();
+      } else {
+        animateTalk();
+      }
+    });
+  };
+  animateTalk();
   const tick = () => {
     if (gen !== cashierGen) return;
     if (index >= full.length) {
-      // The line has finished, so she rests on the smile and is idle again.
-      cashierPicture(clipName, smile);
-      cashierMode = 'idle';
-      cashierIdle();
-      cashierScheduleBored();
+      finishedTyping = true;
       return;
     }
     const character = full[index];
     index += 1;
     desc.textContent = full.slice(0, index);
     if (character === ',' || character === '.' || character === '!' || character === '?') {
-      hold = Math.round(cashierRandom(300, 500) / CASHIER_TYPE_MS);
-      cashierPicture(clipName, smile);
-    } else if (hold > 0) {
-      hold -= 1;
-    } else if (clip && clip.length) {
-      frameIndex = (frameIndex + 1) % clip.length;
-      cashierPicture(clipName, frameIndex);
+      cashierTalkTimer = setTimeout(tick, cashierRandom(300, 500));
+      return;
     }
     cashierTalkTimer = setTimeout(tick, CASHIER_TYPE_MS);
   };
@@ -9594,32 +9735,42 @@ function cashierCheckout(onDone, item) {
     salonCheckout(onDone, item);
     return;
   }
+  if (cashierShopId === FORMAL_DRESS_SHOP_ID) {
+    cashierFormalCheckout(onDone);
+    return;
+  }
   const clips = cashierClipSet(cashierShopId) || {};
   // Her walk home is her own walking picture, turned round, when she is drawn
   // without a picture of herself walking back.
   const backClip = clips.walkLeft ? 'walkLeft' : 'walkRight';
   const backFlip = !clips.walkLeft;
   cashierPreload(['walkRight', 'typing', 'walkLeft', 'bag']);
-  cashierMove(CASHIER_TILL_LEFT);
+  cashierMove(cashierRegisterPosition(cashierShopId).left);
   const steps = [];
   (clips.walkRight || []).forEach((frame, index) => {
-    steps.push({ clip: 'walkRight', frame: index, ms: cashierRandom(130, 160) });
+    steps.push({ clip: 'walkRight', frame: index, ms: 160 });
   });
   for (let loop = 0; loop < 2; loop += 1) {
     (clips.typing || []).forEach((frame, index) => {
-      steps.push({ clip: 'typing', frame: index, ms: cashierRandom(170, 200) });
+      steps.push({ clip: 'typing', frame: index, ms: 190 });
     });
   }
-  // The receipt comes out of the till before she turns back.
-  steps.push({ clip: 'typing', frame: 0, ms: 350 });
-  steps.push({ clip: backClip, frame: 0, ms: 150, left: CASHIER_REST_LEFT, flip: backFlip });
-  steps.push({ clip: backClip, frame: 1, ms: 150, flip: backFlip });
-  steps.push({ clip: backClip, frame: 2, ms: 250, flip: backFlip });
-  steps.push({ clip: backClip, frame: 3, ms: cashierRandom(800, 1500), flip: backFlip });
+  [0, 1, 0, 1].forEach((frame, index) => {
+    steps.push({
+      clip: backClip,
+      frame,
+      ms: 160,
+      left: index === 0 ? CASHIER_REST_LEFT : null,
+      flip: backFlip,
+    });
+  });
+  steps.push(
+    { clip: backClip, frame: 2, ms: 260, flip: backFlip },
+    { clip: backClip, frame: 3, ms: 420, flip: backFlip },
+  );
+  const bagDurations = [280, 260, 260, 750];
   (clips.bag || []).forEach((frame, index) => {
-    // The bag is held out until it is taken, or for a moment after.
-    const ms = index === 0 ? 350 : index === 3 ? 1400 : cashierRandom(220, 280);
-    steps.push({ clip: 'bag', frame: index, ms });
+    steps.push({ clip: 'bag', frame: index, ms: bagDurations[index] });
   });
   cashierRun(steps, () => {
     cashierMode = 'idle';
@@ -9721,7 +9872,7 @@ function cashierThirdTalk(full) {
 // through ringing it up, back for a breath, and then the gift box held out.
 function cashierThirdCheckout(onDone) {
   cashierPreload(['walkRight', 'typing', 'walkLeft', 'gift', 'idle']);
-  cashierMove(CASHIER_TILL_LEFT);
+  cashierMove(cashierRegisterPosition(cashierShopId).left);
   const steps = [];
   // Six to eight steps across, her two walking pictures alternating.
   const across = 6 + Math.floor(Math.random() * 3);
@@ -9795,7 +9946,7 @@ function cashierThirdPurse() {
 const SALON_SHOP_ID = 'hair-makeup';
 const SALON_REST_LEFT = 50;
 const SALON_TILL_LEFT = 72;
-const SALON_BOTTOM = 76;
+const SALON_BOTTOM = 100 - townMapShopFile(SALON_SHOP_ID).counterTopLine;
 const SALON_WIDTH = 22;
 
 // Her long idle: one pass of the twenty-four pictures, with her breath, her
@@ -9837,6 +9988,44 @@ function salonIdle() {
   loop();
 }
 
+/* ---------------- the formal dressmaker ----------------
+   Her idle is a soft breath, the quiet stretch is a sewing sequence, and her
+   checkout uses the walking, register and bag frames made for this character. */
+
+function cashierFormalIdle() {
+  if (cashierMode === 'checkout' || cashierMode === 'bored' ||
+      cashierMode === 'sewing' || cashierMode === 'talking') return;
+  cashierMode = 'idle';
+  const gen = cashierGen;
+  const loop = () => {
+    if (gen !== cashierGen || cashierMode !== 'idle') return;
+    const steps = [
+      { clip: 'idle', frame: 0, ms: 800 },
+      { clip: 'idle', frame: 1, ms: 350 },
+      { clip: 'idle', frame: 2, ms: 750 },
+      { clip: 'idle', frame: 1, ms: 350 },
+      { clip: 'idle', frame: 0, ms: 900 },
+      { clip: 'idle', frame: 3, ms: 80 },
+      { clip: 'idle', frame: 4, ms: 140 },
+      { clip: 'idle', frame: 3, ms: 80 },
+      { clip: 'idle', frame: 0, ms: 700 },
+    ];
+    for (let breath = 0; breath < 2; breath += 1) {
+      steps.push(
+        { clip: 'idle', frame: 1, ms: 350 },
+        { clip: 'idle', frame: 2, ms: 750 },
+        { clip: 'idle', frame: 1, ms: 350 },
+      );
+    }
+    steps.push(
+      { clip: 'idle', frame: 5, ms: 1200 },
+      { clip: 'idle', frame: 6, ms: 140 },
+      { clip: 'idle', frame: 5, ms: 700 },
+    );
+    cashierRun(steps, loop);
+  };
+  loop();
+}
 // A line is said while the box prints it: the twelve chatting pictures, a warmer
 // smile at the fourth, a laugh at the seventh and a closed-mouth smile at the
 // last, and then she goes back to her own idle loop.
@@ -9903,6 +10092,38 @@ function salonGreet() {
     if (gen !== cashierGen) return;
     cashierMode = 'idle';
     salonIdle();
+    cashierScheduleBored();
+  });
+}
+
+function cashierFormalSew() {
+  if (cashierShopId !== FORMAL_DRESS_SHOP_ID || cashierMode !== 'idle') return;
+  cashierStopTimers();
+  cashierMode = 'sewing';
+  cashierPreload(['sewing']);
+  const steps = [
+    { clip: 'sewing', frame: 0, ms: 400 },
+    { clip: 'sewing', frame: 1, ms: 400 },
+    { clip: 'sewing', frame: 2, ms: 750 },
+  ];
+  for (let stitch = 0; stitch < 2; stitch += 1) {
+    steps.push(
+      { clip: 'sewing', frame: 3, ms: 500 },
+      { clip: 'sewing', frame: 4, ms: 300 },
+      { clip: 'sewing', frame: 5, ms: 750 },
+      { clip: 'sewing', frame: 4, ms: 300 },
+      { clip: 'sewing', frame: 6, ms: 500 },
+    );
+  }
+  steps.push(
+    { clip: 'sewing', frame: 7, ms: 700 },
+    { clip: 'sewing', frame: 8, ms: 1100 },
+    { clip: 'sewing', frame: 9, ms: 550 },
+    { clip: 'sewing', frame: 0, ms: 350 },
+  );
+  cashierRun(steps, () => {
+    cashierMode = 'idle';
+    cashierIdle();
     cashierScheduleBored();
   });
 }
@@ -10011,6 +10232,114 @@ function salonCheckout(onDone, item) {
   run();
 }
 
+function cashierFormalTalk(full, gestureOnly) {
+  const desc = $('#townmap-item-desc');
+  if (!desc) return;
+  desc.textContent = '';
+  if (!full && !gestureOnly) {
+    cashierMode = 'idle';
+    cashierIdle();
+    cashierScheduleBored();
+    return;
+  }
+  cashierPreload(['talk']);
+  cashierMode = 'talking';
+  const gen = cashierGen;
+  const gestures = [
+    { clip: 'talk', frame: 0, ms: 220 },
+    { clip: 'talk', frame: 1, ms: 320 },
+    { clip: 'talk', frame: 2, ms: 240 },
+    { clip: 'talk', frame: 3, ms: 550 },
+    { clip: 'talk', frame: 4, ms: 240 },
+    { clip: 'talk', frame: 5, ms: 220 },
+    { clip: 'talk', frame: 6, ms: 500 },
+    { clip: 'talk', frame: 7, ms: 320 },
+    { clip: 'talk', frame: 8, ms: 700 },
+    { clip: 'talk', frame: 9, ms: 650 },
+  ];
+  let index = 0;
+  let finishedTyping = !full;
+  const animateTalk = () => {
+    if (gen !== cashierGen || cashierMode !== 'talking') return;
+    cashierRun(gestures, () => {
+      if (finishedTyping) {
+        cashierStopTimers();
+        cashierMode = 'idle';
+        cashierIdle();
+        cashierScheduleBored();
+      } else {
+        animateTalk();
+      }
+    });
+  };
+  const type = () => {
+    if (gen !== cashierGen) return;
+    if (index >= full.length) {
+      finishedTyping = true;
+      return;
+    }
+    const character = full[index];
+    index += 1;
+    desc.textContent = full.slice(0, index);
+    const delay = ',.!?'.includes(character) ? cashierRandom(300, 500) : CASHIER_TYPE_MS;
+    cashierTalkTimer = setTimeout(type, delay);
+  };
+  animateTalk();
+  if (full) type();
+}
+
+function cashierFormalCheckout(onDone) {
+  const clips = cashierClipSet(cashierShopId);
+  if (!clips) throw new Error('Missing formal dressmaker animation clips.');
+  cashierPreload(['walkRight', 'typing', 'walkLeft', 'bag', 'idle']);
+  const steps = [];
+  const registerLeft = cashierRegisterPosition(cashierShopId).left;
+  const walkCycle = [0, 1, 2, 1];
+  const walkRight = walkCycle.concat(walkCycle);
+  walkRight.forEach((frame, index) => {
+    const progress = (index + 1) / walkRight.length;
+    steps.push({
+      clip: 'walkRight',
+      frame,
+      ms: 200,
+      left: CASHIER_REST_LEFT + (registerLeft - CASHIER_REST_LEFT) * progress,
+      moveDuration: 200,
+    });
+  });
+  steps.push({ clip: 'typing', frame: 0, ms: 350 });
+  for (let pass = 0; pass < 2; pass += 1) {
+    steps.push(
+      { clip: 'typing', frame: 1, ms: 180 },
+      { clip: 'typing', frame: 2, ms: 260 },
+      { clip: 'typing', frame: 1, ms: 180 },
+      { clip: 'typing', frame: 0, ms: 260 },
+    );
+  }
+  steps.push({ clip: 'typing', frame: 3, ms: 800 });
+  const walkLeft = walkCycle.concat(walkCycle);
+  walkLeft.forEach((frame, index) => {
+    const progress = (index + 1) / walkLeft.length;
+    steps.push({
+      clip: 'walkLeft',
+      frame,
+      ms: 200,
+      left: registerLeft + (CASHIER_REST_LEFT - registerLeft) * progress,
+      moveDuration: 200,
+    });
+  });
+  steps.push({ clip: 'idle', frame: 0, ms: 450 });
+  const bagDurations = [750, 650, 550, 550, 450, 1300, 750, 450, 450];
+  clips.bag.forEach((frame, index) => {
+    steps.push({ clip: 'bag', frame: index, ms: bagDurations[index] });
+  });
+  cashierRun(steps, () => {
+    cashierMode = 'idle';
+    if (typeof onDone === 'function') onDone();
+    cashierIdle();
+    cashierScheduleBored();
+  });
+}
+
 /* ---------------- the second worker at the furniture counter ----------------
    He stands at the counter beside the shopkeeper: she keeps to her side of it,
    and the till and the receipt are his. His pictures are drawn with the
@@ -10022,8 +10351,9 @@ function salonCheckout(onDone, item) {
 const WORKER_SHOP_ID = 'furniture';
 // Where he stands, in per cent of the room's width: his side of the counter,
 // and the till at the right of it.
-const WORKER_REST_LEFT = 22;
-const WORKER_TILL_LEFT = 62;
+const WORKER_REST_LEFT = 32;
+const WORKER_REGISTER_HAND = { x: 414 / 512, y: 443 / 512, visibleBottom: 495 / 512 };
+const WORKER_REGISTER_POSITION = townMapRegisterPosition(WORKER_SHOP_ID, WORKER_REGISTER_HAND);
 
 let workerGen = 0;
 let workerTimer = 0;
@@ -10120,6 +10450,7 @@ function workerStart() {
   // Coming back into the room does not restart him.
   if (!box.classList.contains('hidden')) return;
   box.classList.remove('hidden');
+  box.style.bottom = WORKER_REGISTER_POSITION.bottom + '%';
   workerMove(WORKER_REST_LEFT, 0);
   workerPreload(['idle', 'reading', 'putAwayBook', 'talking']);
   // The player has just walked in, so he looks up from his book to say hello.
@@ -10351,14 +10682,14 @@ function workerCheckout(onDone) {
   steps.push({ clip: 'walkToRegister', frame: 0, ms: 100 });
   // The counter is 738 wide in the art, so a step covers about a fifth of a room
   // a second: a longer walk is the same four stepping frames gone round again.
-  const across = Math.abs(WORKER_TILL_LEFT - WORKER_REST_LEFT) / 100;
+  const across = Math.abs(WORKER_REGISTER_POSITION.left - WORKER_REST_LEFT) / 100;
   const walkMs = Math.max(360, Math.round(across * 738 * 5));
   const passes = Math.max(1, Math.min(6, Math.round(walkMs / 480)));
   for (let pass = 0; pass < passes; pass += 1) {
     for (let frame = 1; frame <= 4; frame += 1) {
       steps.push({
         clip: 'walkToRegister', frame, ms: 120,
-        moveTo: pass === 0 && frame === 1 ? WORKER_TILL_LEFT : null,
+        moveTo: pass === 0 && frame === 1 ? WORKER_REGISTER_POSITION.left : null,
         moveMs: passes * 480,
       });
     }
@@ -10412,6 +10743,8 @@ function workerCheckout(onDone) {
 const PET_SHOP_ID = 'pet';
 // Six frames a second, so every frame of every clip is held for this beat.
 const PET_CAT_FRAME_MS = 165;
+const PET_CAT_PAW_BOTTOM_INSET = 15 / 292;
+const PET_CAT_COUNTER_DROP_PERCENT = 3.8;
 // The cat's pauses: the breath it takes at the end of a nap, the look it holds
 // on the last frame of sitting up, and the moment it rests after a wash.
 const PET_CAT_NAP_PAUSE_MS = 900;
@@ -10426,6 +10759,17 @@ let petCatNapsLeft = 0;
 
 function petCatInPetShop() {
   return townMapInsideShopId === PET_SHOP_ID;
+}
+
+function petCatShowHeart() {
+  const cat = $('#townmap-cat');
+  if (!cat || cat.classList.contains('hidden')) return;
+  const heart = document.createElement('span');
+  heart.className = 'townmap-cat-heart';
+  heart.textContent = '♥';
+  heart.setAttribute('aria-hidden', 'true');
+  heart.addEventListener('animationend', () => heart.remove(), { once: true });
+  cat.appendChild(heart);
 }
 
 function petCatPicture(clipName, frameIndex) {
@@ -10505,9 +10849,23 @@ function petCatNapCount() {
 function petCatStart() {
   const box = $('#townmap-cat');
   if (!box || !$('#townmap-cat-art')) return;
+  const petShop = townMapShopFile(PET_SHOP_ID);
+  if (!petShop || !Number.isFinite(petShop.counterTopLine)) {
+    throw new Error('Missing pet shop counter top line.');
+  }
+  const wasHidden = box.classList.contains('hidden');
+  if (wasHidden) box.classList.remove('hidden');
+  const room = $('#townmap-room');
+  const roomHeight = room ? room.clientHeight : 0;
+  const catHeight = box.clientHeight;
+  if (!roomHeight || !catHeight) {
+    if (wasHidden) box.classList.add('hidden');
+    throw new Error('Cannot align pet cat without a visible shop room.');
+  }
+  const pawOffset = catHeight * PET_CAT_PAW_BOTTOM_INSET / roomHeight * 100;
+  box.style.bottom = (100 - petShop.counterTopLine - pawOffset - PET_CAT_COUNTER_DROP_PERCENT) + '%';
   // Coming back into the room does not restart the cat.
-  if (!box.classList.contains('hidden')) return;
-  box.classList.remove('hidden');
+  if (!wasHidden) return;
   petCatPicture('snoozing', 0);
   petCatPreload(['snoozing', 'sittingUp']);
   // The player has just walked in, so the cat looks up before it sleeps again.
@@ -11158,6 +11516,11 @@ function outfitThemeForCard(card) {
   return outfitThemeForLook(card.look);
 }
 
+function outfitThemeForCollectionCard(card, complete) {
+  if (complete && card && card.id === 6) return null;
+  return outfitThemeForCard(card);
+}
+
 function showOutfitThemeBackground(img, theme) {
   if (!img) return;
   if (!theme) {
@@ -11218,47 +11581,40 @@ function tickShop() {
   }
 }
 
-function comparePlanTasks(keyA, doneA, keyB, doneB) {
-  const rank = (key, done) => {
-    const planned = typeof isEnergyPlanned === 'function' && isEnergyPlanned(key);
-    if (planned && !done) return 0;
-    if (!done) return 1;
-    if (planned) return 2;
-    return 3;
-  };
-  return rank(keyA, doneA) - rank(keyB, doneB);
+function compareFavoriteTasks(taskA, doneA, taskB, doneB) {
+  const rank = (task, done) => done ? 2 : task && task.favorite ? 0 : 1;
+  return rank(taskA, doneA) - rank(taskB, doneB);
 }
 
-function makeTodayPlanTag() {
-  const tag = document.createElement('span');
-  tag.className = 'today-plan-tag';
-  tag.textContent = "today's plan";
-  return tag;
-}
-
-function makePlanToggle(key) {
-  const button = document.createElement('button');
-  button.type = 'button';
-  button.className = 'plan-toggle';
-  const planned = typeof isEnergyPlanned === 'function' && isEnergyPlanned(key);
-  button.textContent = planned ? 'Remove from plan' : 'Add to plan';
-  button.setAttribute('aria-pressed', planned ? 'true' : 'false');
-  button.addEventListener('click', () => {
-    if (!S || !S.energyCheckIn || !S.energyCheckIn.level) {
-      toast('Choose this morning\'s energy first.');
-      maybeShowEnergyCheckIn();
-      return;
-    }
-    toggleEnergyPlan(key);
-    save();
-    refreshOpenTaskList();
-  });
+function makeFavoriteTaskToggle(task, done) {
+  if (!task || done) return null;
+  const favorite = !!task.favorite;
+  const button = makeTaskActionButton(
+    (favorite ? 'Unfavourite task: ' : 'Favourite task: ') + task.title,
+    favorite ? '★' : '☆',
+    () => {
+      task.favorite = !favorite;
+      save();
+      refreshOpenTaskList();
+      if (currentScreen !== 'tasks' && window.friendTasks) window.friendTasks.render();
+    },
+    true
+  );
+  button.classList.add('task-favourite-toggle');
+  button.setAttribute('aria-pressed', String(favorite));
   return button;
+}
+
+function decorateFavoriteTaskCard(card, task, done) {
+  if (!card) return;
+  const button = makeFavoriteTaskToggle(task, done);
+  if (!button) return;
+  const target = card.querySelector('.cleaning-task-actions, .task-row') || card;
+  target.appendChild(button);
 }
 
 function refreshEnergySurfaces() {
   applyEnergyLook();
-  refreshTasksIntro();
 }
 
 function refreshOpenTaskList() {
@@ -11278,14 +11634,6 @@ function applyEnergyLook() {
   stack.dataset.energyLook = look;
   stack.classList.remove('energy-look-low', 'energy-look-medium', 'energy-look-high', 'energy-look-okay', 'energy-look-full');
   stack.classList.add('energy-look-' + look);
-}
-
-function refreshTasksIntro() {
-  const intro = document.getElementById('tasks-intro');
-  if (!intro) return;
-  intro.textContent = isLowEnergyDay()
-    ? LIFE_BALANCE.lowDayWelcome
-    : 'Small steps add up to a lovely life.';
 }
 
 function showEnergyCheckIn() {
@@ -11344,13 +11692,12 @@ function chooseMorningEnergy(level) {
   if (window.GameAudio) GameAudio.play('click');
   const day = ensureEnergyCheckIn();
   day.level = level;
-  day.plan = suggestEnergyPlan(level);
   if (window.lifeGoals && typeof lifeGoals.syncStarJarSurprise === 'function') lifeGoals.syncStarJarSurprise();
   if (level === 'low') {
     markLowEnergyDay();
     toast(LIFE_BALANCE.lowDayWelcome);
   } else {
-    toast('Today\'s plan is ready. Do what you feel up to.');
+    toast('Your energy check-in is saved. Do what you feel up to.');
   }
   const backdrop = document.getElementById('energy-checkin-backdrop');
   if (backdrop) backdrop.remove();
@@ -11370,16 +11717,8 @@ function maybeShowEnergyCheckIn() {
   return true;
 }
 
-window.lifeGoals.decoratePlanCard = function decoratePlanCard(card, key) {
-  if (!card || !key) return;
-  if (isEnergyPlanned(key)) {
-    const heading = card.querySelector('.cleaning-task-heading, .friend-task-description, .task-row');
-    if (heading && !heading.querySelector('.today-plan-tag')) heading.appendChild(makeTodayPlanTag());
-    card.classList.add('on-today-plan');
-  }
-  if (!card.querySelector('.plan-toggle')) card.appendChild(makePlanToggle(key));
-};
-window.lifeGoals.comparePlanTasks = comparePlanTasks;
+window.lifeGoals.decorateFavoriteTaskCard = decorateFavoriteTaskCard;
+window.lifeGoals.compareFavoriteTasks = compareFavoriteTasks;
 window.lifeGoals.refreshEnergySurfaces = refreshEnergySurfaces;
 
 function updateUI() {
@@ -11424,7 +11763,6 @@ function updateUI() {
   renderMultiplierCoinBadge();
   renderMultiplierCoinPanel();
   applyEnergyLook();
-  refreshTasksIntro();
   renderStarJar();
 }
 
@@ -13291,6 +13629,12 @@ cv.addEventListener('click', (e) => {
     }
     return;
   }
+  const tutorialTarget = typeof Tutorial !== 'undefined' && Tutorial.roomHitTargetAt
+    ? Tutorial.roomHitTargetAt(px, py) : null;
+  if (tutorialTarget) {
+    requestRoomInteraction(tutorialTarget);
+    return;
+  }
   const hits = HIT.slice().sort((a, b) => b.depth - a.depth);
   for (const h of hits) {
     if (px >= h.x && px <= h.x + h.w && py >= h.y && py <= h.y + h.h) {
@@ -13507,6 +13851,7 @@ function initScreenNavScroll() {
      decorate  the same room scene while the decorate panel is open
      profile   profile
      dressup, collection, streaks, tasks, shop
+     townmap   town map, with the wallpaper visible through its top header
    Tasks, shop, collection, dress up, and streak headings are given a solid
    plate while a theme is visible, so those ids can be added without the
    pattern running behind their text. The room scene, character, furniture,
@@ -13549,7 +13894,7 @@ const INTERFACE_THEMES = [
     ? wallpaperThemeReady(theme)
     : !!(theme && theme.image && !theme.placeholder)
 ).map(wallpaperInterfaceEntry));
-const THEME_SCREENS = ['menu', 'profile', 'room', 'decorate', 'dressup', 'collection', 'streaks', 'tasks', 'shop'];
+const THEME_SCREENS = ['menu', 'profile', 'room', 'decorate', 'dressup', 'collection', 'streaks', 'tasks', 'shop', 'townmap'];
 let interfaceThemeSession = null;
 let interfaceThemeVisualKey = '';
 
@@ -14008,7 +14353,6 @@ function buildInterfaceThemePicker(picker) {
 // the flower pot) straight away, and a top-level `const` that has not been
 // reached yet throws when it is read.
 const HEART_VIDEO_CROP = { x: 130, y: 0, width: 572, height: 480 };
-let lastFocusTickKey = '';
 
 // The star jar is a flower pot now. The pot is one picture; every flower is
 // drawn as eight growth stages, each on its own small canvas. `anchor` is the
@@ -14111,8 +14455,6 @@ const DEFAULT_GAME_SETTINGS = {
   movingBackground: true,
   shellColour: DEFAULT_SHELL_COLOUR,
 };
-let settingsAudioBus = null;
-let settingsAudioBusContext = null;
 
 applyInterfaceTheme();
 window.addEventListener('resize', applyInterfaceTheme);
@@ -15172,25 +15514,6 @@ function openPopup(id) {
     minutesInput.value = String(LIFE_BALANCE.shiftMinMinutes);
     minutesInput.required = true;
     minutesLabel.appendChild(minutesInput);
-    const alarmLabel = document.createElement('label');
-    alarmLabel.className = 'work-alarm-toggle';
-    const alarmInput = document.createElement('input');
-    alarmInput.type = 'checkbox';
-    alarmInput.checked = !!S.workAlarmEnabled;
-    const alarmText = document.createElement('span');
-    alarmText.textContent = 'Play an alarm when the countdown ends';
-    alarmLabel.append(alarmInput, alarmText);
-    const soundLabel = document.createElement('label');
-    soundLabel.textContent = 'Alarm sound';
-    const soundSelect = document.createElement('select');
-    [['gentle', 'Gentle chime'], ['bright', 'Bright chime'], ['melody', 'Soft melody']].forEach(([value, label]) => {
-      const option = document.createElement('option');
-      option.value = value;
-      option.textContent = label;
-      soundSelect.appendChild(option);
-    });
-    soundSelect.value = S.workAlarmSound || 'gentle';
-    soundLabel.appendChild(soundSelect);
     const estimate = document.createElement('p');
     estimate.className = 'profile-muted';
     const updateEstimate = () => {
@@ -15208,10 +15531,10 @@ function openPopup(id) {
     start.type = 'submit';
     start.className = 'pact';
     start.textContent = 'Start focus';
-    form.append(minutesLabel, alarmLabel, soundLabel, estimate, start);
+    form.append(minutesLabel, estimate, start);
     form.addEventListener('submit', (event) => {
       event.preventDefault();
-      startWork(Number(minutesInput.value), alarmInput.checked, soundSelect.value);
+      startWork(Number(minutesInput.value));
     });
     row.appendChild(form);
   }
@@ -15243,28 +15566,18 @@ function openPopup(id) {
   $('#popupback').classList.remove('hidden');
 }
 
-function startWork(durationMinutes, alarmEnabled, alarmSound) {
+function startWork(durationMinutes) {
   if (!S || S.work) return;
   const minutes = Math.floor(Number(durationMinutes));
   if (!Number.isFinite(minutes) || minutes < LIFE_BALANCE.shiftMinMinutes || minutes > LIFE_BALANCE.shiftMaxMinutes) {
     toast('Choose a focus from ' + LIFE_BALANCE.shiftMinMinutes + ' to ' + LIFE_BALANCE.shiftMaxMinutes + ' minutes.');
     return;
   }
-  const sound = ['gentle', 'bright', 'melody'].includes(alarmSound) ? alarmSound : 'gentle';
-  const enabled = !!alarmEnabled;
-  if (window.GameAudio) {
-    GameAudio.unlock();
-    GameAudio.play('confirm');
-  }
   const startedAt = Date.now();
-  S.workAlarmEnabled = enabled;
-  S.workAlarmSound = sound;
   S.work = {
     startedAt,
     endsAt: startedAt + minutes * 60 * 1000,
     durationMinutes: minutes,
-    alarmEnabled: enabled,
-    alarmSound: sound,
     realTaskDuringShift: false,
   };
   closePopup();
@@ -15279,7 +15592,7 @@ function renderWorkView(now) {
   if (!work) return;
   $('#workview').classList.remove('hidden');
   $('#worktitle').textContent = 'Focus timer';
-  $('#workdetail').textContent = 'Step away and do something real. Come back when the timer ends. Ticking a real task during the focus adds 50% coins.';
+  $('#workdetail').textContent = 'Step away and do something real. Come back when the timer ends.';
   const remaining = Math.max(0, work.endsAt - now);
   const seconds = Math.ceil(remaining / 1000);
   const hours = Math.floor(seconds / 3600);
@@ -15291,23 +15604,6 @@ function renderWorkView(now) {
   const durationMs = Math.max(1, work.durationMinutes * 60000);
   const elapsed = Math.max(0, Math.min(durationMs, now - work.startedAt));
   $('#workprogressfill').style.width = Math.min(100, elapsed / durationMs * 100) + '%';
-  const minutesSoFar = Math.floor(elapsed / 60000);
-  let baseSoFar = Math.round(minutesSoFar * LIFE_BALANCE.shiftCoinsPerMinute);
-  if (work.realTaskDuringShift) baseSoFar = Math.round(baseSoFar * LIFE_BALANCE.shiftTaskBonus);
-  const boost = earningsMultiplierActive() ? 2 : 1;
-  $('#workearningsdetail').textContent = 'About ' + Math.round(baseSoFar * boost) + ' coins so far · 0.5 coins and 0.5 XP per minute' +
-    (work.realTaskDuringShift ? ' · real-task bonus on' : ' · tick a real task for +50%') +
-    (boost === 2 ? ' · 2× coins today' : '') + (work.alarmEnabled ? ' · alarm on' : '');
-  const second = Math.ceil(remaining / 1000);
-  const fullSeconds = Math.round(work.durationMinutes * 60);
-  const tickKey = work.startedAt + ':' + second;
-  if (tickKey !== lastFocusTickKey) {
-    lastFocusTickKey = tickKey;
-    if (work.alarmEnabled && second > 0 && second < fullSeconds - 1 &&
-        (second <= 10 || second % 60 === 0) && window.GameAudio) {
-      GameAudio.play('tick', { volume: 0.18, pitchVariance: 0.015, volumeVariance: 0.02 });
-    }
-  }
 }
 
 function completeWork(leaveEarly) {
@@ -15340,15 +15636,6 @@ function completeWork(leaveEarly) {
   };
   currentScreen = 'room';
   save();
-  if (window.GameAudio) {
-    if (leftEarly) GameAudio.play('cancel', { volume: 0.55 });
-    else {
-      const finishId = !work.alarmEnabled ? 'focus-finish'
-        : work.alarmSound === 'bright' ? 'surprise'
-        : work.alarmSound === 'melody' ? 'focus-finish' : 'wakeup';
-      GameAudio.play(finishId, { musical: true, volume: work.alarmEnabled ? 1 : 0.42 });
-    }
-  }
   showWorkPayout();
   return earned;
 }
@@ -15402,7 +15689,7 @@ function drawWorkPaycheck() {
   const name = (typeof S !== 'undefined' && S && S.name) ? S.name : 'Guest';
   const boxes = [
     { x: 968, y: 130, w: 176, h: 35, align: 'center', text: day + '/' + month + '/' + when.getFullYear() },
-    { x: 251, y: 232, w: 550, h: 44, align: 'left', text: name },
+    { x: 251, y: 232, w: 550, h: 44, align: 'left', fontScale: 0.9, text: name },
     { x: 929, y: 229, w: 208, h: 61, align: 'center', text: coins > 0 ? String(coins) : '' },
   ];
   const metaX = meta && Number.isFinite(meta.mx) ? meta.mx : 0;
@@ -15423,7 +15710,8 @@ function drawWorkPaycheck() {
     const boxHeight = box.h * unitY;
     // The slip is printed in a pixel font, so the size is a whole number of
     // points, and a long name is shrunk to fit its line rather than clipped.
-    let size = Math.max(6, Math.floor(boxHeight * 0.66));
+    const originalSize = Math.max(6, Math.floor(boxHeight * 0.66));
+    let size = Math.max(6, Math.floor(boxHeight * (box.fontScale || 0.66)));
     const room = Math.max(1, boxWidth - size * 0.5);
     context.font = size + 'px PixeloidSans, sans-serif';
     const measured = context.measureText(box.text).width;
@@ -15432,7 +15720,7 @@ function drawWorkPaycheck() {
       context.font = size + 'px PixeloidSans, sans-serif';
     }
     context.textAlign = box.align === 'left' ? 'left' : 'center';
-    const textX = box.align === 'left' ? left + size * 0.3 : left + boxWidth / 2;
+    const textX = box.align === 'left' ? left + originalSize * 0.3 : left + boxWidth / 2;
     context.fillText(box.text, textX, top + boxHeight / 2);
   });
 }
@@ -16017,26 +16305,6 @@ function normalizeShellColour(settings) {
   return settings.shellColour;
 }
 
-function soundEffectsOutput(context) {
-  if (!settingsAudioBus || settingsAudioBusContext !== context) {
-    settingsAudioBusContext = context;
-    settingsAudioBus = context.createGain();
-    settingsAudioBus.connect(context.destination);
-  }
-  settingsAudioBus.gain.setTargetAtTime(getGameSettings().soundEffects / 100, context.currentTime, 0.025);
-  return settingsAudioBus;
-}
-
-function refreshSoundEffectsVolume() {
-  if (!settingsAudioBusContext || settingsAudioBusContext.state === 'closed') return;
-  if (!settingsAudioBus) {
-    soundEffectsOutput(settingsAudioBusContext);
-    return;
-  }
-  settingsAudioBus.gain.setTargetAtTime(getGameSettings().soundEffects / 100,
-    settingsAudioBusContext.currentTime, 0.025);
-}
-
 function unlockAudioPlayback() {
   if (window.GameAudio) GameAudio.unlock();
 }
@@ -16060,12 +16328,8 @@ function initSettings() {
   backdrop.innerHTML = '<section id="settings-panel" role="dialog" aria-modal="true" aria-labelledby="settings-title">' +
     '<div class="settings-header"><h2 id="settings-title">Settings</h2><button id="settings-close" type="button" aria-label="Close settings">X</button></div>' +
     '<div class="settings-controls">' +
-      '<label class="settings-toggle" for="settings-sfx-enabled"><span>Sound effects</span><input id="settings-sfx-enabled" type="checkbox" checked></label>' +
-      '<label class="settings-slider" for="settings-sfx"><span><span>Sound effects volume</span><output id="settings-sfx-value" for="settings-sfx">70%</output></span><input id="settings-sfx" type="range" min="0" max="100" step="1" value="70"></label>' +
       '<label class="settings-toggle" for="settings-music-enabled"><span>Music</span><input id="settings-music-enabled" type="checkbox" checked></label>' +
       '<label class="settings-slider" for="settings-music"><span><span>Music volume</span><output id="settings-music-value" for="settings-music">30%</output></span><input id="settings-music" type="range" min="0" max="100" step="1" value="30"></label>' +
-      '<button id="settings-test-sound" class="settings-test-sound" type="button">Test sound</button>' +
-      '<p id="settings-test-sound-status" class="settings-test-sound-status" role="status" aria-live="polite"></p>' +
       '<label class="settings-haptics" for="settings-haptics"><span>Haptic Feedback</span><input id="settings-haptics" type="checkbox" checked></label>' +
       // Edit Body lives here rather than on the Profile screen, which no longer
       // shows a character box of its own.
@@ -16087,7 +16351,6 @@ function initSettings() {
       '<p id="settings-gift-message" class="settings-gift-message" role="status" aria-live="polite"></p>' +
       '<div id="active-gift-codes" class="active-gift-codes hidden" aria-live="polite"></div>' +
     '</div>' +
-    '<details class="settings-credits"><summary>Audio credits</summary><div id="settings-credits-body" class="settings-credits-body"></div></details>' +
     '<button id="settings-report-bug" class="settings-report-button" type="button">Report Bug</button>' +
     '<form id="settings-bug-report-form" class="settings-bug-report-form hidden" action="https://formspree.io/f/mzeeyeqw" method="POST">' +
       '<label for="settings-bug-report-message">Please let us know what&#39;s wrong</label>' +
@@ -16194,14 +16457,10 @@ function initSettings() {
     });
   }
 
-  const sfxInput = $('#settings-sfx');
-  const sfxToggle = $('#settings-sfx-enabled');
   const musicInput = $('#settings-music');
   const musicToggle = $('#settings-music-enabled');
   const hapticsInput = $('#settings-haptics');
   buildShellColourPicker($('#collection-shell-picker'));
-  const creditsBody = $('#settings-credits-body');
-  if (creditsBody && window.GameAudio) creditsBody.innerHTML = GameAudio.creditsHtml();
   if (window.GameAudio && S) GameAudio.applySettings(getGameSettings());
   const bugReportForm = $('#settings-bug-report-form');
   const bugReportMessage = $('#settings-bug-report-message');
@@ -16209,14 +16468,11 @@ function initSettings() {
   const bugReportSubmit = $('#settings-bug-report-submit');
   const syncControls = () => {
     const settings = getGameSettings();
-    sfxToggle.checked = settings.soundEnabled !== false;
-    sfxInput.value = String(settings.soundEffects);
     musicToggle.checked = settings.musicEnabled !== false;
     musicInput.value = String(settings.music);
     hapticsInput.checked = settings.haptics;
     syncInterfaceThemeControls();
     syncShellColourControls();
-    $('#settings-sfx-value').textContent = settings.soundEffects + '%';
     $('#settings-music-value').textContent = settings.music + '%';
     // The wake-up time and the codes that are switched on are read from the save
     // each time the panel opens, so they always match what the game is doing.
@@ -16232,20 +16488,8 @@ function initSettings() {
     const settings = getGameSettings();
     settings[key] = clampSettingsVolume(input.value, 0);
     output.textContent = settings[key] + '%';
-    if (window.GameAudio && key === 'soundEffects') GameAudio.setSoundVolume(settings[key]);
     if (window.GameAudio && key === 'music') GameAudio.setMusicVolume(settings[key]);
   };
-  const testSoundButton = $('#settings-test-sound');
-  if (testSoundButton) {
-    testSoundButton.addEventListener('click', () => {
-      const output = $('#settings-test-sound-status');
-      const say = (text) => { if (output) output.textContent = text; };
-      if (!window.GameAudio) { say('The audio module did not load.'); return; }
-      if (typeof GameAudio.testSound !== 'function') { say('This build has no sound test.'); return; }
-      say('Playing…');
-      GameAudio.testSound().then(say).catch((error) => say('Sound test failed: ' + error));
-    });
-  }
   // The sheet opens above Settings, so the player comes back here after pressing
   // Change and the confirmation lands on the line under the button.
   const editBodyButton = $('#settings-edit-body');
@@ -16320,15 +16564,8 @@ function initSettings() {
       bugReportSubmit.disabled = false;
     }
   });
-  sfxInput.addEventListener('input', () => updateVolume('soundEffects', sfxInput, $('#settings-sfx-value')));
-  sfxInput.addEventListener('change', () => { saveSetting(); if (window.GameAudio) GameAudio.play('click', { volume: 0.45 }); });
   musicInput.addEventListener('input', () => updateVolume('music', musicInput, $('#settings-music-value')));
   musicInput.addEventListener('change', saveSetting);
-  sfxToggle.addEventListener('change', () => {
-    getGameSettings().soundEnabled = sfxToggle.checked;
-    if (window.GameAudio) GameAudio.setSoundEnabled(sfxToggle.checked);
-    saveSetting();
-  });
   musicToggle.addEventListener('change', () => {
     getGameSettings().musicEnabled = musicToggle.checked;
     if (window.GameAudio) GameAudio.setMusicEnabled(musicToggle.checked);

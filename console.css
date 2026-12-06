@@ -16,11 +16,6 @@ html, body {
   background: #000 !important;
 }
 
-/* Hearts stay inside the screens. The shell and the letterbox sit on black. */
-body:has(#app:not(.hidden)) #theme-layer {
-  visibility: hidden !important;
-}
-
 #app {
   position: fixed;
   inset: 0;
@@ -1167,6 +1162,10 @@ body.theme-on #console-jar-tray {
   overscroll-behavior: none;
 }
 
+#console-screen #cardprize-backdrop {
+  position: absolute;
+}
+
 #console-screen #popup {
   width: 100%;
   max-height: 100%;
@@ -1450,8 +1449,7 @@ body.needs-portrait #toasts {
   object-fit: contain;
 }
 
-/* Style tab: the screen itself does not scroll. Wallpaper cards paginate
-   inside it when the shell colours and the wallpapers do not both fit. */
+/* Keep the Style tab heading and tabs fixed while its content scrolls. */
 #console #collectionscreen.is-style {
   display: flex;
   flex-direction: column;
@@ -1464,5 +1462,8 @@ body.needs-portrait #toasts {
 #console #collectionscreen.is-style #collection-style {
   flex: 1 1 auto;
   min-height: 0;
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
 }
