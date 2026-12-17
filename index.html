@@ -90,7 +90,13 @@
   <section id="roomscreen">
     <div id="roomwrap">
       <div id="roomview">
-        <canvas id="roomcv"></canvas>
+        <div id="roomstage">
+          <img id="roomfloor" class="room-surface-layer" alt="" aria-hidden="true" draggable="false">
+          <img id="roomwalls" class="room-surface-layer" alt="" aria-hidden="true" draggable="false">
+          <img id="roomoutline" class="room-surface-layer" src="assets/Room/Thinner%20outline.png" alt="" aria-hidden="true" draggable="false">
+          <canvas id="roomwallcv" aria-hidden="true"></canvas>
+          <canvas id="roomcv"></canvas>
+        </div>
       </div>
       <button id="roomup" class="room-floor-control room-floor-up" type="button">↑ 500</button>
       <button id="roomdown" class="room-floor-control room-floor-down hidden" type="button">↓</button>

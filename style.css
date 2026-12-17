@@ -329,7 +329,57 @@ button.primary {
   overscroll-behavior: contain;
 }
 #roomview::-webkit-scrollbar { display: none; }
-#roomcv { display: block; flex: 0 0 auto; margin: auto; max-width: none; max-height: none; touch-action: none; image-rendering: crisp-edges; image-rendering: pixelated; }
+/* The room outline, floor and walls are separate pictures that share one box, so
+   each is the same size and position and object-fit: contain keeps their aspect
+   ratio identical: they line up 1:1 and none is cropped or offset differently
+   from the outline. The floor is the bottom layer, the walls sit over it, and
+   the thinner outline multiplies over both so its white background vanishes and
+   its dark border and corner lines stay crisp. Wall decorations are painted on
+   their own canvas above it, and the furniture canvas above that holds the floor
+   furniture, sorted back to front. */
+#roomstage {
+  position: relative;
+  flex: 0 0 auto;
+  margin: auto;
+  aspect-ratio: 1 / 1;
+  pointer-events: none;
+}
+.room-surface-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+#roomfloor { z-index: 1; }
+#roomwalls { z-index: 2; }
+#roomoutline { z-index: 3; mix-blend-mode: multiply; }
+#roomwallcv {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+  image-rendering: crisp-edges;
+  image-rendering: pixelated;
+}
+#roomcv {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+  pointer-events: auto;
+  image-rendering: crisp-edges;
+  image-rendering: pixelated;
+}
 /* Decorate borrows the console's top screen the way dress up does: the furniture
    scroller lives up there with the category keys on the console's buttons, so the
    lower screen holds nothing but the room. */

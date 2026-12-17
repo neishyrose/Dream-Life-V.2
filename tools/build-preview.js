@@ -36,7 +36,7 @@ const SCALE = [
   ['assets/Brown Cat.png', 700],
   ['assets/Black Cat.png', 700],
   ['assets/Black Sausage Dog.png', 700],
-  ['assets/Basic Room.png', 1000],
+  ['assets/Room/Thinner outline.png', 800],
   ['assets/Furni Multi Angles.png', 1000],
   ['assets/Room Icons.png', 700],
   ['assets/Icons 2.png', 700],

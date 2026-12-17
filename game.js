@@ -384,82 +384,49 @@ const HAIR_SWAP_PAIRS = {
 };
 const HAIR_SWAP_EXTRAS = Object.fromEntries(Object.entries(HAIR_SWAP_PAIRS)
   .map(([cappedId, hairId]) => [hairId, cappedId]));
-// Layer masks use avatar-frame coordinates; arms stay behind clothing, while
-// exposed hands are redrawn above it and sleeve areas are restored afterward.
-const AVATAR_HAND_FOREGROUND_MASKS = [{
-  points: [
-    [0.495, 0.455], [0.510, 0.440], [0.535, 0.438], [0.555, 0.450],
-    [0.580, 0.454], [0.600, 0.448], [0.625, 0.455], [0.650, 0.465],
-    [0.660, 0.480], [0.645, 0.493], [0.615, 0.505], [0.585, 0.500],
-    [0.555, 0.500], [0.525, 0.492], [0.505, 0.480],
-  ],
-}];
-const CLOTHING_HAND_LAYER_MASKS = {
-  'cloth-sweater': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
-  'rare-coat': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
-  'rare-robe': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
-  'rare-dress': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
-  'cloth-peach-gingham-dress': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
-  'cloth-cream-dress': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
-  'cloth-vintage-ruffle-dress': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
-  'cloth-chef-outfit': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
-  'card1-mushroom-overalls': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
-  'cloth-tshirt-pink': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
-  'cloth-tshirt-strawberry': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
-  'cloth-tshirt-blue': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
-  // The fitted tees from sign-up: the short sleeve is restored over the arm the
-  // same way the loose tees' is.
-  'cloth-basic-tee-black': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
-  'cloth-basic-tee-dark-blue': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
-  'cloth-basic-tee-white': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
-  // The casual tops and jackets have sleeves too, so the sleeve is restored
-  // over the hand the same way the tees' is.
-  'cloth-buttercream-babydoll-blouse': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
-  'cloth-sage-striped-baby-tee': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
-  'cloth-lavender-off-shoulder-knit': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
-  'cloth-berry-zip-hoodie': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
-  'cloth-sweet-heart-tee': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
-  'cloth-cloud-sky-hoodie': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
-  'cloth-cacao-raglan-hoodie': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
-  'cloth-cropped-denim-jacket': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
-  'cloth-charcoal-moto-jacket': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
-  'cloth-blush-fluffy-cardigan': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
-  'cloth-plaid-flannel-shacket': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
-  'cloth-white-lace-undershirt': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
-  'cloth-purple-dress': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
-  // Every level 3 outfit covers the hand that rests at the hip, so that patch of
-  // fabric is painted back over the redrawn hand.
-  'cloth-hydrangea-ballgown': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
-  'cloth-peony-ballgown': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
-  'cloth-eighties-prom-dress': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
-  'cloth-nineties-slip-dress': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
-  'cloth-y2k-party-dress': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
-  'cloth-2010s-party-dress': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
-  'cloth-seventies-disco-outfit': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
-  'cloth-butterfly-garden-gown': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
-  'cloth-dragonfly-pond-gown': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
-  'cloth-ladybug-picnic-dress': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
-  'cloth-iridescent-beetle-gown': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
-  'cloth-spiderweb-gown': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
-  'cloth-red-cape-costume': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
-  'cloth-sparkling-blue-ballgown': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
-  'cloth-mermaid-lagoon-gown': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
-  'cloth-golden-rose-ballgown': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
-  'cloth-renaissance-rose-gown': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
-  'cloth-polynesian-island-outfit': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
-  'cloth-parisian-chic-outfit': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
-  'cloth-chinese-silk-outfit': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
-  'cloth-japanese-kimono-outfit': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
-  'cloth-african-print-outfit': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
-  'cloth-sci-fi-space-outfit': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
-  'cloth-romantic-ruffle-dress': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
-  'cloth-historical-court-gown': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
-  'cloth-detective-trench-outfit': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
-  'card2-froggy-shirt': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
-  'card3-bee-jumper': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
-  'card4-pumpkin-gardener-dress': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
-  'card5-scarecrow-jacket': { sleeveForeground: [{ x: 0.65, y: 0.435, w: 0.05, h: 0.055 }] },
-};
+// The avatar is painted layer by layer onto one full-canvas picture. Two reference
+// masks mark the skin that must show through those layers, painted over that same
+// picture: the arm with the hand at the hip, and the chin under the hair. Only
+// their shape is read, so neither is ever drawn.
+// Cut art is filed under its crop name, not the name of the sheet it was cut
+// from, so these are the two ids in ASSET_CROPS.
+const AVATAR_ARM_MASK = 'avatar-arm-mask';
+const AVATAR_FACE_MASK = 'avatar-face-mask';
+// A sleeve ends at the wrist, the narrow point where the hand comes out of it.
+// With sleeves on, the clothes are only cut below that line, so the cuff stays
+// over the arm and the hand comes through. The line runs the whole width of the
+// frame: the mask's own shape says where the skin is, so nothing of the mask is
+// boxed in — a narrower box would leave the parts outside it painted over with
+// cloth, which is what shows up as a sliver of the garment inside the hole.
+// A sleeveless piece has nothing over the arm, so its whole mask is cut.
+const AVATAR_SLEEVE_LINE = 0.445;
+// Every piece whose sleeves reach down to the hand, so its cut stops above them.
+const SLEEVED_CLOTHING_IDS = [
+  'cloth-sweater', 'rare-coat', 'rare-robe', 'rare-dress',
+  'cloth-peach-gingham-dress', 'cloth-cream-dress', 'cloth-vintage-ruffle-dress',
+  'cloth-chef-outfit', 'card1-mushroom-overalls',
+  'cloth-tshirt-pink', 'cloth-tshirt-strawberry', 'cloth-tshirt-blue',
+  'cloth-basic-tee-black', 'cloth-basic-tee-dark-blue', 'cloth-basic-tee-white',
+  'cloth-buttercream-babydoll-blouse', 'cloth-sage-striped-baby-tee',
+  'cloth-lavender-off-shoulder-knit', 'cloth-berry-zip-hoodie', 'cloth-sweet-heart-tee',
+  'cloth-cloud-sky-hoodie', 'cloth-cacao-raglan-hoodie', 'cloth-cropped-denim-jacket',
+  'cloth-charcoal-moto-jacket', 'cloth-blush-fluffy-cardigan', 'cloth-plaid-flannel-shacket',
+  'cloth-white-lace-undershirt', 'cloth-purple-dress',
+  // Every level 3 outfit covers the hand that rests at the hip.
+  'cloth-hydrangea-ballgown', 'cloth-peony-ballgown', 'cloth-eighties-prom-dress',
+  'cloth-nineties-slip-dress', 'cloth-y2k-party-dress', 'cloth-2010s-party-dress',
+  'cloth-seventies-disco-outfit', 'cloth-butterfly-garden-gown',
+  'cloth-dragonfly-pond-gown', 'cloth-ladybug-picnic-dress',
+  'cloth-iridescent-beetle-gown', 'cloth-spiderweb-gown', 'cloth-red-cape-costume',
+  'cloth-sparkling-blue-ballgown', 'cloth-mermaid-lagoon-gown',
+  'cloth-golden-rose-ballgown', 'cloth-renaissance-rose-gown',
+  'cloth-polynesian-island-outfit', 'cloth-parisian-chic-outfit',
+  'cloth-chinese-silk-outfit', 'cloth-japanese-kimono-outfit',
+  'cloth-african-print-outfit', 'cloth-sci-fi-space-outfit',
+  'cloth-romantic-ruffle-dress', 'cloth-historical-court-gown',
+  'cloth-detective-trench-outfit', 'card2-froggy-shirt', 'card3-bee-jumper',
+  'card4-pumpkin-gardener-dress', 'card5-scarecrow-jacket',
+];
 // The first dress up after signing up offers three ponytail shapes, each with
 // its own colour picker, so the twelve basic ponytails share one list here and
 // one set of ids: hair-pony-<colour>-<shape>.
@@ -578,66 +545,114 @@ SHOP_BASE_ITEMS.concat(SHOP_RARE_ITEMS).forEach(applyFurnitureShopText);
 if (typeof FURNITURE_BATCHES !== 'undefined') FURNITURE_BATCHES.forEach(applyFurnitureShopText);
 const ROOM_DEFAULT_WALL_ID = 'wall-default';
 const ROOM_DEFAULT_FLOOR_ID = 'floor-default';
-// Wall and floor coverings. The defaults are owned from the first load and never
-// sold; the rest are bought in the Decorate tab, except the two card 1 prizes,
-// which only arrive with that card set.
+// Wall and floor coverings. The woodland pair is the default, owned from the
+// first load and never sold; every other theme is bought in the Walls & Floors
+// shop tab or in Decorate. The garden balcony pair is also the card 1 prize.
 const ROOM_WALL_ITEMS = [
-  { id: 'wall-default', name: 'Default Wall', category: 'wall', price: 0, rarity: 'Basic', icon: '▤', desc: "The room's default wall.", shopHidden: true },
-  // The eight Scandinavian walls are one product in eight colours, so the shop
-  // shows a single card and the colour is picked when buying, the same way the
-  // high-waisted jeans and the pet beds work. The rest carry variantOf so the
-  // shop lists the lead card only, while Decorate still offers every colour.
-  { id: 'wall-scandinavian-pink', name: 'Scandinavian Wall', category: 'wall', price: 320, rarity: 'Basic', icon: '▤', desc: 'Smooth panelled walls. Choose pink, white, black, blue, green, purple, red or yellow.', variantsLabel: 'colour', variants: [
-    ['wall-scandinavian-pink', 'Pink'], ['wall-scandinavian-white', 'White'], ['wall-scandinavian-black', 'Black'],
-    ['wall-scandinavian-blue', 'Blue'], ['wall-scandinavian-green', 'Green'], ['wall-scandinavian-purple', 'Purple'],
-    ['wall-scandinavian-red', 'Red'], ['wall-scandinavian-yellow', 'Yellow'],
-  ] },
-  { id: 'wall-scandinavian-white', name: 'Scandinavian White', category: 'wall', price: 320, rarity: 'Basic', icon: '▤', desc: 'Clean white panelling that brightens any room.', variantOf: 'wall-scandinavian-pink' },
-  { id: 'wall-scandinavian-black', name: 'Scandinavian Black', category: 'wall', price: 360, rarity: 'Basic', icon: '▤', desc: 'Moody black panelling with a matte finish.', variantOf: 'wall-scandinavian-pink' },
-  { id: 'wall-scandinavian-blue', name: 'Scandinavian Blue', category: 'wall', price: 360, rarity: 'Basic', icon: '▤', desc: 'Cool blue panelling, calm and quiet.', variantOf: 'wall-scandinavian-pink' },
-  { id: 'wall-scandinavian-green', name: 'Scandinavian Green', category: 'wall', price: 360, rarity: 'Basic', icon: '▤', desc: 'Soft green panelling with a garden feel.', variantOf: 'wall-scandinavian-pink' },
-  { id: 'wall-scandinavian-purple', name: 'Scandinavian Purple', category: 'wall', price: 360, rarity: 'Basic', icon: '▤', desc: 'Lavender panelling with a dreamy tone.', variantOf: 'wall-scandinavian-pink' },
-  { id: 'wall-scandinavian-red', name: 'Scandinavian Red', category: 'wall', price: 360, rarity: 'Basic', icon: '▤', desc: 'Warm red panelling for a cosy corner.', variantOf: 'wall-scandinavian-pink' },
-  { id: 'wall-scandinavian-yellow', name: 'Scandinavian Yellow', category: 'wall', price: 360, rarity: 'Basic', icon: '▤', desc: 'Sunny yellow panelling that lifts the room.', variantOf: 'wall-scandinavian-pink' },
-  { id: 'wall-night-sky', name: 'Night Sky', category: 'wall', price: 420, rarity: 'Rare', icon: '▤', desc: 'A deep blue sky scattered with stars.' },
-  // Collection prize: arrives with the card 1 mushroom set.
-  { id: 'wall-rose-garden-arch', name: 'Rose Garden Arch', category: 'wall', price: 0, rarity: 'Unique', icon: '✿', desc: 'A rose-covered archway in a moonlit garden.', shopHidden: true, collectionReward: true },
+  { id: 'wall-default', name: 'Woodland Wall', category: 'wall', price: 0, rarity: 'Basic', icon: '▤', desc: 'Rustic wooden cabin walls with a rich woodland grain.', shopHidden: true },
+  { id: 'wall-blush-bedroom', name: 'Blush Bedroom Wall', category: 'wall', price: 340, rarity: 'Basic', icon: '▤', desc: 'Soft pink bedroom walls with a gentle painted finish.' },
+  { id: 'wall-cottage-garden', name: 'Cottage Garden Wall', category: 'wall', price: 320, rarity: 'Basic', icon: '▤', desc: 'Charming cottage walls with a garden border.' },
+  { id: 'wall-castle-bedroom', name: 'Castle Bedroom Wall', category: 'wall', price: 400, rarity: 'Rare', icon: '▤', desc: 'Stone castle walls for a royal bedchamber.' },
+  { id: 'wall-sky-gingham', name: 'Sky Gingham Wall', category: 'wall', price: 300, rarity: 'Basic', icon: '▤', desc: 'Pale blue gingham walls with a fresh country feel.' },
+  { id: 'wall-lavender-diamond', name: 'Lavender Diamond Wall', category: 'wall', price: 320, rarity: 'Basic', icon: '▤', desc: 'Lilac walls patterned with delicate diamonds.' },
+  { id: 'wall-vet-clinic', name: 'Vet Clinic Wall', category: 'wall', price: 300, rarity: 'Basic', icon: '▤', desc: 'Clean clinic walls with a friendly animal touch.' },
+  { id: 'wall-cozy-bakery-brick', name: 'Cozy Bakery Brick Wall', category: 'wall', price: 300, rarity: 'Basic', icon: '▤', desc: 'Warm brick walls for a cosy bakery corner.' },
+  { id: 'wall-ice-palace', name: 'Ice Palace Wall', category: 'wall', price: 420, rarity: 'Rare', icon: '▤', desc: 'Glistening ice walls in pale frozen blue.' },
+  { id: 'wall-cloud-palace', name: 'Cloud Palace Wall', category: 'wall', price: 400, rarity: 'Rare', icon: '▤', desc: 'Soft cloud-painted walls fit for a daydream.' },
+  { id: 'wall-starry-celestial', name: 'Starry Celestial Wall', category: 'wall', price: 420, rarity: 'Rare', icon: '▤', desc: 'Deep twilight walls dusted with stars.' },
+  { id: 'wall-botanical-sage', name: 'Botanical Sage Wall', category: 'wall', price: 320, rarity: 'Basic', icon: '▤', desc: 'Sage green walls with pressed botanical prints.' },
+  { id: 'wall-vintage-florals', name: 'Vintage Florals Wall', category: 'wall', price: 320, rarity: 'Basic', icon: '▤', desc: 'Faded floral wallpaper with a vintage charm.' },
+  { id: 'wall-flower-shop', name: 'Flower Shop Wall', category: 'wall', price: 300, rarity: 'Basic', icon: '▤', desc: 'Fresh florist walls with leafy decoration.' },
+  { id: 'wall-strawberry-cream-tile', name: 'Strawberry Cream Tile Wall', category: 'wall', price: 300, rarity: 'Basic', icon: '▤', desc: 'Cream walls with sweet strawberry tiles.' },
+  { id: 'wall-80s-theme', name: '80s Theme Wall', category: 'wall', price: 340, rarity: 'Basic', icon: '▤', desc: 'Bright neon 80s walls with bold geometric stripes.' },
+  { id: 'wall-coastal-shiplap', name: 'Coastal Shiplap Wall', category: 'wall', price: 320, rarity: 'Basic', icon: '▤', desc: 'Whitewashed shiplap walls with a breezy seaside feel.' },
+  { id: 'wall-90s-theme', name: '90s Theme Wall', category: 'wall', price: 340, rarity: 'Basic', icon: '▤', desc: 'Playful 90s walls splashed with bright colour.' },
+  { id: 'wall-vintage-rose-parlor', name: 'Vintage Rose Parlor Wall', category: 'wall', price: 360, rarity: 'Rare', icon: '▤', desc: 'Rose-patterned parlor walls with antique trim.' },
+  { id: 'wall-2000s-theme', name: '2000s Theme Wall', category: 'wall', price: 340, rarity: 'Basic', icon: '▤', desc: 'Y2K walls with glossy pop accents.' },
+  { id: 'wall-2010s-theme', name: '2010s Theme Wall', category: 'wall', price: 340, rarity: 'Basic', icon: '▤', desc: 'Modern 2010s walls with clean graphic lines.' },
+  { id: 'wall-modern-minimalist-loft', name: 'Modern Minimalist Loft Wall', category: 'wall', price: 320, rarity: 'Basic', icon: '▤', desc: 'Sleek neutral loft walls with exposed brick hints.' },
+  { id: 'wall-70s-theme', name: '70s Theme Wall', category: 'wall', price: 340, rarity: 'Basic', icon: '▤', desc: 'Retro 70s walls in warm earthy tones.' },
+  { id: 'wall-pastel-candy-polka', name: 'Pastel Candy Polka Wall', category: 'wall', price: 320, rarity: 'Basic', icon: '▤', desc: 'Pastel walls dotted with candy-coloured polka dots.' },
+  { id: 'wall-butterfly-room', name: 'Butterfly Room Wall', category: 'wall', price: 400, rarity: 'Rare', icon: '▤', desc: 'Dreamy walls fluttering with butterflies.' },
+  { id: 'wall-emerald-study-library', name: 'Emerald Study Library Wall', category: 'wall', price: 400, rarity: 'Rare', icon: '▤', desc: 'Deep emerald library walls with dark wood shelves.' },
+  { id: 'wall-grannys-cottage', name: "Granny's Cottage Wall", category: 'wall', price: 320, rarity: 'Basic', icon: '▤', desc: 'Homely cottage walls with a gentle vintage print.' },
+  { id: 'wall-ballroom', name: 'Ballroom Wall', category: 'wall', price: 440, rarity: 'Rare', icon: '▤', desc: 'Opulent ballroom walls with gilded panelling.' },
+  { id: 'wall-underwater-theme', name: 'Underwater Theme Wall', category: 'wall', price: 420, rarity: 'Rare', icon: '▤', desc: 'Ocean-blue walls rippling like water.' },
+  { id: 'wall-library', name: 'Library Wall', category: 'wall', price: 360, rarity: 'Rare', icon: '▤', desc: 'Tall library walls framed with wooden bookshelves.' },
+  { id: 'wall-stone-tower-flowers', name: 'Stone Tower Flowers Wall', category: 'wall', price: 400, rarity: 'Rare', icon: '▤', desc: 'Weathered tower stone walls draped with flowers.' },
+  { id: 'wall-chinese-interior', name: 'Chinese Interior Wall', category: 'wall', price: 420, rarity: 'Rare', icon: '▤', desc: 'Red and gold walls with traditional Chinese latticework.' },
+  { id: 'wall-japanese-house', name: 'Japanese House Wall', category: 'wall', price: 420, rarity: 'Rare', icon: '▤', desc: 'Shoji-style walls with natural wood framing.' },
+  { id: 'wall-african-home', name: 'African Home Wall', category: 'wall', price: 420, rarity: 'Rare', icon: '▤', desc: 'Earth-toned walls with woven African patterns.' },
+  { id: 'wall-scifi-spacecraft', name: 'Sci-Fi Spacecraft Wall', category: 'wall', price: 440, rarity: 'Rare', icon: '▤', desc: 'Sleek spacecraft walls with glowing panels.' },
+  { id: 'wall-jane-austen-room', name: 'Jane Austen Room Wall', category: 'wall', price: 400, rarity: 'Rare', icon: '▤', desc: 'Elegant Regency walls in soft painted stripes.' },
+  { id: 'wall-scientist-lair', name: 'Scientist Lair Wall', category: 'wall', price: 400, rarity: 'Rare', icon: '▤', desc: 'Moody laboratory walls with metal instruments.' },
+  { id: 'wall-art-studio', name: 'Art Studio Wall', category: 'wall', price: 320, rarity: 'Basic', icon: '▤', desc: 'Bright studio walls splashed with paint.' },
+  { id: 'wall-gym', name: 'Gym Wall', category: 'wall', price: 360, rarity: 'Rare', icon: '▤', desc: 'Bold gym walls with motivational stripes.' },
+  { id: 'wall-dance-club', name: 'Dance Club Wall', category: 'wall', price: 400, rarity: 'Rare', icon: '▤', desc: 'Neon-lit dance club walls with glowing lines.' },
+  { id: 'wall-dance-class-room', name: 'Dance Class Room Wall', category: 'wall', price: 340, rarity: 'Basic', icon: '▤', desc: 'Mirrored dance studio walls with a barre.' },
+  { id: 'wall-music-studio', name: 'Music Studio Wall', category: 'wall', price: 400, rarity: 'Rare', icon: '▤', desc: 'Acoustic panel walls for a home recording studio.' },
+  // Collection prize: arrives with the card 1 mushroom set, and is sold too.
+  { id: 'wall-garden-balcony', name: 'Garden Balcony Wall', category: 'wall', price: 380, rarity: 'Rare', icon: '✿', desc: 'Open-air balcony walls covered in climbing greenery.', collectionReward: true },
+  { id: 'wall-movie-studio', name: 'Movie Studio Wall', category: 'wall', price: 400, rarity: 'Rare', icon: '▤', desc: 'Backlot-style studio walls with dramatic lighting.' },
+  { id: 'wall-cinema-room', name: 'Cinema Room Wall', category: 'wall', price: 420, rarity: 'Rare', icon: '▤', desc: 'Dark cinema walls with red curtains and marquee lights.' },
+  { id: 'wall-trendy-fashion-design-studio', name: 'Trendy Fashion Design Studio Wall', category: 'wall', price: 400, rarity: 'Rare', icon: '▤', desc: 'Chic design studio walls with fabric swatches.' },
+  { id: 'wall-commercial-kitchen', name: 'Commercial Kitchen Wall', category: 'wall', price: 360, rarity: 'Rare', icon: '▤', desc: 'Stainless steel kitchen walls with a tiled splashback.' },
+  { id: 'wall-fancy-restaurant', name: 'Fancy Restaurant Wall', category: 'wall', price: 420, rarity: 'Rare', icon: '▤', desc: 'Plush restaurant walls with warm sconce lighting.' },
+  { id: 'wall-doctors-office', name: "Doctor's Office Wall", category: 'wall', price: 320, rarity: 'Basic', icon: '▤', desc: 'Bright clinic walls with a neat examination chart.' },
+  { id: 'wall-modern-luxury-mansion', name: 'Modern Luxury Mansion Wall', category: 'wall', price: 480, rarity: 'Rare', icon: '▤', desc: 'Grand mansion walls with marble panelling.' },
 ];
 const ROOM_FLOOR_ITEMS = [
-  { id: 'floor-default', name: 'Default Floor', category: 'floor', price: 0, rarity: 'Basic', icon: '▤', desc: "The room's default floor.", shopHidden: true },
-  // Each family below is one flooring in several finishes, so the shop offers a
-  // single card per family with a picker, and Decorate still lists them all.
-  { id: 'floor-light-wood-planks', name: 'Wood Plank Floor', category: 'floor', price: 260, rarity: 'Basic', icon: '▤', desc: 'Natural wood boards. Choose light, dark or whitewashed.', variantsLabel: 'finish', variants: [
-    ['floor-light-wood-planks', 'Light'], ['floor-dark-wood-planks', 'Dark'], ['floor-white-wood-planks', 'White'],
-  ] },
-  { id: 'floor-dark-wood-planks', name: 'Dark Wood Planks', category: 'floor', price: 280, rarity: 'Basic', icon: '▤', desc: 'Rich dark boards for a snug feel.', variantOf: 'floor-light-wood-planks' },
-  { id: 'floor-white-wood-planks', name: 'White Wood Planks', category: 'floor', price: 280, rarity: 'Basic', icon: '▤', desc: 'Whitewashed boards that keep the room airy.', variantOf: 'floor-light-wood-planks' },
-  { id: 'floor-charcoal', name: 'Charcoal', category: 'floor', price: 240, rarity: 'Basic', icon: '▤', desc: 'A smooth charcoal grey floor.' },
-  { id: 'floor-cream-carpet', name: 'Carpet Floor', category: 'floor', price: 300, rarity: 'Basic', icon: '▤', desc: 'Soft carpet underfoot. Choose cream or dusty rose.', variantsLabel: 'colour', variants: [
-    ['floor-cream-carpet', 'Cream'], ['floor-dusty-rose-carpet', 'Dusty Rose'],
-  ] },
-  { id: 'floor-dusty-rose-carpet', name: 'Dusty Rose Carpet', category: 'floor', price: 300, rarity: 'Basic', icon: '▤', desc: 'A blush carpet that warms the room.', variantOf: 'floor-cream-carpet' },
-  { id: 'floor-scandinavian-green', name: 'Scandinavian Floor', category: 'floor', price: 320, rarity: 'Basic', icon: '▤', desc: 'A woven-look floor. Choose green or red.', variantsLabel: 'colour', variants: [
-    ['floor-scandinavian-green', 'Green'], ['floor-scandinavian-red', 'Red'],
-  ] },
-  { id: 'floor-scandinavian-red', name: 'Scandinavian Red', category: 'floor', price: 320, rarity: 'Basic', icon: '▤', desc: 'A warm red floor with a woven look.', variantOf: 'floor-scandinavian-green' },
-  { id: 'floor-grey-checker', name: 'Checker Floor', category: 'floor', price: 260, rarity: 'Basic', icon: '▤', desc: 'Chequered tiles. Choose grey, cream, rose, blue or green.', variantsLabel: 'colour', variants: [
-    ['floor-grey-checker', 'Grey'], ['floor-cream-checker', 'Cream'], ['floor-rose-checker', 'Rose'],
-    ['floor-blue-checker', 'Blue'], ['floor-green-checker', 'Green'],
-  ] },
-  { id: 'floor-cream-checker', name: 'Cream Checker', category: 'floor', price: 260, rarity: 'Basic', icon: '▤', desc: 'Cream and white squares in a tidy grid.', variantOf: 'floor-grey-checker' },
-  { id: 'floor-rose-checker', name: 'Rose Checker', category: 'floor', price: 260, rarity: 'Basic', icon: '▤', desc: 'Pink chequered tiles with a sweet retro look.', variantOf: 'floor-grey-checker' },
-  { id: 'floor-blue-checker', name: 'Blue Checker', category: 'floor', price: 260, rarity: 'Basic', icon: '▤', desc: 'Blue chequered tiles, cool and crisp.', variantOf: 'floor-grey-checker' },
-  { id: 'floor-green-checker', name: 'Green Checker', category: 'floor', price: 260, rarity: 'Basic', icon: '▤', desc: 'Green chequered tiles with a fresh feel.', variantOf: 'floor-grey-checker' },
-  { id: 'floor-blue-shag-rug', name: 'Rug Floor', category: 'floor', price: 340, rarity: 'Rare', icon: '▤', desc: 'A deep pile you can sink into. Choose blue, charcoal, pink fur or rose fur.', variantsLabel: 'colour', variants: [
-    ['floor-blue-shag-rug', 'Blue Shag'], ['floor-charcoal-shag-rug', 'Charcoal Shag'],
-    ['floor-pink-fur-rug', 'Pink Fur'], ['floor-rose-fur-rug', 'Rose Fur'],
-  ] },
-  { id: 'floor-charcoal-shag-rug', name: 'Charcoal Shag Rug', category: 'floor', price: 340, rarity: 'Rare', icon: '▤', desc: 'A charcoal shag pile with a plush finish.', variantOf: 'floor-blue-shag-rug' },
-  { id: 'floor-pink-fur-rug', name: 'Pink Fur Rug', category: 'floor', price: 380, rarity: 'Rare', icon: '▤', desc: 'Fluffy pink fur, soft and a little extra.', variantOf: 'floor-blue-shag-rug' },
-  { id: 'floor-rose-fur-rug', name: 'Rose Fur Rug', category: 'floor', price: 380, rarity: 'Rare', icon: '▤', desc: 'A rose fur rug with a deep, cosy pile.', variantOf: 'floor-blue-shag-rug' },
-  // Collection prize: arrives with the card 1 mushroom set.
-  { id: 'floor-green-grass-path', name: 'Green Grass Path', category: 'floor', price: 0, rarity: 'Unique', icon: '✿', desc: 'A winding grass path scattered with mushrooms.', shopHidden: true, collectionReward: true },
+  { id: 'floor-default', name: 'Woodland Floor', category: 'floor', price: 0, rarity: 'Basic', icon: '▤', desc: 'Rustic wooden cabin floorboards with a rich woodland grain.', shopHidden: true },
+  { id: 'floor-blush-bedroom', name: 'Blush Bedroom Floor', category: 'floor', price: 300, rarity: 'Basic', icon: '▤', desc: 'Soft pink bedroom floorboards with a gentle finish.' },
+  { id: 'floor-cottage-garden', name: 'Cottage Garden Floor', category: 'floor', price: 300, rarity: 'Basic', icon: '▤', desc: 'Warm cottage floorboards with a garden-worn charm.' },
+  { id: 'floor-castle-bedroom', name: 'Castle Bedroom Floor', category: 'floor', price: 360, rarity: 'Rare', icon: '▤', desc: 'Worn stone castle flagstones.' },
+  { id: 'floor-sky-gingham', name: 'Sky Gingham Floor', category: 'floor', price: 280, rarity: 'Basic', icon: '▤', desc: 'Pale blue gingham floor with a fresh country feel.' },
+  { id: 'floor-lavender-diamond', name: 'Lavender Diamond Floor', category: 'floor', price: 300, rarity: 'Basic', icon: '▤', desc: 'Lilac floor patterned with delicate diamonds.' },
+  { id: 'floor-vet-clinic', name: 'Vet Clinic Floor', category: 'floor', price: 280, rarity: 'Basic', icon: '▤', desc: 'Clean clinic floor with a friendly animal touch.' },
+  { id: 'floor-cozy-bakery-brick', name: 'Cozy Bakery Floor', category: 'floor', price: 300, rarity: 'Basic', icon: '▤', desc: 'Warm checkered bakery tiles to match the brick walls.' },
+  { id: 'floor-ice-palace', name: 'Ice Palace Floor', category: 'floor', price: 380, rarity: 'Rare', icon: '▤', desc: 'Glistening ice floor in pale frozen blue.' },
+  { id: 'floor-cloud-palace', name: 'Cloud Palace Floor', category: 'floor', price: 360, rarity: 'Rare', icon: '▤', desc: 'Soft cloud-cream floor fit for a daydream.' },
+  { id: 'floor-starry-celestial', name: 'Starry Celestial Floor', category: 'floor', price: 380, rarity: 'Rare', icon: '▤', desc: 'Deep twilight floor dusted with stars.' },
+  { id: 'floor-botanical-sage', name: 'Botanical Sage Floor', category: 'floor', price: 300, rarity: 'Basic', icon: '▤', desc: 'Sage green floor with pressed botanical prints.' },
+  { id: 'floor-vintage-florals', name: 'Vintage Florals Floor', category: 'floor', price: 300, rarity: 'Basic', icon: '▤', desc: 'Faded floral floor with a vintage charm.' },
+  { id: 'floor-flower-shop', name: 'Flower Shop Floor', category: 'floor', price: 280, rarity: 'Basic', icon: '▤', desc: 'Fresh florist floor with leafy decoration.' },
+  { id: 'floor-strawberry-cream-tile', name: 'Strawberry Cream Tile Floor', category: 'floor', price: 280, rarity: 'Basic', icon: '▤', desc: 'Cream floor tiled in sweet strawberry colours.' },
+  { id: 'floor-80s-theme', name: '80s Theme Floor', category: 'floor', price: 320, rarity: 'Basic', icon: '▤', desc: 'Bright neon 80s floor with bold geometric tiles.' },
+  { id: 'floor-coastal-shiplap', name: 'Coastal Shiplap Floor', category: 'floor', price: 300, rarity: 'Basic', icon: '▤', desc: 'Whitewashed shiplap floor with a breezy seaside feel.' },
+  { id: 'floor-90s-theme', name: '90s Theme Floor', category: 'floor', price: 320, rarity: 'Basic', icon: '▤', desc: 'Playful 90s floor splashed with bright colour.' },
+  { id: 'floor-vintage-rose-parlor', name: 'Vintage Rose Parlor Floor', category: 'floor', price: 340, rarity: 'Rare', icon: '▤', desc: 'Rose-patterned parlor floor with antique trim.' },
+  { id: 'floor-2000s-theme', name: '2000s Theme Floor', category: 'floor', price: 320, rarity: 'Basic', icon: '▤', desc: 'Y2K floor with glossy pop accents.' },
+  { id: 'floor-2010s-theme', name: '2010s Theme Floor', category: 'floor', price: 320, rarity: 'Basic', icon: '▤', desc: 'Modern 2010s floor with clean graphic lines.' },
+  { id: 'floor-modern-minimalist-loft', name: 'Modern Minimalist Loft Floor', category: 'floor', price: 300, rarity: 'Basic', icon: '▤', desc: 'Sleek neutral loft floor with exposed brick hints.' },
+  { id: 'floor-70s-theme', name: '70s Theme Floor', category: 'floor', price: 320, rarity: 'Basic', icon: '▤', desc: 'Retro 70s floor in warm earthy tones.' },
+  { id: 'floor-pastel-candy-polka', name: 'Pastel Candy Polka Floor', category: 'floor', price: 300, rarity: 'Basic', icon: '▤', desc: 'Pastel floor dotted with candy-coloured polka dots.' },
+  { id: 'floor-butterfly-room', name: 'Butterfly Room Floor', category: 'floor', price: 360, rarity: 'Rare', icon: '▤', desc: 'Dreamy floor fluttering with butterflies.' },
+  { id: 'floor-emerald-study-library', name: 'Emerald Study Library Floor', category: 'floor', price: 360, rarity: 'Rare', icon: '▤', desc: 'Deep emerald library floor with dark wood boards.' },
+  { id: 'floor-grannys-cottage', name: "Granny's Cottage Floor", category: 'floor', price: 300, rarity: 'Basic', icon: '▤', desc: 'Homely cottage floor with a gentle vintage print.' },
+  { id: 'floor-ballroom', name: 'Ballroom Floor', category: 'floor', price: 400, rarity: 'Rare', icon: '▤', desc: 'Opulent ballroom floor with polished parquet.' },
+  { id: 'floor-underwater-theme', name: 'Underwater Theme Floor', category: 'floor', price: 380, rarity: 'Rare', icon: '▤', desc: 'Ocean-blue floor rippling like water.' },
+  { id: 'floor-library', name: 'Library Floor', category: 'floor', price: 340, rarity: 'Rare', icon: '▤', desc: 'Tall library floor framed with dark wood boards.' },
+  { id: 'floor-stone-tower-flowers', name: 'Stone Tower Flowers Floor', category: 'floor', price: 360, rarity: 'Rare', icon: '▤', desc: 'Weathered tower flagstones draped with flowers.' },
+  { id: 'floor-chinese-interior', name: 'Chinese Interior Floor', category: 'floor', price: 380, rarity: 'Rare', icon: '▤', desc: 'Red and gold floor with traditional Chinese latticework.' },
+  { id: 'floor-japanese-house', name: 'Japanese House Floor', category: 'floor', price: 380, rarity: 'Rare', icon: '▤', desc: 'Shoji-style floor with natural wood framing.' },
+  { id: 'floor-african-home', name: 'African Home Floor', category: 'floor', price: 380, rarity: 'Rare', icon: '▤', desc: 'Earth-toned floor with woven African patterns.' },
+  { id: 'floor-scifi-spacecraft', name: 'Sci-Fi Spacecraft Floor', category: 'floor', price: 400, rarity: 'Rare', icon: '▤', desc: 'Sleek spacecraft floor with glowing panels.' },
+  { id: 'floor-jane-austen-room', name: 'Jane Austen Room Floor', category: 'floor', price: 360, rarity: 'Rare', icon: '▤', desc: 'Elegant Regency floor in soft painted stripes.' },
+  { id: 'floor-scientist-lair', name: 'Scientist Lair Floor', category: 'floor', price: 360, rarity: 'Rare', icon: '▤', desc: 'Moody laboratory floor with metal grating.' },
+  { id: 'floor-art-studio', name: 'Art Studio Floor', category: 'floor', price: 300, rarity: 'Basic', icon: '▤', desc: 'Bright studio floor splashed with paint.' },
+  { id: 'floor-gym', name: 'Gym Floor', category: 'floor', price: 320, rarity: 'Rare', icon: '▤', desc: 'Bold gym floor with motivational stripes.' },
+  { id: 'floor-dance-club', name: 'Dance Club Floor', category: 'floor', price: 380, rarity: 'Rare', icon: '▤', desc: 'Neon-lit dance club floor with glowing lines.' },
+  { id: 'floor-dance-class-room', name: 'Dance Class Room Floor', category: 'floor', price: 300, rarity: 'Basic', icon: '▤', desc: 'Polished dance studio floor with a barre.' },
+  { id: 'floor-music-studio', name: 'Music Studio Floor', category: 'floor', price: 360, rarity: 'Rare', icon: '▤', desc: 'Acoustic studio floor for a home recording space.' },
+  // Collection prize: arrives with the card 1 mushroom set, and is sold too.
+  { id: 'floor-garden-balcony', name: 'Garden Balcony Floor', category: 'floor', price: 340, rarity: 'Rare', icon: '✿', desc: 'Open-air balcony floor covered in climbing greenery.', collectionReward: true },
+  { id: 'floor-movie-studio', name: 'Movie Studio Floor', category: 'floor', price: 360, rarity: 'Rare', icon: '▤', desc: 'Backlot-style studio floor with dramatic lighting.' },
+  { id: 'floor-cinema-room', name: 'Cinema Room Floor', category: 'floor', price: 380, rarity: 'Rare', icon: '▤', desc: 'Dark cinema floor with red carpet.' },
+  { id: 'floor-trendy-fashion-design-studio', name: 'Trendy Fashion Design Studio Floor', category: 'floor', price: 380, rarity: 'Rare', icon: '▤', desc: 'Chic design studio floor with fabric swatches.' },
+  { id: 'floor-commercial-kitchen', name: 'Commercial Kitchen Floor', category: 'floor', price: 320, rarity: 'Rare', icon: '▤', desc: 'Stainless steel kitchen floor with tiled splashback.' },
+  { id: 'floor-fancy-restaurant', name: 'Fancy Restaurant Floor', category: 'floor', price: 380, rarity: 'Rare', icon: '▤', desc: 'Plush restaurant floor with warm sconce lighting.' },
+  { id: 'floor-doctors-office', name: "Doctor's Office Floor", category: 'floor', price: 300, rarity: 'Basic', icon: '▤', desc: 'Bright clinic floor with a neat examination chart.' },
+  { id: 'floor-modern-luxury-mansion', name: 'Modern Luxury Mansion Floor', category: 'floor', price: 440, rarity: 'Rare', icon: '▤', desc: 'Grand mansion floor with marble tiles.' },
 ];
 const ROOM_SURFACE_ITEMS = ROOM_WALL_ITEMS.concat(ROOM_FLOOR_ITEMS);
 const ROOM_WALL_IDS = ROOM_WALL_ITEMS.map((item) => item.id);
@@ -838,7 +853,7 @@ const COLLECTION_CARDS = Array.from({ length: COLLECTION_CARD_COUNT }, (_, index
 // Finishing a card set hands over its prizes (shown in a prize box). A card can
 // carry more than one, so every entry is a list of catalogue ids.
 const COLLECTION_CARD_REWARDS = {
-  1: ['wall-rose-garden-arch', 'floor-green-grass-path'],
+  1: ['wall-garden-balcony', 'floor-garden-balcony'],
   2: ['effect-froggy', 'background-froggy-apartment', 'charm-frog'],
   3: ['background-honey-market', 'charm-bee'],
   4: ['background-pumpkin-farm', 'charm-gardener'],
@@ -1175,6 +1190,12 @@ const RETIRED_FLOOR_IDS = [
   'floor-tile-purple-diamond', 'floor-tile-lavender-octagon', 'floor-tile-blue-octagon', 'floor-tile-peach-octagon',
   'floor-tile-pink-heart', 'floor-rug-sandy-beach', 'floor-beach-shoreline', 'floor-rug-dolphin-wave', 'floor-rug-heart-patchwork',
   'floor-rug-celestial', 'floor-rug-persian', 'floor-rustic-planks',
+  // The old wall and floor art was replaced by the new theme set.
+  'floor-blue-checker', 'floor-blue-shag-rug', 'floor-charcoal', 'floor-charcoal-shag-rug',
+  'floor-cream-carpet', 'floor-cream-checker', 'floor-dark-wood-planks', 'floor-dusty-rose-carpet',
+  'floor-green-checker', 'floor-green-grass-path', 'floor-grey-checker', 'floor-light-wood-planks',
+  'floor-pink-fur-rug', 'floor-rose-checker', 'floor-rose-fur-rug', 'floor-scandinavian-green',
+  'floor-scandinavian-red', 'floor-white-wood-planks',
 ];
 const RETIRED_WALL_IDS = [
   'wall-pink-stripe', 'wall-blue-floral', 'wall-wood-panel', 'wall-rose-brick', 'wall-yellow-gingham',
@@ -1183,6 +1204,10 @@ const RETIRED_WALL_IDS = [
   'wall-blue-wood-wainscot', 'wall-cream-yellow-white-wainscot', 'wall-cream-wood-wainscot', 'wall-lilac-wood-trim',
   'wall-lilac-wood-wainscot', 'wall-mint-white-wainscot', 'wall-mint-wood-wainscot', 'wall-red-brick',
   'wall-light-blue-brick', 'wall-weathered-wood', 'wall-rustic-planks',
+  // The old wall and floor art was replaced by the new theme set.
+  'wall-night-sky', 'wall-rose-garden-arch', 'wall-scandinavian-pink', 'wall-scandinavian-white',
+  'wall-scandinavian-black', 'wall-scandinavian-blue', 'wall-scandinavian-green',
+  'wall-scandinavian-purple', 'wall-scandinavian-red', 'wall-scandinavian-yellow',
 ];
 const RETIRED_BACKGROUND_IDS = [
   'background-sakura', 'background-city', 'background-sewing-shop-2',
@@ -1228,32 +1253,34 @@ const RESTORABLE_FURNITURE = {
   'angle-sink-rusty': 'angle-sink-restored',
   'angle-bookcase-rusty': 'angle-bookcase-restored',
 };
-// The two back brick walls each carry an eight-by-four isometric grid of cells
-// for hanging decorations (posters, clocks, windows, shelves). Their four corners
-// were measured off Wall - Brick - Transparent.png (1001 x 834) and are kept as
+// The two back walls each carry an eight-by-four isometric grid of cells: eight
+// columns wide and four rows tall, for hanging decorations (posters, clocks,
+// windows, shelves). Their four corners were measured off the neon green grid
+// template the room picture is temporarily showing, whose own wall grid is eight
+// columns by four rows: each wall's outer end, the seven vertical lines between
+// its columns and the corner seam between the two walls. They are kept as
 // fractions of the picture: the top-left corner of each wall, its top-right one,
 // its bottom-right one and its bottom-left one.
 const LEFT_WALL_CORNERS = {
-  topLeft: { x: 0.0480, y: 0.3633 },
-  topRight: { x: 0.4975, y: 0.0731 },
-  bottomRight: { x: 0.4975, y: 0.3369 },
-  bottomLeft: { x: 0.0480, y: 0.6307 },
+  topLeft: { x: 0.0781, y: 0.3841 },
+  topRight: { x: 0.4948, y: 0.1445 },
+  bottomRight: { x: 0.4948, y: 0.3737 },
+  bottomLeft: { x: 0.0781, y: 0.6133 },
 };
 const RIGHT_WALL_CORNERS = {
-  topLeft: { x: 0.4975, y: 0.0731 },
-  topRight: { x: 0.9510, y: 0.3597 },
-  bottomRight: { x: 0.9510, y: 0.6235 },
-  bottomLeft: { x: 0.4975, y: 0.3369 },
+  topLeft: { x: 0.4948, y: 0.1445 },
+  topRight: { x: 0.9115, y: 0.3763 },
+  bottomRight: { x: 0.9115, y: 0.6107 },
+  bottomLeft: { x: 0.4948, y: 0.3737 },
 };
 const WALL_COLS = 8;
 const WALL_ROWS = 4;
 // The door is cut through the back-left wall, so nothing can hang over the
 // columns it takes up.
 const WALL_DOOR_COLUMNS = [4, 5];
-// Both eight-by-four grids are drawn over the brick walls while the corners are
-// being checked, with the door's blocked cells tinted. Switch this to false once
-// they are confirmed.
-const SHOW_WALL_GRIDS = true;
+// Both eight-by-four grids were drawn over the walls while the corners were
+// being checked. They are off again now the rooms use the drawn coverings.
+const SHOW_WALL_GRIDS = false;
 const SINGLE_BED_IDS = ['basic-bed-pink', 'basic-bed-blue', 'angle-bed', 'angle-bed-timber'];
 // Footprints are measured on the 8 × 8 floor grid and kept small so several
 // pieces fit in one room. Every placeable item is sized from this table or, for
@@ -1755,23 +1782,23 @@ function saveCurrentRoomState() {
   while (S.rooms.length < MAX_ROOMS) S.rooms.push(null);
   S.rooms[S.activeRoomIndex] = roomSnapshotFromState();
 }
-const DOOR_GY = 5.5; // door sits on the left-back wall between tiles 5 and 6
+// The door sits on the left-back wall between tiles 5 and 6; its clickable area
+// is ROOM_CAL.door.
+const DOOR_GY = 5.5;
 
-// The floor's four corners, as fractions of the room picture: the back corner is
-// the grid's (0, 0), the right (GRID_COLS, 0), the front (GRID_COLS, GRID_ROWS)
-// and the left (0, GRID_ROWS). They were measured off Wall - Brick - Transparent
-// with no gap: each corner is where the floor's own edge turns.
+// The floor's four corners, as fractions of the shared room frame: the back
+// corner is the grid's (0, 0), the right (GRID_COLS, 0), the front
+// (GRID_COLS, GRID_ROWS) and the left (0, GRID_ROWS). They are measured off the
+// neon green grid template, so the grid drawn over it falls on the template's
+// own grid lines, and the outline, floor and wall pictures share that frame.
 const FLOOR_CORNERS = {
-  top: { x: 0.5035, y: 0.3693 },
-  right: { x: 0.9570, y: 0.6667 },
-  bottom: { x: 0.5085, y: 0.9604 },
-  left: { x: 0.0589, y: 0.6667 },
+  top: { x: 0.4948, y: 0.3737 },
+  right: { x: 0.9115, y: 0.6107 },
+  bottom: { x: 0.4948, y: 0.8503 },
+  left: { x: 0.0781, y: 0.6133 },
 };
 const GRID_COLS = GRID;
 const GRID_ROWS = GRID;
-// The eight-by-eight tile lines are drawn over the floor between it and the walls
-// while the grid is being checked. Switch this to false once it is confirmed.
-const SHOW_FLOOR_GRID = true;
 
 // where the imported room picture's floor grid sits inside the picture
 // (fractions of the image): the back corner, the whole step from it to the right
@@ -1781,7 +1808,7 @@ const ROOM_CAL = {
   tx: FLOOR_CORNERS.top.x, ty: FLOOR_CORNERS.top.y,
   htw: (FLOOR_CORNERS.right.x - FLOOR_CORNERS.top.x) / GRID_COLS,
   hth: (FLOOR_CORNERS.bottom.y - FLOOR_CORNERS.top.y) / GRID_ROWS,
-  door: { x: 0.345, y: 0.185, w: 0.105, h: 0.315 },
+  door: { x: 0.345, y: 0.232, w: 0.105, h: 0.23 },
 };
 const OBJ = {
   bed: {
@@ -2755,8 +2782,8 @@ function enterApp() {
   if (raf !== null) cancelAnimationFrame(raf);
   raf = null;
   roomTransition = null;
-  cv.style.transform = '';
-  cv.style.opacity = '';
+  roomStage.style.transform = '';
+  roomStage.style.opacity = '';
   buildNeeds();
   fillFolderSelects();
   renderTasks();
@@ -4966,6 +4993,83 @@ function clothingCanvasFrame(x, y, w, h, look) {
   return { x: x - meta.mx * frameW, y: y - meta.my * frameH, w: frameW, h: frameH };
 }
 
+/* ---------------- the reference masks ----------------
+   Each mask is a neon silhouette painted over the avatar's own picture. Only its
+   shape is wanted, so its alpha is cut to one bit once and then used to cut a
+   clothing or hair layer: the layer is painted into a scratch canvas the size of
+   the avatar frame, the mask is cut into it, and what is left is laid over the
+   character. The skin underneath then shows through, and no green is ever drawn. */
+
+const AVATAR_MASK_CANVASES = new Map();
+const AVATAR_MASK_SCRATCHES = new Map();
+
+function avatarMaskCanvas(maskId) {
+  // A mask is drawn as soon as its art arrives, so an avatar painted before that
+  // is not remembered as having no mask: the next draw reads it and cuts.
+  const cached = AVATAR_MASK_CANVASES.get(maskId);
+  if (cached) return cached;
+  const art = ASSETS[maskId];
+  if (!art || !art.width || !art.height) return null;
+  const canvas = document.createElement('canvas');
+  canvas.width = art.width;
+  canvas.height = art.height;
+  const g = canvas.getContext('2d', { willReadFrequently: true });
+  g.drawImage(art, 0, 0);
+  const image = g.getImageData(0, 0, canvas.width, canvas.height);
+  const px = image.data;
+  const w = canvas.width, h = canvas.height;
+  const solid = new Uint8Array(w * h);
+  for (let p = 0; p < w * h; p++) solid[p] = px[p * 4 + 3] > 128 ? 1 : 0;
+  // One pixel is shaved off the outline, so the cut comes back just inside the
+  // skin it uncovers. Cut exactly on the line and the garment shows as a thin
+  // rim of its own colour round the hand, or round the chin, that it cuts.
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const p = y * w + x;
+      const inside = solid[p] && x > 0 && y > 0 && x < w - 1 && y < h - 1 &&
+        solid[p - 1] && solid[p + 1] && solid[p - w] && solid[p + w];
+      px[p * 4 + 3] = inside ? 255 : 0;
+    }
+  }
+  g.putImageData(image, 0, 0);
+  AVATAR_MASK_CANVASES.set(maskId, canvas);
+  return canvas;
+}
+
+// `cut` keeps just a rectangle of the mask, as frame fractions, so a sleeve line
+// can stop the arm's cut above the hand. Without one the whole mask is used.
+function drawMaskedAvatarLayer(ctx, maskId, frame, cut, drawLayer) {
+  const mask = avatarMaskCanvas(maskId);
+  if (!mask || !drawLayer) return;
+  const width = Math.max(1, Math.round(frame.w));
+  const height = Math.max(1, Math.round(frame.h));
+  const key = width + 'x' + height;
+  let scratch = AVATAR_MASK_SCRATCHES.get(key);
+  if (!scratch) {
+    scratch = document.createElement('canvas');
+    scratch.width = width;
+    scratch.height = height;
+    AVATAR_MASK_SCRATCHES.set(key, scratch);
+  }
+  const g = scratch.getContext('2d');
+  g.globalCompositeOperation = 'source-over';
+  g.clearRect(0, 0, width, height);
+  g.imageSmoothingEnabled = false;
+  drawLayer(g, { x: 0, y: 0, w: width, h: height });
+  // Nothing outside the mask is left, so a layer is never painted back over the
+  // clothes as a whole.
+  g.globalCompositeOperation = 'destination-in';
+  g.drawImage(mask, 0, 0, width, height);
+  // A cut keeps one rectangle of that: anything outside it goes too, so with a
+  // sleeve only the hand below the sleeve line comes back.
+  if (cut) {
+    g.fillStyle = '#000';
+    g.fillRect(width * cut.x, height * cut.y, width * cut.w, height * cut.h);
+  }
+  g.globalCompositeOperation = 'source-over';
+  ctx.drawImage(scratch, Math.round(frame.x), Math.round(frame.y));
+}
+
 function hexToRgbChannels(hex) {
   const value = String(hex || '').replace('#', '');
   const full = value.length === 3 ? value.split('').map((c) => c + c).join('') : value;
@@ -5060,11 +5164,6 @@ function hairThumbSpriteFor(id) {
   if (tinted) HAIR_THUMB_CACHE.set(id, tinted);
   return tinted;
 }
-
-// Left half of every hairstyle drops behind the facial expression layer from
-// the nose level down, so the cheek and chin are drawn over it.
-const HAIR_UNDER_FACE_RIGHT = 0.5;
-const HAIR_UNDER_FACE_TOP = 0.24;
 
 // Layers that sit behind the avatar's body: the collection effect and bag
 // straps. Called before the body art is painted.
@@ -5164,7 +5263,6 @@ function drawPreviewAppearance(ctx, x, y, w, h, lookOverride, faceExpression = '
       : [x + w * 0.20, y + h * 0.44, w * 0.60, h * 0.46];
     drawFittedClothing(ctx, ASSETS[look.tights], ...tightsBox);
   };
-  const armArt = ASSETS['avatar-hand-' + skinToneOption(look).id];
   const drawShoes = () => {
     if (!look.shoes) return;
     const shoeBox = CLOTHING_FULL_FRAME_IDS.includes(look.shoes)
@@ -5193,54 +5291,24 @@ function drawPreviewAppearance(ctx, x, y, w, h, lookOverride, faceExpression = '
   if (shoeLayer === 0) drawShoes();
   if (bottomIsSkirt) drawBottom();
   drawDress();
-  const activeClothingIds = [...new Set([look.top, look.dress, look.bottom, look.tights].filter(Boolean))];
-  const activeHandLayers = activeClothingIds.map((id) => ({
-    id,
-    masks: CLOTHING_HAND_LAYER_MASKS[id],
-    draw: id === look.dress ? drawDress : id === look.top ? drawTop
-      : id === look.tights ? drawTights : drawBottom,
-  })).filter((layer) => layer.masks);
-  const clipAvatarLayerMasks = (masks) => {
-    ctx.beginPath();
-    masks.forEach((mask) => {
-      if (Array.isArray(mask.points) && mask.points.length >= 3) {
-        mask.points.forEach(([px, py], index) => {
-          const pointX = clothingFrame.x + clothingFrame.w * px;
-          const pointY = clothingFrame.y + clothingFrame.h * py;
-          if (index === 0) ctx.moveTo(pointX, pointY);
-          else ctx.lineTo(pointX, pointY);
-        });
-        ctx.closePath();
-      } else {
-        ctx.rect(
-          clothingFrame.x + clothingFrame.w * mask.x,
-          clothingFrame.y + clothingFrame.h * mask.y,
-          clothingFrame.w * mask.w,
-          clothingFrame.h * mask.h,
-        );
-      }
-    });
-    ctx.clip();
+  // The body the clothes are worn over: the arm and the hand at the hip are cut
+  // out of every layer above them by the reference mask, so the hand stays
+  // visible through the clothes. A sleeved piece stops that cut at the sleeve
+  // line, so the cuff stays over the arm and only the hand comes through.
+  // The body's own picture is what comes back through the cut, so no separate
+  // arm picture is kept for each skin tone.
+  const skinArt = avatarCharacterArt(look);
+  const armIsSleeved = !!look.outerwear || SLEEVED_CLOTHING_IDS.includes(look.top) ||
+    SLEEVED_CLOTHING_IDS.includes(look.dress);
+  const drawSkin = (g, box) => drawFittedClothing(g, skinArt, box.x, box.y, box.w, box.h);
+  const sleeveCut = {
+    x: 0, y: AVATAR_SLEEVE_LINE, w: 1, h: 1 - AVATAR_SLEEVE_LINE,
   };
-  if (armArt) {
-    const handForegroundMasks = AVATAR_HAND_FOREGROUND_MASKS.concat(activeHandLayers.flatMap((layer) => [
-      ...(layer.masks.handForeground || []),
-      ...(layer.masks.handOverApron || []),
-    ]));
-    ctx.save();
-    clipAvatarLayerMasks(handForegroundMasks);
-    drawFittedClothing(ctx, armArt, clothingFrame.x, clothingFrame.y, clothingFrame.w, clothingFrame.h);
-    ctx.restore();
-
-    activeHandLayers.forEach((layer) => {
-      const sleeveMasks = layer.masks.sleeveForeground || [];
-      if (!sleeveMasks.length) return;
-      ctx.save();
-      clipAvatarLayerMasks(sleeveMasks);
-      layer.draw();
-      ctx.restore();
-    });
-  }
+  const revealArm = () => {
+    if (!skinArt) return;
+    drawMaskedAvatarLayer(ctx, AVATAR_ARM_MASK, clothingFrame, armIsSleeved ? sleeveCut : null, drawSkin);
+  };
+  revealArm();
   if (look.outerwear) {
     // Outerwear always paints over the top and the bottom, tucked or not.
     const outerBox = CLOTHING_FULL_FRAME_IDS.includes(look.outerwear)
@@ -5248,14 +5316,9 @@ function drawPreviewAppearance(ctx, x, y, w, h, lookOverride, faceExpression = '
       : [x + w * 0.14, y + h * 0.18, w * 0.72, h * 0.5];
     drawFittedClothing(ctx, ASSETS[look.outerwear], ...outerBox);
   }
-  // The exposed hands stay on top of the coat/jacket so they are not swallowed
+  // The exposed hand stays on top of the coat or jacket so it is not swallowed
   // by the outerwear at the waist.
-  if (armArt) {
-    ctx.save();
-    clipAvatarLayerMasks(AVATAR_HAND_FOREGROUND_MASKS);
-    drawFittedClothing(ctx, armArt, clothingFrame.x, clothingFrame.y, clothingFrame.w, clothingFrame.h);
-    ctx.restore();
-  }
+  revealArm();
   if (shoeLayer === 1) drawShoes();
   // The bag's front pocket goes over every clothing layer.
   if (wearsMushroomBag || wearsFroggyBag || wearsButterflyBag || wearsScarecrowBag) {
@@ -5301,19 +5364,10 @@ function drawPreviewAppearance(ctx, x, y, w, h, lookOverride, faceExpression = '
     ctx.imageSmoothingEnabled = smoothing;
   } else if (look.hair) drawPreviewHair(ctx, x, y, w, h, look.hair);
   if (hairArt && faceArt) {
-    // Everything below the left eye level on the left half now sits under the
-    // face: redraw that slice of the face on top of the hair.
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(
-      clothingFrame.x,
-      clothingFrame.y + clothingFrame.h * HAIR_UNDER_FACE_TOP,
-      clothingFrame.w * HAIR_UNDER_FACE_RIGHT,
-      clothingFrame.h * (1 - HAIR_UNDER_FACE_TOP),
-    );
-    ctx.clip();
-    drawFittedClothing(ctx, faceArt, clothingFrame.x, clothingFrame.y, clothingFrame.w, clothingFrame.h);
-    ctx.restore();
+    // The chin shows through the hair: the face is cut to the chin's own
+    // reference mask and painted back over the hairstyle.
+    drawMaskedAvatarLayer(ctx, AVATAR_FACE_MASK, clothingFrame, null,
+      (g, box) => drawFittedClothing(g, faceArt, box.x, box.y, box.w, box.h));
   }
 
   if (look.makeup) {
@@ -11118,19 +11172,16 @@ const OUTFIT_THEME_BY_ITEM_ID = new Map();
 OUTFIT_THEME_BACKGROUNDS.forEach((theme) => {
   theme.itemIds.forEach((itemId) => OUTFIT_THEME_BY_ITEM_ID.set(itemId, theme));
 });
-// A dress is the outfit. Hair, shoes and accessories only choose the scene
-// when nothing in front of them already belongs to a theme.
-const OUTFIT_THEME_SLOT_ORDER = ['dress', 'top', 'outerwear', 'bottom', 'tights', 'shoes', 'hair'];
+// The outfit is what chooses the scene: the dress or the clothes worn as an
+// outfit. Hair, shoes, makeup and accessories never do — a butterfly clip, bag
+// or pair of earrings is a detail, not the butterfly theme, so wearing one must
+// not put the garden behind the character.
+const OUTFIT_THEME_SLOT_ORDER = ['dress', 'top', 'outerwear', 'bottom', 'tights'];
 
 function outfitThemeForLook(look) {
   if (!look) return null;
   for (let index = 0; index < OUTFIT_THEME_SLOT_ORDER.length; index += 1) {
     const theme = OUTFIT_THEME_BY_ITEM_ID.get(look[OUTFIT_THEME_SLOT_ORDER[index]]);
-    if (theme) return theme;
-  }
-  const accessories = Array.isArray(look.accessories) ? look.accessories : [];
-  for (let index = 0; index < accessories.length; index += 1) {
-    const theme = OUTFIT_THEME_BY_ITEM_ID.get(accessories[index]);
     if (theme) return theme;
   }
   return null;
@@ -11570,6 +11621,12 @@ let displayedShopRotation = -1;
 
 const cv = $('#roomcv');
 const ctx = cv.getContext('2d');
+// The wall decorations hang on their own canvas, one layer under the furniture.
+const wcv = $('#roomwallcv');
+const wctx = wcv ? wcv.getContext('2d') : null;
+// The box every room layer shares: the outline, floor and wall pictures and the
+// two canvases are all pinned inside it.
+const roomStage = $('#roomstage');
 ctx.imageSmoothingEnabled = false;
 let raf = null;
 let lastFrame = 0;
@@ -11601,12 +11658,15 @@ const lastAvatarThought = {};
 // finger on the room drags it along the rest.
 const ROOM_ZOOM = 1.08;
 
-// How far a pinch can pull the room in: 1 is the whole room in the opening, and
-// the top is where the picture stops being legible rather than useful. It used
-// to reach 3, which zoomed in further than the room is drawn for, so the pinch
-// now stops at 2.1 — about 70% of that.
-const ROOM_ZOOM_MIN = 1;
+// How far a pinch can pull the room in: 1 is how the room is drawn while
+// decorating, and the top is where the picture stops being legible rather than
+// useful. It used to reach 3, which zoomed in further than the room is drawn
+// for, so the pinch now stops at 2.1 — about 70% of that.
 const ROOM_ZOOM_MAX = 2.1;
+// How far a pinch can pull the room back out. It starts at the room's own size
+// and is worked out from the opening while decorating, so the room can be
+// pinched out to exactly what the room screen shows, whole in the opening.
+let roomZoomMin = 1;
 // The room's own pinch zoom. The room is still drawn at the size that fits the
 // opening; the picture on screen is stretched by this, and a point on screen is
 // divided by it to land back on the room.
@@ -11623,95 +11683,67 @@ let roomViewKey = '';
 function resizeRoom() {
   const wrap = $('#roomwrap');
   if (!wrap || wrap.clientWidth <= 8 || wrap.clientHeight <= 8) return;
-  // Fit the opening on both axes and keep the room picture's aspect ratio.
+  // Fit the opening on both axes and keep the room frame's aspect ratio.
   // The bitmap is never stretched: a short screen scales it down uniformly.
   const maxW = wrap.clientWidth;
   const maxH = wrap.clientHeight;
+  // The thinner room outline is the frame everything shares. The floor and wall
+  // sheets are square on the same frame, so the outline's own aspect rules.
+  const outline = ASSETS.roomOutline;
+  const aspect = outline && outline.width && outline.height
+    ? outline.width / outline.height : 1;
   let W;
   let H;
-  if (ASSETS.room) {
-    // The imported room picture defines the whole scene. While decorating it is
-    // drawn taller than the opening, which leaves it wider than the screen and
-    // gives the arrows something to walk along; the rest of the time it simply
-    // fits, so the whole room is in view.
-    const aspect = ASSETS.room.width / ASSETS.room.height;
-    if (decorTabsActive()) {
-      H = Math.max(1, Math.round(maxH * ROOM_ZOOM));
-      W = Math.max(1, Math.round(H * aspect));
-    } else {
-      H = Math.max(1, Math.round(maxH));
-      W = Math.max(1, Math.round(H * aspect));
-      if (W > maxW) {
-        W = Math.max(1, Math.round(maxW));
-        H = Math.max(1, Math.round(W / aspect));
-      }
-    }
+  if (decorTabsActive()) {
+    H = Math.max(1, Math.round(maxH * ROOM_ZOOM));
+    W = Math.max(1, Math.round(H * aspect));
+    // The room screen shows the whole picture in the opening, so decorating
+    // can be pinched out to that same size and no further.
+    roomZoomMin = Math.min(1, maxW / W, maxH / H);
   } else {
-    W = maxW;
-    const tw = (W - 24) / GRID;
-    const th = tw / 2;
-    const WH = Math.round(th * 3.6);
-    const oy = WH + 16;
-    const charU = tw / 24;
-    H = Math.round(oy + GRID * th + charU * 32 * 0.55 + 20);
-    if (H > maxH && H > 0) {
-      const aspect = W / H;
-      H = Math.max(1, Math.round(maxH));
-      W = Math.max(1, Math.round(H * aspect));
+    H = Math.max(1, Math.round(maxH));
+    W = Math.max(1, Math.round(H * aspect));
+    if (W > maxW) {
+      W = Math.max(1, Math.round(maxW));
+      H = Math.max(1, Math.round(W / aspect));
     }
+    roomZoomMin = 1;
   }
   const dpr = Math.min(2, window.devicePixelRatio || 1);
   const renderScale = dpr;
-  let geo0 = {};
-  if (ASSETS.room) {
-    const m = ASSETS.room._cropMeta || { mx: 0, my: 0, mw: 1, mh: 1 };
-    geo0.cal = {
-      tx: (ROOM_CAL.tx - m.mx) / m.mw,
-      ty: (ROOM_CAL.ty - m.my) / m.mh,
-      htw: ROOM_CAL.htw / m.mw,
-      hth: ROOM_CAL.hth / m.mh,
-    };
-    geo0.door = {
-      x: (ROOM_CAL.door.x - m.mx) / m.mw,
-      y: (ROOM_CAL.door.y - m.my) / m.mh,
-      w: ROOM_CAL.door.w / m.mw,
-      h: ROOM_CAL.door.h / m.mh,
-    };
-    // tile size measured on the trimmed room picture, so furniture
-    // and the avatar scale correctly to the room's grid
-    geo0.tw = 2 * geo0.cal.htw * W;
-    geo0.th = 2 * geo0.cal.hth * H;
-  } else {
-    geo0.tw = (W - 24) / GRID;
-    geo0.th = geo0.tw / 2;
-  }
-  geo = {
-    W, H, tw: geo0.tw, th: geo0.th,
-    WH: ASSETS.room ? 0 : Math.round(geo0.th * 3.6),
-    oy: ASSETS.room ? 0 : Math.round(geo0.th * 3.6) + 16,
-    u: geo0.tw / 16,
-    charU: geo0.tw / 24,
-    roomSig: ASSETS.room ? ASSETS.room.width : 0,
-    roomCropMeta: ASSETS.room ? ASSETS.room._cropMeta : null,
+  // The grid fractions are fractions of the shared frame itself, so nothing is
+  // remapped any more: the canvases sit 1:1 over the outline picture.
+  const cal = {
+    tx: ROOM_CAL.tx, ty: ROOM_CAL.ty,
+    htw: ROOM_CAL.htw, hth: ROOM_CAL.hth,
   };
-  if (ASSETS.room) {
-    geo.cal = geo0.cal;
-    geo.door = geo0.door;
-  } else {
-    delete geo.cal;
-    delete geo.door;
-  }
+  geo = {
+    W, H,
+    tw: 2 * cal.htw * W, th: 2 * cal.hth * H,
+    WH: 0, oy: 0,
+    u: 2 * cal.htw * W / 16,
+    charU: 2 * cal.htw * W / 24,
+    roomSig: outline ? outline.width : 0,
+    cal,
+    door: { ...ROOM_CAL.door },
+  };
+  // A narrower opening than the room was pinched out in keeps the room in view:
+  // the pinch is pulled back in to the size the room is shown at now.
+  if (roomZoom < roomZoomMin) roomZoom = roomZoomMin;
   // Writing a canvas's size throws its picture away, and writing the wrap's size
   // wakes the observer watching it, so only a real change is written. Without
   // this the room is cleared and repainted whenever anything nudges it, which
   // shows as a flicker.
   // A pinch stretches the picture already drawn rather than drawing a bigger one,
   // so the bitmap stays the size that fits the opening and only the box grows.
+  // The stage is the box that grows: the two canvases keep filling it, and the
+  // picture layers inside it stretch with it, so they stay in step.
+  const stage = roomStage;
   const cssW = Math.round(W * roomZoom) + 'px';
   const cssH = Math.round(H * roomZoom) + 'px';
-  if (cv.style.width !== cssW || cv.style.height !== cssH) {
-    cv.style.width = cssW;
-    cv.style.height = cssH;
+  if (stage && (stage.style.width !== cssW || stage.style.height !== cssH)) {
+    stage.style.width = cssW;
+    stage.style.height = cssH;
   }
   const bitmapW = Math.max(1, Math.round(W * renderScale));
   const bitmapH = Math.max(1, Math.round(H * renderScale));
@@ -11720,6 +11752,12 @@ function resizeRoom() {
     cv.height = bitmapH;
     ctx.setTransform(renderScale, 0, 0, renderScale, 0, 0);
     ctx.imageSmoothingEnabled = false;
+  }
+  if (wcv && (wcv.width !== bitmapW || wcv.height !== bitmapH)) {
+    wcv.width = bitmapW;
+    wcv.height = bitmapH;
+    wctx.setTransform(renderScale, 0, 0, renderScale, 0, 0);
+    wctx.imageSmoothingEnabled = false;
   }
   // Only a new size brings the room back to the middle. A pinch holds the point
   // under the fingers still, and a finger that has scrolled the room keeps it
@@ -11848,27 +11886,8 @@ function floorCornerPoints() {
   ];
 }
 
-// The eight-by-eight tile lines, drawn over the floor layer while the grid is
-// being checked, so the corners can be seen to line up with the room's own edges.
-function drawFloorGrid() {
-  if (!SHOW_FLOOR_GRID) return;
-  ctx.save();
-  ctx.strokeStyle = 'rgba(43, 27, 61, 0.32)';
-  ctx.lineWidth = 1;
-  for (let index = 0; index <= GRID; index += 1) {
-    const across = [gridToScreen(index, 0), gridToScreen(index, GRID_ROWS)];
-    const down = [gridToScreen(0, index), gridToScreen(GRID_COLS, index)];
-    ctx.beginPath();
-    ctx.moveTo(across[0].x + 0.5, across[0].y + 0.5);
-    ctx.lineTo(across[1].x + 0.5, across[1].y + 0.5);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(down[0].x + 0.5, down[0].y + 0.5);
-    ctx.lineTo(down[1].x + 0.5, down[1].y + 0.5);
-    ctx.stroke();
-  }
-  ctx.restore();
-}
+// The eight-by-eight tile lines are not drawn any more: the rooms use the drawn
+// coverings as <img> layers and the canvases only carry furniture.
 
 function isWalkableRug(item) {
   const catalogId = item.catalogId || item.id;
@@ -12174,115 +12193,49 @@ function updateRoomPets(dt) {
   });
 }
 
-// The wall and floor art share one frame: both are scaled by width only and
-// pinned to the bottom of the room canvas, so they are never squashed or
-// stretched and the floor sits exactly on the wall's bottom lines.
-function drawRoomSurfaceArt(image) {
-  const drawW = geo.W;
-  const drawH = image.height * (geo.W / image.width);
-  ctx.drawImage(image, 0, geo.H - drawH, drawW, drawH);
+// The three base layers of the room are <img> elements, not canvas painting: the
+// floor, the walls and the thinner outline each sit in the same box with
+// object-fit: contain, so as pictures of one frame they line up 1:1 and nothing
+// is cropped or offset differently from the outline. Only the sources are set
+// here, and only when they change, so a repaint never reloads a picture.
+function roomSurfaceImagePath(id) {
+  const file = ROOM_SURFACE_SOURCES[id];
+  return file ? 'assets/Walls and Floors/' + file : '';
 }
 
-// The floor covering is clipped to the floor's own four corners, so its texture
-// reaches the room's edges exactly: nothing bleeds past the baseboards, and the
-// wall layer is free to sit on top of it without a white sliver.
-function drawFloorTexture(image) {
-  const corners = floorCornerPoints();
-  ctx.save();
-  ctx.beginPath();
-  ctx.moveTo(corners[0].x, corners[0].y);
-  for (let index = 1; index < corners.length; index += 1) {
-    ctx.lineTo(corners[index].x, corners[index].y);
-  }
-  ctx.closePath();
-  ctx.clip();
-  drawRoomSurfaceArt(image);
-  ctx.restore();
-}
-
-function drawRoomSurfaceLayers() {
+function syncRoomSurfaceImages() {
+  const floorImg = $('#roomfloor');
+  const wallImg = $('#roomwalls');
+  if (!floorImg || !wallImg) return;
   const wallId = S && ROOM_WALL_IDS.includes(S.roomWallId) ? S.roomWallId : ROOM_DEFAULT_WALL_ID;
   const floorId = S && ROOM_FLOOR_IDS.includes(S.roomFloorId) ? S.roomFloorId : ROOM_DEFAULT_FLOOR_ID;
-  // Ask for the applied pair; the room paints again once each one is cut.
+  // Ask for the applied pair as cut pictures too: the shop and the card prize
+  // reveal draw from those, and the room repaints once each one is cut.
   loadRoomSurface(floorId);
   loadRoomSurface(wallId);
-  // Layer 1: the floor texture, clipped to the four corners. The debug grid
-  // sits on it behind the walls. Layer 2: the wall, whose baseboard and front
-  // trim then cover the floor's edge. Layer 3 is the furniture, drawn above
-  // both and depth-sorted so a piece in front hides one behind it.
-  const floor = ASSETS[floorId];
-  if (floor) drawFloorTexture(floor);
-  drawFloorGrid();
-  const wall = ASSETS[wallId];
-  if (wall) drawRoomSurfaceArt(wall);
+  const floorPath = roomSurfaceImagePath(floorId);
+  const wallPath = roomSurfaceImagePath(wallId);
+  if (floorImg.getAttribute('src') !== floorPath) floorImg.src = floorPath;
+  if (wallImg.getAttribute('src') !== wallPath) wallImg.src = wallPath;
 }
 
 function drawRoom() {
   if (!geo || !geo.door) return;
   const { W, H, tw, th, oy, u, charU } = geo;
   HIT = [];
-  // Resizing the room canvas clears this. Set it on every frame so sprites
+  // Resizing a canvas clears it. Set this on every frame so sprites
   // stay nearest-neighbour after a resize.
   ctx.imageSmoothingEnabled = false;
+  if (wctx) wctx.imageSmoothingEnabled = false;
   ctx.clearRect(0, 0, W, H);
+  if (wctx) wctx.clearRect(0, 0, W, H);
 
-  if (ASSETS.room) {
-    // The room image provides the walls and default plank floor; owned carpet
-    // is drawn as an optional layer over the matching floor surface.
-    ctx.drawImage(ASSETS.room, 0, 0, W, H);
-    drawRoomSurfaceLayers();
-    HIT.push({
-      x: geo.door.x * W, y: geo.door.y * H,
-      w: geo.door.w * W, h: geo.door.h * H,
-      depth: 1, id: 'door',
-    });
-  } else {
-    // floor — fine half-tile checker grid for a 16-bit look
-    const hw = tw / 4, hh = th / 4;
-    const FLOOR_SHADES = ['#F9D1D6', '#E2D4F0', '#CBEAF8', '#D2F2DB'];
-    ctx.lineWidth = 1;
-    for (let i = 0; i < 2 * GRID; i++) {
-      for (let j = 0; j < 2 * GRID; j++) {
-        const x = W / 2 + (i - j) * hw;
-        const y = oy + (i + j) * hh;
-        ctx.fillStyle = FLOOR_SHADES[(i + j) % 4];
-        ctx.beginPath();
-        ctx.moveTo(x, y);
-        ctx.lineTo(x + hw, y + hh);
-        ctx.lineTo(x, y + 2 * hh);
-        ctx.lineTo(x - hw, y + hh);
-        ctx.closePath();
-        ctx.fill();
-        ctx.strokeStyle = 'rgba(235, 180, 210, 0.22)';
-        ctx.stroke();
-      }
-    }
-
-    // right-back wall (top corner -> right corner)
-    wallQuad(0, 0, GRID, 0, '#F9D1D6');
-    // left-back wall (top corner -> left corner)
-    wallQuad(0, 0, 0, GRID, '#E2D4F0');
-    // baseboards
-    ctx.strokeStyle = '#B49CCA';
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.moveTo(xAt(0, 0), yAt(0, 0));
-    ctx.lineTo(xAt(GRID, 0), yAt(GRID, 0));
-    ctx.moveTo(xAt(0, 0), yAt(0, 0));
-    ctx.lineTo(xAt(0, GRID), yAt(0, GRID));
-    ctx.stroke();
-
-    // door on the left wall — skewed so it lies in the wall's plane
-    {
-      const ax = xAt(0, DOOR_GY);
-      const ay = yAt(0, DOOR_GY);
-      ctx.save();
-      ctx.transform(1, -0.5, 0, 1, ax - 5 * u, ay - 17.5 * u);
-      SPRITES.door(makeR(ctx, u, 0, 0));
-      ctx.restore();
-      HIT.push({ x: ax - 5 * u, y: ay - 22.5 * u, w: 10 * u, h: 25 * u, depth: 1, id: 'door' });
-    }
-  }
+  syncRoomSurfaceImages();
+  HIT.push({
+    x: geo.door.x * W, y: geo.door.y * H,
+    w: geo.door.w * W, h: geo.door.h * H,
+    depth: 1, id: 'door',
+  });
 
   if (currentScreen === 'decorate') {
     drawDecorGrid();
@@ -12298,12 +12251,20 @@ function drawRoom() {
     const bed = petSleepBed(it);
     const itemDepth = roomItemDepth(it);
     return {
+      wall: isWallMountedItem(it),
+      item: it,
       depth: bed ? Math.max(itemDepth, roomItemDepth(bed)) + 0.25 : itemDepth,
       fn: () => drawItem(it),
     };
   });
   list.sort((a, b) => a.depth - b.depth);
-  list.forEach((l) => l.fn());
+  // Wall decorations hang on their own canvas layer, under the furniture, so the
+  // furniture canvas only paints the pieces standing on the floor, each sorted
+  // back to front so a piece in front hides one behind it.
+  list.forEach((l) => {
+    if (l.wall && wctx) drawWallMountedItem(l.item, l.depth, wctx);
+    else l.fn();
+  });
 }
 
 function diamond(x, y, hw, hh) {
@@ -12315,37 +12276,7 @@ function diamond(x, y, hw, hh) {
   ctx.closePath();
 }
 
-function wallQuad(g1x, g1y, g2x, g2y, color) {
-  const x1 = xAt(g1x, g1y), y1 = yAt(g1x, g1y);
-  const x2 = xAt(g2x, g2y), y2 = yAt(g2x, g2y);
-  ctx.fillStyle = color;
-  ctx.beginPath();
-  ctx.moveTo(x1, y1);
-  ctx.lineTo(x2, y2);
-  ctx.lineTo(x2, y2 - geo.WH);
-  ctx.lineTo(x1, y1 - geo.WH);
-  ctx.closePath();
-  ctx.fill();
-  // top trim
-  ctx.strokeStyle = '#ffffff';
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(x1, y1 - geo.WH);
-  ctx.lineTo(x2, y2 - geo.WH);
-  ctx.stroke();
-
-  // pixel polka-dot wallpaper
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
-  for (let s = 0.125; s < 1; s += 0.125) {
-    const gx = g1x + (g2x - g1x) * s;
-    const gy = g1y + (g2y - g1y) * s;
-    for (let k = 1; k <= 3; k++) {
-      ctx.fillRect(xAt(gx, gy) - 1.5, yAt(gx, gy) - k * geo.th - 1.5, 3, 3);
-    }
-  }
-}
-
-function drawWallMountedItem(it, depth) {
+function drawWallMountedItem(it, depth, c) {
   const size = wallItemFootprint(it);
   const side = it.wallSide === 'left' ? 'left' : 'right';
   const catalogId = it.catalogId || it.id;
@@ -12366,26 +12297,26 @@ function drawWallMountedItem(it, depth) {
   const targetH = Math.max(1, Math.round(targetW * crop.cropH / crop.cropW));
   const drawX = Math.round(middle.x - targetW / 2);
   const drawY = Math.round(middle.y - targetH / 2);
-  ctx.save();
-  ctx.imageSmoothingEnabled = false;
+  c.save();
+  c.imageSmoothingEnabled = false;
   if (art) {
     if (isWallClockItem(it) && (it.rotation || 0) % 2) {
-      ctx.translate(drawX + targetW, drawY);
-      ctx.scale(-1, 1);
-      ctx.drawImage(art, crop.cropX, crop.cropY, crop.cropW, crop.cropH, 0, 0, targetW, targetH);
+      c.translate(drawX + targetW, drawY);
+      c.scale(-1, 1);
+      c.drawImage(art, crop.cropX, crop.cropY, crop.cropW, crop.cropH, 0, 0, targetW, targetH);
     } else {
-      ctx.drawImage(art, crop.cropX, crop.cropY, crop.cropW, crop.cropH, drawX, drawY, targetW, targetH);
+      c.drawImage(art, crop.cropX, crop.cropY, crop.cropW, crop.cropH, drawX, drawY, targetW, targetH);
     }
   } else {
-    ctx.fillStyle = '#f7d7e7';
-    ctx.fillRect(drawX, drawY, targetW, targetH);
-    ctx.fillStyle = '#6a5a7a';
-    ctx.font = Math.max(9, geo.tw * 0.2) + 'px monospace';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(catalogItem ? catalogItem.icon : '◷', middle.x, middle.y);
+    c.fillStyle = '#f7d7e7';
+    c.fillRect(drawX, drawY, targetW, targetH);
+    c.fillStyle = '#6a5a7a';
+    c.font = Math.max(9, geo.tw * 0.2) + 'px monospace';
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    c.fillText(catalogItem ? catalogItem.icon : '◷', middle.x, middle.y);
   }
-  ctx.restore();
+  c.restore();
   HIT.push({ x: drawX, y: drawY, w: targetW, h: targetH, depth, id: it.id });
 }
 
@@ -12909,27 +12840,29 @@ function animateRoomTransition(now) {
   const progress = Math.min(1, Math.max(0, (now - roomTransition.startedAt) / roomTransition.duration));
   if (roomTransition.phase === 'out') {
     const eased = progress * progress;
-    cv.style.transform = 'translateY(' + eased * 100 * roomTransition.direction + '%)';
-    cv.style.opacity = String(1 - progress);
+    // The whole layered box slides, so the outline, floor and walls travel with
+    // the canvases.
+    roomStage.style.transform = 'translateY(' + eased * 100 * roomTransition.direction + '%)';
+    roomStage.style.opacity = String(1 - progress);
     if (progress >= 1) {
       const index = roomTransition.index;
       applyRoomSwitch(index);
       roomTransition.phase = 'in';
       roomTransition.startedAt = now;
-      cv.style.transform = 'translateY(' + (-100 * roomTransition.direction) + '%)';
-      cv.style.opacity = '0';
+      roomStage.style.transform = 'translateY(' + (-100 * roomTransition.direction) + '%)';
+      roomStage.style.opacity = '0';
       drawRoom();
     }
     return true;
   }
   drawRoom();
   const eased = 1 - Math.pow(1 - progress, 3);
-  cv.style.transform = 'translateY(' + ((eased - 1) * 100 * roomTransition.direction) + '%)';
-  cv.style.opacity = String(eased);
+  roomStage.style.transform = 'translateY(' + ((eased - 1) * 100 * roomTransition.direction) + '%)';
+  roomStage.style.opacity = String(eased);
   if (progress >= 1) {
     roomTransition = null;
-    cv.style.transform = '';
-    cv.style.opacity = '';
+    roomStage.style.transform = '';
+    roomStage.style.opacity = '';
   }
   return true;
 }
@@ -12940,7 +12873,7 @@ function loop(now) {
   updateRoomPets(dt);
   updateChar(dt);
   if (geo) {
-    if (ASSETS.room && geo.roomSig !== ASSETS.room.width) resizeRoom();
+    if (ASSETS.roomOutline && geo.roomSig !== ASSETS.roomOutline.width) resizeRoom();
     if (!animateRoomTransition(now)) drawRoom();
   }
   raf = requestAnimationFrame(loop);
@@ -13039,7 +12972,7 @@ function applyRoomPinch() {
   const view = $('#roomview');
   const middle = roomPinchMiddle();
   if (!view || !roomPinch || !middle) return;
-  const zoom = Math.min(ROOM_ZOOM_MAX, Math.max(ROOM_ZOOM_MIN,
+  const zoom = Math.min(ROOM_ZOOM_MAX, Math.max(roomZoomMin,
     roomPinch.zoom * middle.distance / roomPinch.distance));
   if (Math.abs(zoom - roomZoom) < 0.003) return;
   roomZoom = zoom;

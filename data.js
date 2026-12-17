@@ -238,36 +238,107 @@ function drawAvatar(ctx, ax, ayBottom, u, look) {
    The catalogue id and the file name differ only in shape.
    ------------------------------------------------------------ */
 const ROOM_SURFACE_SOURCES = {
-  'wall-default': 'Wall - Brick - Transparent.png',
-  'wall-night-sky': 'Wall - Night Sky - Transparent.png',
-  'wall-rose-garden-arch': 'Wall - Rose Garden Arch - Transparent.png',
-  'wall-scandinavian-black': 'Wall - Scandinavian Black - Transparent.png',
-  'wall-scandinavian-blue': 'Wall - Scandinavian Blue - Transparent.png',
-  'wall-scandinavian-green': 'Wall - Scandinavian Green - Transparent.png',
-  'wall-scandinavian-pink': 'Wall - Scandinavian Pink - Transparent.png',
-  'wall-scandinavian-purple': 'Wall - Scandinavian Purple - Transparent.png',
-  'wall-scandinavian-red': 'Wall - Scandinavian Red - Transparent.png',
-  'wall-scandinavian-white': 'Wall - Scandinavian White - Transparent.png',
-  'wall-scandinavian-yellow': 'Wall - Scandinavian Yellow - Transparent.png',
-  'floor-default': 'Floor - Wood Planks - Transparent.png',
-  'floor-blue-checker': 'Floor - Blue Checker - Transparent.png',
-  'floor-blue-shag-rug': 'Floor - Blue Shag Rug - Transparent.png',
-  'floor-charcoal': 'Floor - Charcoal - Transparent.png',
-  'floor-charcoal-shag-rug': 'Floor - Charcoal Shag Rug - Transparent.png',
-  'floor-cream-carpet': 'Floor - Cream Carpet - Transparent.png',
-  'floor-cream-checker': 'Floor - Cream Checker - Transparent.png',
-  'floor-dark-wood-planks': 'Floor - Dark Wood Planks - Transparent.png',
-  'floor-dusty-rose-carpet': 'Floor - Dusty Rose Carpet - Transparent.png',
-  'floor-green-checker': 'Floor - Green Checker - Transparent.png',
-  'floor-green-grass-path': 'Floor - Green Grass Path - Transparent.png',
-  'floor-grey-checker': 'Floor - Grey Checker - Transparent.png',
-  'floor-light-wood-planks': 'Floor - Light Wood Planks - Transparent.png',
-  'floor-pink-fur-rug': 'Floor - Pink Fur Rug - Transparent.png',
-  'floor-rose-checker': 'Floor - Rose Checker - Transparent.png',
-  'floor-rose-fur-rug': 'Floor - Rose Fur Rug - Transparent.png',
-  'floor-scandinavian-green': 'Floor - Scandinavian Green - Transparent.png',
-  'floor-scandinavian-red': 'Floor - Scandinavian Red - Transparent.png',
-  'floor-white-wood-planks': 'Floor - White Wood Planks - Transparent.png',
+  // The default pair: the rustic woodland cabin.
+  'wall-default': '10_rustic_woodland_cabin_walls.png',
+  'wall-blush-bedroom': '01_blush_bedroom_walls.png',
+  'wall-cottage-garden': '01_cottage_garden_walls.png',
+  'wall-castle-bedroom': '02_castle_bedroom_walls.png',
+  'wall-sky-gingham': '02_sky_gingham_walls.png',
+  'wall-lavender-diamond': '03_lavender_diamond_walls.png',
+  'wall-vet-clinic': '03_vet_clinic_walls.png',
+  'wall-cozy-bakery-brick': '04_cozy_bakery_brick_walls.png',
+  'wall-ice-palace': '04_ice_palace_walls.png',
+  'wall-cloud-palace': '05_cloud_palace_walls.png',
+  'wall-starry-celestial': '05_starry_celestial_walls.png',
+  'wall-botanical-sage': '06_botanical_sage_walls.png',
+  'wall-vintage-florals': '06_vintage_florals_walls.png',
+  'wall-flower-shop': '07_flower_shop_walls.png',
+  'wall-strawberry-cream-tile': '07_strawberry_cream_tile_walls.png',
+  'wall-80s-theme': '08_80s_theme_walls.png',
+  'wall-coastal-shiplap': '08_coastal_shiplap_walls.png',
+  'wall-90s-theme': '09_90s_theme_walls.png',
+  'wall-vintage-rose-parlor': '09_vintage_rose_parlor_walls.png',
+  'wall-2000s-theme': '10_2000s_theme_walls.png',
+  'wall-2010s-theme': '11_2010s_theme_walls.png',
+  'wall-modern-minimalist-loft': '11_modern_minimalist_loft_walls.png',
+  'wall-70s-theme': '12_70s_theme_walls.png',
+  'wall-pastel-candy-polka': '12_pastel_candy_polka_walls.png',
+  'wall-butterfly-room': '13_butterfly_room_walls.png',
+  'wall-emerald-study-library': '13_emerald_study_library_walls.png',
+  'wall-grannys-cottage': '14_grannys_cottage_walls.png',
+  'wall-ballroom': '15_ballroom_walls.png',
+  'wall-underwater-theme': '16_underwater_theme_walls.png',
+  'wall-library': '17_library_walls.png',
+  'wall-stone-tower-flowers': '18_stone_tower_flowers_walls.png',
+  'wall-chinese-interior': '19_chinese_interior_walls.png',
+  'wall-japanese-house': '20_japanese_house_walls.png',
+  'wall-african-home': '21_african_home_walls.png',
+  'wall-scifi-spacecraft': '22_scifi_spacecraft_walls.png',
+  'wall-jane-austen-room': '23_jane_austen_room_walls.png',
+  'wall-scientist-lair': '24_scientist_lair_walls.png',
+  'wall-art-studio': '25_art_studio_walls.png',
+  'wall-gym': '26_gym_walls.png',
+  'wall-dance-club': '27_dance_club_walls.png',
+  'wall-dance-class-room': '28_dance_class_room_walls.png',
+  'wall-music-studio': '29_music_studio_walls.png',
+  'wall-garden-balcony': '30_garden_balcony_walls.png',
+  'wall-movie-studio': '31_movie_studio_walls.png',
+  'wall-cinema-room': '32_cinema_room_walls.png',
+  'wall-trendy-fashion-design-studio': '33_trendy_fashion_design_studio_walls.png',
+  'wall-commercial-kitchen': '34_commercial_kitchen_walls.png',
+  'wall-fancy-restaurant': '35_fancy_restaurant_walls.png',
+  'wall-doctors-office': '36_doctors_office_walls.png',
+  'wall-modern-luxury-mansion': '37_modern_luxury_mansion_walls.png',
+  'floor-default': '10_rustic_woodland_cabin_floor.png',
+  'floor-blush-bedroom': '01_blush_bedroom_floor.png',
+  'floor-cottage-garden': '01_cottage_garden_floor.png',
+  'floor-castle-bedroom': '02_castle_bedroom_floor.png',
+  'floor-sky-gingham': '02_sky_gingham_floor.png',
+  'floor-lavender-diamond': '03_lavender_diamond_floor.png',
+  'floor-vet-clinic': '03_vet_clinic_floor.png',
+  'floor-cozy-bakery-brick': '04_cozy_bakery_brick_floor.png',
+  'floor-ice-palace': '04_ice_palace_floor.png',
+  'floor-cloud-palace': '05_cloud_palace_floor.png',
+  'floor-starry-celestial': '05_starry_celestial_floor.png',
+  'floor-botanical-sage': '06_botanical_sage_floor.png',
+  'floor-vintage-florals': '06_vintage_florals_floor.png',
+  'floor-flower-shop': '07_flower_shop_floor.png',
+  'floor-strawberry-cream-tile': '07_strawberry_cream_tile_floor.png',
+  'floor-80s-theme': '08_80s_theme_floor.png',
+  'floor-coastal-shiplap': '08_coastal_shiplap_floor.png',
+  'floor-90s-theme': '09_90s_theme_floor.png',
+  'floor-vintage-rose-parlor': '09_vintage_rose_parlor_floor.png',
+  'floor-2000s-theme': '10_2000s_theme_floor.png',
+  'floor-2010s-theme': '11_2010s_theme_floor.png',
+  'floor-modern-minimalist-loft': '11_modern_minimalist_loft_floor.png',
+  'floor-70s-theme': '12_70s_theme_floor.png',
+  'floor-pastel-candy-polka': '12_pastel_candy_polka_floor.png',
+  'floor-butterfly-room': '13_butterfly_room_floor.png',
+  'floor-emerald-study-library': '13_emerald_study_library_floor.png',
+  'floor-grannys-cottage': '14_grannys_cottage_floor.png',
+  'floor-ballroom': '15_ballroom_floor.png',
+  'floor-underwater-theme': '16_underwater_theme_floor.png',
+  'floor-library': '17_library_floor.png',
+  'floor-stone-tower-flowers': '18_stone_tower_flowers_floor.png',
+  'floor-chinese-interior': '19_chinese_interior_floor.png',
+  'floor-japanese-house': '20_japanese_house_floor.png',
+  'floor-african-home': '21_african_home_floor.png',
+  'floor-scifi-spacecraft': '22_scifi_spacecraft_floor.png',
+  'floor-jane-austen-room': '23_jane_austen_room_floor.png',
+  'floor-scientist-lair': '24_scientist_lair_floor.png',
+  'floor-art-studio': '25_art_studio_floor.png',
+  'floor-gym': '26_gym_floor.png',
+  'floor-dance-club': '27_dance_club_floor.png',
+  'floor-dance-class-room': '28_dance_class_room_floor.png',
+  'floor-music-studio': '29_music_studio_floor.png',
+  'floor-garden-balcony': '30_garden_balcony_floor.png',
+  'floor-movie-studio': '31_movie_studio_floor.png',
+  'floor-cinema-room': '32_cinema_room_floor.png',
+  'floor-trendy-fashion-design-studio': '33_trendy_fashion_design_studio_floor.png',
+  'floor-commercial-kitchen': '34_commercial_kitchen_floor.png',
+  'floor-fancy-restaurant': '35_fancy_restaurant_floor.png',
+  'floor-doctors-office': '36_doctors_office_floor.png',
+  'floor-modern-luxury-mansion': '37_modern_luxury_mansion_floor.png',
 };
 // floor-blue-checker -> floorBlueChecker, the key its picture loads under.
 const roomSurfaceImageKey = (id) => id.replace(/-([a-z0-9])/g, (_, letter) => letter.toUpperCase());
@@ -285,14 +356,15 @@ const ASSET_FILES = {
   // the only one.
   frameWarmWood: 'assets/Frames/frame_01_warm_wood.png',
   frameRosePearl: 'assets/Frames/frame_02_rose_pearl.png',
-  avatarSkinLightest: 'assets/Avatars/Final avatar lightest skin .png',
-  avatarSkinTan: 'assets/Avatars/Final avatar tan.png',
-  avatarSkinBlack: 'assets/Avatars/Final avatar black.png',
-  avatarSkinDarkest: 'assets/Avatars/Final avatar darkest.png',
-  avatarHandLightest: 'assets/Avatars/6e78426a-a3db-425e-8a49-8afe3df85532_3-Photoroom.png',
-  avatarHandTan: 'assets/Avatars/35551d1d-6f4d-4ba9-bcea-bd7c7d7fea10-Photoroom.png',
-  avatarHandBlack: 'assets/Avatars/6c28c7b5-c782-44ff-95bf-34f849991ce4-Photoroom.png',
-  avatarHandDarkest: 'assets/Avatars/49efe2e3-9ee1-4ce5-a6da-ac80cba2349c-Photoroom.png',
+  avatarSkinLightest: 'assets/Avatars/Final avatar lightest skin no glowNo glow.png',
+  avatarSkinTan: 'assets/Avatars/Finl vatar peach skin no glow.png',
+  avatarSkinBlack: 'assets/Avatars/Final Black avatar no glow.png',
+  avatarSkinDarkest: 'assets/Avatars/Darkest skin colour avatar no glow.png',
+  // The two reference masks: shapes painted over the avatar's own picture, one
+  // for the arm and hand at the hip and one for the chin. They are only read to
+  // cut the clothes and the hair, so neither is ever drawn.
+  avatarHandArmMask: 'assets/Avatars/Hand alpha mask.png',
+  avatarFaceMask: 'assets/Avatars/Avatar face mask.png',
   developerOhNoFace: 'assets/Avatars/developers oh no face.png',
   multiFurniture: 'assets/Furni Multi Angles.png',
   furnitureBeds: 'assets/Furniture/Beds 1.png',
@@ -549,7 +621,8 @@ const ASSET_FILES = {
   l2StoveBack: 'assets/Furniture/Level 2 furni/kitchen_stove_back-Photoroom 2.png',
   l2PatisserieShelf: 'assets/Furniture/Level 2 furni/kitchen_patisserie_shelf-Photoroom.png',
   ...ROOM_SURFACE_FILES,
-  room: 'assets/Basic Room.png',
+  // The thinner room outline the floor, walls and furniture line up with.
+  roomOutline: 'assets/Room/Thinner outline.png',
   cleaningRoomIcons: 'assets/Room Icons.png',
   cleaningUtilityIcons: 'assets/Icons 2.png',
 };
@@ -719,10 +792,11 @@ const ASSET_CROPS = {
   'avatar-skin-black': { img: 'avatarSkinBlack', x: 0, y: 0, w: 1, h: 1, maxSide: 700, enclosedKey: true, removeGreen: true, preserveBounds: true },
   'avatar-skin-darkest': { img: 'avatarSkinDarkest', x: 0, y: 0, w: 1, h: 1, maxSide: 700, enclosedKey: true, removeGreen: true, preserveBounds: true },
   // Face expressions live further down, generated from the uploaded face set.
-  'avatar-hand-lightest': { img: 'avatarHandLightest', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
-  'avatar-hand-tan': { img: 'avatarHandTan', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
-  'avatar-hand-black': { img: 'avatarHandBlack', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
-  'avatar-hand-darkest': { img: 'avatarHandDarkest', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  // The reference masks are kept exactly as painted: leavePixels skips every cut
+  // and colour pass, so each shape, and the transparent rest of its frame,
+  // arrive whole and line up with the avatar picture pixel for pixel.
+  'avatar-arm-mask': { img: 'avatarHandArmMask', x: 0, y: 0, w: 1, h: 1, maxSide: 1600, leavePixels: true },
+  'avatar-face-mask': { img: 'avatarFaceMask', x: 0, y: 0, w: 1, h: 1, maxSide: 1600, leavePixels: true },
   'hair-black-bob': { img: 'hairBlackBob', x: 0, y: 0, w: 1, h: 1, maxSide: 700, preserveBounds: true, enclosedKey: true, removeGreen: true, repairHairGaps: true, repairHairGapMaxArea: 4000 },
   'hair-black-pixie': { img: 'hairBlackPixie', x: 0, y: 0, w: 1, h: 1, maxSide: 700, preserveBounds: true, enclosedKey: true, removeGreen: true },
   'hair-brown-curls': { img: 'hairBrownCurls', x: 0, y: 0, w: 1, h: 1, maxSide: 700, preserveBounds: true, enclosedKey: true, removeGreen: true },
@@ -955,9 +1029,13 @@ const ASSET_CROPS = {
   }])),
   ...Object.fromEntries(THREE_COLUMN_ANGLE_CROP_REGIONS.concat(SINK_ANGLE_CROP_REGIONS).map(([id, img, x, y, w, h]) => [id, { img, x, y, w, h, maxSide: 500, enclosedKey: true, ...(FURNITURE_CROP_OVERRIDES[id] || {}) }])),
   ...Object.fromEntries(HOBBY_CROP_REGIONS.map(([id, x, y, w, h]) => [id, { img: 'hobby', x, y, w, h, removeEnclosedBg: true }])),
-  // Wall and floor art. Each covering is one transparent cut-out on the same
-  // canvas, drawn by width and pinned to the bottom of the room canvas so the
-  // floor meets the wall's bottom lines. Cut on demand, never at startup.
+  // The thinner room outline. It is the frame the floor, the walls and the
+  // furniture canvases all share, so it is kept whole: nothing is keyed away,
+  // only scaled down.
+  roomOutline: { img: 'roomOutline', x: 0, y: 0, w: 1, h: 1, maxSide: 800, skipBackgroundRemoval: true, preserveBounds: true, preserveComponents: true },
+  // Wall and floor art. Each covering is one full-canvas transparent picture on
+  // the same frame as the outline, so as <img> layers with object-fit: contain
+  // they line up 1:1 with it. Cut on demand, never at startup.
   ...Object.fromEntries(Object.keys(ROOM_SURFACE_SOURCES).map((id) => [id, {
     img: roomSurfaceImageKey(id), x: 0, y: 0, w: 1, h: 1, maxSide: 1100,
     skipBackgroundRemoval: true, preserveBounds: true, preserveComponents: true,
@@ -2150,11 +2228,9 @@ function processRegion(img, crop, alreadyTransparent) {
 const ASSET_LOAD_CONCURRENCY = 3;
 
 // The first screen (the room and the portrait in the top bar) only needs these,
-// so they are decoded before the other 140-odd sheets. Without this the room
-// backdrop is the last sheet in the list and the room sits empty while every
-// outfit, pet and furniture sheet is cut first.
+// so they are decoded before the other 140-odd sheets.
 function assetLoadPriority(key) {
-  if (key === 'room') return 0;
+  if (key === 'roomOutline') return 0;
   if (key === 'moodFrame') return 1;
   if (key.startsWith('avatarSkin') || key.startsWith('avatarHand') || key.startsWith('avatarFace')) return 1;
   // The portrait in the top bar shows the worn hairstyle, so the hair sheets
@@ -2165,21 +2241,19 @@ function assetLoadPriority(key) {
 
 // Handles one finished sheet: cuts its crops and repaints the screens that use it.
 function cutAssetSheet(key, im) {
-  if (key === 'room') {
-    // the room backdrop is trimmed to the room itself so it can be
-    // drawn much larger; the grid calibration is auto-converted to
-    // the trimmed frame via the crop meta attached to the canvas
-    const roomAlreadyTransparent = sourceImageHasRealAlpha(im);
-    ASSETS.room = processRegion(im, { x: 0, y: 0, w: 1, h: 1, maxSide: 800, removeGreen: true, removeGreenTolerance: 0, removeGreenMinimum: 10 }, roomAlreadyTransparent) || im;
-    if (typeof resizeRoom === 'function' && geo) {
-      resizeRoom();
-      drawRoom();
-    }
-  } else {
+  {
     const alreadyTransparent = sourceImageHasRealAlpha(im);
     Object.entries(ASSET_CROPS).forEach(([sid, crop]) => {
       if (crop.img === key) ASSETS[sid] = processRegion(im, crop, alreadyTransparent);
     });
+  }
+  // A reference mask arriving repaints the layered avatar wherever one is on
+  // screen, so clothes and hair are cut on its own outline from the first frame.
+  if (key === 'avatarHandArmMask' || key === 'avatarFaceMask') {
+    if (typeof drawProfileAvatar === 'function') drawProfileAvatar();
+    if (typeof drawRoom === 'function' && (currentScreen === 'room' || currentScreen === 'decorate')) drawRoom();
+    if (typeof renderDressItems === 'function' && currentScreen === 'dressup') renderDressItems();
+    if (typeof renderCollectionScreen === 'function' && currentScreen === 'collection') renderCollectionScreen();
   }
   if (key === 'developerOhNoFace' && window.weeklyHabitStreaks &&
       typeof window.weeklyHabitStreaks.refreshCurfewImage === 'function') {
