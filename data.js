@@ -2466,11 +2466,12 @@ const townMapFile = {
 
 
 /* ------------------------------------------------------------
-   The shopkeeper behind the counter. Every picture is a 512 x 512 portrait of
-   her head, shoulders and hands, one frame of one clip, so each clip is kept
-   here as the file names it plays, in order.
+   The shopkeepers behind the counters. Every picture is a 320 x 320 portrait
+   of a head, shoulders and hands, one frame of one clip, so each shop's clips
+   are kept here as the file names it plays, in order. Each keeper's frames
+   live in their own folder under assets/Animations/.
    ------------------------------------------------------------ */
-const CASHIER_FOLDER = 'assets/Animation frames/';
+const CASHIER_FOLDER = 'assets/Animations/Casual Clothes Shopkeeper/';
 const CASHIER_CLIPS = {
   // A gentle loop with one blink in it.
   idle: ['6_happy_idle_frame_1', '6_happy_idle_frame_2', '6_happy_idle_frame_3', '6_happy_idle_frame_4'],
@@ -2518,7 +2519,8 @@ const CASHIER_THIRD_CLIPS = {
     'purse_04_tag_attached', 'purse_05_put_back',
   ],
 };
-const cashierThirdFrameUrl = (name) => CASHIER_FOLDER + name + '.png';
+const CASHIER_THIRD_FOLDER = 'assets/Animations/Shoes and Accessories Shopkeeper/';
+const cashierThirdFrameUrl = (name) => CASHIER_THIRD_FOLDER + name + '.png';
 
 /* The second worker, at the furniture shop's counter. Every picture has the
    counter's edge at the line 496, so game.js sets his box against that line and
@@ -2543,35 +2545,35 @@ const FURNITURE_WORKER_CLIPS = {
   // The receipt he holds out over the counter.
   handReceipt: furnitureWorkerFrames('08_hand_receipt', 6),
 };
-const furnitureWorkerFrameUrl = (name) => CASHIER_FOLDER + name + '.png';
+const FURNITURE_WORKER_FOLDER = 'assets/Animations/Furniture Shopkeeper/';
+const furnitureWorkerFrameUrl = (name) => FURNITURE_WORKER_FOLDER + name + '.png';
 
 /* The salon's shopkeeper, behind the hairdresser's counter. She is drawn on a
    smaller canvas cut at her waist, in a set of her own: a long idle with her
    bracelets, a line said while the box prints it, the walk to and from the till,
-   ringing the sale up, and the laptop she works at when the shop is quiet. Her
-   walk was saved beside the furniture worker's own, so its files carry the spare
-   copy's space and two. */
-const salonFrames = (name, count, spare) => Array.from({ length: count },
-  (unused, index) => name + '_' + String(index + 1).padStart(2, '0') + (spare ? ' 2' : ''));
+   ringing the sale up, and the laptop she works at when the shop is quiet. */
+const salonFrames = (name, count) => Array.from({ length: count },
+  (unused, index) => name + '_' + String(index + 1).padStart(2, '0'));
 const SALON_CLIPS = {
   // Her long idle: the breath, the blinks, the bracelets, the smile.
-  idle: salonFrames('01_idle', 24, false),
+  idle: salonFrames('01_idle', 24),
   // A line said while the box prints it.
-  chatting: salonFrames('02_chatting', 12, false),
-  // Across to the till and back, saved beside the worker's own walk.
-  walkToRegister: salonFrames('03_walk_to_register', 6, true),
-  walkFromRegister: salonFrames('04_walk_from_register', 6, false),
+  chatting: salonFrames('02_chatting', 12),
+  // Across to the till and back.
+  walkToRegister: salonFrames('03_walk_to_register', 6),
+  walkFromRegister: salonFrames('04_walk_from_register', 6),
   // The laptop she pulls out and works at, and the keys of the till.
-  laptop: salonFrames('05_laptop_and_typing', 12, false),
-  typing: salonFrames('06_cash_register_typing', 12, false),
+  laptop: salonFrames('05_laptop_and_typing', 12),
+  typing: salonFrames('06_cash_register_typing', 12),
 };
-const salonFrameUrl = (name) => CASHIER_FOLDER + name + '.png';
+const SALON_FOLDER = 'assets/Animations/Salon Shopkeeper/';
+const salonFrameUrl = (name) => SALON_FOLDER + name + '.png';
 
 /* The pet shop's cat, asleep on the counter above the till. Every clip is
    twenty-eight pictures held at six frames a second: it snoozes, rolls over,
    sits up to look, and washes its paws. Each file is the clip's name and its
    two-digit frame, so one list of numbers reads the same for all four. */
-const PET_SHOP_CAT_FOLDER = 'assets/Animation frames/';
+const PET_SHOP_CAT_FOLDER = 'assets/Animations/Cat Shopkeeper/';
 const petShopCatClip = (name) => Array.from({ length: 28 }, (unused, index) =>
   name + '_' + String(index + 1).padStart(2, '0'));
 const PET_SHOP_CAT_CLIPS = {
