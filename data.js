@@ -2419,6 +2419,8 @@ LEVEL_FIVE_FURNITURE.forEach(([id, , , , file, angle]) => {
    is cut here: only the file names live in this file.
    ------------------------------------------------------------ */
 const TOWN_MAP_FOLDER = 'assets/Town Map/';
+// The re-uploaded town art lives in two subfolders: the street paintings (with
+// their lit shop variants) and the shop rooms with their keys.
 const TOWN_MAP_TIMES = ['morning', 'midday', 'sunset', 'evening'];
 // Each shop's file names differ from shop to shop, so they are listed once and
 // every picture is built from them.
@@ -2433,33 +2435,33 @@ const TOWN_MAP_SHOP_FILES = {
 const townMapShopFile = (shopId) => TOWN_MAP_SHOP_FILES[shopId] || null;
 const townMapFile = {
   // The street, unlit.
-  street: (time) => TOWN_MAP_FOLDER + 'town_map_' + (TOWN_MAP_TIMES.includes(time) ? time : 'midday') + '.png',
+  street: (time) => TOWN_MAP_FOLDER + 'Town map variations/town_map_' + (TOWN_MAP_TIMES.includes(time) ? time : 'midday') + '.png',
   // The same street with one shop lit up.
   lit: (time, shopId) => {
     const files = townMapShopFile(shopId);
     if (!files) return '';
-    return TOWN_MAP_FOLDER + 'town_map_' + (TOWN_MAP_TIMES.includes(time) ? time : 'midday') +
+    return TOWN_MAP_FOLDER + 'Town map variations/town_map_' + (TOWN_MAP_TIMES.includes(time) ? time : 'midday') +
       '_highlight_' + files.map + '.png';
   },
   // The sign over the shop's door, and the same sign with Enter pressed.
   sign: (shopId) => {
     const files = townMapShopFile(shopId);
-    return files ? TOWN_MAP_FOLDER + 'label_' + files.sign + '.png' : '';
+    return files ? TOWN_MAP_FOLDER + 'Shop Interiors and UI/label_' + files.sign + '.png' : '';
   },
   signPressed: (shopId) => {
     const files = townMapShopFile(shopId);
-    return files ? TOWN_MAP_FOLDER + 'button_enter_pressed_' + files.sign + '.png' : '';
+    return files ? TOWN_MAP_FOLDER + 'Shop Interiors and UI/button_enter_pressed_' + files.sign + '.png' : '';
   },
   // The room inside the shop.
   interior: (shopId) => {
     const files = townMapShopFile(shopId);
-    return files ? TOWN_MAP_FOLDER + 'shop_interior_' + files.interior + '.png' : '';
+    return files ? TOWN_MAP_FOLDER + 'Shop Interiors and UI/shop_interior_' + files.interior + '.png' : '';
   },
   // The card an item's details are read on, its Buy key and the X that closes
   // it. Each key's pressed picture is laid over it while it is held.
-  details: TOWN_MAP_FOLDER + 'item_details_popup.png',
-  buyKey: (pressed) => TOWN_MAP_FOLDER + (pressed ? 'button_buy_pressed.png' : 'button_buy_normal.png'),
-  closeKey: (pressed) => TOWN_MAP_FOLDER + (pressed ? 'button_x_pressed.png' : 'button_x_normal.png'),
+  details: TOWN_MAP_FOLDER + 'Shop Interiors and UI/item_details_popup.png',
+  buyKey: (pressed) => TOWN_MAP_FOLDER + 'Shop Interiors and UI/' + (pressed ? 'button_buy_pressed.png' : 'button_buy_normal.png'),
+  closeKey: (pressed) => TOWN_MAP_FOLDER + 'Shop Interiors and UI/' + (pressed ? 'button_x_pressed.png' : 'button_x_normal.png'),
 };
 
 
