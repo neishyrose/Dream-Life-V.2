@@ -296,33 +296,8 @@ const SHOP_ADDITIONAL_HOBBY_ITEMS = [
   { id: 'hobby-mannequin-wire', name: 'Wire Mannequin', category: 'hobby', price: 210, rarity: 'Basic', icon: '♙', desc: 'A wire mannequin for shaping and pinning garments.', skillId: 'sewing', skillName: 'Sewing', energyCost: 12, xp: 15 },
   { id: 'hobby-mannequin-pink', name: 'Rose Mannequin', category: 'hobby', price: 220, rarity: 'Basic', icon: '♙', desc: 'A rose-pink mannequin for showcasing a new outfit.', skillId: 'sewing', skillName: 'Sewing', energyCost: 12, xp: 15 },
 ];
-const SHOP_BACKGROUND_ITEMS = [
-  { id: 'background-beach', name: 'Beach', category: 'backgrounds', price: 250, rarity: 'Basic', icon: '☼', desc: 'A pastel beach at sunset.', assetKey: 'furnitureBgBeach' },
-  { id: 'background-castle', name: 'Castle', category: 'backgrounds', price: 250, rarity: 'Basic', icon: '⌂', desc: 'A storybook castle beyond the hills.', assetKey: 'furnitureBgCastle' },
-  { id: 'background-outside-cafe', name: 'Outside Cafe', category: 'backgrounds', price: 250, rarity: 'Basic', icon: '☕', desc: 'A charming cafe on a quiet street.', assetKey: 'furnitureBgOutsideCafe' },
-  { id: 'background-wedding', name: 'Wedding', category: 'backgrounds', price: 250, rarity: 'Basic', icon: '♡', desc: 'A flower-lined wedding aisle.', assetKey: 'furnitureBgWedding' },
-  { id: 'background-inside-cafe', name: 'Inside Cafe', category: 'backgrounds', price: 250, rarity: 'Basic', icon: '☕', desc: 'A cozy cafe interior.', assetKey: 'furnitureBgInsideCafe' },
-  { id: 'background-art-studio', name: 'Art Studio', category: 'backgrounds', price: 250, rarity: 'Basic', icon: '✎', desc: 'A sunlit studio with easels ready for a new canvas.', assetKey: 'furnitureBgArtStudio', careerUnlock: { careerId: 'artist', level: 2 } },
-  { id: 'background-art-gallery', name: 'Art Gallery', category: 'backgrounds', price: 250, rarity: 'Basic', icon: '✦', desc: 'A gallery filled with inspiring works.', assetKey: 'furnitureBgArtGallery', careerUnlock: { careerId: 'artist', level: 4 } },
-  { id: 'background-audition-room', name: 'Audition Room', category: 'backgrounds', price: 250, rarity: 'Basic', icon: '♪', desc: 'A stage where every big dream begins.', assetKey: 'furnitureBgAudition', careerUnlock: { careerId: 'popstar', level: 2 } },
-  { id: 'background-book-signing', name: 'Book Shop Signing', category: 'backgrounds', price: 250, rarity: 'Basic', icon: '✎', desc: 'Meet readers at your own book signing.', assetKey: 'furnitureBgBookSigning', careerUnlock: { careerId: 'author', level: 4 } },
-  { id: 'background-cafe-kitchen', name: 'Cafe Kitchen', category: 'backgrounds', price: 250, rarity: 'Basic', icon: '☕', desc: 'A busy kitchen behind a cozy cafe.', assetKey: 'furnitureBgCafeKitchen', careerUnlock: { careerId: 'chef', level: 4 } },
-  { id: 'background-commercial-kitchen', name: 'Commercial Kitchen', category: 'backgrounds', price: 250, rarity: 'Basic', icon: '▤', desc: 'A professional kitchen for a rising chef.', assetKey: 'furnitureBgCommercialKitchen', careerUnlock: { careerId: 'chef', level: 2 } },
-  { id: 'background-costume-room', name: 'Costume Room', category: 'backgrounds', price: 250, rarity: 'Basic', icon: '♧', desc: 'A wardrobe room full of stage-ready outfits.', assetKey: 'furnitureBgCostumeRoom', careerUnlock: { careerId: 'fashion', level: 4 } },
-  { id: 'background-gym', name: 'Gym', category: 'backgrounds', price: 250, rarity: 'Basic', icon: '◆', desc: 'A place to train and build your strength.', assetKey: 'furnitureBgGym', careerUnlock: { careerId: 'fitness', level: 2 } },
-  { id: 'background-production-room', name: 'Production Room', category: 'backgrounds', price: 250, rarity: 'Basic', icon: '♫', desc: 'A studio space for making your next hit.', assetKey: 'furnitureBgProductionRoom', careerUnlock: { careerId: 'popstar', level: 4 } },
-  { id: 'background-runway', name: 'Runway', category: 'backgrounds', price: 250, rarity: 'Basic', icon: '✦', desc: 'A fashion runway lit for your big debut.', assetKey: 'furnitureBgRunway', careerUnlock: { careerId: 'fashion', level: 6 } },
-  { id: 'background-sewing-shop', name: 'Sewing Shop', category: 'backgrounds', price: 250, rarity: 'Basic', icon: '✂', desc: 'A stylish sewing shop to bring designs to life.', assetKey: 'furnitureBgSewingShop', careerUnlock: { careerId: 'fashion', level: 2 } },
-  { id: 'background-vet', name: 'Vet Background', category: 'backgrounds', price: 250, rarity: 'Basic', icon: '♡', desc: 'A welcoming room for caring for animals.', assetKey: 'furnitureBgVet', careerUnlock: { careerId: 'vet', level: 2 } },
-  { id: 'background-vlogging', name: 'Vlogging', category: 'backgrounds', price: 250, rarity: 'Basic', icon: '◉', desc: 'A bright setup for sharing your life online.', assetKey: 'furnitureBgVlogging', careerUnlock: { careerId: 'fitness', level: 4 } },
-  { id: 'background-writers-room', name: 'Writing Room', category: 'backgrounds', price: 250, rarity: 'Basic', icon: '✎', desc: 'A quiet room for plotting your next story.', assetKey: 'furnitureBgWritersRoom', careerUnlock: { careerId: 'author', level: 2 } },
-  // Collection prizes are not sold: each one arrives with its own card set.
-  { id: 'background-sunflower-field', name: 'Sunflower Field', category: 'backgrounds', price: 0, rarity: 'Unique', icon: '✿', desc: 'A winding path through a field of sunflowers.', assetKey: 'furnitureBgSunflowerField', shopHidden: true, collectionReward: true },
-  { id: 'background-froggy-apartment', name: 'Froggy Apartment', category: 'backgrounds', price: 0, rarity: 'Unique', icon: '✿', desc: 'A cosy little apartment with a lily-pad view.', assetKey: 'furnitureBgFroggyApartment', shopHidden: true, collectionReward: true },
-  { id: 'background-honey-market', name: 'Honey Market', category: 'backgrounds', price: 0, rarity: 'Unique', icon: '✿', desc: 'A golden market stall stacked with honey.', assetKey: 'furnitureBgHoneyMarket', shopHidden: true, collectionReward: true },
-  { id: 'background-pumpkin-farm', name: 'Pumpkin Farm', category: 'backgrounds', price: 0, rarity: 'Unique', icon: '✿', desc: 'A pumpkin patch ready for the autumn harvest.', assetKey: 'furnitureBgPumpkinFarm', shopHidden: true, collectionReward: true },
-  { id: 'background-butterfly-house', name: 'Butterfly House', category: 'backgrounds', price: 0, rarity: 'Unique', icon: '✿', desc: 'A glasshouse full of butterflies and blossoms.', assetKey: 'furnitureBgButterflyHouse', shopHidden: true, collectionReward: true },
-];
+// The career and scene backgrounds are gone: their art was retired with the
+// light re-draw, so the shop no longer sells or prizes any.
 const CLOTHING_FULL_FRAME_IDS = [
   'cloth-chef-outfit', 'cloth-ombre-dress',
   'cloth-cream-dress', 'cloth-vintage-ruffle-dress', 'cloth-white-lace-undershirt',
@@ -508,7 +483,7 @@ const SHOP_BASE_ITEMS = BASIC_FURNITURE_ITEMS.concat(SHOP_ADDITIONAL_FURNITURE_I
   { id: 'pet-decor-feeder-blue', name: 'Blue Pet Feeding Station', category: 'pets', price: 95, rarity: 'Basic', icon: '▤', desc: 'A blue stand with food and water bowls.' },
   { id: 'pet-decor-tower-blue', name: 'Blue Cat Tower', category: 'pets', price: 275, rarity: 'Basic', icon: '♧', desc: 'A tall tower with a hideaway, perches, and a dangling toy.' },
   { id: 'pet-decor-tower-green', name: 'Green Cat Tower', category: 'pets', price: 275, rarity: 'Basic', icon: '♧', desc: 'A leafy tower with a hideaway, perches, and a dangling toy.' },
-]).concat(SHOP_HOBBY_ITEMS, SHOP_ADDITIONAL_HOBBY_ITEMS, SHOP_CLOTHING_ITEMS, SHOP_BACKGROUND_ITEMS);
+]).concat(SHOP_HOBBY_ITEMS, SHOP_ADDITIONAL_HOBBY_ITEMS, SHOP_CLOTHING_ITEMS);
 
 // Each basic hairstyle is sold once, in its own colour. The extra tinted
 // colourways that used to hang off these tiles are retired below, so a save
@@ -721,10 +696,10 @@ const STARTER_DRESS_ITEMS = {
 const DRESS_CATEGORY_NAV = {
   regular: [
     ['hair', 'Hair'], ['tops', 'Tops'], ['bottoms', 'Bottoms'], ['outerwear', 'Outerwear'],
-    ['dresses', 'Dresses'], ['shoes', 'Shoes'], ['accessories', 'Accessories'], ['backgrounds', 'Backgrounds'],
+    ['dresses', 'Dresses'], ['shoes', 'Shoes'], ['accessories', 'Accessories'],
   ],
-  // Sign-up wears the wardrobe's own eight keys, with the two it has nothing for
-  // (accessories and backgrounds) replaced by the skin and eye pickers.
+  // Sign-up wears the wardrobe's own seven keys, with the one it has nothing
+  // for (accessories) replaced by the skin and eye pickers.
   onboarding: [
     ['hair', 'Hair'], ['tops', 'Tops'], ['bottoms', 'Bottoms'], ['outerwear', 'Outerwear'],
     ['dresses', 'Dresses'], ['shoes', 'Shoes'], ['skin', 'Skin'], ['eyes', 'Eyes'],
@@ -743,9 +718,6 @@ const COLLECTION_ITEM_ID_MIGRATIONS = {
   // Garden Shoes were a duplicate of the Green Ballet Shoes art, so an owner of
   // the old pair keeps the same shoes under the one id that remains.
   'card6-garden-shoes': 'cloth-green-ballet-shoes',
-  // The Art Class backdrop was replaced by the Art Studio one under the same
-  // purchase, so an owner keeps it.
-  'background-art-class': 'background-art-studio',
   // The bee set is card 3 and the butterfly set is card 6. Older saves used
   // the previous ids for the same clothes.
   'card4-bee-hair': 'card3-bee-hair',
@@ -854,10 +826,10 @@ const COLLECTION_CARDS = Array.from({ length: COLLECTION_CARD_COUNT }, (_, index
 // carry more than one, so every entry is a list of catalogue ids.
 const COLLECTION_CARD_REWARDS = {
   1: ['wall-garden-balcony', 'floor-garden-balcony'],
-  2: ['effect-froggy', 'background-froggy-apartment', 'charm-frog'],
-  3: ['background-honey-market', 'charm-bee'],
-  4: ['background-pumpkin-farm', 'charm-gardener'],
-  5: ['background-sunflower-field', 'charm-farm'],
+  2: ['effect-froggy', 'charm-frog'],
+  3: ['charm-bee'],
+  4: ['charm-gardener'],
+  5: ['charm-farm'],
   6: ['background-butterfly-house'],
 };
 // Older saves stored a single reward id per card, so both shapes are accepted.
@@ -2052,7 +2024,6 @@ function removeTemporaryUnlock() {
     .forEach((item) => usedItems.add(item.catalogId || item.id));
   if (S.roomWallId) usedItems.add(S.roomWallId);
   if (S.roomFloorId) usedItems.add(S.roomFloorId);
-  if (S.avatarBackgroundId) usedItems.add(S.avatarBackgroundId);
   const removedItems = new Set();
   S.inventory = S.inventory.filter((id) => {
     if (!grantedItems.has(id) || usedItems.has(id)) return true;
@@ -2363,9 +2334,7 @@ function normalizeState() {
     ? S.roomWallId : ROOM_DEFAULT_WALL_ID;
   S.roomFloorId = ROOM_FLOOR_IDS.includes(S.roomFloorId) && S.inventory.includes(S.roomFloorId)
     ? S.roomFloorId : ROOM_DEFAULT_FLOOR_ID;
-  const savedAvatarBackgroundId = migrateCollectionItemId(S.avatarBackgroundId || S.roomBackgroundId || '');
-  S.avatarBackgroundId = SHOP_BACKGROUND_ITEMS.some((item) => item.id === savedAvatarBackgroundId && S.inventory.includes(item.id))
-    ? savedAvatarBackgroundId : '';
+  // The career backgrounds are retired, so no save carries one any more.
   delete S.roomBackgroundId;
   // A save keeps the frame it chose; anything else (including every save made
   // before the frames existed) starts on the wooden frame.
@@ -5485,7 +5454,6 @@ function drawAvatarPreview(canvas, faceExpression = 'neutral', options) {
 }
 
 function dressCategoryFor(item) {
-  if (item.category === 'backgrounds') return 'backgrounds';
   // Makeup and effects are no longer offered in dress up, so nothing lists them.
   if (item.category === 'effects') return 'effects';
   if (item.id === 'rare-headband' || item.id === 'rare-earrings') return 'accessories';
@@ -5937,7 +5905,6 @@ const DRESS_TAB_ICONS = {
   dresses: 'assets/Button Icons/Dress Icon.png',
   shoes: 'assets/Button Icons/Shoes Icon.png',
   accessories: 'assets/Button Icons/Accessories Icon.png',
-  backgrounds: 'assets/Button Icons/Background Icon.png',
   // The sign-up's two colour pickers take the pictures drawn for them.
   skin: 'assets/console/Paint Palette Button Icon.png',
   eyes: 'assets/console/Eye Button Icon.png',
@@ -9001,8 +8968,8 @@ function renderTownRoom() {
   const src = townMapFile.interior(townMapInsideShopId);
   if (src && art.getAttribute('src') !== src) art.src = src;
   room.classList.remove('hidden');
-  // The casual boutique and the furniture shop are staffed, and the pet shop's
-  // cat sleeps on its counter.
+  // The casual boutique, the shoes shop, the salon and the formal dress shop
+  // are staffed, and the pet shop's cat sleeps on its counter.
   if (cashierIsStaffed(townMapInsideShopId)) cashierStart();
   else cashierStopAll();
   if (townMapInsideShopId === PET_SHOP_ID) petCatStart();
@@ -9121,6 +9088,8 @@ function openTownDetails(itemId) {
   if (townMapInsideShopId === CASHIER_THIRD_SHOP_ID) cashierTalk(item.desc || '');
   // At the salon counter her line is said through her own chatting pictures.
   if (townMapInsideShopId === SALON_SHOP_ID) cashierTalk(item.desc || '');
+  // At the formal dress counter her line is said through her own gestures.
+  if (townMapInsideShopId === FORMAL_DRESS_SHOP_ID) cashierTalk(item.desc || '');
   // At the furniture counter it is the worker who says it, book and all.
   if (townMapInsideShopId === WORKER_SHOP_ID) workerTalk(item.desc || '');
 }
@@ -9382,7 +9351,7 @@ const CASHIER_TYPE_MS = 42;
 
 function cashierIsStaffed(shopId) {
   return shopId === CASHIER_SHOP_ID || shopId === CASHIER_THIRD_SHOP_ID ||
-    shopId === SALON_SHOP_ID;
+    shopId === SALON_SHOP_ID || shopId === FORMAL_DRESS_SHOP_ID;
 }
 
 let cashierShopId = null;
@@ -9403,6 +9372,8 @@ function cashierClipSet(shopId) {
   if (shopId === CASHIER_THIRD_SHOP_ID && third) return third;
   const salon = typeof SALON_CLIPS !== 'undefined' ? SALON_CLIPS : null;
   if (shopId === SALON_SHOP_ID && salon) return salon;
+  const formal = typeof FORMAL_DRESS_CLIPS !== 'undefined' ? FORMAL_DRESS_CLIPS : null;
+  if (shopId === FORMAL_DRESS_SHOP_ID && formal) return formal;
   return typeof CASHIER_CLIPS !== 'undefined' ? CASHIER_CLIPS : null;
 }
 
@@ -9412,6 +9383,9 @@ function cashierFrameSource(shopId, frame) {
   }
   if (shopId === SALON_SHOP_ID && typeof salonFrameUrl === 'function') {
     return salonFrameUrl(frame);
+  }
+  if (shopId === FORMAL_DRESS_SHOP_ID && typeof formalDressFrameUrl === 'function') {
+    return formalDressFrameUrl(frame);
   }
   return typeof cashierFrameUrl === 'function' ? cashierFrameUrl(frame) : '';
 }
@@ -9505,17 +9479,22 @@ function cashierStart() {
   box.classList.remove('hidden');
   // The salon's counter sits higher in its painting and its shopkeeper is drawn
   // on a smaller canvas, so she keeps her own box and her own place behind it.
+  // The formal dress shop's counter also sits high in its painting, so she keeps
+  // her own bottom edge and her own place on it.
   const salon = shopId === SALON_SHOP_ID;
-  box.style.bottom = salon ? SALON_BOTTOM + '%' : '';
+  const formal = shopId === FORMAL_DRESS_SHOP_ID;
+  box.style.bottom = salon ? SALON_BOTTOM + '%' : formal ? FORMAL_BOTTOM + '%' : '';
   box.style.width = salon ? SALON_WIDTH + '%' : '';
-  box.style.left = (salon ? SALON_REST_LEFT : CASHIER_REST_LEFT) + '%';
+  box.style.left = (salon ? SALON_REST_LEFT : formal ? FORMAL_REST_LEFT : CASHIER_REST_LEFT) + '%';
   art.classList.remove('mirrored');
   // Each shopkeeper's pictures are fetched in the set she is drawn in.
   if (shopId === CASHIER_THIRD_SHOP_ID) cashierPreload(['idle', 'talk']);
   else if (salon) cashierPreload(['idle', 'chatting', 'laptop']);
+  else if (formal) cashierPreload(['idle', 'talk']);
   else cashierPreload(['idle', 'talkClasped', 'talkRelaxed']);
   // The salon's shopkeeper welcomes the player in; the others just go idle.
   if (salon) salonGreet();
+  else if (formal) formalIdle();
   else cashierIdle();
   cashierScheduleBored();
 }
@@ -9531,6 +9510,11 @@ function cashierIdle() {
   // The salon's shopkeeper keeps her own long idle.
   if (cashierShopId === SALON_SHOP_ID) {
     salonIdle();
+    return;
+  }
+  // The formal dress shop's shopkeeper keeps her own breathing idle.
+  if (cashierShopId === FORMAL_DRESS_SHOP_ID) {
+    formalIdle();
     return;
   }
   cashierMode = 'idle';
@@ -9570,6 +9554,11 @@ function cashierBored() {
   // The salon's shopkeeper takes her laptop out instead of stretching.
   if (cashierShopId === SALON_SHOP_ID) {
     salonLaptop();
+    return;
+  }
+  // The formal dress shop's shopkeeper sews the gown on her stand instead.
+  if (cashierShopId === FORMAL_DRESS_SHOP_ID) {
+    formalSewing();
     return;
   }
   cashierStopTimers();
@@ -9617,6 +9606,8 @@ function cashierTalk(text) {
   if (cashierShopId === CASHIER_THIRD_SHOP_ID && cashierThirdTalk(full)) return;
   // The salon's shopkeeper says hers through the twelve chatting pictures.
   if (cashierShopId === SALON_SHOP_ID && salonTalk(full)) return;
+  // The formal dress shop's shopkeeper says hers through her own gestures.
+  if (cashierShopId === FORMAL_DRESS_SHOP_ID && formalTalk(full)) return;
   const clips = cashierClipSet(cashierShopId);
   cashierTalkToggle = !cashierTalkToggle;
   const clipName = cashierTalkToggle ? 'talkClasped' : 'talkRelaxed';
@@ -9681,6 +9672,12 @@ function cashierCheckout(onDone, item) {
   // rung up twice.
   if (cashierShopId === SALON_SHOP_ID) {
     salonCheckout(onDone, item);
+    return;
+  }
+  // The formal dress shop's shopkeeper rings hers up at her own till and hands
+  // the purchase over in her own bag.
+  if (cashierShopId === FORMAL_DRESS_SHOP_ID) {
+    formalCheckout(onDone);
     return;
   }
   const clips = cashierClipSet(cashierShopId) || {};
@@ -9886,6 +9883,14 @@ const SALON_REST_LEFT = 50;
 const SALON_TILL_LEFT = 72;
 const SALON_BOTTOM = 76;
 const SALON_WIDTH = 22;
+
+// The formal dress shop's shopkeeper stands behind her counter like the rest:
+// her own place on it, her own till at its right, and the box's bottom edge on
+// the counter's line, which sits higher in that painting than in the others.
+const FORMAL_DRESS_SHOP_ID = 'formal-dress';
+const FORMAL_REST_LEFT = 40;
+const FORMAL_TILL_LEFT = 72;
+const FORMAL_BOTTOM = 75;
 
 // Her long idle: one pass of the twenty-four pictures, with her breath, her
 // blinks, the bracelets she admires and the look towards her chair.
@@ -10098,6 +10103,163 @@ function salonCheckout(onDone, item) {
     return;
   }
   run();
+}
+
+/* ---------------- the formal dress shop's shopkeeper ----------------
+   She stands behind the boutique counter in a set of her own: a breathing idle
+   with a blink and a glance, a line said through her own gestures, the till at
+   the right of the counter, the bag the purchase leaves in, and the gown she
+   sews when the shop is quiet. */
+
+// Her idle loop: a breath or two, and then either a blink or a glance aside.
+function formalIdle() {
+  if (cashierMode === 'checkout' || cashierMode === 'sewing' || cashierMode === 'talking') return;
+  cashierMode = 'idle';
+  const gen = cashierGen;
+  const breath = () => {
+    if (gen !== cashierGen || cashierMode !== 'idle') return;
+    cashierRun([
+      { clip: 'idle', frame: 0, ms: cashierRandom(900, 1400) },  // resting
+      { clip: 'idle', frame: 1, ms: 650 },   // the breath in
+      { clip: 'idle', frame: 2, ms: 650 },   // and up again
+    ], () => {
+      if (gen !== cashierGen || cashierMode !== 'idle') return;
+      // A blink half the time, a glance across the shop the rest.
+      if (Math.random() < 0.5) {
+        cashierRun([
+          { clip: 'idle', frame: 3, ms: 90 },    // the eyes half closed
+          { clip: 'idle', frame: 4, ms: 150 },   // the blink
+          { clip: 'idle', frame: 3, ms: 90 },    // and half open again
+        ], breath);
+        return;
+      }
+      cashierRun([
+        { clip: 'idle', frame: 5, ms: 500 },   // a glance aside
+        { clip: 'idle', frame: 6, ms: 160 },   // the glance blinks
+        { clip: 'idle', frame: 5, ms: 350 },   // back to the front
+      ], breath);
+    });
+  };
+  breath();
+}
+
+// A line is said through her own gestures while the box prints it, ending on
+// the smile she holds as the line lands.
+function formalTalk(full) {
+  const desc = $('#townmap-item-desc');
+  const clips = cashierClipSet(cashierShopId) || {};
+  const clip = clips.talk;
+  if (!desc || !clip || !clip.length) return false;
+  if (cashierMode === 'checkout') return true;
+  cashierStopTimers();
+  cashierPreload(['talk']);
+  cashierMode = 'talking';
+  desc.textContent = '';
+  const gen = cashierGen;
+  const gestures = [
+    { clip: 'talk', frame: 1, ms: 350 },  // the mouth opens
+    { clip: 'talk', frame: 2, ms: 500 },  // the hands part
+    { clip: 'talk', frame: 3, ms: 500 },  // the gesture mid
+    { clip: 'talk', frame: 4, ms: 450 },  // a small gesture
+    { clip: 'talk', frame: 5, ms: 450 },  // and its other hand
+    { clip: 'talk', frame: 0, ms: 650 },  // the neutral pause
+  ];
+  let typed = 0;
+  const type = () => {
+    if (gen !== cashierGen) return;
+    typed += 1;
+    desc.textContent = full.slice(0, typed);
+    if (typed >= full.length) return;
+    cashierTalkTimer = setTimeout(type, CASHIER_TYPE_MS);
+  };
+  type();
+  const chain = () => {
+    if (gen !== cashierGen) return;
+    if (typed < full.length) {
+      cashierRun(gestures, chain);
+      return;
+    }
+    cashierRun([{ clip: 'talk', frame: 6, ms: 450 }], () => {   // the smile it ends on
+      if (gen !== cashierGen) return;
+      cashierMode = 'idle';
+      formalIdle();
+      cashierScheduleBored();
+    });
+  };
+  cashierRun(gestures, chain);
+  return true;
+}
+
+// One sale: two strides across to the till, the total entered and checked
+// halfway, back to her own side, and the bag held out until it is taken.
+function formalCheckout(onDone) {
+  cashierStopTimers();
+  cashierMode = 'checkout';
+  cashierPreload(['walkRight', 'typing', 'walkLeft', 'bag', 'idle']);
+  const clips = cashierClipSet(cashierShopId) || {};
+  cashierMove(FORMAL_TILL_LEFT);
+  const steps = [];
+  for (let stride = 0; stride < 2; stride += 1) {
+    (clips.walkRight || []).forEach((unused, index) => {
+      steps.push({ clip: 'walkRight', frame: index, ms: 160 });
+    });
+  }
+  steps.push({ clip: 'typing', frame: 0, ms: 350 });
+  for (let pass = 0; pass < 2; pass += 1) {
+    (clips.typing || []).forEach((unused, index) => {
+      steps.push({ clip: 'typing', frame: index, ms: index === 3 ? 450 : cashierRandom(160, 200) });
+    });
+  }
+  for (let stride = 0; stride < 2; stride += 1) {
+    (clips.walkLeft || []).forEach((unused, index) => {
+      steps.push({
+        clip: 'walkLeft', frame: index, ms: 160,
+        left: stride === 0 && index === 0 ? FORMAL_REST_LEFT : null,
+      });
+    });
+  }
+  // The bag: down to it, the receipt tucked in, lifted — and held out, at which
+  // the piece leaves the shelf while she is still offering it.
+  const bagOut = [];
+  const bagTail = [];
+  (clips.bag || []).forEach((unused, index) => {
+    const step = { clip: 'bag', frame: index, ms: index === 0 ? 350 : index === 5 ? 900 : cashierRandom(200, 260) };
+    (index <= 5 ? bagOut : bagTail).push(step);
+  });
+  cashierRun(bagOut, () => {
+    if (typeof onDone === 'function') onDone();
+    cashierRun(bagTail, () => {
+      cashierMode = 'idle';
+      formalIdle();
+      cashierScheduleBored();
+    });
+  });
+}
+
+// Left alone for a while, she sews the gown on her stand: the needle in, the
+// thread pulled, the fabric smoothed, the work inspected, and it put back.
+function formalSewing() {
+  if (cashierMode !== 'idle') return;
+  cashierStopTimers();
+  cashierMode = 'sewing';
+  cashierPreload(['sewing', 'idle']);
+  cashierRun([
+    { clip: 'sewing', frame: 0, ms: 450 },  // down for the dress
+    { clip: 'sewing', frame: 1, ms: 500 },  // lifted
+    { clip: 'sewing', frame: 2, ms: 700 },  // held
+    { clip: 'sewing', frame: 3, ms: 500 },  // the needle in
+    { clip: 'sewing', frame: 4, ms: 420 },  // the thread pulled
+    { clip: 'sewing', frame: 5, ms: 450 },  // and pulled again
+    { clip: 'sewing', frame: 6, ms: 500 },  // the next stitch
+    { clip: 'sewing', frame: 7, ms: 500 },  // the fabric smoothed
+    { clip: 'sewing', frame: 8, ms: 850 },  // the work inspected
+    { clip: 'sewing', frame: 9, ms: 500 },  // put back
+    { clip: 'idle', frame: 0, ms: 600 },    // back to her rest
+  ], () => {
+    cashierMode = 'idle';
+    formalIdle();
+    cashierScheduleBored();
+  });
 }
 
 /* ---------------- the second worker at the furniture counter ----------------
@@ -10749,9 +10911,6 @@ function shopItemsForCategory(now) {
   if (shopCategory === 'hobby' || shopCategory === 'pets') {
     return SHOP_BASE_ITEMS.filter((item) => item.category === shopCategory && shopItemCanBeListed(item));
   }
-  if (shopCategory === 'backgrounds') {
-    return SHOP_BACKGROUND_ITEMS.filter((item) => !S.inventory.includes(item.id) && shopItemCanBeListed(item));
-  }
   if (shopCategory === 'walls-floors') {
     // A family stays on the shelf until every finish in it has been bought, so
     // the card can be tapped again for the colours still missing.
@@ -10808,8 +10967,6 @@ function renderShop() {
     status.textContent = 'Cats and dogs are 700 coins each; pet beds, feeding stations, and cat towers are available too.';
   } else if (shopCategory === 'walls-floors') {
     status.textContent = 'Buy walls and floors here, then apply them from Decorate.';
-  } else if (shopCategory === 'backgrounds') {
-    status.textContent = 'New backgrounds appear here; choose from your collection in Dress Up.';
   } else if (shopCategory === 'hobby') {
     status.textContent = 'Practice with a placed hobby item to spend 4 energy and earn 25 skill XP.'
   } else if (shopCategory === 'furniture') {
@@ -10829,8 +10986,7 @@ function renderShop() {
       ? 'Your wishlist is empty. Heart a rare find to keep it here for seven days.'
       : shopCategory === 'clothing' ? 'New clothing items will appear here after their replacement artwork is added.'
         : shopCategory === 'walls-floors' ? 'You own every wall and floor. Change them in Decorate.'
-          : shopCategory === 'backgrounds' ? 'You own every background. Choose one from Dress Up.'
-            : 'Nothing in this section right now.';
+          : 'Nothing in this section right now.';
     grid.appendChild(empty);
     return;
   }
@@ -10841,13 +10997,12 @@ function renderShop() {
     card.className = 'shop-card';
     const variants = Array.isArray(item.variants) ? item.variants : null;
     const isRoomSurface = item.category === 'wall' || item.category === 'floor';
-    const lockedBackground = item.category === 'backgrounds' && !!shopItemCareerLockMessage(item);
     const artFrame = document.createElement('div');
-    artFrame.className = 'shop-art-frame' + (lockedBackground ? ' locked-background' : '');
+    artFrame.className = 'shop-art-frame';
     const art = document.createElement('canvas');
     art.className = 'shop-art ' + item.category;
     art.width = Math.round(160 * artPixelRatio);
-    art.height = Math.round((item.category === 'backgrounds' ? 250 : 120) * artPixelRatio);
+    art.height = Math.round(120 * artPixelRatio);
     art.setAttribute('role', 'img');
     art.setAttribute('aria-label', item.category + ' image');
     // Wall and floor art is cut on demand, so it comes through its own thumbnail
@@ -11265,20 +11420,13 @@ function renderDressupOutfitBackground() {
   showOutfitThemeBackground($('#dressup-outfit-background'), theme);
 }
 
+// The purchased career backgrounds are retired, so every frame keeps its plain
+// look; the function stays because the outfit theme still paints behind the
+// figure and the mood portrait is redrawn with the frame.
 function renderAvatarBackground() {
   document.querySelectorAll('.profile-avatar-frame, .dressup-avatar-frame').forEach((frame) => {
-    const backgroundId = profileDressMode && frame.classList.contains('dressup-avatar-frame')
-      ? dressPreviewBackgroundId : S && S.avatarBackgroundId;
-    const item = S && SHOP_BACKGROUND_ITEMS.find((background) =>
-      background.id === backgroundId && S.inventory.includes(background.id));
-    const url = item && ASSET_FILES[item.assetKey];
-    if (url) {
-      frame.classList.add('has-avatar-background');
-      frame.style.setProperty('background-image', 'url("' + url + '")', 'important');
-    } else {
-      frame.classList.remove('has-avatar-background');
-      frame.style.removeProperty('background-image');
-    }
+    frame.classList.remove('has-avatar-background');
+    frame.style.removeProperty('background-image');
   });
   renderDressupOutfitBackground();
   if (S) drawMoodPortrait();

@@ -1164,30 +1164,6 @@ ASSET_FILES.furnitureOvens = 'assets/Furniture/Ovens 1.png';
 ASSET_FILES.furnitureLamps = 'assets/Furniture/Lamps 1.png';
 ASSET_FILES.furnitureTreadmills = 'assets/Hobby Items/Treadmills 1.png';
 ASSET_FILES.furnitureEasels = 'assets/Hobby Items/Easels 1.png';
-ASSET_FILES.furnitureBgBeach = 'assets/Backgrounds/Background Beach.webp';
-ASSET_FILES.furnitureBgCastle = 'assets/Backgrounds/Background Castle.webp';
-ASSET_FILES.furnitureBgOutsideCafe = 'assets/Backgrounds/Background Outside Cafe.webp';
-ASSET_FILES.furnitureBgSunflowerField = 'assets/Backgrounds/Sunflower field background.webp';
-ASSET_FILES.furnitureBgFroggyApartment = 'assets/Backgrounds/Frog Apartment Background.webp';
-ASSET_FILES.furnitureBgHoneyMarket = 'assets/Backgrounds/Honey Market Background.webp';
-ASSET_FILES.furnitureBgPumpkinFarm = 'assets/Backgrounds/Pumpkin farm background.JPG';
-ASSET_FILES.furnitureBgButterflyHouse = 'assets/Backgrounds/Butterfly House Background.webp';
-ASSET_FILES.furnitureBgWedding = 'assets/Backgrounds/Background Wedding.webp';
-ASSET_FILES.furnitureBgInsideCafe = 'assets/Backgrounds/Background inside cafe.webp';
-ASSET_FILES.furnitureBgArtStudio = 'assets/Backgrounds/Art Studio Background.webp';
-ASSET_FILES.furnitureBgArtGallery = 'assets/Backgrounds/Background Art Gallery.webp';
-ASSET_FILES.furnitureBgAudition = 'assets/Backgrounds/Background Audition stage.webp';
-ASSET_FILES.furnitureBgBookSigning = 'assets/Backgrounds/Background Book Signing.webp';
-ASSET_FILES.furnitureBgCafeKitchen = 'assets/Backgrounds/Background Cafe Kitchen.webp';
-ASSET_FILES.furnitureBgCommercialKitchen = 'assets/Backgrounds/Background Commercial Kitchen.webp';
-ASSET_FILES.furnitureBgCostumeRoom = 'assets/Backgrounds/Background Costume Room.webp';
-ASSET_FILES.furnitureBgGym = 'assets/Backgrounds/Background Gym.webp';
-ASSET_FILES.furnitureBgProductionRoom = 'assets/Backgrounds/Background Production Room.webp';
-ASSET_FILES.furnitureBgRunway = 'assets/Backgrounds/Background Runway.webp';
-ASSET_FILES.furnitureBgVet = 'assets/Backgrounds/Background Vet.webp';
-ASSET_FILES.furnitureBgVlogging = 'assets/Backgrounds/Background Vlogging.webp';
-ASSET_FILES.furnitureBgWritersRoom = 'assets/Backgrounds/Background Writers Room.webp';
-ASSET_FILES.furnitureBgSewingShop = 'assets/Backgrounds/Sewing Shop.webp';
 
 const ADDITIONAL_ANGLE_REGION_ITEMS = [
   ['angle-oven-peony', 'furnitureOvens', 0.015, 0.305, 0.015, 0.305],
@@ -1210,32 +1186,6 @@ const EASEL_CROP_REGIONS = [
   ['hobby-easel-pink-front', 'furnitureEasels', 0.012, 0.152], ['hobby-easel-pink-back', 'furnitureEasels', 0.178, 0.152],
   ['hobby-easel-lavender-front', 'furnitureEasels', 0.345, 0.152], ['hobby-easel-lavender-back', 'furnitureEasels', 0.511, 0.152],
   ['hobby-easel-woodland-front', 'furnitureEasels', 0.678, 0.152], ['hobby-easel-woodland-back', 'furnitureEasels', 0.844, 0.152],
-];
-const BACKGROUND_CROP_REGIONS = [
-  ['background-beach', 'furnitureBgBeach'],
-  ['background-castle', 'furnitureBgCastle'],
-  ['background-outside-cafe', 'furnitureBgOutsideCafe'],
-  ['background-sunflower-field', 'furnitureBgSunflowerField'],
-  ['background-froggy-apartment', 'furnitureBgFroggyApartment'],
-  ['background-honey-market', 'furnitureBgHoneyMarket'],
-  ['background-pumpkin-farm', 'furnitureBgPumpkinFarm'],
-  ['background-butterfly-house', 'furnitureBgButterflyHouse'],
-  ['background-wedding', 'furnitureBgWedding'],
-  ['background-inside-cafe', 'furnitureBgInsideCafe'],
-  ['background-art-studio', 'furnitureBgArtStudio'],
-  ['background-art-gallery', 'furnitureBgArtGallery'],
-  ['background-audition-room', 'furnitureBgAudition'],
-  ['background-book-signing', 'furnitureBgBookSigning'],
-  ['background-cafe-kitchen', 'furnitureBgCafeKitchen'],
-  ['background-commercial-kitchen', 'furnitureBgCommercialKitchen'],
-  ['background-costume-room', 'furnitureBgCostumeRoom'],
-  ['background-gym', 'furnitureBgGym'],
-  ['background-production-room', 'furnitureBgProductionRoom'],
-  ['background-runway', 'furnitureBgRunway'],
-  ['background-vet', 'furnitureBgVet'],
-  ['background-vlogging', 'furnitureBgVlogging'],
-  ['background-writers-room', 'furnitureBgWritersRoom'],
-  ['background-sewing-shop', 'furnitureBgSewingShop'],
 ];
 const RARE_FURNITURE_CROP_REGIONS = [
   ['rarefind-clock-bear', 'rareBearClock', 0, 0, 1, 1],
@@ -1272,7 +1222,6 @@ Object.assign(ASSET_CROPS,
   Object.fromEntries(ADDITIONAL_ANGLE_CROPS),
   Object.fromEntries(LAMP_CROP_REGIONS.map(([id, img, x, w]) => [id, { img, x, y: 0, w, h: 1, maxSide: 600, enclosedKey: true }])),
   Object.fromEntries(EASEL_CROP_REGIONS.map(([id, img, x, w]) => [id, { img, x, y: 0, w, h: 1, maxSide: 600, enclosedKey: true }])),
-  Object.fromEntries(BACKGROUND_CROP_REGIONS.map(([id, img]) => [id, { img, x: 0, y: 0, w: 1, h: 1, maxSide: 900, preserveBounds: true, preserveComponents: true, skipBackgroundRemoval: true }])),
   Object.fromEntries(RARE_FURNITURE_CROP_REGIONS.map(([id, img, x, y, w, h, options]) => [id, {
     img, x, y, w, h, maxSide: 900, enclosedKey: true, preserveComponents: true, ...(options || {}),
   }]))
@@ -1284,9 +1233,6 @@ Object.assign(ASSET_CROPS,
 // Art that is genuinely neon green or magenta (and photo backgrounds full of
 // foliage) is exempt from the default screen key; everything else gets it.
 ['pet-decor-tower-green', 'pet-decor-tower-blue', 'hobby-green-screen-front', 'hobby-green-screen-back'].forEach((id) => {
-  if (ASSET_CROPS[id]) ASSET_CROPS[id].skipNeonScreenKey = true;
-});
-BACKGROUND_CROP_REGIONS.forEach(([id]) => {
   if (ASSET_CROPS[id]) ASSET_CROPS[id].skipNeonScreenKey = true;
 });
 // Furniture and hobby sheets are photographs of real painted props (ivy ovens,
@@ -2283,7 +2229,7 @@ function cutAssetSheet(key, im) {
     if (currentScreen === 'collection' && typeof renderCollectionScreen === 'function') renderCollectionScreen();
   }
   if (key === 'paycheck' && typeof drawWorkPaycheck === 'function') drawWorkPaycheck();
-  if ((key === 'moodFrame' || key.startsWith('moodFace') || key.startsWith('furnitureBg')) && typeof drawMoodPortrait === 'function') drawMoodPortrait();
+  if ((key === 'moodFrame' || key.startsWith('moodFace')) && typeof drawMoodPortrait === 'function') drawMoodPortrait();
   if ((key === 'hobby' || key.startsWith('careerHobby') || key === 'multiFurniture' ||
       key.startsWith('floor_') || key.startsWith('pet') || key.startsWith('furniture') || key.startsWith('angle-l') || key.startsWith('wall') || key === 'sewingMachines') && typeof S !== 'undefined' && S) {
     if (currentScreen === 'shop' && typeof renderShop === 'function') renderShop();
@@ -2583,3 +2529,29 @@ const PET_SHOP_CAT_CLIPS = {
   lickingPaws: petShopCatClip('cat_licking_paws'),
 };
 const petShopCatFrameUrl = (name) => PET_SHOP_CAT_FOLDER + name + '.png';
+
+/* The formal dress shop's shopkeeper, behind the boutique counter. A set of her
+   own: a seven-picture idle with a breath, a blink and a glance, a line said
+   through seven gestures, the three-step walk to and from the till, ringing the
+   sale up, the bag the purchase leaves in, and the gown she sews when the shop
+   is quiet. */
+const FORMAL_DRESS_FOLDER = 'assets/Animations/Formal Dress Shopkeeper/';
+const FORMAL_DRESS_CLIPS = {
+  idle: ['idle_01_neutral', 'idle_02_breathe_mid', 'idle_03_breathe_up', 'idle_04_half_blink', 'idle_05_blink', 'idle_06_subtle_glance', 'idle_07_glance_blink'],
+  talk: ['talk_01_neutral', 'talk_02_mouth_half', 'talk_03_open_clasped', 'talk_04_gesture_mid', 'talk_05_small_gesture_a', 'talk_06_small_gesture_b', 'talk_07_happy_smile_blink'],
+  walkRight: ['register_01_walk_right_sides', 'register_02_walk_right_swing_mid', 'register_03_walk_right_swing_out'],
+  typing: ['register_04_type_a', 'register_05_type_mid', 'register_06_type_b', 'register_07_type_enter_check'],
+  walkLeft: ['register_08_walk_left_sides', 'register_09_walk_left_swing_mid', 'register_10_walk_left_swing_out'],
+  bag: [
+    'bag_01_hold_bag_receipt', 'bag_02_put_receipt_in', 'bag_03_receipt_tucked',
+    'bag_04_lift_bag', 'bag_05_extend_mid', 'bag_06_hold_out_bag',
+    'bag_07_empty_hands_out', 'bag_08_hands_relaxing', 'bag_09_hands_lowering',
+  ],
+  sewing: [
+    'sewing_01_reach_down', 'sewing_02_lift_mid', 'sewing_03_hold_dress',
+    'sewing_04_needle_in', 'sewing_05_pull_mid', 'sewing_06_pull_thread',
+    'sewing_07_stitch_next', 'sewing_08_smooth_fabric', 'sewing_09_inspect_dress',
+    'sewing_10_put_dress_back',
+  ],
+};
+const formalDressFrameUrl = (name) => FORMAL_DRESS_FOLDER + name + '.png';
