@@ -1274,10 +1274,10 @@ function isRetiredFurnitureId(id) {
 //   against it (rotation 1, a 2 x 1 footprint) and still draws its front art,
 //   with the bed standing to its right.
 const DEFAULT_ROOM_ITEMS = [
-  { id: 'placed_cabin-fridge-rusty', catalogId: 'cabin-fridge-rusty', sprite: 'decor', gx: 0, gy: 3, w: 1, h: 2, rotation: 0 },
-  { id: 'placed_cabin-oven-rusty', catalogId: 'cabin-oven-rusty', sprite: 'decor', gx: 0, gy: 5, w: 1, h: 1, rotation: 0 },
+  { id: 'placed_cabin-fridge-rusty', catalogId: 'cabin-fridge-rusty', sprite: 'decor', gx: 0, gy: 3, w: 1, h: 1, rotation: 0 },
+  { id: 'placed_cabin-oven-rusty', catalogId: 'cabin-oven-rusty', sprite: 'decor', gx: 0, gy: 4, w: 1, h: 1, rotation: 0 },
   { id: 'placed_cabin-bookshelf-dusty', catalogId: 'cabin-bookshelf-dusty', sprite: 'decor', gx: 2, gy: 0, w: 2, h: 1, rotation: 1 },
-  { id: 'placed_cabin-bed-broken', catalogId: 'cabin-bed-broken', sprite: 'decor', gx: 4, gy: 0, w: 1, h: 3, rotation: 0 },
+  { id: 'placed_cabin-bed-broken', catalogId: 'cabin-bed-broken', sprite: 'decor', gx: 4, gy: 0, w: 2, h: 3, rotation: 0 },
 ];
 // Restoring a worn piece swaps it for the clean version of the same footprint.
 const RESTORE_COST = 50;
@@ -1315,7 +1315,7 @@ const WALL_DOOR_COLUMNS = [4, 5];
 // Both eight-by-four grids were drawn over the walls while the corners were
 // being checked. They are off again now the rooms use the drawn coverings.
 const SHOW_WALL_GRIDS = false;
-const SINGLE_BED_IDS = ['basic-bed-pink', 'basic-bed-blue', 'angle-bed', 'cabin-bed-broken', 'cabin-bed-restored'];
+const SINGLE_BED_IDS = ['basic-bed-pink', 'basic-bed-blue', 'angle-bed'];
 // Footprints are measured on the 8 × 8 floor grid and kept small so several
 // pieces fit in one room. Every placeable item is sized from this table or, for
 // new shop items, from defaultFurnitureSize below.
@@ -1347,9 +1347,9 @@ const FURNITURE_SIZES = {
   'angle-counter-blush': [3, 1], 'angle-counter-lavender': [3, 1], 'angle-counter-ivy': [3, 1],
   'angle-fridge-peony': [1, 2], 'angle-fridge-lavender': [1, 2], 'angle-fridge-ivy': [1, 2],
   'angle-sink-blush': [1, 1], 'angle-sink-lavender': [1, 1], 'angle-sink-mint': [1, 1], 'angle-sink-rustic': [1, 1],
-  'cabin-bed-broken': [1, 3], 'cabin-bed-restored': [1, 3],
+  'cabin-bed-broken': [2, 3], 'cabin-bed-restored': [2, 3],
   'cabin-bookshelf-dusty': [1, 2], 'cabin-bookshelf-restored': [1, 2],
-  'cabin-fridge-rusty': [1, 2], 'cabin-fridge-restored': [1, 2],
+  'cabin-fridge-rusty': [1, 1], 'cabin-fridge-restored': [1, 1],
   'cabin-oven-rusty': [1, 1], 'cabin-oven-restored': [1, 1],
   'hobby-sewing-pink': [2, 1], 'hobby-sewing-lavender': [2, 1], 'hobby-sewing-green': [2, 1],
   'angle-oven-peony': [1, 1], 'angle-oven-lavender': [1, 1], 'angle-oven-ivy': [1, 1],
