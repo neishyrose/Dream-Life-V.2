@@ -163,31 +163,35 @@ const FURNITURE_SHOP_TEXT = {
     "name": "Patisserie Shelf",
     "description": "A pretty shelf of cakes and pastries."
   },
-  "angle-bed-timber": {
-    "name": "Timber Bed",
-    "description": "A sturdy timber bed with a soft quilt."
+  "cabin-bed-broken": {
+    "name": "Broken Bed",
+    "description": "A well-loved cabin bed with a torn quilt."
   },
-  "angle-bookcase-rusty": {
-    "name": "Rusty Bookcase",
+  "cabin-bookshelf-dusty": {
+    "name": "Dusty Bookcase",
     "description": "A weathered bookcase still full of stories."
   },
-  "angle-sink-rusty": {
-    "name": "Rusty Sink",
-    "description": "A worn kitchen sink with plenty of character."
+  "cabin-oven-rusty": {
+    "name": "Broken Oven",
+    "description": "A dented old oven with plenty of character."
   },
-  "angle-fridge-rusty": {
+  "cabin-fridge-rusty": {
     "name": "Rusty Fridge",
     "description": "A vintage fridge waiting for a fresh shine."
   },
-  "angle-bookcase-restored": {
+  "cabin-bed-restored": {
+    "name": "Restored Bed",
+    "description": "A freshly restored bed with a mended quilt."
+  },
+  "cabin-bookshelf-restored": {
     "name": "Restored Bookcase",
     "description": "A freshly restored bookcase, bright and tidy."
   },
-  "angle-sink-restored": {
-    "name": "Restored Sink",
-    "description": "A freshly restored sink, clean and gleaming."
+  "cabin-oven-restored": {
+    "name": "Restored Oven",
+    "description": "A freshly restored oven, gleaming and ready."
   },
-  "angle-fridge-restored": {
+  "cabin-fridge-restored": {
     "name": "Restored Fridge",
     "description": "A freshly restored fridge, ready to fill."
   },

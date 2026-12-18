@@ -1133,23 +1133,26 @@ Object.entries(FACE_SKIN_PREFIXES).forEach(([skin, skinPrefix]) => {
   });
 });
 
-// Rustic starter furniture: the bed, bookcase, sink and fridge each ship as
-// separate front and back images instead of a multi-angle sheet.
+// Cabin starter furniture: the bed, bookcase, oven and fridge each ship as
+// separate front and back images instead of a multi-angle sheet, a worn piece
+// and its restored twin.
 const RUSTIC_FURNITURE_ART = [
-  ['angle-bed-timber-front', 'Bed - Front.png'],
-  ['angle-bed-timber-back', 'Bed - Back.png'],
-  ['angle-bookcase-rusty-front', 'Bookshelf - Rusty - Front.png'],
-  ['angle-bookcase-rusty-back', 'Bookshelf - Rusty - Back.png'],
-  ['angle-bookcase-restored-front', 'Bookshelf - Restored - Front.png'],
-  ['angle-bookcase-restored-back', 'Bookshelf - Restored - Back.png'],
-  ['angle-fridge-rusty-front', 'Fridge - Rusty - Front.png'],
-  ['angle-fridge-rusty-back', 'Fridge - Rusty - Back.png'],
-  ['angle-fridge-restored-front', 'Fridge - Restored - Front.png'],
-  ['angle-fridge-restored-back', 'Fridge - Restored - Back.png'],
-  ['angle-sink-rusty-front', 'Sink - Rusty - Front.png'],
-  ['angle-sink-rusty-back', 'Sink - Rusty - Back.png'],
-  ['angle-sink-restored-front', 'Sink - Restored - Front.png'],
-  ['angle-sink-restored-back', 'Sink - Restored - Back.png'],
+  ['cabin-bed-broken-front', 'Starter Furniture/03_cabin_bed_broken_front.png'],
+  ['cabin-bed-broken-back', 'Starter Furniture/03_cabin_bed_broken_back.png'],
+  ['cabin-bed-restored-front', 'Starter Furniture/03_cabin_bed_intact_front.png'],
+  ['cabin-bed-restored-back', 'Starter Furniture/03_cabin_bed_intact_back.png'],
+  ['cabin-bookshelf-dusty-front', 'Starter Furniture/04_cabin_bookshelf_dusty_old_front.png'],
+  ['cabin-bookshelf-dusty-back', 'Starter Furniture/04_cabin_bookshelf_dusty_old_back.png'],
+  ['cabin-bookshelf-restored-front', 'Starter Furniture/04_cabin_bookshelf_intact_front.png'],
+  ['cabin-bookshelf-restored-back', 'Starter Furniture/04_cabin_bookshelf_intact_back.png'],
+  ['cabin-fridge-rusty-front', 'Starter Furniture/01_cabin_fridge_rusty_front.png'],
+  ['cabin-fridge-rusty-back', 'Starter Furniture/01_cabin_fridge_rusty_back.png'],
+  ['cabin-fridge-restored-front', 'Starter Furniture/01_cabin_fridge_intact_front.png'],
+  ['cabin-fridge-restored-back', 'Starter Furniture/01_cabin_fridge_intact_back.png'],
+  ['cabin-oven-rusty-front', 'Starter Furniture/02_cabin_oven_rusty_broken_front.png'],
+  ['cabin-oven-rusty-back', 'Starter Furniture/02_cabin_oven_rusty_broken_back.png'],
+  ['cabin-oven-restored-front', 'Starter Furniture/02_cabin_oven_intact_front.png'],
+  ['cabin-oven-restored-back', 'Starter Furniture/02_cabin_oven_intact_back.png'],
 ];
 RUSTIC_FURNITURE_ART.forEach(([assetId, fileName]) => {
   const assetKey = assetId.replace(/-/g, '_');

@@ -24,7 +24,7 @@ const NEED_COLORS = Object.fromEntries(GOAL_BARS.map(([id, , color]) => [id, col
 
 const SHOP_ROTATION_MS = 8 * 60 * 60 * 1000;
 const SHOP_WISHLIST_MS = 7 * 24 * 60 * 60 * 1000;
-const STARTER_ROOM_FURNITURE_IDS = ['angle-bed-timber', 'angle-bookcase-rusty', 'angle-sink-rusty', 'angle-fridge-rusty'];
+const STARTER_ROOM_FURNITURE_IDS = ['cabin-bed-broken', 'cabin-bookshelf-dusty', 'cabin-oven-rusty', 'cabin-fridge-rusty'];
 const BASIC_FURNITURE_ITEMS = [
   ['angle-sofa', 'Peony Two-Seat Sofa', 195, '▰'],
   ['angle-armchair', 'Blush Armchair', 115, '▰'],
@@ -257,17 +257,17 @@ const SHOP_ADDITIONAL_FURNITURE_ITEMS = [
   ...LEVEL_FIVE_SHOP_ITEMS,
   ...FURNITURE_BATCH_SHOP_ITEMS,
 ];
-// Rustic starter furniture: a worn set every new home begins with, plus the
-// clean versions the fridge, sink and bookcase can be restored into. The bed
-// has a single version, so it is never restored.
+// Cabin starter furniture: a worn set every new home begins with, plus the
+// clean versions each piece can be restored into.
 const SHOP_RUSTIC_FURNITURE_ITEMS = [
-  { id: 'angle-bed-timber', name: 'Timber Bed', category: 'furniture', price: 180, rarity: 'Basic', icon: '▰', desc: 'A sturdy timber bed with a soft quilt.', starterOnly: true },
-  { id: 'angle-bookcase-rusty', name: 'Rusty Bookcase', category: 'furniture', price: 0, rarity: 'Basic', icon: '▤', desc: 'A weathered old bookcase. Restore it for 50 coins.', starterOnly: true },
-  { id: 'angle-sink-rusty', name: 'Rusty Sink', category: 'furniture', price: 0, rarity: 'Basic', icon: '▤', desc: 'A stained old sink. Restore it for 50 coins.', starterOnly: true },
-  { id: 'angle-fridge-rusty', name: 'Rusty Fridge', category: 'furniture', price: 0, rarity: 'Basic', icon: '▤', desc: 'A dented old fridge. Restore it for 50 coins.', starterOnly: true },
-  { id: 'angle-bookcase-restored', name: 'Restored Bookcase', category: 'furniture', price: 0, rarity: 'Basic', icon: '▤', desc: 'A freshly restored bookcase.', shopHidden: true },
-  { id: 'angle-sink-restored', name: 'Restored Sink', category: 'furniture', price: 0, rarity: 'Basic', icon: '▤', desc: 'A freshly restored sink.', shopHidden: true },
-  { id: 'angle-fridge-restored', name: 'Restored Fridge', category: 'furniture', price: 0, rarity: 'Basic', icon: '▤', desc: 'A freshly restored fridge.', shopHidden: true },
+  { id: 'cabin-bed-broken', name: 'Broken Bed', category: 'furniture', price: 0, rarity: 'Basic', icon: '▰', desc: 'A well-loved cabin bed with a torn quilt. Restore it for 50 coins.', starterOnly: true },
+  { id: 'cabin-bookshelf-dusty', name: 'Dusty Bookcase', category: 'furniture', price: 0, rarity: 'Basic', icon: '▤', desc: 'A weathered old bookcase. Restore it for 50 coins.', starterOnly: true },
+  { id: 'cabin-oven-rusty', name: 'Broken Oven', category: 'furniture', price: 0, rarity: 'Basic', icon: '♨', desc: 'A dented old oven. Restore it for 50 coins.', starterOnly: true },
+  { id: 'cabin-fridge-rusty', name: 'Rusty Fridge', category: 'furniture', price: 0, rarity: 'Basic', icon: '▤', desc: 'A rust-streaked old fridge. Restore it for 50 coins.', starterOnly: true },
+  { id: 'cabin-bed-restored', name: 'Restored Bed', category: 'furniture', price: 0, rarity: 'Basic', icon: '▰', desc: 'A freshly restored bed with a mended quilt.', shopHidden: true },
+  { id: 'cabin-bookshelf-restored', name: 'Restored Bookcase', category: 'furniture', price: 0, rarity: 'Basic', icon: '▤', desc: 'A freshly restored bookcase, bright and tidy.', shopHidden: true },
+  { id: 'cabin-oven-restored', name: 'Restored Oven', category: 'furniture', price: 0, rarity: 'Basic', icon: '♨', desc: 'A freshly restored oven, gleaming and ready.', shopHidden: true },
+  { id: 'cabin-fridge-restored', name: 'Restored Fridge', category: 'furniture', price: 0, rarity: 'Basic', icon: '▤', desc: 'A freshly restored fridge, ready to fill.', shopHidden: true },
 ];
 const SHOP_ADDITIONAL_HOBBY_ITEMS = [
   { id: 'hobby-treadmill-pink', name: 'Heartbeat Treadmill', category: 'hobby', price: 320, rarity: 'Basic', icon: '♡', desc: 'Get moving and build your fitness skill.', skillId: 'fitness', skillName: 'Fitness', energyCost: 12, xp: 15 },
@@ -729,6 +729,16 @@ const COLLECTION_ITEM_ID_MIGRATIONS = {
   'card3-butterfly-boots': 'card6-butterfly-boots',
   'card3-butterfly-hair': 'card6-butterfly-hair',
   'card3-butterfly-earrings': 'card6-butterfly-earrings',
+  // The rustic starter set was redrawn as the cabin set, so a save keeps the
+  // same piece in the same spot under the new id. The old sink's spot is taken
+  // by the oven in the new set.
+  'angle-fridge-rusty': 'cabin-fridge-rusty',
+  'angle-fridge-restored': 'cabin-fridge-restored',
+  'angle-sink-rusty': 'cabin-oven-rusty',
+  'angle-sink-restored': 'cabin-oven-restored',
+  'angle-bookcase-rusty': 'cabin-bookshelf-dusty',
+  'angle-bookcase-restored': 'cabin-bookshelf-restored',
+  'angle-bed-timber': 'cabin-bed-broken',
 };
 // The four starter bobs were replaced by the basic ponytails, so a save that
 // wore or owns one keeps the same colour in the new style.
@@ -1091,13 +1101,14 @@ const FURNITURE_ANGLE_ART = {
   'angle-sink-lavender': { front: 'angle-sink-lavender-front', back: 'angle-sink-lavender-back' },
   'angle-sink-mint': { front: 'angle-sink-mint-front', back: 'angle-sink-mint-back' },
   'angle-sink-rustic': { front: 'angle-sink-rustic-front', back: 'angle-sink-rustic-back' },
-  'angle-bed-timber': { front: 'angle-bed-timber-front', back: 'angle-bed-timber-back' },
-  'angle-bookcase-rusty': { front: 'angle-bookcase-rusty-front', back: 'angle-bookcase-rusty-back' },
-  'angle-bookcase-restored': { front: 'angle-bookcase-restored-front', back: 'angle-bookcase-restored-back' },
-  'angle-fridge-rusty': { front: 'angle-fridge-rusty-front', back: 'angle-fridge-rusty-back' },
-  'angle-fridge-restored': { front: 'angle-fridge-restored-front', back: 'angle-fridge-restored-back' },
-  'angle-sink-rusty': { front: 'angle-sink-rusty-front', back: 'angle-sink-rusty-back' },
-  'angle-sink-restored': { front: 'angle-sink-restored-front', back: 'angle-sink-restored-back' },
+  'cabin-bed-broken': { front: 'cabin-bed-broken-front', back: 'cabin-bed-broken-back' },
+  'cabin-bed-restored': { front: 'cabin-bed-restored-front', back: 'cabin-bed-restored-back' },
+  'cabin-bookshelf-dusty': { front: 'cabin-bookshelf-dusty-front', back: 'cabin-bookshelf-dusty-back' },
+  'cabin-bookshelf-restored': { front: 'cabin-bookshelf-restored-front', back: 'cabin-bookshelf-restored-back' },
+  'cabin-fridge-rusty': { front: 'cabin-fridge-rusty-front', back: 'cabin-fridge-rusty-back' },
+  'cabin-fridge-restored': { front: 'cabin-fridge-restored-front', back: 'cabin-fridge-restored-back' },
+  'cabin-oven-rusty': { front: 'cabin-oven-rusty-front', back: 'cabin-oven-rusty-back' },
+  'cabin-oven-restored': { front: 'cabin-oven-restored-front', back: 'cabin-oven-restored-back' },
   'hobby-sewing-pink': { front: 'hobby-sewing-pink-front', back: 'hobby-sewing-pink-back' },
   'hobby-sewing-lavender': { front: 'hobby-sewing-lavender-front', back: 'hobby-sewing-lavender-back' },
   'hobby-sewing-green': { front: 'hobby-sewing-green-front', back: 'hobby-sewing-green-back' },
@@ -1254,26 +1265,27 @@ function isRetiredFurnitureId(id) {
     RETIRED_FURNITURE_PREFIXES.some((prefix) => id.startsWith(prefix)));
 }
 
-// Starting room: the rusty set sits in these spots, and every piece is also
+// Starting room: the worn cabin set sits in these spots, and every piece is also
 // owned in the inventory so it can be put away, moved and restored.
 //   the door sits on the left wall around rows 2-3 (see ROOM_CAL.door)
-//   fridge just below the door, sink next to it (screen left)
+//   fridge just below the door, oven next to it (screen left)
 //   bed and bookcase along the screen right wall (the gy = 0 edge), shifted
 //   left so they sit nearer the middle of that wall: the bookcase lies flat
 //   against it (rotation 1, a 2 x 1 footprint) and still draws its front art,
 //   with the bed standing to its right.
 const DEFAULT_ROOM_ITEMS = [
-  { id: 'placed_angle-fridge-rusty', catalogId: 'angle-fridge-rusty', sprite: 'decor', gx: 0, gy: 3, w: 1, h: 2, rotation: 0 },
-  { id: 'placed_angle-sink-rusty', catalogId: 'angle-sink-rusty', sprite: 'decor', gx: 0, gy: 5, w: 1, h: 1, rotation: 0 },
-  { id: 'placed_angle-bookcase-rusty', catalogId: 'angle-bookcase-rusty', sprite: 'decor', gx: 2, gy: 0, w: 2, h: 1, rotation: 1 },
-  { id: 'placed_angle-bed-timber', catalogId: 'angle-bed-timber', sprite: 'decor', gx: 4, gy: 0, w: 1, h: 3, rotation: 0 },
+  { id: 'placed_cabin-fridge-rusty', catalogId: 'cabin-fridge-rusty', sprite: 'decor', gx: 0, gy: 3, w: 1, h: 2, rotation: 0 },
+  { id: 'placed_cabin-oven-rusty', catalogId: 'cabin-oven-rusty', sprite: 'decor', gx: 0, gy: 5, w: 1, h: 1, rotation: 0 },
+  { id: 'placed_cabin-bookshelf-dusty', catalogId: 'cabin-bookshelf-dusty', sprite: 'decor', gx: 2, gy: 0, w: 2, h: 1, rotation: 1 },
+  { id: 'placed_cabin-bed-broken', catalogId: 'cabin-bed-broken', sprite: 'decor', gx: 4, gy: 0, w: 1, h: 3, rotation: 0 },
 ];
 // Restoring a worn piece swaps it for the clean version of the same footprint.
 const RESTORE_COST = 50;
 const RESTORABLE_FURNITURE = {
-  'angle-fridge-rusty': 'angle-fridge-restored',
-  'angle-sink-rusty': 'angle-sink-restored',
-  'angle-bookcase-rusty': 'angle-bookcase-restored',
+  'cabin-fridge-rusty': 'cabin-fridge-restored',
+  'cabin-oven-rusty': 'cabin-oven-restored',
+  'cabin-bookshelf-dusty': 'cabin-bookshelf-restored',
+  'cabin-bed-broken': 'cabin-bed-restored',
 };
 // The two back walls each carry an eight-by-four isometric grid of cells: eight
 // columns wide and four rows tall, for hanging decorations (posters, clocks,
@@ -1303,7 +1315,7 @@ const WALL_DOOR_COLUMNS = [4, 5];
 // Both eight-by-four grids were drawn over the walls while the corners were
 // being checked. They are off again now the rooms use the drawn coverings.
 const SHOW_WALL_GRIDS = false;
-const SINGLE_BED_IDS = ['basic-bed-pink', 'basic-bed-blue', 'angle-bed', 'angle-bed-timber'];
+const SINGLE_BED_IDS = ['basic-bed-pink', 'basic-bed-blue', 'angle-bed', 'cabin-bed-broken', 'cabin-bed-restored'];
 // Footprints are measured on the 8 × 8 floor grid and kept small so several
 // pieces fit in one room. Every placeable item is sized from this table or, for
 // new shop items, from defaultFurnitureSize below.
@@ -1335,10 +1347,10 @@ const FURNITURE_SIZES = {
   'angle-counter-blush': [3, 1], 'angle-counter-lavender': [3, 1], 'angle-counter-ivy': [3, 1],
   'angle-fridge-peony': [1, 2], 'angle-fridge-lavender': [1, 2], 'angle-fridge-ivy': [1, 2],
   'angle-sink-blush': [1, 1], 'angle-sink-lavender': [1, 1], 'angle-sink-mint': [1, 1], 'angle-sink-rustic': [1, 1],
-  'angle-bed-timber': [1, 3],
-  'angle-bookcase-rusty': [1, 2], 'angle-bookcase-restored': [1, 2],
-  'angle-fridge-rusty': [1, 2], 'angle-fridge-restored': [1, 2],
-  'angle-sink-rusty': [1, 1], 'angle-sink-restored': [1, 1],
+  'cabin-bed-broken': [1, 3], 'cabin-bed-restored': [1, 3],
+  'cabin-bookshelf-dusty': [1, 2], 'cabin-bookshelf-restored': [1, 2],
+  'cabin-fridge-rusty': [1, 2], 'cabin-fridge-restored': [1, 2],
+  'cabin-oven-rusty': [1, 1], 'cabin-oven-restored': [1, 1],
   'hobby-sewing-pink': [2, 1], 'hobby-sewing-lavender': [2, 1], 'hobby-sewing-green': [2, 1],
   'angle-oven-peony': [1, 1], 'angle-oven-lavender': [1, 1], 'angle-oven-ivy': [1, 1],
   'angle-lamp-peony': [1, 1], 'angle-lamp-lavender': [1, 1], 'angle-lamp-ivy': [1, 1],
@@ -1420,8 +1432,6 @@ function wallItemFootprint(item) {
 // left edge, 1 the right one). Anything not listed starts from the sizes above,
 // with an anchor found in its own art.
 const FURNITURE_TILE_SPECS = {
-  // Bed - Front.png: the rustic bed takes a three-by-three square.
-  'angle-bed-timber': { surface: 'floor', wCols: 3, dRows: 3, anchorX: 0.49 },
   // bedroom_bed_front-Photoroom.png: the pastel bed lies three across and two deep.
   'basic-bed-pink': { surface: 'floor', wCols: 3, dRows: 2, anchorX: 0.55 },
   // bedroom_armoire_front.png: narrow, two cells deep.
@@ -2545,7 +2555,7 @@ function normalizeState() {
   if (!S.roomBookcaseRotated) {
     S.roomBookcaseRotated = true;
     const starterBookcase = S.roomItems.find((item) =>
-      ['angle-bookcase-rusty', 'angle-bookcase-restored'].includes(item.catalogId || item.id) &&
+      ['cabin-bookshelf-dusty', 'cabin-bookshelf-restored', 'angle-bookcase-rusty', 'angle-bookcase-restored'].includes(item.catalogId || item.id) &&
       item.gy === 0 && !item.rotation && (item.gx === 7 || item.gx === 5));
     if (starterBookcase) {
       const footprint = furnitureFootprint(starterBookcase.catalogId || starterBookcase.id, 1);
@@ -2580,10 +2590,10 @@ function normalizeState() {
         0 < other.gy + other.h && 0 + footprint.h > other.gy);
       if (free) item.gx = toGX;
     };
-    shiftStarterItem(['angle-bookcase-rusty', 'angle-bookcase-restored'], 4, 2,
-      furnitureFootprint('angle-bookcase-rusty', 1));
-    shiftStarterItem(['angle-bed-timber'], 6, 4,
-      furnitureFootprint('angle-bed-timber', 0));
+    shiftStarterItem(['cabin-bookshelf-dusty', 'cabin-bookshelf-restored', 'angle-bookcase-rusty', 'angle-bookcase-restored'], 4, 2,
+      furnitureFootprint('cabin-bookshelf-dusty', 1));
+    shiftStarterItem(['cabin-bed-broken', 'angle-bed-timber'], 6, 4,
+      furnitureFootprint('cabin-bed-broken', 0));
   }
   const savedRoomCount = Number(S.unlockedRoomCount);
   S.unlockedRoomCount = Number.isInteger(savedRoomCount)
