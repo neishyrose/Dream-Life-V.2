@@ -1821,13 +1821,15 @@ const DOOR_GY = 5.5;
 // The floor's four corners, as fractions of the shared room frame: the back
 // corner is the grid's (0, 0), the right (GRID_COLS, 0), the front
 // (GRID_COLS, GRID_ROWS) and the left (0, GRID_ROWS). They are measured off the
-// neon green grid template, so the grid drawn over it falls on the template's
-// own grid lines, and the outline, floor and wall pictures share that frame.
+// thin outline's own floor diamond — its wall sides run vertically, its floor
+// corners kink at the wall bases and its bottom vertex is the silhouette's
+// lowest point — and the floor picture is stretched by the matching affine
+// (see resizeRoom) so its corners reach those points.
 const FLOOR_CORNERS = {
-  top: { x: 0.4948, y: 0.3737 },
-  right: { x: 0.9115, y: 0.6107 },
-  bottom: { x: 0.4948, y: 0.8503 },
-  left: { x: 0.0781, y: 0.6133 },
+  top: { x: 0.4943, y: 0.379 },
+  right: { x: 0.9245, y: 0.6172 },
+  bottom: { x: 0.5052, y: 0.8594 },
+  left: { x: 0.0742, y: 0.6172 },
 };
 const GRID_COLS = GRID;
 const GRID_ROWS = GRID;
@@ -11966,6 +11968,21 @@ function resizeRoom() {
     wcv.height = bitmapH;
     wctx.setTransform(renderScale, 0, 0, renderScale, 0, 0);
     wctx.imageSmoothingEnabled = false;
+  }
+  // The floor covering is stretched by a hair so its corners reach the thin
+  // outline: the left corner pulls out to the border, the right corner and the
+  // bottom vertex meet it, and the top corner slides a few pixels up behind the
+  // wall faces, where it is hidden. The affine was measured off the outline and
+  // the floor sheets; FLOOR_CORNERS above is the same stretch written out, so
+  // the grid keeps landing on the floor as it is now drawn.
+  const floorImg = $('#roomfloor');
+  if (floorImg) {
+    const floorTransform = 'matrix(1.0293, -0.0025947, 0.008961, 1.028782, ' +
+      (-0.019769 * W).toFixed(3) + 'px, ' + (-0.01754 * H).toFixed(3) + 'px)';
+    if (floorImg.style.transform !== floorTransform) {
+      floorImg.style.transformOrigin = '0 0';
+      floorImg.style.transform = floorTransform;
+    }
   }
   // Only a new size brings the room back to the middle. A pinch holds the point
   // under the fingers still, and a finger that has scrolled the room keeps it
