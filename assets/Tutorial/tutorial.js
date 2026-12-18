@@ -8,6 +8,10 @@
 // next step once that is done. The step is kept on the save, so closing the app
 // halfway only picks up where it left off.
 const Tutorial = (() => {
+  // Neish's walkthrough is skipped for now, so a launch goes straight to the
+  // game while the room is being tested. Set this back to false to have her
+  // take a new player through the basics again.
+  const SKIP_TUTORIAL_FOR_NOW = true;
   const PORTRAITS = {
     happy: 'assets/Avatars/Happy Face.png',
     armsCrossed: 'assets/Avatars/Developer Pleased Face.JPG',
@@ -255,10 +259,12 @@ const Tutorial = (() => {
   }
 
   function shouldStart() {
+    if (SKIP_TUTORIAL_FOR_NOW) return false;
     return ws() && S.tutorialCompleted === false && S.tutorialStep == null;
   }
 
   function shouldResume() {
+    if (SKIP_TUTORIAL_FOR_NOW) return false;
     return ws() && S.tutorialCompleted === false && typeof S.tutorialStep === 'number' &&
       S.tutorialStep >= 0 && S.tutorialStep < STEPS.length;
   }
