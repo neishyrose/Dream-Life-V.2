@@ -500,6 +500,32 @@ const ASSET_FILES = {
   clothSneakersPink: 'assets/Clothes/Basic clothes/Basic Sneakers Pink.png',
   clothSneakersPurple: 'assets/Clothes/Basic clothes/Basic Sneakers Purple.png',
   clothOmbreDress: 'assets/Clothes/Rare Finds Clothing/Dress Purple pink Ombre Rare.png',
+  // Hair Salon: transparent full-frame hair art, kept whole so it lands on
+  // the avatar and on the Manni head for display.
+  hairBeautyPageant: 'assets/Clothes/Hair Salon/Beauty outfit hair final.png',
+  hairIceQueen: 'assets/Clothes/Hair Salon/Ice queen hair final.png',
+  hairLadybug: 'assets/Clothes/Hair Salon/Lady bug hair final.png',
+  hairLadybugAccessories: 'assets/Clothes/Hair Salon/Lady bug hair with accessories final.png',
+  // Formal Dress Shop: the back layers sit behind the avatar, while the front
+  // layers (and thumbnails, where supplied) are the pieces on show.
+  dressEmerald: 'assets/Clothes/Formal Dress Shop/Final Emerald dress Front.png',
+  dressEmeraldBack: 'assets/Clothes/Formal Dress Shop/Final emerald dress back.png',
+  dressWaterOutfit: 'assets/Clothes/Formal Dress Shop/Final water outfit dress front.png',
+  dressWaterOutfitBack: 'assets/Clothes/Formal Dress Shop/Final water outfit dress back.png',
+  dressWaterOutfitThumb: 'assets/Clothes/Formal Dress Shop/Water dress thumbnail.png',
+  dressBeauty: 'assets/Clothes/Formal Dress Shop/Final beauty dress.png',
+  dressLadybug: 'assets/Clothes/Formal Dress Shop/Lady bug dress final.png',
+  // Shoes and Accessories shop.
+  shoesBeautyHeels: 'assets/Clothes/Shoes and Accessories/Beauty Heels Final.png',
+  shoesLadybug: 'assets/Clothes/Shoes and Accessories/Ladybug shoes final.png',
+  accessoryIceCrown: 'assets/Clothes/Shoes and Accessories/I’ve crown accessory final .png',
+  accessoryLadybugChoker: 'assets/Clothes/Shoes and Accessories/Ladybug choker final.png',
+  accessoryRoseSilkHeadband: 'assets/Clothes/Shoes and Accessories/Rose silk headband.png',
+  // Casual Clothes Shop.
+  casualFrillyTank: 'assets/Clothes/Casual Clothes Shop/Final frilly tank top.png',
+  casualGreenHoodie: 'assets/Clothes/Casual Clothes Shop/Final green hoodie.png',
+  casualPinkHoodie: 'assets/Clothes/Casual Clothes Shop/Final pink hoodie .png',
+  casualStripedGreenTee: 'assets/Clothes/Casual Clothes Shop/Final striped green tshirt.png',
   // Mushroom bag: the single bag picture is the tile art, and the front and
   // back straps are halves of the avatar frame, like the froggy bag.
   card1MushroomBagThumb: 'assets/Card Outfits/Mushroom bag thumbnail.png',
@@ -552,7 +578,6 @@ const ASSET_FILES = {
   card6GardenDress: 'assets/Card Outfits/Garden dress.png',
   card6GardeningGlove: 'assets/Card Outfits/Card 4 Gardening glove.png',
   card6GardeningGloveThumb: 'assets/Card Outfits/Card 4 Gardening gloves thumbnail 2.png',
-  card6PumpkinDress: 'assets/Card Outfits/Card 4 Pumpkin gardener outfit dress.png',
   card6PumpkinBoots: 'assets/Card Outfits/Card 4 Pumpkin gardener outfit boots 2.png',
   // Card 6 amethyst set: dress and hair so far, with the rest of the outfit to
   // follow. Full avatar frames with transparent backgrounds.
@@ -584,10 +609,12 @@ const ASSET_FILES = {
   clothChefOutfitThumb: 'assets/Clothes/Dress Thumbnails/30_dress_chef_outfit_thumb.png',
   card6ButterflyDressThumb: 'assets/Clothes/Dress Thumbnails/32_butterfly_dress_thumb.png',
   card4PumpkinGardenerDressThumb: 'assets/Clothes/Dress Thumbnails/33_pumpkin_gardener_dress_thumb.png',
-  card6GardenDressThumb: 'assets/Clothes/Dress Thumbnails/34_garden_dress_thumb.png',
   amethystDressThumb: 'assets/Clothes/Dress Thumbnails/35_amethyst_dress_thumb.png',
-  cardFrame: 'assets/Card Frame.png',
-  cardFrameIncomplete: 'assets/Card Frame Incomplete.png',
+  cardFrameGold: 'assets/Borders/Gold Card Frame.png',
+  cardFrameSilver: 'assets/Borders/Silver Card Frame.png',
+  // The Manni bust displayed behind hair, necklaces, earrings and other head
+  // accessories, on the same 738 x 1600 avatar frame as their art.
+  manniBust: 'assets/Town Map/Shop Interiors and UI/Manni Bust for Hair and head accessories.png',
   paycheck: 'assets/pastel_paycheck.png',
   petCatBlack: 'assets/Black Cat.png',
   petCatBrown: 'assets/Brown Cat.png',
@@ -620,6 +647,30 @@ const ASSET_FILES = {
   l2StoveFront: 'assets/Furniture/Level 2 furni/kitchen_stove_front-Photoroom 2.png',
   l2StoveBack: 'assets/Furniture/Level 2 furni/kitchen_stove_back-Photoroom 2.png',
   l2PatisserieShelf: 'assets/Furniture/Level 2 furni/kitchen_patisserie_shelf-Photoroom.png',
+  // The blush bedroom set, already cut to transparent squares.
+  blushBedroomBedFront: 'assets/Furniture/Blush Bedroom/01_blush_bed_front.png',
+  blushBedroomBedBack: 'assets/Furniture/Blush Bedroom/01_blush_bed_back.png',
+  blushBedroomNightstandLampFront: 'assets/Furniture/Blush Bedroom/02_nightstand_lamp_front.png',
+  blushBedroomNightstandLampBack: 'assets/Furniture/Blush Bedroom/02_nightstand_lamp_back.png',
+  blushBedroomVanityTableFront: 'assets/Furniture/Blush Bedroom/03_vanity_table_front.png',
+  blushBedroomVanityTableBack: 'assets/Furniture/Blush Bedroom/03_vanity_table_back.png',
+  blushBedroomVanityStoolFront: 'assets/Furniture/Blush Bedroom/04_vanity_stool_front.png',
+  blushBedroomVanityStoolBack: 'assets/Furniture/Blush Bedroom/04_vanity_stool_back.png',
+  blushBedroomChestDresserFront: 'assets/Furniture/Blush Bedroom/05_chest_dresser_front.png',
+  blushBedroomChestDresserBack: 'assets/Furniture/Blush Bedroom/05_chest_dresser_back.png',
+  blushBedroomWardrobeArmoireFront: 'assets/Furniture/Blush Bedroom/06_wardrobe_armoire_front.png',
+  blushBedroomWardrobeArmoireBack: 'assets/Furniture/Blush Bedroom/06_wardrobe_armoire_back.png',
+  blushBedroomPlushArmchairFront: 'assets/Furniture/Blush Bedroom/07_plush_armchair_front.png',
+  blushBedroomPlushArmchairBack: 'assets/Furniture/Blush Bedroom/07_plush_armchair_back.png',
+  blushBedroomArchedFloorMirrorFront: 'assets/Furniture/Blush Bedroom/08_arched_floor_mirror_front.png',
+  blushBedroomArchedFloorMirrorBack: 'assets/Furniture/Blush Bedroom/08_arched_floor_mirror_back.png',
+  blushBedroomTuftedBedBenchFront: 'assets/Furniture/Blush Bedroom/09_tufted_bed_bench_front.png',
+  blushBedroomTuftedBedBenchBack: 'assets/Furniture/Blush Bedroom/09_tufted_bed_bench_back.png',
+  blushBedroomPottedPeonyFront: 'assets/Furniture/Blush Bedroom/10_potted_peony_front.png',
+  blushBedroomPottedPeonyBack: 'assets/Furniture/Blush Bedroom/10_potted_peony_back.png',
+  blushBedroomWallSconce: 'assets/Furniture/Blush Bedroom/11_blush_wall_sconce.png',
+  blushBedroomFramedBowArt: 'assets/Furniture/Blush Bedroom/12_framed_pastel_bow_art.png',
+  blushBedroomFloatingBookShelf: 'assets/Furniture/Blush Bedroom/13_floating_pastel_book_shelf.png',
   ...ROOM_SURFACE_FILES,
   // The thinner room outline the floor, walls and furniture line up with.
   roomOutline: 'assets/Room/Thinner outline.png',
@@ -774,11 +825,13 @@ const ASSET_CROPS = {
   // header used, so the wood and its grain stay sharp in the portrait.
   'frame-warm-wood': { img: 'frameWarmWood', x: 0, y: 0, w: 1, h: 1, maxSide: 512, skipBackgroundRemoval: true, preserveBounds: true, preserveComponents: true },
   'frame-rose-pearl': { img: 'frameRosePearl', x: 0, y: 0, w: 1, h: 1, maxSide: 512, skipBackgroundRemoval: true, preserveBounds: true, preserveComponents: true },
-  // Collection card borders. Both frames are shot on a bright green screen:
-  // the flood fill clears the connected backdrop and removeGreen takes the
-  // inner window plus any green left in the edges.
-  cardFrame: { img: 'cardFrame', x: 0, y: 0, w: 1, h: 1, maxSide: 900, removeGreen: true, despillGreen: true, removeGreenTolerance: 55, removeGreenMinimum: 130 },
-  cardFrameIncomplete: { img: 'cardFrameIncomplete', x: 0, y: 0, w: 1, h: 1, maxSide: 900, removeGreen: true, despillGreen: true, removeGreenTolerance: 55, removeGreenMinimum: 130 },
+  // Collection card borders: gold for a finished card, silver while it is still
+  // being collected. Both are transparent cut-outs, kept whole and scaled.
+  cardFrameGold: { img: 'cardFrameGold', x: 0, y: 0, w: 1, h: 1, maxSide: 1024, leavePixels: true, preserveBounds: true, preserveComponents: true },
+  cardFrameSilver: { img: 'cardFrameSilver', x: 0, y: 0, w: 1, h: 1, maxSide: 1024, leavePixels: true, preserveBounds: true, preserveComponents: true },
+  // The Manni bust under hair and head accessory display pictures. It is a
+  // transparent cut-out on the same frame as the clothing, so it is kept whole.
+  'manni-bust': { img: 'manniBust', x: 0, y: 0, w: 1, h: 1, maxSide: 700, leavePixels: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
   // The paycheck is a cut-out already: real transparency right to the scalloped
   // edge, so nothing is keyed. It is kept whole and only scaled, and drawn onto
   // the payout canvas by drawWorkPaycheck, which writes the date, the name and
@@ -819,6 +872,32 @@ const ASSET_CROPS = {
   'hair-pony-red-full': { img: 'hairBasicPonyRedFull', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
   'hair-pony-red-side': { img: 'hairBasicPonyRedSide', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
   'hair-pony-red-none': { img: 'hairBasicPonyRedNone', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  // Hair Salon pieces: transparent full-frame art, kept whole so they land on
+  // the avatar and over the Manni head in the display.
+  'hair-beauty-pageant': { img: 'hairBeautyPageant', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipNeonScreenKey: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  'hair-ice-queen': { img: 'hairIceQueen', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipNeonScreenKey: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  'hair-ladybug': { img: 'hairLadybug', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipNeonScreenKey: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  'hair-ladybug-accessories': { img: 'hairLadybugAccessories', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipNeonScreenKey: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  // Formal Dress Shop pieces: front and back layers share the avatar frame;
+  // the water dress also has a separate shop thumbnail.
+  'cloth-emerald-dress': { img: 'dressEmerald', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipNeonScreenKey: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  'cloth-emerald-dress-back': { img: 'dressEmeraldBack', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipNeonScreenKey: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  'cloth-water-outfit-dress': { img: 'dressWaterOutfit', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipNeonScreenKey: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  'cloth-water-outfit-dress-back': { img: 'dressWaterOutfitBack', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipNeonScreenKey: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  'cloth-water-outfit-dress-thumbnail': { img: 'dressWaterOutfitThumb', x: 0, y: 0, w: 1, h: 1, maxSide: 512, skipNeonScreenKey: true, preserveBounds: true, preserveComponents: true },
+  'cloth-beauty-dress': { img: 'dressBeauty', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipNeonScreenKey: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  'cloth-ladybug-dress': { img: 'dressLadybug', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipNeonScreenKey: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  // Shoes and Accessories: shoes and head accessories are full-frame art too.
+  'cloth-beauty-heels': { img: 'shoesBeautyHeels', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipNeonScreenKey: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  'cloth-ladybug-shoes': { img: 'shoesLadybug', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipNeonScreenKey: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  'accessory-ice-crown': { img: 'accessoryIceCrown', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipNeonScreenKey: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  'accessory-ladybug-choker': { img: 'accessoryLadybugChoker', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipNeonScreenKey: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  'accessory-rose-silk-headband': { img: 'accessoryRoseSilkHeadband', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipNeonScreenKey: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  // Casual Clothes Shop tops and hoodies, on the same full avatar frame.
+  'cloth-frilly-tank': { img: 'casualFrillyTank', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipNeonScreenKey: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  'cloth-green-hoodie': { img: 'casualGreenHoodie', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipNeonScreenKey: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  'cloth-pink-hoodie': { img: 'casualPinkHoodie', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipNeonScreenKey: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  'cloth-striped-green-tee': { img: 'casualStripedGreenTee', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipNeonScreenKey: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
   'cloth-chef-outfit': { img: 'dressChef', x: 0, y: 0, w: 1, h: 1, maxSide: 700, enclosedKey: true, enclosedKeyTolerance: 120, preserveBounds: true, preserveComponents: true, avatarFrame: true },
   // Full-frame dress and top art on the same 738 x 1600 canvas as the avatar.
   // The screen key left a pale green rim on the outlines, so these also run a
@@ -973,10 +1052,9 @@ const ASSET_CROPS = {
   'card6-garden-hair': { img: 'card6GardenHair', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, removeStrongMagenta: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
   'card6-gardening-hair-no-hat': { img: 'card6GardeningHair', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, removeStrongMagenta: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
   'card6-gardening-hair-hat': { img: 'card6GardeningHairHat', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, removeStrongMagenta: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
-  'card6-garden-dress': { img: 'card6GardenDress', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, removeStrongMagenta: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  'card6-garden-dress': { img: 'card6GardenDress', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, removeStrongMagenta: true, trimToMainBounds: true, trimMinComponentRatio: 0.15, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
   'card6-gardening-gloves': { img: 'card6GardeningGlove', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, removeStrongMagenta: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
   'card6-gardening-gloves-thumbnail': { img: 'card6GardeningGloveThumb', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, removeStrongMagenta: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
-  'card6-pumpkin-gardener-dress': { img: 'card6PumpkinDress', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, removeStrongMagenta: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
   'card6-pumpkin-gardener-boots': { img: 'card6PumpkinBoots', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, removeStrongMagenta: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
   // Amethyst set pieces, full avatar frames with transparent backgrounds.
   'amethyst-hair': { img: 'amethystHair', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, trimToMainBounds: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
@@ -1005,7 +1083,6 @@ const ASSET_CROPS = {
   'cloth-chef-outfit-thumbnail': { img: 'clothChefOutfitThumb', x: 0, y: 0, w: 1, h: 1, maxSide: 512, skipNeonScreenKey: true, preserveBounds: true, preserveComponents: true },
   'card6-butterfly-dress-thumbnail': { img: 'card6ButterflyDressThumb', x: 0, y: 0, w: 1, h: 1, maxSide: 512, skipNeonScreenKey: true, preserveBounds: true, preserveComponents: true },
   'card4-pumpkin-gardener-dress-thumbnail': { img: 'card4PumpkinGardenerDressThumb', x: 0, y: 0, w: 1, h: 1, maxSide: 512, skipNeonScreenKey: true, preserveBounds: true, preserveComponents: true },
-  'card6-garden-dress-thumbnail': { img: 'card6GardenDressThumb', x: 0, y: 0, w: 1, h: 1, maxSide: 512, skipNeonScreenKey: true, preserveBounds: true, preserveComponents: true },
   'amethyst-dress-thumbnail': { img: 'amethystDressThumb', x: 0, y: 0, w: 1, h: 1, maxSide: 512, skipNeonScreenKey: true, preserveBounds: true, preserveComponents: true },
   // Froggy bag: the combined picture is for thumbnails; the front and back
   // parts are halves of the same avatar frame so they line up on the doll.
@@ -1077,6 +1154,31 @@ const ASSET_CROPS = {
   'angle-l2-stove-front': { img: 'l2StoveFront', x: 0, y: 0, w: 1, h: 1, maxSide: 500, skipBackgroundRemoval: true, preserveBounds: true, preserveComponents: true },
   'angle-l2-stove-back': { img: 'l2StoveBack', x: 0, y: 0, w: 1, h: 1, maxSide: 500, skipBackgroundRemoval: true, preserveBounds: true, preserveComponents: true },
   'angle-l2-patisserie-shelf': { img: 'l2PatisserieShelf', x: 0, y: 0, w: 1, h: 1, maxSide: 500, skipBackgroundRemoval: true, preserveBounds: true, preserveComponents: true },
+  // The blush bedroom set: each piece is a transparent cut-out of its own, with
+  // front and back views where it has them, and kept whole.
+  'blush-bedroom-bed-front': { img: 'blushBedroomBedFront', x: 0, y: 0, w: 1, h: 1, maxSide: 512, leavePixels: true, preserveBounds: true, preserveComponents: true },
+  'blush-bedroom-bed-back': { img: 'blushBedroomBedBack', x: 0, y: 0, w: 1, h: 1, maxSide: 512, leavePixels: true, preserveBounds: true, preserveComponents: true },
+  'blush-bedroom-nightstand-lamp-front': { img: 'blushBedroomNightstandLampFront', x: 0, y: 0, w: 1, h: 1, maxSide: 512, leavePixels: true, preserveBounds: true, preserveComponents: true },
+  'blush-bedroom-nightstand-lamp-back': { img: 'blushBedroomNightstandLampBack', x: 0, y: 0, w: 1, h: 1, maxSide: 512, leavePixels: true, preserveBounds: true, preserveComponents: true },
+  'blush-bedroom-vanity-table-front': { img: 'blushBedroomVanityTableFront', x: 0, y: 0, w: 1, h: 1, maxSide: 512, leavePixels: true, preserveBounds: true, preserveComponents: true },
+  'blush-bedroom-vanity-table-back': { img: 'blushBedroomVanityTableBack', x: 0, y: 0, w: 1, h: 1, maxSide: 512, leavePixels: true, preserveBounds: true, preserveComponents: true },
+  'blush-bedroom-vanity-stool-front': { img: 'blushBedroomVanityStoolFront', x: 0, y: 0, w: 1, h: 1, maxSide: 512, leavePixels: true, preserveBounds: true, preserveComponents: true },
+  'blush-bedroom-vanity-stool-back': { img: 'blushBedroomVanityStoolBack', x: 0, y: 0, w: 1, h: 1, maxSide: 512, leavePixels: true, preserveBounds: true, preserveComponents: true },
+  'blush-bedroom-chest-dresser-front': { img: 'blushBedroomChestDresserFront', x: 0, y: 0, w: 1, h: 1, maxSide: 512, leavePixels: true, preserveBounds: true, preserveComponents: true },
+  'blush-bedroom-chest-dresser-back': { img: 'blushBedroomChestDresserBack', x: 0, y: 0, w: 1, h: 1, maxSide: 512, leavePixels: true, preserveBounds: true, preserveComponents: true },
+  'blush-bedroom-wardrobe-armoire-front': { img: 'blushBedroomWardrobeArmoireFront', x: 0, y: 0, w: 1, h: 1, maxSide: 512, leavePixels: true, preserveBounds: true, preserveComponents: true },
+  'blush-bedroom-wardrobe-armoire-back': { img: 'blushBedroomWardrobeArmoireBack', x: 0, y: 0, w: 1, h: 1, maxSide: 512, leavePixels: true, preserveBounds: true, preserveComponents: true },
+  'blush-bedroom-plush-armchair-front': { img: 'blushBedroomPlushArmchairFront', x: 0, y: 0, w: 1, h: 1, maxSide: 512, leavePixels: true, preserveBounds: true, preserveComponents: true },
+  'blush-bedroom-plush-armchair-back': { img: 'blushBedroomPlushArmchairBack', x: 0, y: 0, w: 1, h: 1, maxSide: 512, leavePixels: true, preserveBounds: true, preserveComponents: true },
+  'blush-bedroom-arched-floor-mirror-front': { img: 'blushBedroomArchedFloorMirrorFront', x: 0, y: 0, w: 1, h: 1, maxSide: 512, leavePixels: true, preserveBounds: true, preserveComponents: true },
+  'blush-bedroom-arched-floor-mirror-back': { img: 'blushBedroomArchedFloorMirrorBack', x: 0, y: 0, w: 1, h: 1, maxSide: 512, leavePixels: true, preserveBounds: true, preserveComponents: true },
+  'blush-bedroom-tufted-bed-bench-front': { img: 'blushBedroomTuftedBedBenchFront', x: 0, y: 0, w: 1, h: 1, maxSide: 512, leavePixels: true, preserveBounds: true, preserveComponents: true },
+  'blush-bedroom-tufted-bed-bench-back': { img: 'blushBedroomTuftedBedBenchBack', x: 0, y: 0, w: 1, h: 1, maxSide: 512, leavePixels: true, preserveBounds: true, preserveComponents: true },
+  'blush-bedroom-potted-peony-front': { img: 'blushBedroomPottedPeonyFront', x: 0, y: 0, w: 1, h: 1, maxSide: 512, leavePixels: true, preserveBounds: true, preserveComponents: true },
+  'blush-bedroom-potted-peony-back': { img: 'blushBedroomPottedPeonyBack', x: 0, y: 0, w: 1, h: 1, maxSide: 512, leavePixels: true, preserveBounds: true, preserveComponents: true },
+  'blush-bedroom-wall-sconce': { img: 'blushBedroomWallSconce', x: 0, y: 0, w: 1, h: 1, maxSide: 512, leavePixels: true, preserveBounds: true, preserveComponents: true },
+  'blush-bedroom-framed-bow-art': { img: 'blushBedroomFramedBowArt', x: 0, y: 0, w: 1, h: 1, maxSide: 512, leavePixels: true, preserveBounds: true, preserveComponents: true },
+  'blush-bedroom-floating-book-shelf': { img: 'blushBedroomFloatingBookShelf', x: 0, y: 0, w: 1, h: 1, maxSide: 512, leavePixels: true, preserveBounds: true, preserveComponents: true },
   ...Object.fromEntries(PET_ANIMAL_CROP_REGIONS.map(([id, img, x, y, w, h]) => [id, { img, x, y, w, h, maxSide: 280, frameHeight: 260, alignBottom: true, preserveBounds: true, removeGreen: true, componentAnchor: { x: 0.5, y: 0.52 } }])), 
 };
 
@@ -2188,6 +2290,27 @@ function assetLoadPriority(key) {
   return 2;
 }
 
+// One sheet at a time arrives while the rest still load, so the sockets that
+// show the art are painted again once the burst is over rather than for every
+// sheet. Rebuilding the shop for each of hundreds of sheets allocated a fresh
+// set of canvases each time and helped exhaust the phone's canvas memory.
+let furnitureRepaintTimer = null;
+function scheduleFurnitureRepaint() {
+  if (furnitureRepaintTimer) return;
+  furnitureRepaintTimer = setTimeout(() => {
+    furnitureRepaintTimer = null;
+    if (typeof S === 'undefined' || !S) return;
+    if (typeof currentScreen !== 'string') return;
+    if (currentScreen === 'room' && typeof drawRoom === 'function') drawRoom();
+    if (currentScreen === 'shop' && typeof renderShop === 'function') renderShop();
+    if (currentScreen === 'decorate') {
+      if (typeof renderDecorPanel === 'function') renderDecorPanel();
+      if (typeof drawRoom === 'function') drawRoom();
+    }
+    if (currentScreen === 'townmap' && typeof repaintTownShelf === 'function') repaintTownShelf();
+  }, 150);
+}
+
 // Handles one finished sheet: cuts its crops and repaints the screens that use it.
 function cutAssetSheet(key, im) {
   {
@@ -2196,6 +2319,9 @@ function cutAssetSheet(key, im) {
       if (crop.img === key) ASSETS[sid] = processRegion(im, crop, alreadyTransparent);
     });
   }
+  // Sheets prefetched for a screen that is not open yet are kept cut and ready
+  // without repainting what is on screen.
+  if (typeof assetIsVisible === 'function' && !assetIsVisible(key)) return;
   // A reference mask arriving repaints the layered avatar wherever one is on
   // screen, so clothes and hair are cut on its own outline from the first frame.
   if (key === 'avatarHandArmMask' || key === 'avatarFaceMask') {
@@ -2210,6 +2336,8 @@ function cutAssetSheet(key, im) {
   }
   if ((key.startsWith('avatarSkin') || key.startsWith('avatarFace') || key.startsWith('avatarHand')) &&
       typeof drawProfileAvatar === 'function') drawProfileAvatar();
+  if ((key.startsWith('avatarSkin') || key.startsWith('avatarFace')) && typeof drawRoom === 'function' &&
+      (currentScreen === 'room' || currentScreen === 'decorate')) drawRoom();
   const collectionLook = typeof S !== 'undefined' && S ? (S.look || {}) : {};
   const collectionCardItemIds = typeof COLLECTION_CARDS !== 'undefined'
     ? COLLECTION_CARDS.flatMap((card) => {
@@ -2223,7 +2351,7 @@ function cutAssetSheet(key, im) {
     collectionItemIds.some((id) => [id, id + '-front', id + '-back'].some((cropId) =>
       ASSET_CROPS[cropId] && ASSET_CROPS[cropId].img === key));
   if (currentScreen === 'collection' && collectionUsesAsset && typeof renderCollectionScreen === 'function') renderCollectionScreen();
-  if ((key === 'cardFrame' || key === 'cardFrameIncomplete') && currentScreen === 'collection' &&
+  if ((key === 'cardFrameGold' || key === 'cardFrameSilver') && currentScreen === 'collection' &&
       typeof renderCollectionScreen === 'function') renderCollectionScreen();
   // A portrait frame arriving repaints the header portrait, and the Style tab's
   // frame tiles if it is open.
@@ -2232,15 +2360,26 @@ function cutAssetSheet(key, im) {
     if (currentScreen === 'collection' && typeof renderCollectionScreen === 'function') renderCollectionScreen();
   }
   if (key === 'paycheck' && typeof drawWorkPaycheck === 'function') drawWorkPaycheck();
+  if (key === 'manni-bust') {
+    if (typeof drawProfileAvatar === 'function') drawProfileAvatar();
+    if (currentScreen === 'shop' && typeof renderShop === 'function') renderShop();
+    if (currentScreen === 'dressup' && typeof renderDressItems === 'function') renderDressItems();
+  }
+  if (key === 'roomOutline' && typeof drawRoom === 'function' &&
+      (currentScreen === 'room' || currentScreen === 'decorate')) drawRoom();
   if ((key === 'moodFrame' || key.startsWith('moodFace')) && typeof drawMoodPortrait === 'function') drawMoodPortrait();
   if ((key === 'hobby' || key.startsWith('careerHobby') || key === 'multiFurniture' ||
-      key.startsWith('floor_') || key.startsWith('pet') || key.startsWith('furniture') || key.startsWith('angle-l') || key.startsWith('wall') || key === 'sewingMachines') && typeof S !== 'undefined' && S) {
-    if (currentScreen === 'shop' && typeof renderShop === 'function') renderShop();
-    if (currentScreen === 'decorate' && typeof renderDecorPanel === 'function') renderDecorPanel();
+      key.startsWith('floor_') || key.startsWith('pet') || key.startsWith('furniture') ||
+      key.startsWith('furnitureTheme') || key.startsWith('angle-l') || key.startsWith('wall') ||
+      key.startsWith('l2') || key.startsWith('blush') || key.startsWith('cabin') ||
+      key.startsWith('arcade') || key.startsWith('multi') || key.startsWith('rare') ||
+      key === 'sewingMachines') && typeof S !== 'undefined' && S) {
+    scheduleFurnitureRepaint();
   }
-  if ((['dressChef', 'dressCream', 'dressRuffle', 'topWhiteLace'].includes(key) || key.startsWith('cloth') || key.startsWith('avatarHand') || key.startsWith('level2') || key.startsWith('level3') || key.startsWith('hair') || key.startsWith('rare') || key.startsWith('amethyst') || key.startsWith('card1Mushroom') ||
+  if ((['dressChef', 'dressCream', 'dressRuffle', 'topWhiteLace'].includes(key) || key.startsWith('cloth') || key.startsWith('avatarHand') || key.startsWith('level2') || key.startsWith('level3') || key.startsWith('hair') || key.startsWith('rare') || key.startsWith('amethyst') || key.startsWith('popstar') || key.startsWith('top') || key.startsWith('card1Mushroom') ||
       key.startsWith('card2Froggy') || key.startsWith('card6Butterfly') || key.startsWith('card3Bee') ||
-      key.startsWith('card4PumpkinGardener') || key.startsWith('card5Scarecrow') || key.startsWith('card6')) &&
+      key.startsWith('card4PumpkinGardener') || key.startsWith('card5Scarecrow') || key.startsWith('card6') ||
+      key.startsWith('dress') || key.startsWith('shoes') || key.startsWith('accessory') || key.startsWith('casual')) &&
       typeof S !== 'undefined' && S) {
     if (typeof drawProfileAvatar === 'function') drawProfileAvatar();
     if (currentScreen === 'shop' && typeof renderShop === 'function') renderShop();
@@ -2250,47 +2389,142 @@ function cutAssetSheet(key, im) {
   if ((key === 'cleaningRoomIcons' || key === 'cleaningUtilityIcons') && window.cleaningTasks) {
     window.cleaningTasks.refreshIcons();
   }
+  if (currentScreen === 'tasks' && key.startsWith('pet') && window.petTasks && typeof window.petTasks.refresh === 'function') {
+    window.petTasks.refresh();
+  }
   // The shop inside the street draws from these same sheets, so the boxes on its
   // shelf, and the card over them, are painted again as the art arrives.
-  if (currentScreen === 'townmap' && typeof repaintTownShelf === 'function') repaintTownShelf();
+  if (currentScreen === 'townmap' && typeof repaintTownShelf === 'function') scheduleFurnitureRepaint();
+}
+
+// Assets are cut on demand: the screen that is open asks for what it shows, and
+// the rest wait in a low queue that starts only after the opening screen is
+// ready. A tab that needs a sheet still waiting in that queue moves it to the
+// front, so moving between tabs waits for a sheet rather than for the whole set.
+const ASSET_LOAD_STATE = new Map();
+const ASSET_HIGH_QUEUE = [];
+const ASSET_LOW_QUEUE = [];
+const ASSET_VISIBLE_KEYS = new Set();
+let assetLoadingCount = 0;
+let assetSettled = false;
+let assetPrefetchStarted = false;
+let assetPrefetchTimer = null;
+
+function requestAssets(keys, urgent) {
+  if (!Array.isArray(keys) || !keys.length) return;
+  let queued = false;
+  keys.forEach((key) => {
+    if (!key || !Object.prototype.hasOwnProperty.call(ASSET_FILES, key)) return;
+    if (ROOM_SURFACE_IMAGE_KEYS.has(key)) return;
+    if (urgent) ASSET_VISIBLE_KEYS.add(key);
+    const state = ASSET_LOAD_STATE.get(key);
+    if (state === 'loaded' || state === 'loading' || state === 'failed') return;
+    if (state === 'queued') {
+      if (urgent && ASSET_LOW_QUEUE.includes(key) && !ASSET_HIGH_QUEUE.includes(key)) {
+        ASSET_HIGH_QUEUE.push(key);
+      }
+      return;
+    }
+    ASSET_LOAD_STATE.set(key, 'queued');
+    (urgent ? ASSET_HIGH_QUEUE : ASSET_LOW_QUEUE).push(key);
+    queued = true;
+  });
+  if (queued || urgent) pumpAssets();
+  maybeSettleAssets();
+}
+
+function assetIsVisible(key) {
+  return ASSET_VISIBLE_KEYS.has(key);
+}
+
+function replaceVisibleAssetKeys(keys) {
+  ASSET_VISIBLE_KEYS.clear();
+  if (!Array.isArray(keys)) return;
+  keys.forEach((key) => {
+    if (typeof key === 'string') ASSET_VISIBLE_KEYS.add(key);
+  });
+}
+
+function maybeSettleAssets() {
+  if (assetSettled || !assetPrefetchStarted || assetLoadingCount > 0) return;
+  const keys = Object.keys(ASSET_FILES);
+  for (let index = 0; index < keys.length; index++) {
+    const key = keys[index];
+    if (ROOM_SURFACE_IMAGE_KEYS.has(key)) continue;
+    const state = ASSET_LOAD_STATE.get(key);
+    if (state !== 'loaded' && state !== 'failed') return;
+  }
+  assetSettled = true;
+  document.dispatchEvent(new Event('assets-settled'));
+}
+
+function pumpAssets() {
+  while (assetLoadingCount < ASSET_LOAD_CONCURRENCY) {
+    let key = null;
+    while (ASSET_HIGH_QUEUE.length) {
+      const candidate = ASSET_HIGH_QUEUE.shift();
+      if (ASSET_LOAD_STATE.get(candidate) === 'queued') { key = candidate; break; }
+    }
+    if (!key && assetPrefetchStarted) {
+      while (ASSET_LOW_QUEUE.length) {
+        const candidate = ASSET_LOW_QUEUE.shift();
+        if (ASSET_LOAD_STATE.get(candidate) === 'queued') { key = candidate; break; }
+      }
+    }
+    if (!key) break;
+    ASSET_LOAD_STATE.set(key, 'loading');
+    assetLoadingCount += 1;
+    const im = new Image();
+    // Let the browser decode off the main thread where it can.
+    im.decoding = 'async';
+    let finished = false;
+    const release = () => {
+      if (finished) return;
+      finished = true;
+      assetLoadingCount -= 1;
+      maybeSettleAssets();
+      // Decode the next sheet on a later frame so the page can paint first.
+      setTimeout(pumpAssets, 0);
+    };
+    im.onload = () => {
+      try {
+        ASSET_LOAD_STATE.set(key, 'loaded');
+        cutAssetSheet(key, im);
+      } catch (error) {
+        ASSET_LOAD_STATE.set(key, 'failed');
+      } finally {
+        release();
+      }
+    };
+    im.onerror = () => {
+      ASSET_LOAD_STATE.set(key, 'failed');
+      release();
+    };
+    im.src = ASSET_FILES[key];
+  }
+  maybeSettleAssets();
+}
+
+function startIdleAssetPrefetch() {
+  if (assetPrefetchStarted || assetPrefetchTimer) return;
+  assetPrefetchTimer = setTimeout(() => {
+    assetPrefetchTimer = null;
+    assetPrefetchStarted = true;
+    Object.keys(ASSET_FILES).forEach((key) => {
+      if (ROOM_SURFACE_IMAGE_KEYS.has(key)) return;
+      if (ASSET_LOAD_STATE.has(key)) return;
+      ASSET_LOAD_STATE.set(key, 'queued');
+      ASSET_LOW_QUEUE.push(key);
+    });
+    pumpAssets();
+  }, 450);
 }
 
 function loadAssets() {
-  // What the opening screen needs first, then the rest in their listed order.
-  // Wall and floor art is left out: it is cut when a room asks for it.
-  const pending = Object.entries(ASSET_FILES)
-    .filter(([key]) => !ROOM_SURFACE_IMAGE_KEYS.has(key))
-    .map((entry, index) => ({ entry, index, priority: assetLoadPriority(entry[0]) }))
-    .sort((left, right) => left.priority - right.priority || left.index - right.index)
-    .map((item) => item.entry);
-  let nextIndex = 0;
-  let loading = 0;
-
-  const startNext = () => {
-    while (loading < ASSET_LOAD_CONCURRENCY && nextIndex < pending.length) {
-      const [key, url] = pending[nextIndex++];
-      loading += 1;
-      const im = new Image();
-      // Let the browser decode off the main thread where it can.
-      im.decoding = 'async';
-      const release = () => {
-        loading -= 1;
-        // decode the next sheet on a later frame so the page can paint first
-        setTimeout(startNext, 0);
-      };
-      im.onload = () => {
-        try {
-          cutAssetSheet(key, im);
-        } finally {
-          release();
-        }
-      };
-      im.onerror = release;
-      im.src = url;
-    }
-  };
-
-  startNext();
+  // The opening screen's outline arrives straight away; the active screen asks
+  // for its own pieces as it opens (see ensureScreenAssets in game.js).
+  requestAssets(Object.keys(ASSET_FILES).filter((key) => assetLoadPriority(key) === 0), true);
+  startIdleAssetPrefetch();
 }
 
 /* ---------------- the level five furniture ----------------

@@ -160,7 +160,6 @@
 #console-screen .shop-card,
 #console-screen .profile-panel,
 #console-screen .shop-art,
-#console-screen .dressup-avatar-frame,
 #console-screen .profile-avatar-frame,
 #console-screen #popup,
 #console-screen input,
@@ -182,4 +181,36 @@
 #console-header-slot canvas,
 #console-screen canvas {
   -ms-interpolation-mode: nearest-neighbor;
+}
+
+
+
+/* Image-only hit targets and thumbnail tiles paint only their artwork: no
+   keycap box, outline or drop shadow sits over or behind them. The town map's
+   shop hotspots, the shop shelves, the flower pot, the diary arrows, the
+   dress-up and decorate rows and the collection tiles all share one bare box. */
+#console-screen #townmapscreen button,
+#console-screen button.star-jar-stage,
+#console-screen .diary-dial-arrow,
+#console .dressup-picker .dress-item,
+#console-screen .dress-item,
+#console #topbar.decor-picker-mode .decor-picker-tile,
+#console-screen .decor-picker-tile,
+#console #topbar.decor-picker-mode .decor-surface-choice,
+#console-screen .decor-surface-choice,
+#console-screen .charm-card,
+#console-screen .collection-frame-choice,
+#console-screen .collection-wallpaper,
+#console-screen .skin-tone-choice {
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+#console-screen #townmapscreen button:active,
+#console-screen button.star-jar-stage:active,
+#console-screen .diary-dial-arrow:active {
+  transform: none !important;
+  box-shadow: none !important;
 }

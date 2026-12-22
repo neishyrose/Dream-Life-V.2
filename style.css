@@ -425,7 +425,6 @@ button.primary {
 }
 .decor-picker-tile canvas { display: block; width: 46px; height: 46px; image-rendering: pixelated; border-radius: 6px; background: #f7edf8; }
 .decor-picker-tile.selected { border-color: var(--pink); background: var(--pink-soft); }
-.decor-picker-price { color: var(--ink-soft); font-size: 8px; line-height: 1.1; white-space: nowrap; }
 .decor-picker-empty { flex: 1 0 100%; padding: 10px 6px; color: var(--ink-soft); font-size: 10px; text-align: center; }
 .decorate-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .decorate-heading strong { display: block; color: #d879a8; font-size: 12px; }
@@ -613,7 +612,9 @@ button.primary {
 .clothing-subcat.on { border-color: var(--pink); background: var(--pink-soft); color: var(--ink); }
 .shop-status { margin: 4px 0 10px; color: var(--ink-soft); font-size: 11px; font-weight: 800; }
 #shopgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.shop-card { min-width: 0; overflow: hidden; border: 2px solid #eadcf2; border-radius: 15px; background: rgba(255, 255, 255, 0.88); }
+.shop-card { min-width: 0; overflow: hidden; border: 2px solid #eadcf2; border-radius: 15px; background: rgba(255, 255, 255, 0.88); cursor: pointer; }
+.shop-card:focus-visible { outline: 2px solid #c58fbf; outline-offset: 2px; }
+.shop-card.inactive { cursor: default; }
 .shop-art { display: block; width: 100%; height: auto; image-rendering: pixelated; background: linear-gradient(135deg, #fce8f0, #eee6f8); }
 .shop-art.furniture { background: linear-gradient(135deg, #f9e1e9, #fff3dc); }
 .shop-art.hobby { background: linear-gradient(135deg, #e3f6ec, #eee6f8); }
@@ -642,7 +643,7 @@ button.primary {
 .shop-title-row .shop-title { flex: 1; min-width: 0; }
 .shop-title-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 4px; }
 .shop-title { margin: 0; color: var(--ink); font-size: 13px; line-height: 1.25; font-weight: 800; overflow-wrap: anywhere; }
-.shop-heart { flex: none; padding: 3px 6px; border: 1px solid #f0c7d9; border-radius: 9px; color: #d879a8; background: #fff3f7; font-size: 14px; line-height: 1; }
+.shop-heart { position: absolute; top: 4px; right: 4px; z-index: 2; flex: none; padding: 3px 6px; border: 1px solid #f0c7d9; border-radius: 9px; color: #d879a8; background: #fff3f7; font-size: 14px; line-height: 1; }
 .shop-desc {
   display: block;
   margin: 4px 0 0;
@@ -953,12 +954,40 @@ button.star-jar-stage .star-jar-flower.is-lifting {
 .streak-card.claimed { border-color: #b8dfc9; background: #eff8f2; }
 
 /* ---------- dress-up screen ---------- */
+/* The dress-up border sits on the light purple box that shows the avatar, not
+   around the whole console. */
+.dressup-border {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.dressup-border[hidden] { display: none !important; }
 #dressupscreen {
+  position: relative;
   flex: 1;
   min-height: 0;
   overflow-y: auto;
   padding: 8px 10px calc(14px + env(safe-area-inset-bottom));
 }
+/* The background now fills the avatar's frame itself, behind the figure, and
+   the frame's own default is a neutral blush pink instead of green. */
+.dressup-avatar-frame > #dressup-outfit-background {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+#dressupscreen > .onboarding-save-avatar { position: relative; z-index: 2; }
 .dressup-top { display: flex; align-items: center; justify-content: space-between; gap: 7px; margin-bottom: 6px; }
 .dressup-top button { flex: none; padding: 7px 8px; font-size: 11px; }
 .dressup-top .primary { width: auto; margin-top: 0; }
@@ -973,6 +1002,7 @@ button.star-jar-stage .star-jar-flower.is-lifting {
 .dress-layer-button:disabled { opacity: .45; }
 .dressup-avatar-frame {
   position: relative;
+  z-index: 1;
   width: min(100%, 320px);
   aspect-ratio: 2 / 3;
   height: auto;
@@ -980,9 +1010,7 @@ button.star-jar-stage .star-jar-flower.is-lifting {
   place-items: center;
   overflow: hidden;
   margin: 0 auto 8px;
-  border: 2px solid #f0d8e8;
-  border-radius: 18px;
-  background: linear-gradient(150deg, #fceaf2, #eee7f8);
+  background-color: #F4DDE3;
 }
 .profile-avatar-frame.has-avatar-background,
 .dressup-avatar-frame.has-avatar-background {
@@ -1041,8 +1069,7 @@ button.star-jar-stage .star-jar-flower.is-lifting {
   padding: 7px;
   scroll-snap-align: start;
 }
-.dress-item-image { width: 88px; height: 104px; image-rendering: pixelated; border-radius: 8px; background: #f7edf8; }
-.dress-item-status { color: var(--ink-soft); font-size: 9px; }
+.dress-item-image { width: 88px; height: 104px; object-fit: contain; image-rendering: pixelated; border-radius: 8px; background: #f7edf8; }
 .dress-item.locked { opacity: 0.72; }
 .dress-empty { flex: 1 0 100%; padding: 16px; text-align: center; }
 
@@ -1172,7 +1199,7 @@ button.star-jar-stage .star-jar-flower.is-lifting {
 }
 /* Each mug's drawing sits a little off the middle of its square sheet, so it is
    nudged back by that much and the mug itself sits dead centre of the tile. */
-.energy-slot-icon-low { transform: translateY(-10px); }
+.energy-slot-icon-low { transform: translateY(0); }
 .energy-slot-icon-medium { transform: translateY(-1px); }
 .energy-slot-icon-high { transform: translateY(1px); }
 .today-plan-tag {
@@ -1336,7 +1363,7 @@ button:hover:not(:disabled) { filter: none !important; }
 
 .authcard, #topbar, .workcard, .inline-form,
 .task-card, .task-empty, .shop-card, .profile-panel,
-.dressup-avatar-frame, #needs, #popup {
+#needs, #popup {
   border-color: #a99ab4;
   background-color: #fffdfd;
   box-shadow: 3px 3px 0 #c7b7d0 !important;
@@ -1348,7 +1375,7 @@ button:hover:not(:disabled) { filter: none !important; }
   background-color: #eaa9c5 !important;
 }
 .shop-art { background-color: #eee6f8 !important; }
-.profile-avatar-frame, .dressup-avatar-frame { background-color: #eee6f8 !important; }
+.profile-avatar-frame { background-color: #eee6f8 !important; }
 
 
 
@@ -1454,7 +1481,7 @@ button:focus-visible { outline-color: var(--deep-ocean); }
   background-color: var(--soft-ice) !important;
   box-shadow: 3px 3px 0 var(--deep-ocean) !important;
 }
-.inline-form, .dressup-avatar-frame, .profile-avatar-frame {
+.inline-form, .profile-avatar-frame {
   border-color: var(--muted-amethyst) !important;
   background-color: var(--lavender-mist) !important;
 }
@@ -1532,8 +1559,8 @@ button:focus-visible { outline-color: var(--deep-ocean); }
 .decor-surface-title, .storage-heading strong { color: var(--deep-plum) !important; }
 .decor-surface-thumb, .storage-thumb, .dress-item-image { background-color: var(--warm-parchment) !important; }
 .decor-current, .decor-choice, .storage-choice { border-color: var(--muted-amethyst); }
-.profile-avatar-frame, .dressup-avatar-frame { border-color: var(--dusty-rose) !important; }
-.profile-avatar-frame, .dressup-avatar-frame { background-color: var(--lavender-mist) !important; }
+.profile-avatar-frame { border-color: var(--dusty-rose) !important; }
+.profile-avatar-frame { background-color: var(--lavender-mist) !important; }
 
 #popupback { background-color: rgba(28, 45, 58, 0.34) !important; }
 .pact { border-color: var(--dusty-rose) !important; background-color: var(--light-pastel) !important; color: var(--midnight-rose); }
@@ -1775,7 +1802,6 @@ button:focus-visible { outline-color: var(--deep-ocean); }
   height: 60px;
   border: 2px solid var(--shadow-indigo);
 }
-.skin-tone-label { font-size: 10px; font-weight: 800; }
 
 
 
@@ -2796,7 +2822,7 @@ h1, h2, h3, h4, h5, h6,
 .collection-tab { flex: 1; padding: 8px 10px; border: 2px solid #e5d6f0; border-radius: 10px; background: rgba(255, 255, 255, .82); color: #806b99; font-size: 10px; font-weight: 800; }
 .collection-tab.on { border-color: #d879a8; background: #ffeef5; color: #b56488; }
 #charms-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
-/* The Flowers tab shares the charm card's shape: a bloom, its name, its state. */
+/* The Flowers tab shares the charm card's shape: one bloom per tile. */
 #flowers-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
 .flower-card { cursor: default; }
 .flower-card .charm-thumb { max-width: 120px; }
@@ -2804,12 +2830,14 @@ h1, h2, h3, h4, h5, h6,
 .charm-card.worn { border-color: #d879a8; background: #ffeef5; }
 .charm-card.locked { opacity: .74; }
 .charm-thumb { width: 100%; max-width: 132px; height: auto; }
-.charm-card strong { font-size: 11px; text-align: center; }
-.charm-card small { color: var(--ink-soft); font-size: 9px; text-align: center; }
 #collection-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
-.collection-card { position: relative; min-width: 0; overflow: hidden; border: 0; border-radius: 13px; background: rgba(255, 255, 255, .88); cursor: pointer; }
-.collection-card.complete { background: #f1f8f1; }
-.collection-card.locked { background: rgba(247, 245, 249, .92); }
+.collection-card { position: relative; min-width: 0; overflow: hidden; border: 0; border-radius: 0; background: transparent; cursor: pointer; }
+/* The card's own backing stays inside the painted frame, so no white edge
+   peeks past it. */
+.collection-card::before { content: ''; position: absolute; inset: 4%; z-index: 0; border-radius: 10px; background: rgba(255, 255, 255, .88); }
+.collection-card.complete::before { background: #f1f8f1; }
+.collection-card.locked::before { background: rgba(247, 245, 249, .92); }
+.collection-card > * { position: relative; z-index: 1; }
 .collection-card-frame { position: absolute; inset: 0; display: block; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
 .collection-card-header { display: flex; align-items: baseline; justify-content: center; gap: 8px; padding: 14px 18px 3px; color: var(--deep-plum); }
 .collection-card-header strong { font: 8px/1.35 'Pixelbasel', sans-serif; }
@@ -2824,8 +2852,9 @@ h1, h2, h3, h4, h5, h6,
 .cardprize-card h2 { margin: 0; color: var(--soft-berry); font-size: 14px; }
 .cardprize-card p { margin: 0; color: var(--ink-soft); font-size: 9px; line-height: 1.4; }
 .cardprize-stage { width: 100%; height: auto; image-rendering: crisp-edges; image-rendering: pixelated; }
-.cardviewer-card { position: relative; display: grid; gap: 8px; width: min(100%, 320px); max-height: calc(100% - 24px); overflow-y: auto; padding: 16px; border: 0; background: var(--warm-parchment); color: var(--shadow-indigo); text-align: center; box-shadow: 5px 5px 0 var(--shadow-indigo); }
-.cardviewer-close { position: absolute; top: 6px; right: 8px; width: 26px; height: 26px; padding: 0; border: 2px solid var(--dusty-rose); border-radius: 8px; background: var(--light-pastel); color: var(--midnight-rose); font: 800 14px/1 'Pixelbasel', sans-serif; cursor: pointer; }
+.cardviewer-card { position: relative; display: grid; gap: 8px; width: min(100%, 320px); max-height: calc(100% - 24px); overflow: hidden auto; padding: 16px; border: 0; background: transparent; color: var(--shadow-indigo); text-align: center; box-shadow: none; }
+.cardviewer-card::before { content: ''; position: absolute; inset: 4%; z-index: 0; border-radius: 12px; background: var(--warm-parchment); }
+.cardviewer-card > :not(.cardviewer-frame) { position: relative; z-index: 1; }
 .cardviewer-card h2 { margin: 0; color: var(--soft-berry); font-size: 14px; }
 .cardviewer-status { margin: 0; color: var(--ink-soft); font-size: 9px; line-height: 1.4; }
 .cardviewer-art { position: relative; display: grid; place-items: center; padding: 4px; border-radius: 10px; background: linear-gradient(150deg, #fceaf2, #eee7f8); }
@@ -2949,21 +2978,10 @@ body.theme-on .task-controls {
   background-size: cover;
   box-shadow: inset 0 0 0 1px rgba(40, 24, 48, 0.25);
 }
-.settings-shell-name {
-  max-width: 100%;
-  color: var(--deep-plum);
-  font-size: 8px;
-  font-weight: 800;
-  line-height: 1.15;
-  text-align: center;
-}
 #settings-panel .settings-shell-choice[aria-checked="true"] {
   border-color: var(--soft-berry) !important;
   background: var(--light-pastel) !important;
   box-shadow: inset 0 0 0 2px var(--soft-berry) !important;
-}
-#settings-panel .settings-shell-choice[aria-checked="true"] .settings-shell-name {
-  color: var(--midnight-rose);
 }
 
 /* Style collection and the wallpaper reveal. Colours are the 24-colour palette. */
@@ -3067,17 +3085,10 @@ body.theme-on .task-controls {
   image-rendering: auto;
   align-self: start;
 }
-.collection-style .settings-shell-name {
-  color: var(--deep-plum);
-  font-size: 7px;
-}
 .collection-style .settings-shell-choice[aria-checked="true"] {
   border-color: var(--soft-berry);
   background: var(--light-pastel);
   box-shadow: inset 0 0 0 2px #9F6274 !important;
-}
-.collection-style .settings-shell-choice[aria-checked="true"] .settings-shell-name {
-  color: var(--midnight-rose);
 }
 
 .collection-wallpaper-grid {
@@ -3128,17 +3139,6 @@ body.theme-on .task-controls {
   height: 100%;
   object-fit: contain;
   image-rendering: pixelated;
-}
-.collection-wallpaper strong {
-  max-width: 100%;
-  color: var(--shadow-indigo);
-  font-size: 9px;
-  line-height: 1.2;
-}
-.collection-wallpaper small {
-  color: var(--deep-plum);
-  font-size: 7px;
-  line-height: 1.2;
 }
 .collection-style-note {
   margin: 4px 0 0;
@@ -3603,33 +3603,47 @@ body.tutorial-locked #screen-nav .console-key:disabled .console-key-label { colo
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
 }
-/* The room inside is a little smaller than the screen, so it sits centred over
-   the street with the shelf and the two panels the painting draws. */
+/* The shop interior fills the whole bottom screen edge to edge. Every other
+   piece of its UI is a fraction of this one box, so the shopkeepers, cat, shelf
+   boxes, detail card and their buttons all resize with it. */
 #townmap-room {
   position: absolute;
-  left: 7%;
-  top: 50%;
-  width: 86%;
-  transform: translateY(-50%);
-  aspect-ratio: 738 / 1100;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   container-type: size;
-  filter: drop-shadow(0 10px 18px rgba(60, 34, 52, 0.34));
 }
 #townmap-room.hidden { display: none; }
-#townmap-room-art { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-/* The shopkeeper is a bust, and her picture is cut by the counter: the box's
-   bottom edge sits on the counter's top line a hair low, so the flat bottom of
-   the drawing (transparent below her chest) puts her body on the counter's edge.
-   Picking her picture is what moves her along the counter, so `left` slides. */
+#townmap-room-art {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+/* A second copy of the interior, clipped to the counter and everything below it.
+   It covers the shopkeepers' lower bodies behind the counter, so they stand
+   behind it and only a frame whose hands dip past the lip is drawn over it. */
+#townmap-room-front {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  clip-path: inset(var(--counter-top, 33.5%) 0 0 0);
+  pointer-events: none;
+}
+/* The shopkeeper is a bust cut by the counter: her picture is aligned by the
+   line under its last opaque row, which meets the counter's top edge. Her box is
+   placed in game.js from that line; this keeps only the moving part. */
 #townmap-cashier {
   position: absolute;
-  left: 45%;
-  bottom: 68%;
-  width: 29%;
-  aspect-ratio: 1;
+  z-index: 1;
   pointer-events: none;
   transition: left 620ms linear;
 }
+#townmap-cashier.in-front { z-index: 3; }
 #townmap-cashier.hidden { display: none; }
 #townmap-cashier-art {
   display: block;
@@ -3641,19 +3655,16 @@ body.tutorial-locked #screen-nav .console-key:disabled .console-key-label { colo
 }
 /* Her walk home is her own walking picture, turned round. */
 #townmap-cashier-art.mirrored { transform: scaleX(-1); }
-/* The furniture shop's second worker stands at the counter beside her. His
-   pictures are cut at the line 496, so the box's bottom edge sits a hair under
-   the counter's own top line and the counter in the painting covers everything
-   below his elbows. He walks the counter by sliding, like she does. */
+/* The furniture shop's worker stands at the counter beside her. His reading
+   frames dip to the counter's edge, so those frames are the ones drawn in front
+   of the counter; the rest keep behind it. */
 #townmap-worker {
   position: absolute;
-  left: 22%;
-  bottom: 67.6%;
-  width: 29%;
-  aspect-ratio: 1;
+  z-index: 1;
   -webkit-tap-highlight-color: transparent;
   transition: left 600ms linear;
 }
+#townmap-worker.in-front { z-index: 3; }
 #townmap-worker.hidden { display: none; }
 #townmap-worker-art {
   display: block;
@@ -3664,15 +3675,12 @@ body.tutorial-locked #screen-nav .console-key:disabled .console-key-label { colo
   -webkit-user-select: none;
   pointer-events: none;
 }
-/* The pet shop's cat sleeps on the counter above the till. Its pictures are cut
-   at the paws, so the box's bottom edge sits on the counter's own top line, and
-   the cat lies along the counter clear of the till at its right. */
+/* The pet shop's cat sleeps on the middle of the top countertop surface, above
+   the front copy of the room. Its pictures are cut at the paws, so the box is
+   placed in game.js by its bottom-centre anchor. */
 #townmap-cat {
   position: absolute;
-  left: 30%;
-  bottom: 78.6%;
-  width: 22%;
-  aspect-ratio: 372 / 292;
+  z-index: 3;
   -webkit-tap-highlight-color: transparent;
 }
 #townmap-cat.hidden { display: none; }
@@ -3687,7 +3695,7 @@ body.tutorial-locked #screen-nav .console-key:disabled .console-key-label { colo
 }
 /* The twelve boxes are painted into every interior, so each piece takes its own
    place on the room and the box's own picture shows through behind it. */
-#townmap-shelf { position: absolute; inset: 0; }
+#townmap-shelf { position: absolute; inset: 0; z-index: 4; }
 .townmap-item {
   position: absolute;
   padding: 0;
@@ -3706,6 +3714,7 @@ body.tutorial-locked #screen-nav .console-key:disabled .console-key-label { colo
   position: absolute;
   left: 4%;
   top: 50%;
+  z-index: 5;
   width: 92%;
   transform: translateY(-50%);
   aspect-ratio: 676 / 490;

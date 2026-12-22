@@ -16,9 +16,10 @@ html, body {
   background: #000 !important;
 }
 
-/* Hearts stay inside the screens. The shell and the letterbox sit on black. */
-body:has(#app:not(.hidden)) #theme-layer {
-  visibility: hidden !important;
+/* The moving theme pattern runs behind the screens, while the shell and the
+   letterbox sit on black. */
+body.theme-on #app {
+  background: transparent;
 }
 
 #app {
@@ -510,8 +511,7 @@ body.theme-on #console-jar-tray {
   padding: calc(1.5 * var(--s) * 1px);
   scroll-snap-align: start;
 }
-/* The artwork fills the square; the "wearing / owned" label sits over it so it
-   does not steal any of the thumbnail's height. */
+/* The artwork fills the square. */
 #console .dressup-picker .dress-item-image {
   width: 100%;
   height: 100%;
@@ -519,18 +519,6 @@ body.theme-on #console-jar-tray {
   aspect-ratio: 1;
   object-fit: contain;
   border-radius: calc(2 * var(--s) * 1px);
-}
-#console .dressup-picker .dress-item-status {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  padding: 1px 0;
-  background: rgba(255, 255, 255, 0.78);
-  border-radius: 0 0 calc(2 * var(--s) * 1px) calc(2 * var(--s) * 1px);
-  font-size: calc(2.6 * var(--s) * 1px);
-  line-height: 1.1;
-  text-align: center;
 }
 #console .dressup-picker .dress-item { position: relative; }
 #console .dressup-picker .dress-empty {
@@ -639,19 +627,6 @@ body.theme-on #console-jar-tray {
   object-fit: contain;
   border-radius: calc(2 * var(--s) * 1px);
 }
-/* The price label lies over the picture, so it takes none of the thumbnail's height. */
-#console #topbar.decor-picker-mode .decor-picker-price {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  padding: 1px 0;
-  background: rgba(255, 255, 255, 0.78);
-  border-radius: 0 0 calc(2 * var(--s) * 1px) calc(2 * var(--s) * 1px);
-  font-size: calc(2.4 * var(--s) * 1px);
-  line-height: 1.1;
-  text-align: center;
-}
 #console #topbar.decor-picker-mode .decor-picker-empty {
   flex: 0 0 100%;
   align-self: center;
@@ -692,20 +667,6 @@ body.theme-on #console-jar-tray {
   aspect-ratio: 1;
   object-fit: cover;
   border-radius: calc(2 * var(--s) * 1px);
-}
-/* The price or "Applied" label lies over the swatch, as it does on furniture, so
-   it takes none of the picture's height. */
-#console #topbar.decor-picker-mode .decor-surface-choice > span {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  padding: 1px 0;
-  background: rgba(255, 255, 255, 0.78);
-  border-radius: 0 0 calc(2 * var(--s) * 1px) calc(2 * var(--s) * 1px);
-  font-size: calc(2.4 * var(--s) * 1px);
-  line-height: 1.1;
-  text-align: center;
 }
 
 /* The main screen: the avatar in a box that hugs her 2:3 artwork. Reset and Save
@@ -1485,5 +1446,10 @@ body.needs-portrait #toasts {
 #console #collectionscreen.is-style #collection-style {
   flex: 1 1 auto;
   min-height: 0;
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  padding-bottom: 14px;
 }

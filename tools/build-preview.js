@@ -41,8 +41,9 @@ const SCALE = [
   ['assets/Room Icons.png', 700],
   ['assets/Icons 2.png', 700],
   ['assets/Pets icons.png', 700],
-  ['assets/Card Frame.png', 700],
-  ['assets/Card Frame Incomplete.png', 700],
+  ['assets/Borders/Gold Card Frame.png', 700],
+  ['assets/Borders/Silver Card Frame.png', 700],
+  ['assets/Borders/Dress Up Frame:border.png', 700],
   ['assets/Check Mark and Cross Mark.png', 700],
   // The slip is drawn at about 420 px across but carries printed text inside its
   // own boxes, so it is kept at its native width.
