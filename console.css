@@ -18,8 +18,13 @@ html, body {
 
 /* The moving theme pattern runs behind the screens, while the shell and the
    letterbox sit on black. */
+/* Inside the app the moving theme runs only on the top and bottom screen
+   panels; the letterbox around the console stays black. */
 body.theme-on #app {
-  background: transparent;
+  background: #000;
+}
+body.app-live #theme-layer {
+  display: none !important;
 }
 
 #app {

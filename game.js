@@ -22,6 +22,30 @@ const PREVIEW_STORAGE_KEY = 'pastel_preview_v1';
 const NEEDS = GOAL_BARS.map(([id, label]) => [id, label]);
 const NEED_COLORS = Object.fromEntries(GOAL_BARS.map(([id, , color]) => [id, color]));
 
+// Fish tanks are the animated aquarium pieces sold in the pet shop. Their
+// frame timings are the playback durations supplied for the 20-frame loop.
+const FISH_TANK_ID_SET = new Set((typeof FISH_TANK_ART !== 'undefined' ? FISH_TANK_ART : []).map((entry) => entry.id));
+const FISH_TANK_FRAME_DURATIONS = [
+  160, 160, 180, 240, 180, 190, 260, 340, 320, 190,
+  160, 160, 180, 240, 180, 190, 260, 340, 320, 190,
+];
+const FISH_TANK_FRAME_TOTAL_MS = FISH_TANK_FRAME_DURATIONS.reduce((sum, duration) => sum + duration, 0);
+function isFishTankId(id) {
+  return FISH_TANK_ID_SET.has(id);
+}
+function fishTankFrameArt(catalogId, now) {
+  if (!isFishTankId(catalogId)) return null;
+  let elapsed = now % FISH_TANK_FRAME_TOTAL_MS;
+  if (elapsed < 0) elapsed += FISH_TANK_FRAME_TOTAL_MS;
+  let frame = 0;
+  while (frame < FISH_TANK_FRAME_DURATIONS.length && elapsed >= FISH_TANK_FRAME_DURATIONS[frame]) {
+    elapsed -= FISH_TANK_FRAME_DURATIONS[frame];
+    frame += 1;
+  }
+  const suffix = String((frame % FISH_TANK_FRAME_DURATIONS.length) + 1).padStart(2, '0');
+  return ASSETS[catalogId + '-frame-' + suffix] || ASSETS[catalogId] || null;
+}
+
 const SHOP_ROTATION_MS = 8 * 60 * 60 * 1000;
 const SHOP_WISHLIST_MS = 7 * 24 * 60 * 60 * 1000;
 const STARTER_ROOM_FURNITURE_IDS = ['cabin-bed-broken', 'cabin-bookshelf-dusty', 'cabin-oven-rusty', 'cabin-fridge-rusty'];
@@ -216,6 +240,23 @@ const SHOP_CLOTHING_ITEMS = [
   { id: 'cloth-green-hoodie', name: 'Green Hoodie', category: 'clothing', clothingSubcategory: 'outerwear', price: 175, rarity: 'Basic', icon: '▤', desc: 'A cosy green hoodie with a soft lined hood.' },
   { id: 'cloth-pink-hoodie', name: 'Pink Hoodie', category: 'clothing', clothingSubcategory: 'outerwear', price: 170, rarity: 'Basic', icon: '▤', desc: 'A soft pink zip hoodie for chilly days.' },
   { id: 'cloth-striped-green-tee', name: 'Striped Green Tee', category: 'clothing', clothingSubcategory: 'tops', price: 80, rarity: 'Basic', icon: '▤', desc: 'A comfy green-striped tee for everyday wear.' },
+  // Casual Clothes Shop: the rest of the set.
+  { id: 'cloth-cute-blouse', name: 'Cute Blouse', category: 'clothing', clothingSubcategory: 'tops', price: 90, rarity: 'Basic', icon: '▤', desc: 'A soft little blouse with a pretty neckline.' },
+  { id: 'cloth-casual-bloomers', name: 'Bloomers', category: 'clothing', clothingSubcategory: 'bottoms', price: 85, rarity: 'Basic', icon: '▮', desc: 'Puffed bloomers with a soft gathered waist.' },
+  { id: 'cloth-cute-jeans', name: 'Cute Jeans', category: 'clothing', clothingSubcategory: 'bottoms', price: 115, rarity: 'Basic', icon: '▮', desc: 'Everyday jeans with a flattering fit.' },
+  { id: 'cloth-ruffle-skirt', name: 'Cute Ruffle Skirt', category: 'clothing', clothingSubcategory: 'bottoms', price: 95, rarity: 'Basic', icon: '▮', desc: 'A short skirt finished with fluttering ruffles.' },
+  { id: 'cloth-track-pants', name: 'Green Track Pants', category: 'clothing', clothingSubcategory: 'bottoms', price: 100, rarity: 'Basic', icon: '▮', desc: 'Comfy green track pants for easy days.' },
+  { id: 'cloth-ruffle-pants', name: 'High-Waisted Ruffle Pants', category: 'clothing', clothingSubcategory: 'bottoms', price: 110, rarity: 'Basic', icon: '▮', desc: 'High-waisted trousers trimmed with ruffles.' },
+  { id: 'cloth-bow-skirt', name: 'Light Blue Bow Skirt', category: 'clothing', clothingSubcategory: 'bottoms', price: 95, rarity: 'Basic', icon: '▮', desc: 'A light blue skirt tied with a neat bow.' },
+  { id: 'cloth-gingham-shorts', name: 'Pink Gingham Shorts', category: 'clothing', clothingSubcategory: 'bottoms', price: 85, rarity: 'Basic', icon: '▮', desc: 'Sweet pink gingham shorts for summer.' },
+  { id: 'cloth-plaid-skirt', name: 'Plaid Pleat Skirt', category: 'clothing', clothingSubcategory: 'bottoms', price: 95, rarity: 'Basic', icon: '▮', desc: 'A pleated plaid skirt.' },
+  { id: 'cloth-seventies-dress', name: '70s Dress', category: 'clothing', clothingSubcategory: 'dresses', price: 320, rarity: 'Basic', icon: '♕', desc: 'A seventies-inspired dress with a swingy skirt.' },
+  // Shoes and Accessories shop: the 70s and ice sets.
+  { id: 'cloth-seventies-sandals', name: '70s Sandals', category: 'clothing', clothingSubcategory: 'shoes', price: 120, rarity: 'Basic', icon: '▮', desc: 'Retro seventies sandals with a chunky heel.' },
+  { id: 'accessory-seventies-headband', name: '70s Headband', category: 'clothing', clothingSubcategory: 'accessories', price: 80, rarity: 'Basic', icon: '♧', desc: 'A retro seventies headband.' },
+  { id: 'cloth-ice-outfit-shoes', name: 'Ice Heels', category: 'clothing', clothingSubcategory: 'shoes', price: 160, rarity: 'Basic', icon: '▮', desc: 'Icy blue heels that sparkle like frost.', thumbnailId: 'cloth-ice-outfit-shoes-thumbnail' },
+  { id: 'accessory-beetle-bracelet', name: 'Beetle Bracelet', category: 'clothing', clothingSubcategory: 'accessories', price: 110, rarity: 'Basic', icon: '♧', desc: 'A golden beetle charm bracelet.' },
+  { id: 'accessory-black-leather-purse', name: 'Black Leather Purse', category: 'clothing', clothingSubcategory: 'accessories', price: 130, rarity: 'Basic', icon: '♧', desc: 'A black leather purse for everyday outings.' },
   // Collection rewards are not sold: they arrive when a card set is finished.
   { id: 'effect-froggy', name: 'Froggy Aura', category: 'effects', price: 0, rarity: 'Unique', icon: '✦', desc: 'A froggy glow that follows you around.', shopHidden: true, collectionReward: true }
 ];
@@ -417,6 +458,11 @@ const CLOTHING_FULL_FRAME_IDS = [
   'accessory-ice-crown', 'accessory-ladybug-choker', 'accessory-rose-silk-headband',
   'cloth-frilly-tank', 'cloth-green-hoodie', 'cloth-pink-hoodie',
   'cloth-striped-green-tee',
+  'cloth-cute-blouse', 'cloth-casual-bloomers', 'cloth-cute-jeans',
+  'cloth-ruffle-skirt', 'cloth-track-pants', 'cloth-ruffle-pants',
+  'cloth-bow-skirt', 'cloth-gingham-shorts', 'cloth-plaid-skirt',
+  'cloth-seventies-dress', 'cloth-seventies-sandals', 'accessory-seventies-headband',
+  'cloth-ice-outfit-shoes', 'accessory-beetle-bracelet', 'accessory-black-leather-purse',
 ];
 // Capped hairstyles are sold as one item that hands over the cap-free style
 // too. In the wardrobe the two styles share a single tile that flips between
@@ -474,6 +520,7 @@ const SLEEVED_CLOTHING_IDS = [
   'card4-pumpkin-gardener-dress', 'card5-scarecrow-jacket',
   // The new casual hoodies and tee cover the arm; the frilly tank is sleeveless.
   'cloth-green-hoodie', 'cloth-pink-hoodie', 'cloth-striped-green-tee',
+  'cloth-cute-blouse', 'cloth-seventies-dress',
 ];
 // The first dress up after signing up offers three ponytail shapes, each with
 // its own colour picker, so the twelve basic ponytails share one list here and
@@ -556,6 +603,9 @@ const SHOP_BASE_ITEMS = BASIC_FURNITURE_ITEMS.concat(SHOP_ADDITIONAL_FURNITURE_I
   { id: 'pet-decor-feeder-blue', name: 'Blue Pet Feeding Station', category: 'pets', price: 95, rarity: 'Basic', icon: '▤', desc: 'A blue stand with food and water bowls.' },
   { id: 'pet-decor-tower-blue', name: 'Blue Cat Tower', category: 'pets', price: 275, rarity: 'Basic', icon: '♧', desc: 'A tall tower with a hideaway, perches, and a dangling toy.' },
   { id: 'pet-decor-tower-green', name: 'Green Cat Tower', category: 'pets', price: 275, rarity: 'Basic', icon: '♧', desc: 'A leafy tower with a hideaway, perches, and a dangling toy.' },
+  { id: 'pet-fish-tank-classic', name: 'Fish Tank', category: 'pets', price: 400, rarity: 'Basic', icon: '▣', desc: 'A gently bubbling aquarium with tropical fish and water plants. Choose a cabinet finish.', variantsLabel: 'cabinet', variants: [['pet-fish-tank-classic', 'Classic Wood'], ['pet-fish-tank-modern-black', 'Modern Black'], ['pet-fish-tank-scandi-white', 'Scandi White']] },
+  { id: 'pet-fish-tank-modern-black', name: 'Fish Tank (Modern Black)', category: 'pets', price: 400, rarity: 'Basic', icon: '▣', desc: 'A gently bubbling aquarium with tropical fish and water plants in a modern black cabinet.', shopHidden: true },
+  { id: 'pet-fish-tank-scandi-white', name: 'Fish Tank (Scandi White)', category: 'pets', price: 400, rarity: 'Basic', icon: '▣', desc: 'A gently bubbling aquarium with tropical fish and water plants in a scandi white cabinet.', shopHidden: true },
 ]).concat(SHOP_HOBBY_ITEMS, SHOP_ADDITIONAL_HOBBY_ITEMS, SHOP_CLOTHING_ITEMS);
 
 // Each basic hairstyle is sold once, in its own colour. The extra tinted
@@ -933,7 +983,7 @@ function collectionCardRewardIds(cardId) {
 const CHAIN_CHARM_SLOTS = [
   // `dxScreen` is a nudge in screen pixels, applied at the console's own scale.
   { x: 1073.5, y: 694, dxScreen: 3 },
-  { x: 1024.5, y: 397 },
+  { x: 1024.5, y: 397, dxScreen: 3 },
 ];
 // How a charm's canvas maps into the chain button: 1.051x, with the canvas
 // origin at these offsets (see the crop numbers in console.css).
@@ -1360,14 +1410,15 @@ function isRetiredFurnitureId(id) {
 // Starting room: the worn cabin set sits in these spots, and every piece is also
 // owned in the inventory so it can be put away, moved and restored.
 //   the door sits on the left wall around rows 2-3 (see ROOM_CAL.door)
-//   fridge and oven sit three grid spaces further to screen left
+//   fridge and oven sit together on the lower-left kitchen side, with the oven
+//   turned against the left wall and joined to the fridge's screen-right side
 //   bed and bookcase along the screen right wall (the gy = 0 edge), shifted
 //   left so they sit nearer the middle of that wall: the bookcase lies flat
 //   against it (rotation 1, a 2 x 1 footprint) and still draws its front art,
 //   with the bed turned so its headboard is against the wall.
 const DEFAULT_ROOM_ITEMS = [
   { id: 'placed_cabin-fridge-rusty', catalogId: 'cabin-fridge-rusty', sprite: 'decor', gx: 0, gy: 6, w: 1, h: 1, rotation: 0 },
-  { id: 'placed_cabin-oven-rusty', catalogId: 'cabin-oven-rusty', sprite: 'decor', gx: 0, gy: 7, w: 1, h: 1, rotation: 0 },
+  { id: 'placed_cabin-oven-rusty', catalogId: 'cabin-oven-rusty', sprite: 'decor', gx: 1, gy: 6, w: 1, h: 1, rotation: 1 },
   { id: 'placed_cabin-bookshelf-dusty', catalogId: 'cabin-bookshelf-dusty', sprite: 'decor', gx: 2, gy: 0, w: 2, h: 1, rotation: 1 },
   // The bed is turned so its headboard rests against the back wall.
   { id: 'placed_cabin-bed-broken', catalogId: 'cabin-bed-broken', sprite: 'decor', gx: 4, gy: 0, w: 2, h: 3, rotation: 1 },
@@ -1462,6 +1513,7 @@ const FURNITURE_SIZES = {
   'pet-decor-bed-classic-large': [2, 1], 'pet-decor-bed-pink-large': [2, 1], 'pet-decor-bed-blue-large': [2, 1],
   'pet-decor-feeder-classic': [1, 1], 'pet-decor-feeder-pink': [1, 1], 'pet-decor-feeder-blue': [1, 1],
   'pet-decor-tower-blue': [1, 1], 'pet-decor-tower-green': [1, 1],
+  'pet-fish-tank-classic': [2, 1], 'pet-fish-tank-modern-black': [2, 1], 'pet-fish-tank-scandi-white': [2, 1],
 };
 function rotatedFootprint(size, rotation) {
   return rotation % 2 ? { w: size.h, h: size.w } : { w: size.w, h: size.h };
@@ -2000,7 +2052,9 @@ function saveUsers() { localStorage.setItem('pastel_users_v1', JSON.stringify(US
 // TEMPORARY testing switch: while it is on, every piece of clothing, furniture
 // and charm the game can own is handed over as if it had been bought. It is
 // off now, so the wardrobe and Decorate hold only what was bought or earned;
-// flipping it back on restores everything it handed over before.
+// flips on or off: while it is on every piece is handed over, and while it is
+// off the wardrobe and Decorate hold only what was bought or earned.
+const TEMP_UNLOCK_ALL_OWNED = false;
 
 function careerUnlockableItems() {
   return SHOP_BASE_ITEMS.concat(SHOP_RARE_ITEMS, ROOM_SURFACE_ITEMS).filter((item) => item.careerUnlock);
@@ -2274,7 +2328,7 @@ function normalizeState() {
   // first starter look instead of leaving the avatar bald.
   if (!S.look.hair) S.look.hair = DEFAULT_HAIR_ID;
   S.inventory = Array.isArray(S.inventory)
-    ? Array.from(new Set(S.inventory.map(migrateCollectionItemId))) : [];
+    ? S.inventory.map(migrateCollectionItemId) : [];
   const hadLegacyButterflySunglasses = S.inventory.includes('card3-butterfly-sunglasses') ||
     S.look.accessories.includes('card3-butterfly-sunglasses');
   if (hadLegacyButterflySunglasses) {
@@ -2772,6 +2826,26 @@ function normalizeState() {
     shiftKitchenPiece(['cabin-fridge-rusty', 'cabin-fridge-restored'], 3, 6);
     shiftKitchenPiece(['cabin-oven-rusty', 'cabin-oven-restored'], 4, 7);
   }
+  if (!S.roomKitchenLayoutV2) {
+    S.roomKitchenLayoutV2 = true;
+    const starterOven = S.roomItems.find((entry) =>
+      ['cabin-oven-rusty', 'cabin-oven-restored'].includes(entry.catalogId || entry.id) &&
+      !isWallMountedItem(entry) && entry.gx === 0 && entry.gy === 7);
+    if (starterOven) {
+      const moved = { ...starterOven, gx: 1, gy: 6 };
+      if (canPlaceFurniture(moved, moved.gx, moved.gy, starterOven.id)) {
+        starterOven.gx = moved.gx;
+        starterOven.gy = moved.gy;
+      }
+    }
+  }
+  if (!S.roomKitchenLayoutV3) {
+    S.roomKitchenLayoutV3 = true;
+    const starterOven = S.roomItems.find((entry) =>
+      ['cabin-oven-rusty', 'cabin-oven-restored'].includes(entry.catalogId || entry.id) &&
+      !isWallMountedItem(entry) && entry.gx === 1 && entry.gy === 6 && !Number(entry.rotation));
+    if (starterOven) starterOven.rotation = 1;
+  }
   if (!S.roomBedTurned) {
     S.roomBedTurned = true;
     const bed = S.roomItems.find((entry) =>
@@ -2998,6 +3072,7 @@ function switchTab(showLogin) {
 /* ---------------- app entry ---------------- */
 
 function enterApp() {
+  document.body.classList.add('app-live');
   $('#auth').classList.add('hidden');
   $('#app').classList.remove('hidden');
   $('#uname').textContent = S.name;
@@ -3209,10 +3284,15 @@ function assetKeysForCatalogId(catalogId) {
     if (!id) return;
     addCrop(id);
     addCrop(id + '-back');
-    const item = typeof shopItemById === 'function' ? shopItemById(id) : null;
+    const item = shopItemById(id) || null;
     if (item) {
       if (item.thumbnailId) addCrop(item.thumbnailId);
       if (item.tintOf) addCrop(item.tintOf);
+    }
+    if (isFishTankId(id) && typeof FISH_TANK_FRAME_COUNT === 'number') {
+      for (let index = 1; index <= FISH_TANK_FRAME_COUNT; index++) {
+        addCrop(id + '-frame-' + String(index).padStart(2, '0'));
+      }
     }
     const angles = FURNITURE_ANGLE_ART[id] || (item && FURNITURE_ANGLE_ART[item.id]);
     if (angles) {
@@ -3335,9 +3415,10 @@ function showScreen(screen) {
   // done and writes it.
   if (currentScreen === 'decorate' && previousScreen !== 'decorate') beginDecorSession();
   else if (previousScreen === 'decorate' && currentScreen !== 'decorate') endDecorSession();
-  // The variant picker belongs to the shop, so leaving for another screen puts it
-  // away rather than leaving it covering the screen you moved to.
-  if (currentScreen !== 'shop' && variantPickerIsOpen()) closeJeansColourPicker();
+  // The variant picker belongs to the shop screens, so leaving for another screen
+  // puts it away rather than leaving it covering the screen you moved to. It stays
+  // open on the town map while choosing a cabinet there.
+  if (currentScreen !== 'shop' && currentScreen !== 'townmap' && variantPickerIsOpen()) closeJeansColourPicker();
   // The coin box belongs to the console's screen too, so a move to another screen
   // puts it away. updateUI re-shows the screen it is already on every second,
   // which is not a move, so only a real change closes it.
@@ -6723,9 +6804,9 @@ function finishOnboardingAvatar() {
   // The outfit joins whatever is already owned rather than replacing it: a
   // wardrobe filled before sign-up (the starter set, or everything while the
   // testing switch is on) keeps every piece.
-  S.inventory = Array.from(new Set(S.inventory.concat(
-    [S.look.hair, S.look.top, S.look.dress, S.look.bottom, S.look.shoes].filter(Boolean),
-    STARTER_ROOM_FURNITURE_IDS, [ROOM_DEFAULT_WALL_ID, ROOM_DEFAULT_FLOOR_ID])));
+  [S.look.hair, S.look.top, S.look.dress, S.look.bottom, S.look.shoes].filter(Boolean)
+    .concat(STARTER_ROOM_FURNITURE_IDS, [ROOM_DEFAULT_WALL_ID, ROOM_DEFAULT_FLOOR_ID])
+    .forEach((id) => { if (id && !S.inventory.includes(id)) S.inventory.push(id); });
   S.onboardingComplete = true;
   onboardingDressUp = false;
   profileDressMode = false;
@@ -7320,7 +7401,7 @@ function storageThumbnailBounds(sprite) {
 // lands on it exactly where it sits on the avatar.
 function usesManniBustDisplay(item, catalogId) {
   if (!item) return false;
-  if (item.category === 'hair') return true;
+  if (item.category === 'hair') return currentScreen !== 'dressup';
   const text = ((item.id || catalogId || '') + ' ' + (item.name || '')).toLowerCase();
   return /necklace|choker|earring|headband|head band|tiara|crown|sunnies|sunglasses|glasses|scarf|hair accessory|head accessory|headpiece|head piece|\bhat\b/.test(text);
 }
@@ -7451,7 +7532,7 @@ function drawStorageThumbnail(canvas, entry) {
     let sy = crop ? Math.round(crop.my * sprite.height) : 0;
     let sourceW = crop ? Math.max(1, Math.round(crop.mw * sprite.width)) : sprite.width;
     let sourceH = crop ? Math.max(1, Math.round(crop.mh * sprite.height)) : sprite.height;
-    if (item && item.category === 'furniture') {
+    if (item && (item.category === 'furniture' || isFishTankId(entry.catalogId))) {
       const bounds = storageThumbnailBounds(sprite);
       if (bounds) {
         sx = bounds.x;
@@ -8212,11 +8293,11 @@ function storeSelectedFurniture() {
   const [item] = S.roomItems.splice(index, 1);
   const catalogItem = shopItemById(item.catalogId);
   // Every piece can always be taken back and placed again: make sure its
-  // catalog entry is owned before it leaves the room.
+  // catalog entry is owned before it leaves the room, and keep the copy itself
+  // in storage so extra copies bought in the shop are not lost.
   if (catalogItem && !S.inventory.includes(item.catalogId)) S.inventory.push(item.catalogId);
-  if (!catalogItem) {
-    if (!S.storage.some((entry) => entry.id === item.id)) S.storage.push({ ...item });
-  }
+  if (!Array.isArray(S.storage)) S.storage = [];
+  if (!S.storage.some((entry) => entry.id === item.id)) S.storage.push({ ...item });
   selectedDecorId = null;
   save();
   renderDecorPanel();
@@ -9250,6 +9331,7 @@ const TOWN_SHOP_ASSIGNMENTS = {
   'card6-butterfly-dress': 'casual-boutique',
   'card4-pumpkin-gardener-dress': 'casual-boutique',
   'card1-mushroom-overalls': 'casual-boutique',
+  'cloth-seventies-dress': 'casual-boutique',
   // The new formal gowns are kept in the formal dress shop.
   'cloth-emerald-dress': 'formal-dress',
   'cloth-water-outfit-dress': 'formal-dress',
@@ -9280,6 +9362,20 @@ let townMapShopId = null;
 let townMapInsideShopId = null;
 let townMapItemId = null;
 let townMapShelfSignature = '';
+let petShopRoom = 'dogs';
+const PET_SHOP_ROOM_ORDER = ['dogs', 'cats', 'supplies', 'aquarium'];
+let petShopPetState = null;
+let petShopPetTimer = 0;
+let petSupplySlot = null;
+let petDailyItemId = null;
+let petSupplyPreviewImage = null;
+let petShopCatMode = 'inactive';
+let petShopCatGen = 0;
+let petShopCatTimer = 0;
+let petShopCatJumpTimer = 0;
+let petShopCatCooldownUntil = 0;
+let petShopCatFloorState = null;
+let petShopCatPreloaded = false;
 
 // Morning is the early part of the day, midday its middle, sunset the evening,
 // and every hour after that is the town at night.
@@ -9291,10 +9387,13 @@ function townMapTime(date) {
   return 'evening';
 }
 
-// The shelf is drawn once a day: the same pieces for the same shop until
-// tomorrow, from one seed, so a shop does not reshuffle every time it is opened.
+// The shelf is drawn once per wake-up day: the same pieces for the same shop
+// for 24 hours, from one seed, and buying a piece does not reshuffle the rest.
 function townMapDaySeed(shopId, date) {
-  const text = shopId + ':' + date.getFullYear() + '-' + (date.getMonth() + 1) + '-' + date.getDate();
+  const dayKey = typeof wakeDayKey === 'function'
+    ? wakeDayKey(date)
+    : date.getFullYear() + '-' + (date.getMonth() + 1) + '-' + date.getDate();
+  const text = shopId + ':' + dayKey;
   let seed = 2166136261;
   for (let index = 0; index < text.length; index += 1) {
     seed ^= text.charCodeAt(index);
@@ -9341,9 +9440,6 @@ function townMapCandidates(shopId) {
   SHOP_BASE_ITEMS.forEach((item) => {
     if (!item || seen.has(item.id)) return;
     if (!shopItemCanBeListed(item)) return;
-    // A piece already in the wardrobe has left the shelf, so the shop keeps
-    // offering something the player does not own yet.
-    if (townItemFullyOwned(item)) return;
     if (!itemMatchesTownShop(item, shopId)) return;
     seen.add(item.id);
     items.push(item);
@@ -9351,18 +9447,42 @@ function townMapCandidates(shopId) {
   return items;
 }
 
+function shuffleTownStock(items, shopId) {
+  const list = items.slice();
+  let state = townMapDaySeed(shopId, new Date());
+  for (let index = list.length - 1; index > 0; index -= 1) {
+    state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+    const swapAt = state % (index + 1);
+    const held = list[index];
+    list[index] = list[swapAt];
+    list[swapAt] = held;
+  }
+  return list;
+}
+
 function townMapStock(shopId) {
   const items = townMapCandidates(shopId);
   if (!items.length) return [];
-  let state = townMapDaySeed(shopId, new Date());
-  for (let index = items.length - 1; index > 0; index -= 1) {
-    state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
-    const swapAt = state % (index + 1);
-    const held = items[index];
-    items[index] = items[swapAt];
-    items[swapAt] = held;
+  const pool = shuffleTownStock(items, shopId);
+  // Every shelf box carries a piece for sale. When a shop has fewer different
+  // pieces than boxes, the list wraps so no box is left blank.
+  const stock = [];
+  for (let index = 0; index < TOWN_MAP_SHELF_SLOTS; index++) {
+    stock.push(pool[index % pool.length]);
   }
-  return items.slice(0, Math.min(TOWN_MAP_SHELF_SLOTS, items.length));
+  return stock;
+}
+
+// Missing artwork is discovered while the sheet loads. Refresh a shop that is
+// open so the piece that failed is replaced by the next one that has art.
+function refreshTownMapStock() {
+  if (!S) return;
+  if (currentScreen === 'shop' && typeof renderShop === 'function') renderShop();
+  if (currentScreen === 'decorate' && typeof renderDecorPanel === 'function') renderDecorPanel();
+  if (currentScreen === 'townmap' && townMapInsideShopId) {
+    townMapShelfSignature = '';
+    renderTownRoom();
+  }
 }
 
 function openTownMap() {
@@ -9377,17 +9497,27 @@ function openTownMap() {
 // Leaving the street drops the painting, the sign and the room, so a megabyte
 // of art is not held while the player is somewhere else.
 function resetTownMap() {
+  formalSelectedSide = null;
   townMapShopId = null;
   townMapInsideShopId = null;
   townMapItemId = null;
   townMapShelfSignature = '';
   cashierStopAll();
-  petCatStopAll();
+  petShopCatReset();
   workerStopAll();
-  ['#townmap-art', '#townmap-sign-art', '#townmap-room-art', '#townmap-room-front'].forEach((selector) => {
+  ['#townmap-art', '#townmap-sign-art', '#townmap-room-art', '#townmap-room-front', '#townmap-room-counter'].forEach((selector) => {
     const image = $(selector);
     if (image) image.removeAttribute('src');
   });
+  ['#townmap-pet-display', '#townmap-display-tank', '#townmap-pet-fence'].forEach((selector) => {
+    const image = $(selector);
+    if (image) { image.removeAttribute('src'); image.classList.add('hidden'); }
+  });
+  $('#townmap-pet-prev')?.classList.add('hidden');
+  $('#townmap-pet-next')?.classList.add('hidden');
+  stopPetShopPet();
+  closePetSupplyPopup();
+  document.querySelectorAll('.townmap-supply-spot').forEach((spot) => spot.classList.add('hidden'));
   const room = $('#townmap-room');
   if (room) room.style.removeProperty('--counter-top');
   const sign = $('#townmap-sign');
@@ -9428,43 +9558,589 @@ function renderTownMap() {
   renderTownRoom();
 }
 
+function renderPetShopLayer(selector, src) {
+  const image = $(selector);
+  if (!image) return;
+  if (!src) {
+    image.classList.add('hidden');
+    image.removeAttribute('src');
+    return;
+  }
+  if (image.getAttribute('src') !== src) image.src = src;
+  image.classList.remove('hidden');
+}
+
+// The pet shop swaps between its dog room, cat room and the empty display room
+// that holds the spare tank. The fence overlays the two occupied rooms and stays
+// in front of the pets; the arrows in the lower screen walk between the rooms.
+function hidePetShopLayers() {
+  stopPetShopPet();
+  renderPetShopLayer('#townmap-display-tank', '');
+  renderPetShopLayer('#townmap-pet-fence', '');
+  const prev = $('#townmap-pet-prev');
+  const next = $('#townmap-pet-next');
+  if (prev) prev.classList.add('hidden');
+  if (next) next.classList.add('hidden');
+}
+
+function renderPetShopRoom() {
+  const pets = PET_SHOP_ROOM_PETS[petShopRoom];
+  const showFence = petShopRoom === 'dogs' || petShopRoom === 'cats';
+  const isSupplies = petShopRoom === 'supplies';
+  renderPetShopLayer('#townmap-pet-fence', showFence ? PET_SHOP_FENCE_IMAGE : '');
+  renderPetShopLayer('#townmap-display-tank', petShopRoom === 'aquarium' ? PET_SHOP_DISPLAY_TANK_IMAGE : '');
+  const prev = $('#townmap-pet-prev');
+  const next = $('#townmap-pet-next');
+  if (prev) prev.classList.remove('hidden');
+  if (next) next.classList.remove('hidden');
+  document.querySelectorAll('.townmap-supply-spot').forEach((spot) => {
+    spot.classList.toggle('hidden', !isSupplies);
+  });
+  if (isSupplies) renderPetSupplyHighlight();
+  else closePetSupplyPopup();
+  if (pets) startPetShopPet();
+  else stopPetShopPet();
+}
+
+function stepPetShopRoom(direction) {
+  if (townMapInsideShopId !== PET_SHOP_ID) return;
+  const index = PET_SHOP_ROOM_ORDER.indexOf(petShopRoom);
+  const next = (index + direction + PET_SHOP_ROOM_ORDER.length) % PET_SHOP_ROOM_ORDER.length;
+  petShopRoom = PET_SHOP_ROOM_ORDER[next];
+  if (window.GameAudio) GameAudio.play('click');
+  closeTownDetails();
+  closePetSupplyPopup();
+  renderTownRoom();
+}
+
+// The supply room's display pieces highlight where they were tapped and open
+// the day's pet supply deal. The deal is one piece from the shop's pet beds,
+// cat trees and towers, and feeding stations, picked from the wake-up day so it
+// turns over with the rest of the town's stock every 24 hours.
+function petShopDailyItem() {
+  if (typeof PET_SHOP_DAILY_POOL === 'undefined') return null;
+  const pool = PET_SHOP_DAILY_POOL.map((id) => shopItemById(id)).filter(Boolean);
+  if (!pool.length) return null;
+  const seed = townMapDaySeed('pet-supplies-daily', new Date());
+  return pool[seed % pool.length];
+}
+
+// The piece of the room painting that matches the daily item's kind.
+function petShopDailyCropKey(item) {
+  const id = item && item.id ? item.id : '';
+  if (id.includes('bed')) return 'bed';
+  if (id.includes('feeder')) return 'bowls';
+  if (id.includes('tree') || id.includes('tower')) return 'tower';
+  return 'toys';
+}
+
+function renderPetSupplyHighlight() {
+  const highlight = $('#townmap-supply-highlight');
+  if (!highlight) return;
+  const active = townMapInsideShopId === PET_SHOP_ID && petShopRoom === 'supplies' && petSupplySlot;
+  const src = active && typeof PET_SHOP_SUPPLY_HIGHLIGHTS !== 'undefined'
+    ? PET_SHOP_SUPPLY_HIGHLIGHTS[petSupplySlot] : '';
+  if (!src) {
+    highlight.classList.add('hidden');
+    highlight.removeAttribute('src');
+    return;
+  }
+  if (highlight.getAttribute('src') !== src) highlight.src = src;
+  highlight.classList.remove('hidden');
+}
+
+function drawPetSupplyPreview(canvas, item) {
+  if (!canvas || !item) return;
+  const key = petShopDailyCropKey(item);
+  const crop = typeof PET_SHOP_SUPPLY_CROPS !== 'undefined' ? PET_SHOP_SUPPLY_CROPS[key] : null;
+  const src = typeof PET_SHOP_INTERIORS !== 'undefined' ? PET_SHOP_INTERIORS.supplies : '';
+  if (!crop || !src) return;
+  const paint = (image) => {
+    const context = canvas.getContext('2d');
+    if (!context || !image || !image.naturalWidth) return;
+    context.clearRect(0, 0, canvas.width, canvas.height);
+    context.imageSmoothingEnabled = false;
+    const sx = crop.x * image.naturalWidth;
+    const sy = crop.y * image.naturalHeight;
+    const sw = crop.w * image.naturalWidth;
+    const sh = crop.h * image.naturalHeight;
+    const pad = 0.04;
+    const scale = Math.min(canvas.width * (1 - pad * 2) / sw, canvas.height * (1 - pad * 2) / sh);
+    const dw = sw * scale;
+    const dh = sh * scale;
+    context.drawImage(image, sx, sy, sw, sh,
+      (canvas.width - dw) / 2, (canvas.height - dh) / 2, dw, dh);
+  };
+  if (!petSupplyPreviewImage) {
+    petSupplyPreviewImage = new Image();
+    petSupplyPreviewImage.onload = () => { if (petDailyItemId) renderPetDailyPopup(); };
+    petSupplyPreviewImage.src = src;
+    return;
+  }
+  if (petSupplyPreviewImage.complete) paint(petSupplyPreviewImage);
+  else petSupplyPreviewImage.onload = () => { if (petDailyItemId) renderPetDailyPopup(); };
+}
+
+function renderPetDailyPopup() {
+  const popup = $('#townmap-daily');
+  if (!popup) return;
+  const item = petDailyItemId ? shopItemById(petDailyItemId) : null;
+  const active = townMapInsideShopId === PET_SHOP_ID && petShopRoom === 'supplies' && item;
+  if (!active) {
+    popup.classList.add('hidden');
+    return;
+  }
+  popup.classList.remove('hidden');
+  setTownKeyArt('#townmap-daily-art',
+    typeof PET_SHOP_DAILY_POPUP !== 'undefined' ? PET_SHOP_DAILY_POPUP : '');
+  const name = $('#townmap-daily-name');
+  const desc = $('#townmap-daily-desc');
+  const price = $('#townmap-daily-price');
+  if (name) name.textContent = item.name;
+  if (desc) desc.textContent = item.desc || '';
+  if (price) price.textContent = String(item.price);
+  const canvas = $('#townmap-daily-image');
+  if (canvas) {
+    const ratio = Math.min(3, window.devicePixelRatio || 1);
+    const width = Math.max(24, Math.round(canvas.clientWidth * ratio));
+    const height = Math.max(24, Math.round(canvas.clientHeight * ratio));
+    if (canvas.width !== width) canvas.width = width;
+    if (canvas.height !== height) canvas.height = height;
+    drawPetSupplyPreview(canvas, item);
+  }
+}
+
+function openPetSupplySlot(slot) {
+  if (townMapInsideShopId !== PET_SHOP_ID || petShopRoom !== 'supplies') return;
+  const item = petShopDailyItem();
+  if (!item) return;
+  petSupplySlot = slot;
+  petDailyItemId = item.id;
+  closeTownDetails();
+  renderPetSupplyHighlight();
+  renderPetDailyPopup();
+}
+
+function closePetSupplyPopup() {
+  petSupplySlot = null;
+  petDailyItemId = null;
+  const popup = $('#townmap-daily');
+  if (popup) popup.classList.add('hidden');
+  renderPetSupplyHighlight();
+}
+
+function buyPetDailyItem() {
+  const item = petDailyItemId ? shopItemById(petDailyItemId) : null;
+  if (!item) return;
+  if (window.GameAudio) GameAudio.play('click');
+  // Beds come in two sizes; the picker chooses which one is bought.
+  if (Array.isArray(item.variants) && item.variants.length) {
+    closePetSupplyPopup();
+    openJeansColourPicker(item);
+    return;
+  }
+  if (!purchaseShopItem(item.id)) return;
+  closePetSupplyPopup();
+  finishTownPurchase(item);
+}
+
+const PET_SHOP_PET_TICK_MS = 50;
+const PET_SHOP_PET_FRAME_MS = 150;
+// In per cent of the room's width a second, so a pet crosses the floor in a walk.
+const PET_SHOP_PET_SPEED = 9;
+
+function petShopPetFrameSrc(pet, clip, frame) {
+  return pet.folder + pet.prefix + clip + '_' + String(frame + 1).padStart(2, '0') + '.png';
+}
+
+function petShopPetPreload(pet) {
+  ['idle', 'walk', pet.playClip].forEach((clip) => {
+    for (let frame = 1; frame <= 4; frame += 1) {
+      const image = new Image();
+      image.decoding = 'async';
+      image.src = pet.folder + pet.prefix + clip + '_0' + frame + '.png';
+    }
+  });
+}
+
+function petShopPetChooseWalk(state, pet) {
+  const margin = 7;
+  const reach = Math.max(0, 100 - margin * 2 - pet.width);
+  state.targetX = margin + Math.random() * reach;
+  const topMin = Math.max(54, pet.top - 7);
+  const topMax = Math.min(69, pet.top + 6);
+  state.targetTop = topMin + Math.random() * Math.max(0, topMax - topMin);
+  state.mode = 'walk';
+  state.clip = 'walk';
+  state.frame = 0;
+  state.tickClock = 0;
+}
+
+function petShopPetApply(state, pet) {
+  const img = $('#townmap-pet-display');
+  if (!img) return;
+  img.style.left = state.x.toFixed(3) + '%';
+  img.style.top = state.top.toFixed(3) + '%';
+  img.style.width = pet.width + '%';
+  img.style.transform = state.dir < 0 ? 'scaleX(-1)' : 'none';
+  const src = petShopPetFrameSrc(pet, state.clip, state.frame);
+  if (state.src !== src) {
+    state.src = src;
+    img.src = src;
+  }
+}
+
+function petShopPetTick(state, pet, elapsed) {
+  if (petShopPetState !== state) return;
+  const dt = Math.max(0, Number(elapsed) || PET_SHOP_PET_TICK_MS);
+  if (state.mode === 'walk') {
+    const dx = state.targetX - state.x;
+    const dy = state.targetTop - state.top;
+    const step = PET_SHOP_PET_SPEED * dt / 1000;
+    if (Math.abs(dx) <= step && Math.abs(dy) <= step * 0.5) {
+      state.x = state.targetX;
+      state.top = state.targetTop;
+      state.mode = Math.random() < 0.4 ? 'play' : 'idle';
+      state.clip = state.mode === 'play' ? pet.playClip : 'idle';
+      state.frame = 0;
+      state.tickClock = 0;
+      state.modeLeft = state.mode === 'play'
+        ? 2200 + Math.random() * 1400
+        : 900 + Math.random() * 1800;
+    } else {
+      if (Math.abs(dx) > 0.05) state.dir = dx < 0 ? -1 : 1;
+      state.x += Math.sign(dx) * Math.min(Math.abs(dx), step);
+      state.top += Math.sign(dy) * Math.min(Math.abs(dy), step * 0.5);
+      state.clip = 'walk';
+    }
+  } else {
+    state.modeLeft -= dt;
+    if (state.modeLeft <= 0) petShopPetChooseWalk(state, pet);
+  }
+  state.tickClock += dt;
+  if (state.tickClock >= PET_SHOP_PET_FRAME_MS) {
+    state.tickClock %= PET_SHOP_PET_FRAME_MS;
+    state.frame = (state.frame + 1) % 4;
+  }
+  petShopPetApply(state, pet);
+  petShopPetTimer = setTimeout(() => {
+    petShopPetTimer = 0;
+    petShopPetTick(state, pet, PET_SHOP_PET_TICK_MS);
+  }, PET_SHOP_PET_TICK_MS);
+}
+
+function stopPetShopPet() {
+  if (petShopPetTimer) {
+    clearTimeout(petShopPetTimer);
+    petShopPetTimer = 0;
+  }
+  petShopPetState = null;
+  const img = $('#townmap-pet-display');
+  if (img) {
+    img.classList.add('hidden');
+    img.removeAttribute('src');
+    img.style.transform = 'none';
+  }
+}
+
+function startPetShopPet() {
+  const pet = PET_SHOP_ROOM_PETS[petShopRoom];
+  const img = $('#townmap-pet-display');
+  if (!pet || !img) {
+    stopPetShopPet();
+    return;
+  }
+  // Redrawing the room for a shelf refresh does not restart the pet mid-step.
+  if (petShopPetState && petShopPetState.room === petShopRoom && !img.classList.contains('hidden')) return;
+  stopPetShopPet();
+  petShopPetPreload(pet);
+  const state = {
+    room: petShopRoom,
+    x: 18 + Math.random() * 30,
+    top: pet.top,
+    targetX: 50,
+    targetTop: pet.top,
+    dir: 1,
+    mode: 'idle',
+    clip: 'idle',
+    frame: 0,
+    src: '',
+    tickClock: 0,
+    modeLeft: 500,
+  };
+  petShopPetState = state;
+  img.classList.remove('hidden');
+  petShopPetChooseWalk(state, pet);
+  petShopPetApply(state, pet);
+  petShopPetTimer = setTimeout(() => {
+    petShopPetTimer = 0;
+    petShopPetTick(state, pet, PET_SHOP_PET_TICK_MS);
+  }, PET_SHOP_PET_TICK_MS);
+}
+
 function renderTownRoom() {
   const room = $('#townmap-room');
   const art = $('#townmap-room-art');
   const frontArt = $('#townmap-room-front');
+  const counterArt = $('#townmap-room-counter');
   if (!room || !art) return;
   if (!townMapInsideShopId) {
     room.classList.add('hidden');
     townMapShelfSignature = '';
     art.removeAttribute('src');
     if (frontArt) frontArt.removeAttribute('src');
+    if (counterArt) counterArt.removeAttribute('src');
     room.style.removeProperty('--counter-top');
     cashierStopAll();
-    petCatStopAll();
+    petShopCatReset();
     workerStopAll();
+    hidePetShopLayers();
+    renderShoesShopDisplay(false);
+    closePetSupplyPopup();
+    document.querySelectorAll('.townmap-supply-spot').forEach((spot) => spot.classList.add('hidden'));
     closeTownDetails();
     return;
   }
-  const src = townMapFile.interior(townMapInsideShopId);
+  const isPetShop = townMapInsideShopId === PET_SHOP_ID;
+  const isFormal = townMapInsideShopId === FORMAL_DRESS_SHOP_ID;
+  const isShoesShop = townMapInsideShopId === CASHIER_THIRD_SHOP_ID;
+  const src = isPetShop && PET_SHOP_INTERIORS[petShopRoom]
+    ? PET_SHOP_INTERIORS[petShopRoom]
+    : isFormal ? formalRoomSrc()
+      : isShoesShop && typeof SHOES_SHOP_DISPLAY !== 'undefined' ? SHOES_SHOP_DISPLAY
+        : townMapFile.interior(townMapInsideShopId);
   if (src && art.getAttribute('src') !== src) art.src = src;
   if (frontArt) {
     if (!src) frontArt.removeAttribute('src');
     else if (frontArt.getAttribute('src') !== src) frontArt.src = src;
   }
+  if (counterArt) {
+    // The shoes and formal dress shops' new rooms already paint their counters,
+    // so the old cut-outs are not laid over them.
+    const counterSrc = isShoesShop || isFormal ? '' : townMapFile.counter(townMapInsideShopId);
+    if (!counterSrc) counterArt.removeAttribute('src');
+    else if (counterArt.getAttribute('src') !== counterSrc) counterArt.src = counterSrc;
+  }
   const counterTop = TOWN_COUNTER_TOP[townMapInsideShopId] || TOWN_COUNTER_TOP[CASHIER_SHOP_ID];
   room.style.setProperty('--counter-top', (counterTop * 100).toFixed(3) + '%');
   room.classList.remove('hidden');
   // The casual boutique, the shoes shop, the salon and the formal dress shop
-  // are staffed, and the pet shop's cat sleeps on its counter.
+  // are staffed.
   if (cashierIsStaffed(townMapInsideShopId)) cashierStart();
   else cashierStopAll();
-  if (townMapInsideShopId === PET_SHOP_ID) petCatStart();
-  else petCatStopAll();
+  if (isPetShop) {
+    petShopCatEnterRoom();
+    renderPetShopRoom();
+  } else {
+    closePetSupplyPopup();
+    petShopCatReset();
+    hidePetShopLayers();
+    document.querySelectorAll('.townmap-supply-spot').forEach((spot) => spot.classList.add('hidden'));
+  }
   // The furniture shop has a second worker at the counter beside her.
   if (townMapInsideShopId === WORKER_SHOP_ID) workerStart();
   else workerStopAll();
-  fillTownShelf(townMapInsideShopId, townMapStock(townMapInsideShopId));
+  // The pet shop's pieces are sold from its supply room, so the painted grid
+  // shelf is left empty and out of the way there.
+  // The formal dress shop shows its two gowns on the mannequins, not the shelf.
+  const shelf = $('#townmap-shelf');
+  if (shelf) shelf.classList.toggle('hidden', isPetShop || isFormal || isShoesShop);
+  if (isPetShop || isFormal || isShoesShop) {
+    if (shelf) shelf.innerHTML = '';
+    townMapShelfSignature = '';
+  } else {
+    fillTownShelf(townMapInsideShopId, townMapStock(townMapInsideShopId));
+  }
+  renderFormalMannequins(isFormal);
+  renderShoesShopDisplay(isShoesShop);
   renderTownDetails();
+}
+
+// The formal dress shop's two gowns: one on each mannequin, a different pair each
+// wake-up day. Tapping a mannequin lights up its side of the room and opens the
+// gown's card.
+let formalSelectedSide = null;
+
+function formalDailyPair() {
+  return shuffleTownStock(townMapCandidates(FORMAL_DRESS_SHOP_ID), 'formal-dress-pair').slice(0, 2);
+}
+
+function formalRoomSrc() {
+  if (formalSelectedSide === 'left') return FORMAL_DRESS_ROOM.left;
+  if (formalSelectedSide === 'right') return FORMAL_DRESS_ROOM.right;
+  return FORMAL_DRESS_ROOM.base;
+}
+
+// The shoes and accessories shop's showcase. Three head pieces stand on the
+// busts, three pairs of shoes sit on the step and three other pieces are in the
+// glass boxes. Each row turns over with the wake-up day.
+const SHOES_SHOP_ROWS = [
+  { row: 'heads', slots: 'heads' },
+  { row: 'feet', slots: 'shoes' },
+  { row: 'glass', slots: 'boxes' },
+];
+const SHOES_SHOP_GLASS_KINDS = [
+  ['bracelet', /bracelet|bangle/],
+  ['watch', /watch/],
+  ['bag', /bag|purse/],
+  ['holdable', /glove|umbrella|fan|parasol|bouquet|wand|cane/],
+];
+
+function shoesShopKind(item) {
+  const text = (item.id + ' ' + (item.name || '')).toLowerCase();
+  const match = SHOES_SHOP_GLASS_KINDS.find(([, pattern]) => pattern.test(text));
+  return match ? match[0] : 'other';
+}
+
+function shoesShopRowItems(row) {
+  const seen = new Set();
+  const pool = [];
+  SHOP_BASE_ITEMS.forEach((item) => {
+    if (!item || item.category !== 'clothing' || seen.has(item.id)) return;
+    if (!shopItemCanBeListed(item)) return;
+    const head = item.clothingSubcategory === 'accessories' && usesManniBustDisplay(item, item.id);
+    const fits = row === 'heads' ? head
+      : row === 'feet' ? item.clothingSubcategory === 'shoes'
+        : item.clothingSubcategory === 'accessories' && !head;
+    if (!fits) return;
+    seen.add(item.id);
+    pool.push(item);
+  });
+  return pool;
+}
+
+// Three pieces for a row. The glass boxes prefer one piece of each kind
+// (bracelet, watch, bag, holdable) before repeating a kind.
+function shoesShopDailyRow(row, count) {
+  const shuffled = shuffleTownStock(shoesShopRowItems(row), 'shoes-shop-' + row);
+  if (row !== 'glass') return shuffled.slice(0, count);
+  const picked = [];
+  const kinds = new Set();
+  shuffled.forEach((item) => {
+    const kind = shoesShopKind(item);
+    if (picked.length >= count || kinds.has(kind)) return;
+    kinds.add(kind);
+    picked.push(item);
+  });
+  shuffled.forEach((item) => {
+    if (picked.length < count && !picked.includes(item)) picked.push(item);
+  });
+  return picked;
+}
+
+function setShowcaseBox(el, box) {
+  el.style.left = box.left + '%';
+  el.style.top = box.top + '%';
+  el.style.width = box.width + '%';
+  el.style.height = box.height + '%';
+}
+
+// Head pieces are drawn on the full avatar frame, so they sit on the busts the
+// way they sit on the avatar. Shoes and glass pieces use their thumbnail when
+// there is one, otherwise their own art trimmed to the piece.
+function drawShoesShopPiece(canvas) {
+  const id = canvas.dataset.itemId;
+  if (!id) return;
+  if (canvas.dataset.mode === 'frame') {
+    const g = canvas.getContext('2d');
+    g.clearRect(0, 0, canvas.width, canvas.height);
+    const art = ASSETS[id];
+    if (art && art.width) {
+      g.imageSmoothingEnabled = false;
+      g.drawImage(art, 0, 0, canvas.width, canvas.height);
+    }
+    return;
+  }
+  drawStorageThumbnail(canvas, { catalogId: id, bare: true });
+}
+
+function repaintShoesShowcase() {
+  document.querySelectorAll('#townmap-showcase canvas').forEach((canvas) => drawShoesShopPiece(canvas));
+}
+
+function renderShoesShopDisplay(show) {
+  const showcase = $('#townmap-showcase');
+  const glass = $('#townmap-shoes-glass');
+  if (!showcase) return;
+  showcase.innerHTML = '';
+  if (!show) {
+    showcase.classList.add('hidden');
+    if (glass) {
+      glass.classList.add('hidden');
+      glass.removeAttribute('src');
+    }
+    return;
+  }
+  showcase.classList.remove('hidden');
+  if (glass) {
+    if (glass.getAttribute('src') !== SHOES_SHOP_GLASS_OVERLAY) glass.src = SHOES_SHOP_GLASS_OVERLAY;
+    glass.classList.remove('hidden');
+  }
+  const ratio = Math.min(3, window.devicePixelRatio || 1);
+  const roomWidth = showcase.clientWidth || 512;
+  const roomHeight = showcase.clientHeight || 763;
+  SHOES_SHOP_ROWS.forEach(({ row, slots }) => {
+    const boxes = SHOES_SHOP_SLOTS[slots];
+    const items = shoesShopDailyRow(row, boxes.length);
+    // A row with fewer pieces than boxes repeats them, so no box is left empty.
+    boxes.forEach((box, index) => {
+      if (!items.length) return;
+      const item = items[index % items.length];
+      if (typeof requestAssets === 'function') requestAssets(assetKeysForCatalogId(item.id), true);
+      const canvas = document.createElement('canvas');
+      canvas.className = 'townmap-showcase-art';
+      canvas.dataset.itemId = item.id;
+      canvas.dataset.mode = row === 'heads' ? 'frame' : 'piece';
+      canvas.width = Math.max(16, Math.round(roomWidth * box.width / 100 * ratio));
+      canvas.height = Math.max(16, Math.round(roomHeight * box.height / 100 * ratio));
+      setShowcaseBox(canvas, box);
+      showcase.appendChild(canvas);
+      drawShoesShopPiece(canvas);
+      const hit = document.createElement('button');
+      hit.type = 'button';
+      hit.className = 'townmap-showcase-hit';
+      hit.dataset.itemId = item.id;
+      hit.setAttribute('aria-label', item.name);
+      const tap = row === 'heads'
+        ? { left: box.tapLeft, top: box.tapTop, width: box.tapWidth, height: box.tapHeight }
+        : box;
+      setShowcaseBox(hit, tap);
+      showcase.appendChild(hit);
+    });
+  });
+}
+
+function renderFormalMannequins(show) {
+  const pair = show ? formalDailyPair() : [];
+  [['left', pair[0]], ['right', pair[1]]].forEach(([side, item]) => {
+    const button = $('#townmap-mannequin-' + side);
+    const canvas = $('#townmap-dress-' + side);
+    if (button) button.classList.toggle('hidden', !item);
+    if (canvas) canvas.classList.toggle('hidden', !item);
+    if (!item) return;
+    if (button) button.dataset.itemId = item.id;
+    if (!canvas) return;
+    canvas.dataset.itemId = item.id;
+    if (typeof requestAssets === 'function') requestAssets(assetKeysForCatalogId(item.id), true);
+    const ratio = Math.min(3, window.devicePixelRatio || 1);
+    const width = Math.max(24, Math.round(canvas.clientWidth * ratio));
+    const height = Math.max(24, Math.round(canvas.clientHeight * ratio));
+    if (canvas.width !== width) canvas.width = width;
+    if (canvas.height !== height) canvas.height = height;
+    const context = canvas.getContext('2d');
+    if (!context) return;
+    context.clearRect(0, 0, canvas.width, canvas.height);
+    // The gown is fitted by height and centred on the mannequin, so its picture
+    // keeps its own proportions instead of being stretched into the square.
+    const art = ASSETS[item.id];
+    if (art && art.width) {
+      const scale = Math.min(canvas.width / art.width, canvas.height / art.height);
+      const drawW = art.width * scale;
+      const drawH = art.height * scale;
+      context.imageSmoothingEnabled = false;
+      context.drawImage(art, (canvas.width - drawW) / 2, (canvas.height - drawH) / 2, drawW, drawH);
+    }
+  });
 }
 
 // The day's pieces sit in the twelve boxes the interior draws, each cut to the
@@ -9509,6 +10185,7 @@ function fillTownShelf(shopId, stock) {
 // A piece's art can arrive after the shelf was drawn, so every box it fills is
 // painted again with what has come in. The shelf itself is not rebuilt.
 function repaintTownShelf() {
+  repaintShoesShowcase();
   const shelf = $('#townmap-shelf');
   if (!shelf) return;
   shelf.querySelectorAll('.townmap-item').forEach((tile) => {
@@ -9517,6 +10194,7 @@ function repaintTownShelf() {
       drawStorageThumbnail(canvas, { catalogId: tile.dataset.itemId, bare: true });
     }
   });
+  if (townMapInsideShopId === FORMAL_DRESS_SHOP_ID) renderFormalMannequins(true);
   renderTownDetails();
 }
 
@@ -9588,11 +10266,15 @@ function openTownDetails(itemId) {
 
 function closeTownDetails() {
   townMapItemId = null;
+  const wasSelected = !!formalSelectedSide;
+  formalSelectedSide = null;
   const details = $('#townmap-details');
   if (details) details.classList.add('hidden');
   document.querySelectorAll('#townmap-shelf .townmap-item').forEach((tile) => tile.classList.remove('on'));
   // The furniture shop's worker stops talking once the card has gone.
   workerEndTalk();
+  // The formal room drops its highlight once the gown's card has closed.
+  if (wasSelected && townMapInsideShopId === FORMAL_DRESS_SHOP_ID) renderTownRoom();
 }
 
 function enterTownShop() {
@@ -9609,50 +10291,44 @@ function leaveTownRoom() {
   renderTownMap();
 }
 
-// One more copy of a piece the player may already own: each press pays for it
-// and puts another in storage, so a room can be furnished with several.
-function buyFurnitureCopy(item) {
-  if (!S) return false;
-  if (!S.unlimitedMoney && S.coins < item.price) {
-    toast('You need ' + (item.price - S.coins) + ' more coins');
-    return false;
+// Adds one bought piece to the save. Placeable pieces get an extra copy in
+// storage so the same piece can be bought and placed again and again; every
+// other piece adds another copy to the wardrobe.
+function addPurchasedItem(item) {
+  if (!S || !item) return;
+  if (isPlaceableFurniture(item)) {
+    if (!S.inventory.includes(item.id)) S.inventory.push(item.id);
+    if (!Array.isArray(S.storage)) S.storage = [];
+    const copy = {
+      id: item.id + '-copy-' + Date.now().toString(36) + '-' + Math.floor(Math.random() * 1296).toString(36),
+      catalogId: item.id,
+      rotation: 0,
+    };
+    if (isWallMountedItem(item.id)) {
+      copy.wallMounted = true;
+      copy.w = 1;
+      copy.h = 1;
+    } else {
+      const size = furnitureFootprint(item.id, 0);
+      copy.w = size.w;
+      copy.h = size.h;
+    }
+    S.storage.push(copy);
+    return;
   }
-  if (!S.unlimitedMoney) S.coins -= item.price;
-  if (!S.inventory.includes(item.id)) S.inventory.push(item.id);
-  if (!Array.isArray(S.storage)) S.storage = [];
-  const copy = {
-    id: item.id + '-copy-' + Date.now().toString(36) + '-' + Math.floor(Math.random() * 1296).toString(36),
-    catalogId: item.id,
-    rotation: 0,
-  };
-  if (isWallMountedItem(item.id)) {
-    copy.wallMounted = true;
-    copy.w = 1;
-    copy.h = 1;
-  } else {
-    const size = furnitureFootprint(item.id, 0);
-    copy.w = size.w;
-    copy.h = size.h;
-  }
-  S.storage.push(copy);
-  playShopPurchaseSound();
-  save();
-  checkCollectionCardCompletions();
-  updateUI();
-  toast(item.name + ' added to your home');
-  return true;
+  S.inventory.push(item.id);
 }
 
 function finishTownPurchase(item) {
   closeTownDetails();
   cashierScheduleBored();
-  // She walks across, rings it up, comes back and holds the bag out, and the
-  // piece leaves the shelf as it is handed over.
+  // She walks across, rings it up, comes back and holds the bag out. The shelf
+  // keeps the same pieces for the rest of the wake-up day, so buying a piece
+  // does not reshuffle the shop.
   if (townMapInsideShopId === WORKER_SHOP_ID) {
     // In the furniture shop the sale is the worker's: he crosses to the till and
     // holds the receipt out, so she keeps to her own side of the counter.
     workerCheckout(() => {
-      townMapShelfSignature = '';
       renderTownRoom();
     });
     return;
@@ -9660,12 +10336,10 @@ function finishTownPurchase(item) {
   if (cashierIsStaffed(townMapInsideShopId)) {
     // Her checkout takes the piece with it, so a big one is rung up twice.
     cashierCheckout(() => {
-      townMapShelfSignature = '';
       renderTownRoom();
     }, item);
     return;
   }
-  townMapShelfSignature = '';
   renderTownRoom();
 }
 
@@ -9673,23 +10347,14 @@ function buyTownMapItem() {
   const item = townMapDetailsItem();
   if (!item) return;
   if (window.GameAudio) GameAudio.play('click');
-  // Jeans, tees and pet beds are one card for several colours or sizes. The
+  // Jeans, tees, pet beds and fish tanks are one card for several choices. The
   // picker is the same one the catalogue shop uses, so the other options can
   // be bought from the street.
-  if (item.category !== 'furniture' && Array.isArray(item.variants) && item.variants.length) {
+  if (Array.isArray(item.variants) && item.variants.length) {
     openJeansColourPicker(item);
     return;
   }
-  if (item.category === 'furniture') {
-    // Furniture is bought a copy at a time, so pressing Buy again adds another.
-    if (!buyFurnitureCopy(item)) return;
-  } else {
-    const ownedBefore = !!(S && Array.isArray(S.inventory) && S.inventory.includes(item.id));
-    purchaseShopItem(item.id);
-    const bought = !ownedBefore && !!(S && Array.isArray(S.inventory) && S.inventory.includes(item.id));
-    // A piece that was not bought stays on the card with whatever the shop said.
-    if (!bought) return;
-  }
+  if (!purchaseShopItem(item.id)) return;
   finishTownPurchase(item);
 }
 
@@ -9759,6 +10424,59 @@ function initTownMap() {
       petCatNotice();
     });
   }
+  // The arrows in the pet shop's lower screen step between its three rooms.
+  [['#townmap-pet-prev', -1], ['#townmap-pet-next', 1]].forEach(([selector, direction]) => {
+    const button = $(selector);
+    if (!button) return;
+    button.addEventListener('click', (event) => {
+      event.stopPropagation();
+      stepPetShopRoom(direction);
+    });
+  });
+  // Tapping a formal dress mannequin lights up its side of the room and opens
+  // that gown's card.
+  ['left', 'right'].forEach((side) => {
+    const button = $('#townmap-mannequin-' + side);
+    if (!button) return;
+    button.addEventListener('click', (event) => {
+      event.stopPropagation();
+      const item = button.dataset.itemId ? shopItemById(button.dataset.itemId) : null;
+      if (!item) return;
+      if (window.GameAudio) GameAudio.play('click');
+      formalSelectedSide = side;
+      renderTownRoom();
+      openTownDetails(item.id);
+    });
+  });
+  // The supply room's tower, bed, bowls and toy box light up and open the
+  // item of the day card.
+  document.querySelectorAll('.townmap-supply-spot').forEach((spot) => {
+    spot.addEventListener('click', (event) => {
+      event.stopPropagation();
+      if (townMapInsideShopId !== PET_SHOP_ID || petShopRoom !== 'supplies') return;
+      if (window.GameAudio) GameAudio.play('click');
+      openPetSupplySlot(spot.dataset.supply);
+    });
+  });
+  // Each piece in the shoes and accessories showcase opens its own card.
+  const showcase = $('#townmap-showcase');
+  if (showcase) {
+    showcase.addEventListener('click', (event) => {
+      const hit = event.target.closest('.townmap-showcase-hit');
+      if (!hit || !hit.dataset.itemId) return;
+      event.stopPropagation();
+      if (window.GameAudio) GameAudio.play('click');
+      cashierScheduleBored();
+      openTownDetails(hit.dataset.itemId);
+    });
+  }
+  const dailyBuy = $('#townmap-daily-buy');
+  if (dailyBuy) {
+    dailyBuy.addEventListener('click', (event) => {
+      event.stopPropagation();
+      buyPetDailyItem();
+    });
+  }
   // Tapping the furniture shop's worker gets a bashful ruffle of his hair, and a
   // card over the room closes on the tap as it does anywhere off the card.
   const worker = $('#townmap-worker');
@@ -9810,6 +10528,7 @@ function initTownMap() {
     if (event.target.closest('#townmap-sign, .townmap-spot')) return;
     if (townMapInsideShopId) {
       if (townMapItemId && !event.target.closest('#townmap-details')) closeTownDetails();
+      if (petDailyItemId && !event.target.closest('#townmap-daily')) closePetSupplyPopup();
       return;
     }
     if (townMapShopId) {
@@ -9985,7 +10704,7 @@ function cashierStart() {
   cashierMove(salon ? SALON_REST_LEFT : formal ? FORMAL_REST_LEFT : CASHIER_REST_LEFT);
   // Each shopkeeper's pictures are fetched in the set she is drawn in.
   if (shopId === CASHIER_THIRD_SHOP_ID) cashierPreload(['idle', 'talk']);
-  else if (salon) cashierPreload(['idle', 'chatting', 'laptop']);
+  else if (salon) cashierPreload(['idle', 'chatting', 'laptopOut']);
   else if (formal) cashierPreload(['idle', 'talk']);
   else cashierPreload(['idle', 'talkClasped', 'talkRelaxed']);
   // The salon's shopkeeper welcomes the player in; the others just go idle.
@@ -10388,38 +11107,22 @@ const FORMAL_REST_LEFT = 50;
 const FORMAL_TILL_LEFT = 72;
 const FORMAL_BOTTOM = 75;
 
-// Her long idle: one pass of the twenty-four pictures, with her breath, her
-// blinks, the bracelets she admires and the look towards her chair.
+// Her long idle: one pass of the sixteen pictures, with her breath, her blinks
+// and the bracelets she admires.
 function salonIdle() {
   if (cashierMode === 'checkout' || cashierMode === 'laptop' || cashierMode === 'talking') return;
   cashierMode = 'idle';
+  const clips = cashierClipSet(cashierShopId) || {};
+  const frames = clips.idle || [];
+  if (!frames.length) return;
   const gen = cashierGen;
-  const page = [
-    { clip: 'idle', frame: 0, ms: cashierRandom(900, 1200) },  // resting
-    { clip: 'idle', frame: 1, ms: 220 },   // the breath in
-    { clip: 'idle', frame: 2, ms: 80 },    // half a blink
-    { clip: 'idle', frame: 3, ms: 110 },   // the blink
-    { clip: 'idle', frame: 4, ms: 180 },   // a glance aside
-    { clip: 'idle', frame: 5, ms: cashierRandom(550, 700) },
-    { clip: 'idle', frame: 6, ms: 160 },   // the bracelets admired
-    { clip: 'idle', frame: 7, ms: cashierRandom(650, 800) },
-    { clip: 'idle', frame: 8, ms: 180 },
-    { clip: 'idle', frame: 9, ms: 80 },    // half a blink
-    { clip: 'idle', frame: 10, ms: 350 },  // the happy closed-eye smile
-    { clip: 'idle', frame: 11, ms: cashierRandom(900, 1200) },
-    { clip: 'idle', frame: 12, ms: 180 },  // towards the chair
-    { clip: 'idle', frame: 13, ms: 500 },
-    { clip: 'idle', frame: 14, ms: 160 },  // her bangs tucked
-    { clip: 'idle', frame: 15, ms: 550 },
-    { clip: 'idle', frame: 16, ms: 110 },  // a blink, hands on her hips
-    { clip: 'idle', frame: 17, ms: cashierRandom(700, 900) },
-    { clip: 'idle', frame: 18, ms: 200 },  // towards the register
-    { clip: 'idle', frame: 19, ms: 500 },
-    { clip: 'idle', frame: 20, ms: 200 },
-    { clip: 'idle', frame: 21, ms: 90 },   // the relaxed blink
-    { clip: 'idle', frame: 22, ms: 120 },
-    { clip: 'idle', frame: 23, ms: cashierRandom(800, 1000) },
-  ];
+  const page = frames.map((unused, index) => ({
+    clip: 'idle',
+    frame: index,
+    ms: index === 0 ? cashierRandom(900, 1200)
+      : index === frames.length - 1 ? cashierRandom(800, 1000)
+        : 170,
+  }));
   const loop = () => {
     if (gen !== cashierGen || cashierMode !== 'idle') return;
     cashierRun(page, loop);
@@ -10427,9 +11130,20 @@ function salonIdle() {
   loop();
 }
 
-// A line is said while the box prints it: the twelve chatting pictures, a warmer
-// smile at the fourth, a laugh at the seventh and a closed-mouth smile at the
-// last, and then she goes back to her own idle loop.
+// The chatting pictures, each held for its own beat: a pause at the start, a
+// short hold on the frames in between, and the smile held at the end.
+function salonChattingSteps() {
+  const clips = cashierClipSet(cashierShopId) || {};
+  const frames = clips.chatting || [];
+  return frames.map((unused, index) => ({
+    clip: 'chatting',
+    frame: index,
+    ms: index === frames.length - 1 ? 320 : index === 0 ? 180 : 140,
+  }));
+}
+
+// A line is said while the box prints it: the chatting pictures run through
+// while the text lands, and then she goes back to her own idle loop.
 function salonTalk(full) {
   const desc = $('#townmap-item-desc');
   const line = String(full || '');
@@ -10446,11 +11160,8 @@ function salonTalk(full) {
   cashierPreload(['chatting']);
   desc.textContent = '';
   const gen = cashierGen;
-  const gestures = [];
-  for (let index = 0; index < 12; index += 1) {
-    const hold = index === 3 ? 260 : index === 6 ? 280 : index === 11 ? 320 : 140;
-    gestures.push({ clip: 'chatting', frame: index, ms: hold });
-  }
+  const gestures = salonChattingSteps();
+  const lastFrame = Math.max(0, gestures.length - 1);
   let typed = 0;
   const type = () => {
     if (gen !== cashierGen) return;
@@ -10467,7 +11178,7 @@ function salonTalk(full) {
       return;
     }
     // The line has landed, so she holds her smile before she idles again.
-    cashierRun([{ clip: 'chatting', frame: 11, ms: 400 }], () => {
+    cashierRun([{ clip: 'chatting', frame: lastFrame, ms: 400 }], () => {
       if (gen !== cashierGen) return;
       cashierMode = 'idle';
       salonIdle();
@@ -10484,11 +11195,7 @@ function salonGreet() {
   cashierMode = 'talking';
   cashierPreload(['chatting']);
   const gen = cashierGen;
-  const steps = [];
-  for (let index = 0; index < 12; index += 1) {
-    const hold = index === 3 ? 260 : index === 6 ? 280 : index === 11 ? 320 : 140;
-    steps.push({ clip: 'chatting', frame: index, ms: hold });
-  }
+  const steps = salonChattingSteps();
   cashierRun(steps, () => {
     if (gen !== cashierGen) return;
     cashierMode = 'idle';
@@ -10503,34 +11210,34 @@ function salonLaptop() {
   if (cashierMode !== 'idle') return;
   cashierStopTimers();
   cashierMode = 'laptop';
-  cashierPreload(['laptop']);
+  cashierPreload(['laptopOut']);
   const gen = cashierGen;
-  cashierRun([
-    { clip: 'laptop', frame: 0, ms: 220 },
-    { clip: 'laptop', frame: 1, ms: 180 },
-    { clip: 'laptop', frame: 2, ms: 180 },
-    { clip: 'laptop', frame: 3, ms: 220 },
-    { clip: 'laptop', frame: 4, ms: 180 },
-    { clip: 'laptop', frame: 5, ms: 300 },  // her hands poised
-  ], () => {
+  const clips = cashierClipSet(cashierShopId) || {};
+  const frames = clips.laptopOut || [];
+  const steps = frames.map((unused, index) => ({
+    clip: 'laptopOut',
+    frame: index,
+    ms: index === frames.length - 1 ? 300 : 180,
+  }));
+  cashierRun(steps, () => {
     if (gen !== cashierGen) return;
     salonLaptopTyping();
   });
 }
 
-// Typing at the laptop: she works through the rest of her pictures, blinks once
-// and smiles at the screen, and goes round them again while she is undisturbed.
+// Typing at the laptop: she works through the typing pictures and goes round
+// them again while she is undisturbed.
 function salonLaptopTyping() {
   if (cashierMode !== 'laptop') return;
   const gen = cashierGen;
-  const loop = [
-    { clip: 'laptop', frame: 6, ms: 140 },
-    { clip: 'laptop', frame: 7, ms: 140 },
-    { clip: 'laptop', frame: 8, ms: 140 },
-    { clip: 'laptop', frame: 9, ms: 160 },   // a blink
-    { clip: 'laptop', frame: 10, ms: 400 },  // a smile at the screen
-    { clip: 'laptop', frame: 11, ms: 140 },
-  ];
+  const clips = cashierClipSet(cashierShopId) || {};
+  const frames = clips.typing || [];
+  if (!frames.length) return;
+  const loop = frames.map((unused, index) => ({
+    clip: 'typing',
+    frame: index,
+    ms: index === frames.length - 1 ? 260 : 150,
+  }));
   const type = () => {
     if (gen !== cashierGen || cashierMode !== 'laptop') return;
     cashierRun(loop, type);
@@ -10538,14 +11245,17 @@ function salonLaptopTyping() {
   type();
 }
 
-// The laptop is shut and slid away again, the reverse of pulling it out.
+// The laptop is shut and slid away again with its own put-away pictures.
 function salonLaptopAway(next) {
   cashierStopTimers();
   const gen = cashierGen;
-  const steps = [];
-  for (let frame = 5; frame >= 0; frame -= 1) {
-    steps.push({ clip: 'laptop', frame, ms: 140 });
-  }
+  const clips = cashierClipSet(cashierShopId) || {};
+  const frames = clips.laptopAway || [];
+  const steps = frames.map((unused, index) => ({
+    clip: 'laptopAway',
+    frame: index,
+    ms: 140,
+  }));
   cashierRun(steps, () => {
     if (gen !== cashierGen) return;
     if (typeof next === 'function') next();
@@ -10560,33 +11270,34 @@ function salonCheckout(onDone, item) {
     cashierMode = 'checkout';
     const gen = cashierGen;
     cashierPreload(['walkToRegister', 'typing', 'walkFromRegister', 'chatting', 'idle']);
+    const clips = cashierClipSet(cashierShopId) || {};
     const steps = [];
-    // Across to the till in one smooth glide.
-    for (let frame = 0; frame < 6; frame += 1) {
+    // Across to the till with the new walk cycle carrying her steadily over.
+    const walkTo = clips.walkToRegister || [];
+    walkTo.forEach((unused, frame) => {
+      const progress = (frame + 1) / Math.max(1, walkTo.length);
       steps.push({
         clip: 'walkToRegister', frame, ms: 110,
-        left: frame === 0 ? SALON_TILL_LEFT : null,
+        left: SALON_REST_LEFT + (SALON_TILL_LEFT - SALON_REST_LEFT) * progress,
       });
-    }
+    });
     // Ringing it up: one pass of the keys, or two for a big purchase.
     const passes = item && Number(item.price) >= 250 ? 2 : 1;
     for (let pass = 0; pass < passes; pass += 1) {
-      for (let index = 0; index < 12; index += 1) {
-        const hold = index === 5 ? 150 : index === 7 ? 380 : index === 11 ? 300 : 130;
-        steps.push({ clip: 'typing', frame: index, ms: hold });
-      }
-    }
-    // Back to her own side, and the thank-you line once she is there.
-    for (let frame = 0; frame < 6; frame += 1) {
-      steps.push({
-        clip: 'walkFromRegister', frame, ms: 110,
-        left: frame === 0 ? SALON_REST_LEFT : null,
+      (clips.typing || []).forEach((unused, index) => {
+        steps.push({ clip: 'typing', frame: index, ms: index === 7 ? 380 : 140 });
       });
     }
-    for (let index = 0; index < 12; index += 1) {
-      const hold = index === 3 ? 260 : index === 6 ? 280 : index === 11 ? 320 : 140;
-      steps.push({ clip: 'chatting', frame: index, ms: hold });
-    }
+    // Use the replacement walk-back frames as she travels to her counter spot.
+    const walkFrom = clips.walkFromRegister || [];
+    walkFrom.forEach((unused, frame) => {
+      const progress = (frame + 1) / Math.max(1, walkFrom.length);
+      steps.push({
+        clip: 'walkFromRegister', frame, ms: 110,
+        left: SALON_TILL_LEFT + (SALON_REST_LEFT - SALON_TILL_LEFT) * progress,
+      });
+    });
+    steps.push(...salonChattingSteps());
     cashierRun(steps, () => {
       cashierMode = 'idle';
       if (typeof onDone === 'function') onDone();
@@ -11413,6 +12124,7 @@ function petCatStretch() {
 // look, then either washes a paw or settles back down nose first.
 function petCatNotice() {
   if (!petCatInPetShop()) return;
+  if (petShopCatMode !== 'counter') return;
   if (petCatMode === 'noticing') return;
   petCatGen += 1;
   clearTimeout(petCatTimer);
@@ -11437,6 +12149,498 @@ function petCatNotice() {
   });
 }
 
+/* ---------------- the pet shop cat's trips to the floor ----------------
+   The ginger counter cat only jumps down while the supply shelves are showing.
+   It plays its jump-down pictures in place, then walks onto the floor and stays
+   there for a few activities before returning to the counter. Leaving the supply
+   page hides it and asks it to return after its current activity. */
+
+const PET_SHOP_CAT_FLOOR_GROUND = 76;
+const PET_SHOP_CAT_FLOOR_LEFT = 22;
+const PET_SHOP_CAT_FLOOR_RIGHT = 77;
+const PET_SHOP_CAT_FLOOR_OFF_LEFT = -14;
+const PET_SHOP_CAT_FLOOR_OFF_RIGHT = 114;
+
+function petShopCatRandom(min, max) {
+  return min + Math.random() * (max - min);
+}
+
+// Every floor beat gets the same little variation so the loop never ticks.
+function petShopCatJitter(ms) {
+  return ms * petShopCatRandom(0.85, 1.15);
+}
+
+function petShopCatPreloadExcursion() {
+  if (petShopCatPreloaded) return;
+  if (typeof petShopCatFrameUrl !== 'function') return;
+  petShopCatPreloaded = true;
+  const names = [];
+  (typeof PET_SHOP_CAT_JUMP_DOWN_STEPS !== 'undefined' ? PET_SHOP_CAT_JUMP_DOWN_STEPS : [])
+    .forEach((step) => names.push(step.name));
+  (typeof PET_SHOP_CAT_JUMP_UP_STEPS !== 'undefined' ? PET_SHOP_CAT_JUMP_UP_STEPS : [])
+    .forEach((step) => names.push(step.name));
+  if (typeof PET_SHOP_CAT_FLOOR_CLIPS !== 'undefined') {
+    Object.keys(PET_SHOP_CAT_FLOOR_CLIPS).forEach((clip) => {
+      (PET_SHOP_CAT_FLOOR_CLIPS[clip] || []).forEach((name) => names.push(name));
+    });
+  }
+  names.forEach((name) => {
+    const image = new Image();
+    image.decoding = 'async';
+    image.src = petShopCatFrameUrl(name);
+  });
+}
+
+function petShopCatCounterFrame(name) {
+  const art = $('#townmap-cat-art');
+  const box = $('#townmap-cat');
+  if (!art || !box) return;
+  const src = typeof petShopCatFrameUrl === 'function' ? petShopCatFrameUrl(name) : '';
+  if (src && art.getAttribute('src') !== src) art.src = src;
+  placeTownFigure(box, PET_SHOP_ID, TOWN_CAT_REST_LEFT, name, false, art);
+}
+
+function petShopCatHideCounter() {
+  const box = $('#townmap-cat');
+  if (box) box.classList.add('hidden');
+}
+
+function petShopCatHideFloorCat() {
+  const box = $('#townmap-floor-cat');
+  if (box) box.classList.add('hidden');
+}
+
+function petShopCatCancelJumpTimer() {
+  if (!petShopCatJumpTimer) return;
+  clearTimeout(petShopCatJumpTimer);
+  petShopCatJumpTimer = 0;
+}
+
+function petShopCatCancel() {
+  petShopCatGen += 1;
+  clearTimeout(petShopCatTimer);
+  petShopCatTimer = 0;
+  petShopCatCancelJumpTimer();
+}
+
+// Leaving the pet shop puts the cat back on its counter as it was found.
+function petShopCatReset() {
+  petShopCatCancel();
+  petShopCatMode = 'inactive';
+  petShopCatFloorState = null;
+  petShopCatCooldownUntil = 0;
+  petCatStopAll();
+  petShopCatHideFloorCat();
+}
+
+function petShopCatScheduleJumpDown() {
+  if (petShopCatJumpTimer) return;
+  if (petShopCatMode !== 'counter') return;
+  if (townMapInsideShopId !== PET_SHOP_ID || petShopRoom !== 'supplies') return;
+  const now = performance.now();
+  let wait = petShopCatRandom(2500, 6000);
+  if (now < petShopCatCooldownUntil) {
+    wait = Math.max(wait, petShopCatCooldownUntil - now + petShopCatRandom(0, 1500));
+  }
+  petShopCatJumpTimer = setTimeout(() => {
+    petShopCatJumpTimer = 0;
+    if (petShopCatMode !== 'counter') return;
+    if (townMapInsideShopId !== PET_SHOP_ID || petShopRoom !== 'supplies') return;
+    petShopCatBeginJumpDown();
+  }, wait);
+}
+
+function petShopCatEnterRoom() {
+  if (townMapInsideShopId !== PET_SHOP_ID) return;
+  const onSuppliesPage = petShopRoom === 'supplies';
+  if (petShopCatMode === 'inactive') {
+    petShopCatMode = 'counter';
+    petShopCatCooldownUntil = 0;
+    petCatStart();
+    if (onSuppliesPage) {
+      petShopCatPreloadExcursion();
+      petShopCatScheduleJumpDown();
+    }
+    return;
+  }
+  if (petShopCatMode === 'counter') {
+    petCatStart();
+    if (onSuppliesPage) {
+      petShopCatPreloadExcursion();
+      petShopCatScheduleJumpDown();
+    } else petShopCatCancelJumpTimer();
+    return;
+  }
+  if (!onSuppliesPage) {
+    petShopCatCancelJumpTimer();
+    if (petShopCatMode === 'floor' && petShopCatFloorState) {
+      petShopCatFloorState.returnRequested = true;
+    }
+    if (petShopCatMode === 'floor' || petShopCatMode === 'waitingEntry' ||
+        petShopCatMode === 'exitDelay' || petShopCatMode === 'jumpingDown' ||
+        petShopCatMode === 'jumpingUp') {
+      petShopCatHideCounter();
+      petShopCatHideFloorCat();
+    }
+    return;
+  }
+  if (petShopCatMode === 'floor') {
+    petShopCatPreloadExcursion();
+    if (petShopCatFloorState) {
+      petShopCatFloorPaintFrame(petShopCatFloorState.lastFrame, petShopCatFloorState);
+    }
+  } else if (petShopCatMode === 'exitDelay' && !petShopCatTimer) {
+    petShopCatBeginJumpUp();
+  } else if (petShopCatMode === 'waitingEntry') {
+    petShopCatHideCounter();
+    petShopCatHideFloorCat();
+  } else if (petShopCatMode === 'jumpingDown' || petShopCatMode === 'jumpingUp') {
+    const box = $('#townmap-cat');
+    if (box) box.classList.remove('hidden');
+  }
+}
+
+function petShopCatBeginJumpDown() {
+  if (townMapInsideShopId !== PET_SHOP_ID || petShopRoom !== 'supplies') return;
+  if (petShopCatMode !== 'counter') return;
+  petShopCatCancel();
+  petCatStopAll();
+  petShopCatMode = 'jumpingDown';
+  petShopCatHideFloorCat();
+  petShopCatPreloadExcursion();
+  const gen = petShopCatGen;
+  const box = $('#townmap-cat');
+  if (box) box.classList.remove('hidden');
+  const steps = typeof PET_SHOP_CAT_JUMP_DOWN_STEPS !== 'undefined' ? PET_SHOP_CAT_JUMP_DOWN_STEPS : [];
+  if (!steps.length) {
+    petShopCatHideCounter();
+    petShopCatMode = 'counter';
+    return;
+  }
+  let index = 0;
+  const step = () => {
+    if (gen !== petShopCatGen) return;
+    if (index >= steps.length) {
+      // The tenth down picture is empty: the counter cat is gone.
+      petShopCatHideCounter();
+      petShopCatMode = 'waitingEntry';
+      petShopCatTimer = setTimeout(() => {
+        petShopCatTimer = 0;
+        if (gen !== petShopCatGen) return;
+        petShopCatEnterFloor();
+      }, petShopCatRandom(500, 800));
+      return;
+    }
+    const entry = steps[index++];
+    petShopCatCounterFrame(entry.name);
+    petShopCatTimer = setTimeout(step, entry.ms);
+  };
+  step();
+}
+
+function petShopCatEnterFloor() {
+  petShopCatMode = 'floor';
+  const gen = petShopCatGen;
+  const fromLeft = Math.random() < 0.5;
+  const walkFrames = (typeof PET_SHOP_CAT_FLOOR_CLIPS !== 'undefined' && PET_SHOP_CAT_FLOOR_CLIPS.walk) ||
+    ['cat_walk_01'];
+  const state = {
+    x: fromLeft ? PET_SHOP_CAT_FLOOR_OFF_LEFT : PET_SHOP_CAT_FLOOR_OFF_RIGHT,
+    flipped: fromLeft,
+    speedPct: petShopCatRandom(28, 38) / 512 * 100,
+    targetX: 50,
+    lastFrame: walkFrames[0],
+    activitiesDone: 0,
+    activityGoal: 3 + Math.floor(Math.random() * 3),
+    visitEndsAt: 0,
+    returnRequested: petShopRoom !== 'supplies',
+  };
+  petShopCatFloorState = state;
+  petShopCatFloorPaintFrame(state.lastFrame, state);
+  petShopCatFloorWalk(gen, state, petShopCatRandom(28, 72), () => {
+    if (gen !== petShopCatGen) return;
+    state.visitEndsAt = performance.now() + petShopCatRandom(25000, 55000);
+    petShopCatTimer = setTimeout(() => {
+      petShopCatTimer = 0;
+      if (gen !== petShopCatGen) return;
+      petShopCatFloorNextActivity(gen, state);
+    }, petShopCatJitter(petShopCatRandom(400, 900)));
+  });
+}
+
+function petShopCatFloorPaintFrame(frameName, state) {
+  const box = $('#townmap-floor-cat');
+  const art = $('#townmap-floor-cat-art');
+  if (!box || !art || !state) return;
+  state.lastFrame = frameName;
+  const src = typeof petShopCatFrameUrl === 'function' ? petShopCatFrameUrl(frameName) : '';
+  if (src && art.getAttribute('src') !== src) art.src = src;
+  art.classList.toggle('mirrored', !!state.flipped);
+  box.style.left = state.x.toFixed(3) + '%';
+  box.style.top = PET_SHOP_CAT_FLOOR_GROUND.toFixed(3) + '%';
+  box.style.width = townFigureWidth(PET_SHOP_ID) + '%';
+  box.style.aspectRatio = '320 / 320';
+  box.style.transform = 'translate(' + (-152 / 320 * 100).toFixed(3) + '%, ' +
+    (-272 / 320 * 100).toFixed(3) + '%)';
+  const visible = townMapInsideShopId === PET_SHOP_ID && petShopRoom === 'supplies' &&
+    petShopCatMode === 'floor';
+  box.classList.toggle('hidden', !visible);
+}
+
+function petShopCatFloorWalk(gen, state, targetX, onDone) {
+  state.targetX = targetX;
+  const frames = (typeof PET_SHOP_CAT_FLOOR_CLIPS !== 'undefined' && PET_SHOP_CAT_FLOOR_CLIPS.walk) || [];
+  if (!frames.length) {
+    if (typeof onDone === 'function') onDone();
+    return;
+  }
+  let index = 0;
+  const step = () => {
+    if (gen !== petShopCatGen) return;
+    const ms = petShopCatJitter(petShopCatRandom(140, 175));
+    const dx = state.targetX - state.x;
+    if (Math.abs(dx) > 0.01) {
+      const stepDist = state.speedPct * ms / 1000;
+      const dir = dx >= 0 ? 1 : -1;
+      state.x = Math.abs(dx) <= stepDist ? state.targetX : state.x + dir * stepDist;
+      state.flipped = dir > 0;
+    }
+    petShopCatFloorPaintFrame(frames[index % frames.length], state);
+    index += 1;
+    if (Math.abs(state.targetX - state.x) <= 0.01) {
+      if (typeof onDone === 'function') onDone();
+      return;
+    }
+    petShopCatTimer = setTimeout(step, ms);
+  };
+  step();
+}
+
+function petShopCatFloorRunFrames(gen, state, steps, onDone) {
+  let index = 0;
+  const next = () => {
+    if (gen !== petShopCatGen) return;
+    if (index >= steps.length) {
+      if (typeof onDone === 'function') onDone();
+      return;
+    }
+    const step = steps[index++];
+    petShopCatFloorPaintFrame(step.frame, state);
+    petShopCatTimer = setTimeout(next, step.ms);
+  };
+  next();
+}
+
+function petShopCatFloorNextActivity(gen, state) {
+  if (gen !== petShopCatGen) return;
+  const now = performance.now();
+  if (state.returnRequested || state.activitiesDone >= state.activityGoal ||
+      (state.visitEndsAt && now >= state.visitEndsAt)) {
+    petShopCatFloorExit(gen, state);
+    return;
+  }
+  state.activitiesDone += 1;
+  const roll = Math.random();
+  if (roll < 0.35) petShopCatFloorWalkActivity(gen, state);
+  else if (roll < 0.60) petShopCatFloorSit(gen, state);
+  else if (roll < 0.80) petShopCatFloorLick(gen, state);
+  else petShopCatFloorRoll(gen, state);
+}
+
+function petShopCatFloorWalkActivity(gen, state, onDone) {
+  const durationSec = petShopCatRandom(1.8, 4.2);
+  const reach = state.speedPct * durationSec;
+  let dir = Math.random() < 0.5 ? -1 : 1;
+  let target = state.x + dir * reach;
+  if (target < PET_SHOP_CAT_FLOOR_LEFT || target > PET_SHOP_CAT_FLOOR_RIGHT ||
+      Math.abs(target - state.x) < 6) {
+    dir = -dir;
+    target = state.x + dir * reach;
+  }
+  target = Math.max(PET_SHOP_CAT_FLOOR_LEFT, Math.min(PET_SHOP_CAT_FLOOR_RIGHT, target));
+  const done = () => {
+    if (gen !== petShopCatGen) return;
+    if (typeof onDone === 'function') onDone();
+    else petShopCatFloorNextActivity(gen, state);
+  };
+  if (Math.abs(target - state.x) < 3) {
+    petShopCatTimer = setTimeout(() => {
+      petShopCatTimer = 0;
+      done();
+    }, petShopCatJitter(petShopCatRandom(450, 900)));
+    return;
+  }
+  petShopCatFloorWalk(gen, state, target, () => {
+    if (gen !== petShopCatGen) return;
+    const frames = (typeof PET_SHOP_CAT_FLOOR_CLIPS !== 'undefined' && PET_SHOP_CAT_FLOOR_CLIPS.walk) || [];
+    if (frames.length) petShopCatFloorPaintFrame(frames[0], state);
+    // Pause briefly at the end of the walk.
+    petShopCatTimer = setTimeout(() => {
+      petShopCatTimer = 0;
+      done();
+    }, petShopCatJitter(petShopCatRandom(400, 900)));
+  });
+}
+
+function petShopCatFloorSit(gen, state, onDone) {
+  const frames = (typeof PET_SHOP_CAT_FLOOR_CLIPS !== 'undefined' && PET_SHOP_CAT_FLOOR_CLIPS.sitSwish) || [];
+  if (!frames.length) {
+    if (typeof onDone === 'function') onDone();
+    else petShopCatFloorNextActivity(gen, state);
+    return;
+  }
+  // Rest on the first sitting picture before the tail starts to swish.
+  petShopCatFloorPaintFrame(frames[0], state);
+  petShopCatTimer = setTimeout(() => {
+    petShopCatTimer = 0;
+    if (gen !== petShopCatGen) return;
+    const cycles = 1 + Math.floor(Math.random() * 3);
+    const order = [0, 1, 2, 3, 2, 1, 0];
+    const steps = [];
+    for (let cycle = 0; cycle < cycles; cycle += 1) {
+      order.forEach((idx) => {
+        const frame = frames[idx];
+        if (steps.length && steps[steps.length - 1].frame === frame) return;
+        steps.push({ frame, ms: petShopCatJitter(petShopCatRandom(190, 240)) });
+      });
+    }
+    petShopCatFloorRunFrames(gen, state, steps, () => {
+      if (gen !== petShopCatGen) return;
+      if (typeof onDone === 'function') onDone();
+      else petShopCatFloorNextActivity(gen, state);
+    });
+  }, petShopCatJitter(petShopCatRandom(800, 1800)));
+}
+
+function petShopCatFloorLick(gen, state, onDone) {
+  const frames = (typeof PET_SHOP_CAT_FLOOR_CLIPS !== 'undefined' && PET_SHOP_CAT_FLOOR_CLIPS.lickPaws) || [];
+  const steps = frames.map((frame) => ({ frame, ms: petShopCatJitter(210) }));
+  petShopCatFloorRunFrames(gen, state, steps, () => {
+    if (gen !== petShopCatGen) return;
+    if (typeof onDone === 'function') onDone();
+    else petShopCatFloorNextActivity(gen, state);
+  });
+}
+
+function petShopCatFloorGetUp(gen, state, onDone) {
+  const frames = (typeof PET_SHOP_CAT_FLOOR_CLIPS !== 'undefined' && PET_SHOP_CAT_FLOOR_CLIPS.getUp) || [];
+  const steps = frames.map((frame) => ({
+    frame,
+    ms: petShopCatJitter(petShopCatRandom(360, 480)),
+  }));
+  petShopCatFloorRunFrames(gen, state, steps, () => {
+    if (gen !== petShopCatGen) return;
+    if (typeof onDone === 'function') onDone();
+  });
+}
+
+function petShopCatFloorRoll(gen, state) {
+  const frames = (typeof PET_SHOP_CAT_FLOOR_CLIPS !== 'undefined' && PET_SHOP_CAT_FLOOR_CLIPS.bellyRoll) || [];
+  const getUp = () => {
+    if (gen !== petShopCatGen) return;
+    petShopCatFloorGetUp(gen, state, () => {
+      if (gen !== petShopCatGen) return;
+      const next = () => {
+        if (gen !== petShopCatGen) return;
+        petShopCatFloorNextActivity(gen, state);
+      };
+      // Out of the roll it settles into sitting or walks away.
+      if (Math.random() < 0.5) petShopCatFloorSit(gen, state, next);
+      else petShopCatFloorWalkActivity(gen, state, next);
+    });
+  };
+  if (!frames.length) {
+    getUp();
+    return;
+  }
+  const steps = [{ frame: frames[0], ms: petShopCatJitter(340) }];
+  const cycles = 2 + Math.floor(Math.random() * 3);
+  for (let cycle = 0; cycle < cycles; cycle += 1) {
+    [1, 2, 3, 2].forEach((idx) => {
+      steps.push({ frame: frames[idx], ms: petShopCatJitter(petShopCatRandom(220, 310)) });
+    });
+  }
+  petShopCatFloorRunFrames(gen, state, steps, getUp);
+}
+
+function petShopCatFloorExit(gen, state) {
+  if (gen !== petShopCatGen) return;
+  state.flipped = false;
+  petShopCatFloorWalk(gen, state, PET_SHOP_CAT_FLOOR_OFF_LEFT, () => {
+    if (gen !== petShopCatGen) return;
+    petShopCatHideFloorCat();
+    petShopCatMode = 'exitDelay';
+    petShopCatTimer = setTimeout(() => {
+      petShopCatTimer = 0;
+      if (gen !== petShopCatGen) return;
+      petShopCatBeginJumpUp();
+    }, petShopCatRandom(3500, 6500));
+  });
+}
+
+function petShopCatResumeCounterIdle() {
+  const box = $('#townmap-cat');
+  if (!box || !$('#townmap-cat-art')) return;
+  if (townMapInsideShopId !== PET_SHOP_ID) {
+    box.classList.add('hidden');
+    return;
+  }
+  box.classList.remove('hidden');
+  petCatGen += 1;
+  clearTimeout(petCatTimer);
+  petCatTimer = 0;
+  petCatMode = 'snoozing';
+  petCatNapsLeft = petCatNapCount();
+  petCatPicture('snoozing', 0);
+  petCatPreload(['snoozing', 'sittingUp']);
+  petCatNap();
+}
+
+function petShopCatBeginJumpUp() {
+  if (townMapInsideShopId !== PET_SHOP_ID) return;
+  if (petShopRoom !== 'supplies') {
+    petShopCatMode = 'exitDelay';
+    petShopCatHideCounter();
+    petShopCatHideFloorCat();
+    return;
+  }
+  petShopCatCancel();
+  const gen = petShopCatGen;
+  petShopCatHideFloorCat();
+  petShopCatMode = 'jumpingUp';
+  petShopCatPreloadExcursion();
+  const box = $('#townmap-cat');
+  if (box) box.classList.remove('hidden');
+  const steps = typeof PET_SHOP_CAT_JUMP_UP_STEPS !== 'undefined' ? PET_SHOP_CAT_JUMP_UP_STEPS : [];
+  if (!steps.length) {
+    petShopCatMode = 'counter';
+    petShopCatResumeCounterIdle();
+    return;
+  }
+  let index = 0;
+  const step = () => {
+    if (gen !== petShopCatGen) return;
+    if (index >= steps.length) {
+      petShopCatMode = 'counter';
+      petShopCatCooldownUntil = performance.now() + petShopCatRandom(45000, 90000);
+      petShopCatResumeCounterIdle();
+      petShopCatScheduleJumpDown();
+      return;
+    }
+    const entry = steps[index++];
+    petShopCatCounterFrame(entry.name);
+    petShopCatTimer = setTimeout(step, entry.ms);
+  };
+  step();
+}
+
+// A purchase while the cat is off the counter leaps it straight back up.
+function petShopCatOnPurchase() {
+  if (townMapInsideShopId !== PET_SHOP_ID) return;
+  if (!['waitingEntry', 'floor', 'exitDelay'].includes(petShopCatMode)) return;
+  petShopCatBeginJumpUp();
+}
+
 function shopItemHasImage(item) {
   if (!item) return false;
   // Wall and floor art is cut on demand rather than kept in ASSET_CROPS, so it is
@@ -11449,6 +12653,14 @@ function shopItemHasImage(item) {
     (ASSET_CROPS[angles.front] || ASSET_CROPS[angles.back]));
 }
 
+function shopItemHasMissingArtwork(item) {
+  if (!item || typeof isAssetKeyFailed !== 'function' || typeof assetKeysForCatalogId !== 'function') return false;
+  // Animation frames are extra for fish tanks; the shop needs only the picture
+  // that is shown on the card.
+  const keys = assetKeysForCatalogId(item.id).filter((key) => !/_frame_\d{2}$/.test(key));
+  return keys.some((key) => isAssetKeyFailed(key));
+}
+
 function shopItemCanBeListed(item) {
   const requiredPlayerLevel = Number(item && item.playerLevelUnlock) || 0;
   const playerLevel = Math.max(1, Number(S && S.playerLevel) || 1);
@@ -11456,7 +12668,7 @@ function shopItemCanBeListed(item) {
   // its own; Decorate still offers every one of them.
   return !!item && !item.shopHidden && !item.starterOnly && !item.variantOf &&
     (!requiredPlayerLevel || playerLevel >= requiredPlayerLevel || (S && S.unlockAllItems)) &&
-    shopItemHasImage(item);
+    shopItemHasImage(item) && !shopItemHasMissingArtwork(item);
 }
 
 // An item only has a picture if its artwork actually arrived: a catalogue row
@@ -11735,7 +12947,7 @@ function renderShop() {
       ? allVariantsOwned
       : isRoomSurface
         ? !available || (owned && isEquipped)
-        : variants ? allVariantsOwned : owned || !available);
+        : !available);
     // The tiles are identified by their artwork, so tapping the whole tile is
     // what buys, applies or picks a finish; the name and price are read aloud.
     const activate = () => {
@@ -11752,9 +12964,10 @@ function renderShop() {
     const actionLabel = careerLockMessage ? careerLockMessage
       : surfaceVariants ? 'Choose a finish'
         : isRoomSurface ? (owned ? (isEquipped ? 'Applied' : 'Tap to apply') : 'Buy for ' + item.price + ' coins')
-          : allVariantsOwned ? 'Owned'
+          : !available ? 'Offer ended'
             : variants ? 'Choose a ' + (item.variantsLabel || 'colour')
-              : owned ? 'Owned' : available ? 'Buy for ' + item.price + ' coins' : 'Offer ended';
+              : owned ? 'Buy another for ' + item.price + ' coins'
+                : 'Buy for ' + item.price + ' coins';
     card.setAttribute('aria-label', item.name + ', ' + actionLabel);
     card.addEventListener('click', activate);
     card.addEventListener('keydown', (event) => {
@@ -11805,12 +13018,9 @@ function variantPickerIsOpen() {
 
 function openJeansColourPicker(item) {
   if (!S || !item || !Array.isArray(item.variants)) return;
-  // Anything already owned is left out, so the arrows only walk through what is
-  // still on offer.
   const options = item.variants
-    .filter(([variantId]) => !S.inventory.includes(variantId))
     .map(([variantId, label]) => ({ id: variantId, label, item: shopItemById(variantId) }));
-  if (!options.length) { toast('You own every version of this item'); return; }
+  if (!options.length) { toast('No options available'); return; }
   variantPicker.item = item;
   variantPicker.options = options;
   variantPicker.index = 0;
@@ -11887,15 +13097,8 @@ function buyVariantPickerOption() {
   if (!option) return;
   const fromTown = currentScreen === 'townmap';
   closeJeansColourPicker();
-  if (!fromTown) {
-    purchaseShopItem(option.id);
-    return;
-  }
-  const ownedBefore = !!(S && Array.isArray(S.inventory) && S.inventory.includes(option.id));
-  purchaseShopItem(option.id);
-  const bought = !ownedBefore && !!(S && Array.isArray(S.inventory) && S.inventory.includes(option.id));
-  if (!bought) return;
-  finishTownPurchase(option.item || shopItemById(option.id));
+  if (!purchaseShopItem(option.id)) return;
+  if (fromTown) finishTownPurchase(option.item || shopItemById(option.id));
 }
 
 function initVariantPicker() {
@@ -11913,26 +13116,25 @@ function initVariantPicker() {
 }
 
 function purchaseShopItem(id) {
-  if (!S) return;
+  if (!S) return false;
   const item = shopItemById(id);
-  if (!item) return;
+  if (!item) return false;
   const requiredPlayerLevel = Number(item.playerLevelUnlock) || 0;
   if (requiredPlayerLevel && !S.unlockAllItems && Math.max(1, Number(S.playerLevel) || 1) < requiredPlayerLevel) {
     toast('Unlocks at Player Level ' + requiredPlayerLevel);
-    return;
+    return false;
   }
   const careerLockMessage = shopItemCareerLockMessage(item);
-  if (careerLockMessage) { toast(careerLockMessage); return; }
-  if (S.inventory.includes(id)) { toast('You already own this item'); return; }
+  if (careerLockMessage) { toast(careerLockMessage); return false; }
   const now = Date.now();
   const rare = SHOP_RARE_ITEMS.some((entry) => entry.id === id);
   const current = currentRareStock(now).items.some((entry) => entry.id === id);
   const unlockedRareFurniture = shopCategory === 'furniture' && S.rareFurnitureShopUnlocked && item.category === 'furniture';
   const reserved = S.wishlist.some((entry) => entry.id === id && entry.expiresAt > now);
-  if (rare && !current && !reserved && !unlockedRareFurniture) { toast('This rare offer has ended'); renderShop(); return; }
-  if (!S.unlimitedMoney && S.coins < item.price) { toast('You need ' + (item.price - S.coins) + ' more coins'); return; }
+  if (rare && !current && !reserved && !unlockedRareFurniture) { toast('This rare offer has ended'); renderShop(); return false; }
+  if (!S.unlimitedMoney && S.coins < item.price) { toast('You need ' + (item.price - S.coins) + ' more coins'); return false; }
   if (!S.unlimitedMoney) S.coins -= item.price;
-  S.inventory.push(item.id);
+  addPurchasedItem(item);
   // A few pieces come as a set and hand over their companion styles as well,
   // so every version of the look shows up in the wardrobe afterwards.
   if (Array.isArray(item.grants)) {
@@ -11947,6 +13149,8 @@ function purchaseShopItem(id) {
   updateUI();
   renderShop();
   toast('Added to your collection');
+  if (typeof petShopCatOnPurchase === 'function') petShopCatOnPurchase();
+  return true;
 }
 
 function equipRoomSurface(id) {
@@ -13394,8 +14598,16 @@ function drawItem(it) {
     if (drawAnimatedPet(it, depth, ax, ayB, center)) return;
   }
   if (it.sprite === 'decor') {
+    const catalogId = it.catalogId || it.id;
+    if (isFishTankId(catalogId)) {
+      const tankFrame = fishTankFrameArt(catalogId, performance.now());
+      if (tankFrame) {
+        drawTiledFloorPiece(ctx, it, tankFrame, depth, rotation);
+        return;
+      }
+    }
     const catalogItem = shopItemById(it.catalogId);
-    const isCatTower = ['pet-decor-tower-blue', 'pet-decor-tower-green'].includes(it.catalogId || it.id);
+    const isCatTower = ['pet-decor-tower-blue', 'pet-decor-tower-green'].includes(catalogId);
     const catalogArt = !isWalkableRug(it) && catalogItem &&
       (catalogItem.category === 'hobby' || catalogItem.category === 'furniture' || catalogItem.category === 'pets')
       ? (isCatTower
@@ -15943,6 +17155,7 @@ function baseRoomItemInteraction(item) {
   if ((catalogItem && catalogItem.category === 'pets') || String(catalogId).startsWith('pet-')) {
     let action;
     if (PET_ANIMAL_IDS.includes(catalogId)) action = moodUseAction('Spend time together', 'social');
+    else if (/fish tank|aquarium/.test(searchText)) action = moodUseAction('Watch the fish', 'fun');
     else if (/feeder|bowl/.test(searchText)) action = moodUseAction('Fill the bowls', 'social');
     else if (/tree|tower|scratch/.test(searchText)) action = moodUseAction('Play together', 'social');
     else action = moodUseAction('Sit with your pet', 'social');
@@ -17201,6 +18414,7 @@ function initSettings() {
     $('#popupback').classList.add('hidden');
     $('#app').classList.add('hidden');
     $('#auth').classList.remove('hidden');
+    document.body.classList.remove('app-live');
     applyInterfaceTheme();
     $('#li-pass').value = '';
     switchTab(true);

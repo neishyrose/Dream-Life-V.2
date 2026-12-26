@@ -526,6 +526,25 @@ const ASSET_FILES = {
   casualGreenHoodie: 'assets/Clothes/Casual Clothes Shop/Final green hoodie.png',
   casualPinkHoodie: 'assets/Clothes/Casual Clothes Shop/Final pink hoodie .png',
   casualStripedGreenTee: 'assets/Clothes/Casual Clothes Shop/Final striped green tshirt.png',
+  // The rest of the casual shop set: tops, skirts, shorts, trousers and a dress.
+  casualCuteBlouse: 'assets/Clothes/Casual Clothes Shop/  Cute blouse final.png',
+  casualBloomers: 'assets/Clothes/Casual Clothes Shop/Bloomers Final.png',
+  casualCuteJeans: 'assets/Clothes/Casual Clothes Shop/Cute Jeans Final.png',
+  casualRuffleSkirt: 'assets/Clothes/Casual Clothes Shop/Cute ruffle skirt final.png',
+  casualTrackPants: 'assets/Clothes/Casual Clothes Shop/Green track pants final.png',
+  casualRufflePants: 'assets/Clothes/Casual Clothes Shop/High waisted Ruffle Pants Final.png',
+  casualBowSkirt: 'assets/Clothes/Casual Clothes Shop/Light blue bow skirt final.png',
+  casualGinghamShorts: 'assets/Clothes/Casual Clothes Shop/Pink gingham shorts final.png',
+  casualPlaidSkirt: 'assets/Clothes/Casual Clothes Shop/Plaid Pint Skirt .png',
+  casualSeventiesDress: 'assets/Clothes/Casual Clothes Shop/70s outfit final dress.png',
+  // Shoes and Accessories shop: the ice heels, 70s sandals and headband, and the
+  // spare accessory thumbnails.
+  shoesSeventies: 'assets/Clothes/Shoes and Accessories/70s shoes sandals final.png',
+  accessorySeventiesHeadband: 'assets/Clothes/Shoes and Accessories/70s style 70s headband final.png',
+  shoesIceOutfit: 'assets/Clothes/Shoes and Accessories/Ice outfit shoes final.png',
+  accessoryBeetleBracelet: 'assets/Card Outfits/Beetle bracelet.png',
+  accessoryBlackLeatherPurse: 'assets/Card Outfits/Black leather purse.png',
+  shoesIceHeelsThumb: 'assets/Clothes/Shoes and Accessories/04_winter_ice_crystal_gown_heels_thumbnail.png',
   // Mushroom bag: the single bag picture is the tile art, and the front and
   // back straps are halves of the avatar frame, like the froggy bag.
   card1MushroomBagThumb: 'assets/Card Outfits/Mushroom bag thumbnail.png',
@@ -616,12 +635,12 @@ const ASSET_FILES = {
   // accessories, on the same 738 x 1600 avatar frame as their art.
   manniBust: 'assets/Town Map/Shop Interiors and UI/Manni Bust for Hair and head accessories.png',
   paycheck: 'assets/pastel_paycheck.png',
-  petCatBlack: 'assets/Black Cat.png',
-  petCatBrown: 'assets/Brown Cat.png',
-  petCatWhite: 'assets/White Cat.png',
-  petDogBlackSausage: 'assets/Black Sausage Dog.png',
-  petDogGolden: 'assets/Golden retriever Dog.png',
-  petDogMaltese: 'assets/White Maltese Dog.png',
+  petCatBlack: 'assets/Pets/Black Cat.png',
+  petCatBrown: 'assets/Pets/Brown Cat.png',
+  petCatWhite: 'assets/Pets/White Cat.png',
+  petDogBlackSausage: 'assets/Pets/Black Sausage Dog.png',
+  petDogGolden: 'assets/Pets/Golden retriever Dog.png',
+  petDogMaltese: 'assets/Pets/White Maltese Dog.png',
   petFurniClassic: 'assets/Furniture/Pet Furni 1.png',
   petFurniPink: 'assets/Furniture/Pet Furni 2 Pink.png',
   petFurniBlue: 'assets/Furniture/Pet furni Blue.png',
@@ -898,6 +917,24 @@ const ASSET_CROPS = {
   'cloth-green-hoodie': { img: 'casualGreenHoodie', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipNeonScreenKey: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
   'cloth-pink-hoodie': { img: 'casualPinkHoodie', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipNeonScreenKey: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
   'cloth-striped-green-tee': { img: 'casualStripedGreenTee', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipNeonScreenKey: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  // The rest of the casual shop clothes on the same full avatar frame.
+  'cloth-cute-blouse': { img: 'casualCuteBlouse', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipNeonScreenKey: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  'cloth-casual-bloomers': { img: 'casualBloomers', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipNeonScreenKey: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  'cloth-cute-jeans': { img: 'casualCuteJeans', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipNeonScreenKey: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  'cloth-ruffle-skirt': { img: 'casualRuffleSkirt', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipNeonScreenKey: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  'cloth-track-pants': { img: 'casualTrackPants', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipNeonScreenKey: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  'cloth-ruffle-pants': { img: 'casualRufflePants', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipNeonScreenKey: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  'cloth-bow-skirt': { img: 'casualBowSkirt', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipNeonScreenKey: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  'cloth-gingham-shorts': { img: 'casualGinghamShorts', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipNeonScreenKey: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  'cloth-plaid-skirt': { img: 'casualPlaidSkirt', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipNeonScreenKey: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  'cloth-seventies-dress': { img: 'casualSeventiesDress', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipNeonScreenKey: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  'cloth-seventies-sandals': { img: 'shoesSeventies', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipNeonScreenKey: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  'accessory-seventies-headband': { img: 'accessorySeventiesHeadband', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipNeonScreenKey: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  'cloth-ice-outfit-shoes': { img: 'shoesIceOutfit', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipNeonScreenKey: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  'cloth-ice-outfit-shoes-thumbnail': { img: 'shoesIceHeelsThumb', x: 0, y: 0, w: 1, h: 1, maxSide: 512, skipNeonScreenKey: true, preserveBounds: true, preserveComponents: true },
+  // The bracelet and purse are trimmed to the piece, so the small picture fills its glass box.
+  'accessory-beetle-bracelet': { img: 'accessoryBeetleBracelet', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, trimToMainBounds: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
+  'accessory-black-leather-purse': { img: 'accessoryBlackLeatherPurse', x: 0, y: 0, w: 1, h: 1, maxSide: 700, skipBackgroundRemoval: true, trimToMainBounds: true, preserveBounds: true, preserveComponents: true, avatarFrame: true, frameHeight: 700 },
   'cloth-chef-outfit': { img: 'dressChef', x: 0, y: 0, w: 1, h: 1, maxSide: 700, enclosedKey: true, enclosedKeyTolerance: 120, preserveBounds: true, preserveComponents: true, avatarFrame: true },
   // Full-frame dress and top art on the same 738 x 1600 canvas as the avatar.
   // The screen key left a pale green rim on the outlines, so these also run a
@@ -1181,6 +1218,35 @@ const ASSET_CROPS = {
   'blush-bedroom-floating-book-shelf': { img: 'blushBedroomFloatingBookShelf', x: 0, y: 0, w: 1, h: 1, maxSide: 512, leavePixels: true, preserveBounds: true, preserveComponents: true },
   ...Object.fromEntries(PET_ANIMAL_CROP_REGIONS.map(([id, img, x, y, w, h]) => [id, { img, x, y, w, h, maxSide: 280, frameHeight: 260, alignBottom: true, preserveBounds: true, removeGreen: true, componentAnchor: { x: 0.5, y: 0.52 } }])), 
 };
+
+// Fish tanks: three cabinet finishes share one 20-frame underwater animation.
+// The front picture is the shop/wardrobe thumbnail; the numbered frames play
+// only once the tank stands in a room.
+const FISH_TANK_FOLDER = 'assets/Animations/Fish Tanks/';
+const FISH_TANK_FRAME_COUNT = 20;
+const FISH_TANK_ART = [
+  { id: 'pet-fish-tank-classic', front: 'aquarium_tank_detailed_front', frames: 'aquarium_tank_frame' },
+  { id: 'pet-fish-tank-modern-black', front: 'aquarium_tank_modern_black_detailed_front', frames: 'aquarium_tank_modern_black_detailed_frame' },
+  { id: 'pet-fish-tank-scandi-white', front: 'aquarium_tank_scandi_white_detailed_front', frames: 'aquarium_tank_scandi_white_detailed_frame' },
+];
+FISH_TANK_ART.forEach((tank) => {
+  const keyBase = tank.id.replace(/-/g, '_');
+  const frontKey = keyBase + '_front';
+  ASSET_FILES[frontKey] = FISH_TANK_FOLDER + tank.front + '.png';
+  ASSET_CROPS[tank.id] = {
+    img: frontKey, x: 0, y: 0, w: 1, h: 1, maxSide: 256,
+    leavePixels: true, preserveBounds: true, preserveComponents: true,
+  };
+  for (let index = 1; index <= FISH_TANK_FRAME_COUNT; index++) {
+    const suffix = String(index).padStart(2, '0');
+    const frameKey = keyBase + '_frame_' + suffix;
+    ASSET_FILES[frameKey] = FISH_TANK_FOLDER + tank.frames + '_' + suffix + '.png';
+    ASSET_CROPS[tank.id + '-frame-' + suffix] = {
+      img: frameKey, x: 0, y: 0, w: 1, h: 1, maxSide: 256,
+      leavePixels: true, preserveBounds: true, preserveComponents: true,
+    };
+  }
+});
 
 // Faces cover the whole avatar head, so any pinhole the screen key leaves
 // behind (a faint outline pixel, an anti-aliased edge) reads as damage. Fill
@@ -2405,6 +2471,7 @@ const ASSET_LOAD_STATE = new Map();
 const ASSET_HIGH_QUEUE = [];
 const ASSET_LOW_QUEUE = [];
 const ASSET_VISIBLE_KEYS = new Set();
+const ASSET_FAILED_KEYS = new Set();
 let assetLoadingCount = 0;
 let assetSettled = false;
 let assetPrefetchStarted = false;
@@ -2435,6 +2502,19 @@ function requestAssets(keys, urgent) {
 
 function assetIsVisible(key) {
   return ASSET_VISIBLE_KEYS.has(key);
+}
+
+function isAssetKeyFailed(key) {
+  return ASSET_FAILED_KEYS.has(key);
+}
+
+let townStockRefreshTimer = null;
+function scheduleTownStockRefresh() {
+  if (townStockRefreshTimer) return;
+  townStockRefreshTimer = setTimeout(() => {
+    townStockRefreshTimer = null;
+    if (typeof refreshTownMapStock === 'function') refreshTownMapStock();
+  }, 220);
 }
 
 function replaceVisibleAssetKeys(keys) {
@@ -2498,6 +2578,8 @@ function pumpAssets() {
     };
     im.onerror = () => {
       ASSET_LOAD_STATE.set(key, 'failed');
+      ASSET_FAILED_KEYS.add(key);
+      scheduleTownStockRefresh();
       release();
     };
     im.src = ASSET_FILES[key];
@@ -2616,6 +2698,76 @@ const TOWN_MAP_SHOP_FILES = {
   pet: { map: 'pet_shop', sign: 'pet_shop', interior: 'pet_shop' },
 };
 const townMapShopFile = (shopId) => TOWN_MAP_SHOP_FILES[shopId] || null;
+// The pet shop's three display rooms: dog room, cat/pet room and the empty
+// display room that holds the spare tank. The fence is an overlay for the two
+// occupied rooms, and the pets walk behind it.
+const PET_SHOP_INTERIORS = {
+  dogs: TOWN_MAP_FOLDER + 'Shop Interiors and UI/pet_shop_dogs_512px.png',
+  cats: TOWN_MAP_FOLDER + 'Shop Interiors and UI/pet_shop_cats_512px.png',
+  supplies: TOWN_MAP_FOLDER + 'Shop Interiors and UI/pet_shop_supplies_v2_base_512px.png',
+  aquarium: TOWN_MAP_FOLDER + 'Shop Interiors and UI/pet_shop_aquarium_blank_512px.png',
+};
+const PET_SHOP_FENCE_IMAGE = TOWN_MAP_FOLDER + 'Shop Interiors and UI/pet_shop_dogs_fence_overlay_512px.png';
+const PET_SHOP_DISPLAY_TANK_IMAGE = 'assets/Pets/fish_tank_front_ornate_wood.png';
+// The supply room's four display pieces light up under the tap, and any of them
+// opens the daily item card. The crops below cut each piece out of the same room
+// painting to stand in for the daily card's picture.
+const PET_SHOP_SUPPLY_HIGHLIGHTS = {
+  tower: TOWN_MAP_FOLDER + 'Shop Interiors and UI/pet_shop_supplies_v2_highlight_cat_tower_512px.png',
+  bed: TOWN_MAP_FOLDER + 'Shop Interiors and UI/pet_shop_supplies_v2_highlight_pet_bed_512px.png',
+  bowls: TOWN_MAP_FOLDER + 'Shop Interiors and UI/pet_shop_supplies_v2_highlight_pet_bowls_food_512px.png',
+  toys: TOWN_MAP_FOLDER + 'Shop Interiors and UI/pet_shop_supplies_v2_highlight_toy_box_512px.png',
+};
+const PET_SHOP_SUPPLY_CROPS = {
+  tower: { x: 44 / 512, y: 458 / 763, w: 124 / 512, h: 208 / 763 },
+  bed: { x: 198 / 512, y: 452 / 763, w: 116 / 512, h: 86 / 763 },
+  bowls: { x: 314 / 512, y: 452 / 763, w: 140 / 512, h: 74 / 763 },
+  toys: { x: 342 / 512, y: 532 / 763, w: 128 / 512, h: 122 / 763 },
+};
+const PET_SHOP_DAILY_POPUP = TOWN_MAP_FOLDER + 'Shop Interiors and UI/item_of_the_day_popup_512px.png';
+// One pet supply deal is picked each wake-up day from the pieces the pet shop
+// sells: beds, cat trees and towers, and feeding stations with bowls.
+const PET_SHOP_DAILY_POOL = [
+  'pet-decor-bed-classic', 'pet-decor-bed-pink', 'pet-decor-bed-blue',
+  'pet-decor-tree-classic', 'pet-decor-tree-pink', 'pet-decor-tree-blue',
+  'pet-decor-tower-blue', 'pet-decor-tower-green',
+  'pet-decor-feeder-classic', 'pet-decor-feeder-pink', 'pet-decor-feeder-blue',
+];
+// The formal dress shop's room: two mannequins, with a highlighted copy of the
+// room for each one when its dress is selected.
+const FORMAL_DRESS_ROOM = {
+  base: TOWN_MAP_FOLDER + 'Shop Interiors and UI/formal_dress_shop_both_mannequins_512px.png',
+  left: TOWN_MAP_FOLDER + 'Shop Interiors and UI/formal_dress_shop_highlight_left_mannequin_512px.png',
+  right: TOWN_MAP_FOLDER + 'Shop Interiors and UI/formal_dress_shop_highlight_right_mannequin_512px.png',
+};
+// The shoes and accessories shop: three mannequin busts, a shoe step and three
+// glass display boxes, with the glass overlay sitting over the box items.
+const SHOES_SHOP_DISPLAY = TOWN_MAP_FOLDER + 'Shop Interiors and UI/shoes_accessories_shop_display_room_512px.png';
+const SHOES_SHOP_GLASS_OVERLAY = TOWN_MAP_FOLDER + 'Shop Interiors and UI/shoes_accessories_glass_windows_overlay_512px.png';
+// Fractions of the 512 x 763 room: the head accessory, shoe and glass box
+// pictures, the tap boxes for the three busts and the three glass box windows.
+const SHOES_SHOP_SLOTS = {
+  heads: [
+    { left: 3.91, top: 38.40, width: 45.31, height: 66.06, tapLeft: 18.95, tapTop: 46.26, tapWidth: 16.21, tapHeight: 20.18 },
+    { left: 28.12, top: 38.40, width: 45.31, height: 66.06, tapLeft: 43.16, tapTop: 46.26, tapWidth: 16.21, tapHeight: 20.18 },
+    { left: 52.34, top: 38.40, width: 45.31, height: 66.06, tapLeft: 67.38, tapTop: 46.26, tapWidth: 16.21, tapHeight: 20.18 },
+  ],
+  // Option B: each pair's art is fitted to a trimmed shoe box on the lower step.
+  shoes: [
+    { left: 10.55, top: 69.72, width: 22.66, height: 8.91 },
+    { left: 38.67, top: 69.72, width: 22.66, height: 8.91 },
+    { left: 66.80, top: 69.72, width: 22.66, height: 8.91 },
+  ],
+  boxes: [
+    { left: 11.52, top: 83.09, width: 20.90, height: 9.57 },
+    { left: 38.67, top: 83.09, width: 22.66, height: 9.57 },
+    { left: 67.58, top: 83.09, width: 20.90, height: 9.57 },
+  ],
+};
+const PET_SHOP_ROOM_PETS = {
+  dogs: { folder: 'assets/Pets/Siberian Husky/', prefix: 'husky_', playClip: 'chase_tail', width: 21, top: 61 },
+  cats: { folder: 'assets/Pets/Calico Cat/', prefix: 'calico_', playClip: 'scratch', width: 19, top: 62 },
+};
 const townMapFile = {
   // The street, unlit.
   street: (time) => TOWN_MAP_FOLDER + 'Town map variations/town_map_' + (TOWN_MAP_TIMES.includes(time) ? time : 'midday') + '.png',
@@ -2639,6 +2791,12 @@ const townMapFile = {
   interior: (shopId) => {
     const files = townMapShopFile(shopId);
     return files ? TOWN_MAP_FOLDER + 'Shop Interiors and UI/shop_interior_' + files.interior + '.png' : '';
+  },
+  // The counter cut out of the interior, laid over the room at the same size so
+  // it hides the shopkeeper's lower body behind the counter.
+  counter: (shopId) => {
+    const files = townMapShopFile(shopId);
+    return files ? TOWN_MAP_FOLDER + 'Shop Interiors and UI/counter_' + files.interior + '.png' : '';
   },
   // The card an item's details are read on, its Buy key and the X that closes
   // it. Each key's pressed picture is laid over it while it is held.
@@ -2734,20 +2892,22 @@ const furnitureWorkerFrameUrl = (name) => FURNITURE_WORKER_FOLDER + name + '.png
 /* The salon's shopkeeper, behind the hairdresser's counter. She is drawn on a
    smaller canvas cut at her waist, in a set of her own: a long idle with her
    bracelets, a line said while the box prints it, the walk to and from the till,
-   ringing the sale up, and the laptop she works at when the shop is quiet. */
+   the laptop she gets out and puts away, and the keys she types at when the shop
+   is quiet. */
 const salonFrames = (name, count) => Array.from({ length: count },
   (unused, index) => name + '_' + String(index + 1).padStart(2, '0'));
 const SALON_CLIPS = {
   // Her long idle: the breath, the blinks, the bracelets, the smile.
-  idle: salonFrames('01_idle', 24),
+  idle: salonFrames('00_idle', 16),
   // A line said while the box prints it.
-  chatting: salonFrames('02_chatting', 12),
+  chatting: salonFrames('01_chatting', 8),
   // Across to the till and back.
-  walkToRegister: salonFrames('03_walk_to_register', 6),
-  walkFromRegister: salonFrames('04_walk_from_register', 6),
-  // The laptop she pulls out and works at, and the keys of the till.
-  laptop: salonFrames('05_laptop_and_typing', 12),
-  typing: salonFrames('06_cash_register_typing', 12),
+  walkToRegister: salonFrames('02_walk_to_register', 8),
+  walkFromRegister: salonFrames('03_walk_from_register', 8),
+  // The laptop she gets out, types at, and puts away again.
+  laptopOut: salonFrames('04_get_out_laptop', 7),
+  typing: salonFrames('05_typing_laptop', 8),
+  laptopAway: salonFrames('06_put_away_laptop', 7),
 };
 const SALON_FOLDER = 'assets/Animations/Salon Shopkeeper/';
 const salonFrameUrl = (name) => SALON_FOLDER + name + '.png';
@@ -2766,6 +2926,48 @@ const PET_SHOP_CAT_CLIPS = {
   lickingPaws: petShopCatClip('cat_licking_paws'),
 };
 const petShopCatFrameUrl = (name) => PET_SHOP_CAT_FOLDER + name + '.png';
+
+/* The same ginger cat jumping down from the counter and back up onto it. Every
+   picture is 320 x 320 and keeps the counter cat's anchor, so each jump plays
+   in place and the arc is drawn into the frames. The down jump ends on an empty
+   frame, so the last step is where the counter sprite is hidden. */
+const PET_SHOP_CAT_JUMP_DOWN_STEPS = [
+  { name: 'cat_jump_down_01', ms: 360 },
+  { name: 'cat_jump_down_02', ms: 220 },
+  { name: 'cat_jump_down_03', ms: 120 },
+  { name: 'cat_jump_down_04', ms: 110 },
+  { name: 'cat_jump_down_05', ms: 105 },
+  { name: 'cat_jump_down_06', ms: 100 },
+  { name: 'cat_jump_down_07', ms: 95 },
+  { name: 'cat_jump_down_08', ms: 90 },
+  { name: 'cat_jump_down_09', ms: 85 },
+];
+const PET_SHOP_CAT_JUMP_UP_STEPS = [
+  { name: 'cat_jump_up_01', ms: 90 },
+  { name: 'cat_jump_up_02', ms: 90 },
+  { name: 'cat_jump_up_03', ms: 95 },
+  { name: 'cat_jump_up_04', ms: 100 },
+  { name: 'cat_jump_up_05', ms: 110 },
+  { name: 'cat_jump_up_06', ms: 105 },
+  { name: 'cat_jump_up_07', ms: 95 },
+  { name: 'cat_jump_up_08', ms: 185 },
+  { name: 'cat_jump_up_09', ms: 150 },
+  { name: 'cat_jump_up_10', ms: 170 },
+  { name: 'cat_jump_up_11', ms: 480 },
+];
+
+/* The cat's pictures on the lower shop floor: walking, sitting with its tail
+   swishing, licking its paws and wiping its face, rolling onto its back and
+   getting back up again. The frames face left as drawn. */
+const petShopCatFloorFrames = (prefix, count) => Array.from({ length: count },
+  (unused, index) => prefix + String(index + 1).padStart(2, '0'));
+const PET_SHOP_CAT_FLOOR_CLIPS = {
+  walk: petShopCatFloorFrames('cat_walk_', 4),
+  sitSwish: petShopCatFloorFrames('cat_tail_swish_', 4),
+  lickPaws: petShopCatFloorFrames('cat_lick_paws_', 24),
+  bellyRoll: petShopCatFloorFrames('cat_belly_roll_', 4),
+  getUp: petShopCatFloorFrames('cat_get_up_', 4),
+};
 
 /* The formal dress shop's shopkeeper, behind the boutique counter. A set of her
    own: a seven-picture idle with a breath, a blink and a glance, a line said

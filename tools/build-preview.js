@@ -30,12 +30,12 @@ const SCALE = [
   // The pictures that sit on their own at the top of assets: the pets, the card
   // frame, the room and its icons, and the two stills. Each is drawn inside the
   // console or on a card, never at the size it is kept.
-  ['assets/Golden retriever Dog.png', 700],
-  ['assets/White Maltese Dog.png', 700],
-  ['assets/White Cat.png', 700],
-  ['assets/Brown Cat.png', 700],
-  ['assets/Black Cat.png', 700],
-  ['assets/Black Sausage Dog.png', 700],
+  ['assets/Pets/Golden retriever Dog.png', 700],
+  ['assets/Pets/White Maltese Dog.png', 700],
+  ['assets/Pets/White Cat.png', 700],
+  ['assets/Pets/Brown Cat.png', 700],
+  ['assets/Pets/Black Cat.png', 700],
+  ['assets/Pets/Black Sausage Dog.png', 700],
   ['assets/Room/Thinner outline.png', 800],
   ['assets/Furni Multi Angles.png', 1000],
   ['assets/Room Icons.png', 700],

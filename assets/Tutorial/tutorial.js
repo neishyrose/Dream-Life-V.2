@@ -8,10 +8,6 @@
 // next step once that is done. The step is kept on the save, so closing the app
 // halfway only picks up where it left off.
 const Tutorial = (() => {
-  // Neish's walkthrough is skipped for now, so a launch goes straight to the
-  // game while the room is being tested. Set this back to false to have her
-  // take a new player through the basics again.
-  const SKIP_TUTORIAL_FOR_NOW = true;
   const PORTRAITS = {
     happy: 'assets/Avatars/Happy Face.png',
     armsCrossed: 'assets/Avatars/Developer Pleased Face.JPG',
@@ -59,6 +55,7 @@ const Tutorial = (() => {
       target: '#dressitems',
       wait: 'hairstyle',
       reply: 'I did!',
+      skip: true,
     },
     {
       p: 'happy', text: "Great choice! Now I'll let you finish your avatar, and don't forget to hit Save when you're done.",
@@ -186,8 +183,8 @@ const Tutorial = (() => {
     {
       p: 'happy', text: "Once you've made your in-game character satisfied for the day, you'll grow a unique flower. You can view your daily flower's progress here.",
       moods: true,
-      cursor: { mode: 'tap', selector: '#collectiontab' },
-      target: '#collectiontab',
+      cursor: { mode: 'tap', selector: '#console-flower' },
+      target: '#console-flower',
       wait: 'flowers', lock: true,
     },
     {
@@ -239,6 +236,8 @@ const Tutorial = (() => {
   let payoutPending = false;
   let awaitingCollect = false;
   let collectWatch = null;
+  let textCrawlTimer = null;
+  let textCrawlToken = 0;
 
   const on = (el, type, handler, capture) => {
     if (el) el.addEventListener(type, handler, !!capture);
@@ -259,12 +258,10 @@ const Tutorial = (() => {
   }
 
   function shouldStart() {
-    if (SKIP_TUTORIAL_FOR_NOW) return false;
     return ws() && S.tutorialCompleted === false && S.tutorialStep == null;
   }
 
   function shouldResume() {
-    if (SKIP_TUTORIAL_FOR_NOW) return false;
     return ws() && S.tutorialCompleted === false && typeof S.tutorialStep === 'number' &&
       S.tutorialStep >= 0 && S.tutorialStep < STEPS.length;
   }
@@ -350,11 +347,44 @@ const Tutorial = (() => {
     handTimer = null;
   }
 
+  function stopTextCrawl() {
+    textCrawlToken += 1;
+    if (textCrawlTimer !== null) {
+      clearTimeout(textCrawlTimer);
+      textCrawlTimer = null;
+    }
+  }
+
+  function startTextCrawl(text) {
+    stopTextCrawl();
+    const token = textCrawlToken;
+    const chars = Array.from(text || '');
+    let index = 0;
+    textEl.textContent = '';
+    textEl.setAttribute('aria-label', text || '');
+    const reveal = () => {
+      if (token !== textCrawlToken || !textEl) return;
+      if (index >= chars.length) {
+        textCrawlTimer = null;
+        return;
+      }
+      textEl.textContent += chars[index++];
+      const last = chars[index - 1] || '';
+      const next = chars[index] || '';
+      let delay = 29;
+      if (/[.!?]/.test(last)) delay = 165;
+      else if (/[,;:]/.test(last)) delay = 92;
+      else if (last === '—' || (last === '-' && next === '-')) delay = 75;
+      textCrawlTimer = setTimeout(reveal, delay);
+    };
+    reveal();
+  }
+
   function showCard(s) {
     build();
     overlay.classList.remove('hidden');
     portrait.src = PORTRAITS[s.p] || PORTRAITS.explaining;
-    textEl.textContent = s.text;
+    startTextCrawl(s.text);
     // A line with nothing to show or ask for fills the middle of the screen;
     // one that points something out or waits on a tap steps down to the foot
     // so whatever it is talking about stays in view. The mood lines keep the
@@ -364,6 +394,7 @@ const Tutorial = (() => {
     card.classList.toggle('is-centred', !compact);
     card.classList.toggle('is-waiting', !!s.wait && !s.tapAdvance);
     card.classList.toggle('above-moods', !!s.moods);
+    card.classList.toggle('is-bookshelf-popup', !!s.highlightPopup);
     // The key is the player's own reply to the line. A line they wrote no
     // reply for has no key at all, and the shift is ended with End Shift,
     // never from the dialogue.
@@ -374,7 +405,10 @@ const Tutorial = (() => {
     if (s.moods) placeAboveMoods();
     else clearAboveMoods();
     if (s.highlightPopup) placeUnderPopup();
-    else if (!s.moods) card.style.removeProperty('top');
+    else if (!s.moods) {
+      card.style.removeProperty('top');
+      card.style.removeProperty('bottom');
+    }
     // Every line that only wants a tap can be answered by tapping anywhere.
     // The save line can be dismissed the same way, so the avatar can be
     // finished at leisure; Save still moves it on when it is pressed.
@@ -389,12 +423,15 @@ const Tutorial = (() => {
     if (!popup || !backdrop || backdrop.classList.contains('hidden')) return;
     const rect = popup.getBoundingClientRect();
     if (!rect.height) return;
-    card.style.removeProperty('bottom');
-    card.style.top = Math.round(Math.min(window.innerHeight - 120, rect.bottom + 8)) + 'px';
+    card.style.bottom = 'auto';
+    const height = card.getBoundingClientRect().height || 120;
+    const maxTop = window.innerHeight - height - 8;
+    card.style.top = Math.max(8, Math.min(maxTop, rect.bottom + 8)) + 'px';
   }
 
   function hideCard() {
     if (!overlay) return;
+    stopTextCrawl();
     overlay.classList.add('hidden');
     clearAboveMoods();
   }
@@ -511,11 +548,26 @@ const Tutorial = (() => {
     return null;
   }
 
+  // The tutorial points to the measured centre of the painted room objects, not
+  // the hit boxes generated by furniture. These fractions stay correct while the
+  // room canvas scales from its 384px reference to the live console size.
+  const ROOM_TUTORIAL_POINTS = {
+    door: { x: 0.3556, y: 0.3852 },
+    bookshelf: { x: 0.6143, y: 0.3766 },
+  };
+
   // The screen spot of a piece of furniture standing in the room, worked out
   // from the canvas the room is drawn on.
   function roomItemPoint(kind) {
     if (typeof cv === 'undefined' || !cv) return null;
     const rect = cv.getBoundingClientRect();
+    const measured = ROOM_TUTORIAL_POINTS[kind];
+    if (measured && rect.width && rect.height) {
+      return {
+        x: rect.left + measured.x * rect.width,
+        y: rect.top + measured.y * rect.height,
+      };
+    }
     const centre = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
     if (typeof HIT === 'undefined' || !HIT || typeof getRoomItems !== 'function') return centre;
     const items = getRoomItems();
@@ -652,6 +704,7 @@ const Tutorial = (() => {
   function showStep(index) {
     if (!S) return;
     step = Math.max(0, Math.min(STEPS.length - 1, index));
+    while (STEPS[step] && STEPS[step].skip && step < STEPS.length - 1) step += 1;
     waiting = !!STEPS[step].wait;
     S.tutorialStep = step;
     hideCursor();
@@ -839,21 +892,32 @@ const Tutorial = (() => {
       setTimeout(() => actionDone('add-task'), 40);
     }, true);
 
+    // Return dismisses the keyboard and advances one prompt, not the form.
+    // Only Save Task can finish this part, and subtasks keep their newlines.
+    on(document.getElementById('tasktitle'), 'keydown', (event) => {
+      if (event.key !== 'Enter' || event.isComposing) return;
+      event.preventDefault();
+      if (event.repeat) return;
+      window.gameKeyboard?.hide();
+      event.target.blur();
+      if (!isRunning() || currentScreen !== 'tasks') return;
+      const current = STEPS[step];
+      if (current.wait === 'save-task') showCard(current);
+      else if (current.wait === 'add-task' || ['#taskenergy', '#taskrepeat', '#tasksubtasks'].includes(current.target)) next();
+    });
+
     // Saving the task closes the form and puts the list back.
     on(document.getElementById('taskform'), 'submit', () => {
       if (!isRunning() || STEPS[step].wait !== 'save-task') return;
       setTimeout(() => actionDone('save-task'), 60);
     }, true);
 
-    // The Flower button leads to the daily flower.
+    // The shell's flower button opens the daily flower screen.
     on(document, 'click', (event) => {
       if (!isRunning() || STEPS[step].wait !== 'flowers') return;
       const target = event.target instanceof Element ? event.target : null;
-      if (!target || !target.closest('#collectiontab')) return;
-      setTimeout(() => {
-        if (typeof selectCollectionTab === 'function') selectCollectionTab('flowers');
-        actionDone('flowers');
-      }, 60);
+      if (!target || !target.closest('#console-flower')) return;
+      setTimeout(() => actionDone('flowers'), 60);
     }, true);
 
     // Ending the shift is the player's own press. The capture listener marks

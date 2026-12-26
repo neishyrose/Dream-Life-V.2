@@ -105,12 +105,12 @@ All on a green screen, so the halo hugging each face is cleared on both sides of
 
 Each sheet holds an idle, walk and sleep strip; every frame is trimmed to its own animal.
 
-- `assets/Black Cat.png` — `pet-cat`, `pet-cat-idle-1..3`, `pet-cat-walk-0..3`, `pet-cat-sleep-0..3`
-- `assets/Brown Cat.png` — `pet-cat-brown` + 11 frames
-- `assets/White Cat.png` — `pet-cat-white` + 11 frames
-- `assets/Golden retriever Dog.png` — `pet-dog` + 11 frames
-- `assets/Black Sausage Dog.png` — `pet-dog-sausage` + 11 frames
-- `assets/White Maltese Dog.png` — `pet-dog-maltese` + 11 frames
+- `assets/Pets/Black Cat.png` — `pet-cat`, `pet-cat-idle-1..3`, `pet-cat-walk-0..3`, `pet-cat-sleep-0..3`
+- `assets/Pets/Brown Cat.png` — `pet-cat-brown` + 11 frames
+- `assets/Pets/White Cat.png` — `pet-cat-white` + 11 frames
+- `assets/Pets/Golden retriever Dog.png` — `pet-dog` + 11 frames
+- `assets/Pets/Black Sausage Dog.png` — `pet-dog-sausage` + 11 frames
+- `assets/Pets/White Maltese Dog.png` — `pet-dog-maltese` + 11 frames
 
 ### Frames and paper (2)
 

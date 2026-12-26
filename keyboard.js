@@ -296,9 +296,13 @@
       insert('\n');
       return;
     }
-    field.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', keyCode: 13, which: 13, bubbles: true, cancelable: true }));
+    const keydown = new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', keyCode: 13, which: 13, bubbles: true, cancelable: true });
+    field.dispatchEvent(keydown);
     field.dispatchEvent(new KeyboardEvent('keyup', { key: 'Enter', code: 'Enter', keyCode: 13, which: 13, bubbles: true, cancelable: true }));
     field.dispatchEvent(new Event('change', { bubbles: true }));
+    // A capture listener, such as the tutorial's Save Task step, may consume
+    // Return intentionally. In that case do not fall through to form submit.
+    if (keydown.defaultPrevented) return;
     const form = field.form || (field.closest && field.closest('form'));
     if (form) {
       if (typeof form.requestSubmit === 'function') form.requestSubmit();

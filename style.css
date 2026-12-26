@@ -3325,6 +3325,10 @@ body.theme-on .task-controls {
   cursor: pointer;
 }
 .tutorial-card.is-waiting { cursor: default; }
+#tutorial .tutorial-card.is-bookshelf-popup {
+  height: clamp(128px, 34vw, 140px);
+  align-items: center;
+}
 /* The dialogue is a button so its tap is easy to catch, but it is talking
    rather than being a key: pressing it never slides it about or squashes it.
    iOS also keeps the last tap's hover until something else is touched, so the
@@ -3612,6 +3616,7 @@ body.tutorial-locked #screen-nav .console-key:disabled .console-key-label { colo
   width: 100%;
   height: 100%;
   container-type: size;
+  overflow: hidden;
 }
 #townmap-room.hidden { display: none; }
 #townmap-room-art {
@@ -3620,6 +3625,7 @@ body.tutorial-locked #screen-nav .console-key:disabled .console-key-label { colo
   z-index: 0;
   width: 100%;
   height: 100%;
+  object-fit: fill;
   pointer-events: none;
 }
 /* A second copy of the interior, clipped to the counter and everything below it.
@@ -3631,9 +3637,276 @@ body.tutorial-locked #screen-nav .console-key:disabled .console-key-label { colo
   z-index: 2;
   width: 100%;
   height: 100%;
+  object-fit: fill;
   clip-path: inset(var(--counter-top, 33.5%) 0 0 0);
   pointer-events: none;
 }
+#townmap-room-counter {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  pointer-events: none;
+}
+/* The four-legged residents of the pet shop rooms. They walk behind the room's
+   fence overlay; the room background and front copy stay beneath them. */
+.townmap-pet-display {
+  position: absolute;
+  z-index: 5;
+  height: auto;
+  aspect-ratio: 160 / 144;
+  image-rendering: pixelated;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.townmap-pet-display.hidden { display: none; }
+.townmap-display-tank {
+  position: absolute;
+  left: 50%;
+  top: 73%;
+  z-index: 5;
+  width: 32%;
+  height: auto;
+  transform: translateX(-50%);
+  image-rendering: pixelated;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.townmap-display-tank.hidden { display: none; }
+/* The picket fence is the last image over the cat and dog rooms, so it stays
+   in front of the pets wherever they walk. */
+.townmap-pet-fence {
+  position: absolute;
+  inset: 0;
+  /* The posts end at row 709 in the 763px overlay. Match the floor's
+     bottom edge at row 738, just inside the wooden frame. */
+  transform: translateY(calc(100% * 29 / 763));
+  z-index: 6;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.townmap-pet-fence.hidden { display: none; }
+/* Map buttons are transparent hotspots. Draw the key and arrow separately
+   so neither the map reset nor the console's tiny font can hide them. */
+.townmap-pet-arrow {
+  position: absolute;
+  top: 52%;
+  translate: 0 -50%;
+  z-index: 7;
+  width: clamp(44px, 12cqw, 56px);
+  aspect-ratio: 1;
+  padding: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.townmap-pet-arrow::before,
+.townmap-pet-arrow::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+}
+.townmap-pet-arrow::before {
+  inset: 4px 3px 6px;
+  background: #fff2cb;
+  border: 2px solid #40233e;
+  border-radius: 8px;
+  box-shadow: inset 0 3px #fffdf2, inset 0 -4px #efa6af, 0 3px #40233e;
+}
+.townmap-pet-arrow::after {
+  inset: 22% 24% 28%;
+  background: #40233e;
+  clip-path: polygon(0 40%, 16% 40%, 16% 20%, 32% 20%, 32% 0, 52% 0,
+    52% 32%, 100% 32%, 100% 68%, 52% 68%, 52% 100%, 32% 100%,
+    32% 80%, 16% 80%, 16% 60%, 0 60%);
+}
+.townmap-pet-arrow.prev { left: 1.5%; }
+.townmap-pet-arrow.next { right: 1.5%; }
+.townmap-pet-arrow.next::after { transform: scaleX(-1); }
+.townmap-pet-arrow.hidden { display: none; }
+.townmap-pet-arrow:active::before,
+.townmap-pet-arrow:active::after { translate: 0 2px; }
+.townmap-pet-arrow:active::before { background: #ffd4dc; box-shadow: inset 0 -3px #efa6af, 0 1px #40233e; }
+/* The formal shop's two gowns are fitted to the visible mannequins, the same
+   boxes the tap keys below cover. The left gown is mirrored. */
+.townmap-mannequin-dress {
+  position: absolute;
+  z-index: 3;
+  top: 38.14%;
+  width: 74.80%;
+  height: 50.20%;
+  pointer-events: none;
+  image-rendering: pixelated;
+}
+.townmap-mannequin-dress.hidden { display: none; }
+.townmap-mannequin-dress.left { left: -10.35%; transform: scaleX(-1); }
+.townmap-mannequin-dress.right { left: 35.16%; }
+.townmap-mannequin {
+  position: absolute;
+  z-index: 4;
+  top: 44.04%;
+  width: 22.46%;
+  height: 43.51%;
+  padding: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.townmap-mannequin.hidden { display: none; }
+.townmap-mannequin.left { left: 15.62%; }
+.townmap-mannequin.right { left: 61.52%; }
+/* The shoes and accessories showcase: head pieces, shoes and glass box pieces
+   sit in fractions of the room, and the glass windows are laid over them. */
+.townmap-showcase {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+.townmap-showcase.hidden { display: none; }
+.townmap-showcase-art {
+  position: absolute;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+.townmap-showcase-hit {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  border-radius: 8px;
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.townmap-showcase-hit:active { background: rgba(255, 255, 255, 0.18); }
+.townmap-shoes-glass {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.townmap-shoes-glass.hidden { display: none; }
+/* The supply room lights up the object that was tapped and opens the item of
+   the day card in the middle of the room. */
+.townmap-supply-highlight {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.townmap-supply-highlight.hidden { display: none; }
+.townmap-supply-spot {
+  position: absolute;
+  z-index: 6;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  border-radius: 10px;
+  -webkit-tap-highlight-color: transparent;
+}
+.townmap-supply-spot.tower { left: 8%; top: 59%; width: 25%; height: 27%; }
+.townmap-supply-spot.bed { left: 39%; top: 59%; width: 22%; height: 11%; }
+.townmap-supply-spot.bowls { left: 61%; top: 59%; width: 27%; height: 10%; }
+.townmap-supply-spot.toys { left: 66%; top: 69%; width: 26%; height: 15%; }
+.townmap-supply-spot.hidden { display: none; }
+.townmap-supply-spot:active { background: rgba(255, 255, 255, 0.14); }
+/* The item of the day card, laid out on fractions of its 512 x 641 picture. */
+#townmap-daily {
+  position: absolute;
+  left: 15%;
+  top: 50%;
+  z-index: 9;
+  width: 70%;
+  transform: translateY(-50%);
+  aspect-ratio: 512 / 641;
+  container-type: size;
+  filter: drop-shadow(0 10px 18px rgba(60, 34, 52, 0.42));
+}
+#townmap-daily.hidden { display: none; }
+#townmap-daily-art { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#townmap-daily-image {
+  position: absolute;
+  left: 17%;
+  top: 27%;
+  width: 66%;
+  height: 37%;
+  image-rendering: pixelated;
+}
+#townmap-daily-name,
+#townmap-daily-desc,
+#townmap-daily-price {
+  position: absolute;
+  margin: 0;
+  font-family: 'PixeloidSans', sans-serif;
+  color: #4a2b40;
+  overflow: hidden;
+}
+#townmap-daily-name {
+  left: 15%;
+  top: 64%;
+  width: 70%;
+  height: 6%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 4.2cqh;
+  line-height: 1.1;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+#townmap-daily-desc {
+  left: 13%;
+  top: 70%;
+  width: 74%;
+  height: 6.5%;
+  font-size: 2.7cqh;
+  line-height: 1.25;
+  text-align: center;
+  color: #6b4a5c;
+}
+#townmap-daily-price {
+  left: 23%;
+  top: 81.5%;
+  width: 35%;
+  height: 9.5%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 4.2cqh;
+  line-height: 1;
+}
+#townmap-daily-buy {
+  position: absolute;
+  left: 63.5%;
+  top: 80.8%;
+  width: 27.5%;
+  height: 10.5%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  border-radius: 8px;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+#townmap-daily-buy:active { transform: translateY(1px); }
 /* The shopkeeper is a bust cut by the counter: her picture is aligned by the
    line under its last opaque row, which meets the counter's top edge. Her box is
    placed in game.js from that line; this keeps only the moving part. */
@@ -3693,6 +3966,27 @@ body.tutorial-locked #screen-nav .console-key:disabled .console-key-label { colo
   -webkit-user-select: none;
   pointer-events: none;
 }
+/* The same cat on the shop floor below its counter. It is placed by the same
+   ground anchor as its counter pictures, so its feet stay on the floor line;
+   the right-facing pictures are the left-facing ones mirrored around that
+   anchor point. */
+#townmap-floor-cat {
+  position: absolute;
+  z-index: 5;
+  pointer-events: none;
+}
+#townmap-floor-cat.hidden { display: none; }
+#townmap-floor-cat-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-user-drag: none;
+  transform-origin: 47.5% 85%;
+}
+#townmap-floor-cat-art.mirrored { transform: scaleX(-1); }
 /* The twelve boxes are painted into every interior, so each piece takes its own
    place on the room and the box's own picture shows through behind it. */
 #townmap-shelf { position: absolute; inset: 0; z-index: 4; }
@@ -3714,7 +4008,7 @@ body.tutorial-locked #screen-nav .console-key:disabled .console-key-label { colo
   position: absolute;
   left: 4%;
   top: 50%;
-  z-index: 5;
+  z-index: 8;
   width: 92%;
   transform: translateY(-50%);
   aspect-ratio: 676 / 490;
